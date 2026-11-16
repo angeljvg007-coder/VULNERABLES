@@ -6,6 +6,7 @@ const pool = require("../database");
 const { isLoggedIn } = require("../lib/auth");
 const fn = require("../lib/catalogosFunctions");
 const url = require('url');
+const fs = require("fs");
 const CatalogosBD = require("../lib/catalogosBD_pld");
 const CatBD = require("../lib/catalogosBD");
 
@@ -3092,10 +3093,26 @@ router.post('/pld/ajx/updPaisesRPF',isLoggedIn,  async (req, res)=>{
     res.send("OK");
   });
 
-router.post("/pld-upload-alertas", uploadFile_xls.single("flUpload"), async (req, res) => {
+// multer se ejecuta después de isLoggedIn (su destino usa req.user) y un archivo rechazado regresa con mensaje
+function cargaArchivoAlertas(req, res, next) {
+  uploadFile_xls.single("flUpload")(req, res, (err) => {
+    if (err) {
+      req.flash("error_msg", typeof err === "string" ? err : "No se pudo recibir el archivo: " + err.message);
+      return res.redirect("/pld/bloqueos");
+    }
+    next();
+  });
+}
+
+router.post("/pld-upload-alertas", isLoggedIn, cargaArchivoAlertas, async (req, res) => {
   const cod_empresa = req.user.IdEmpresaCliente;
   const cod_usuario = req.user.IdUser;
   const cod_empresa_usuario = req.user.IdEmpresa;
+
+  if (!req.file) {
+    req.flash("error_msg", "Selecciona el archivo con las alertas revisadas.");
+    return res.redirect("/pld/bloqueos");
+  }
 
   try {
     const filePath = req.file.path;
@@ -3106,25 +3123,46 @@ router.post("/pld-upload-alertas", uploadFile_xls.single("flUpload"), async (req
       return res.redirect("/pld/bloqueos");
     }
 
-    // 1. Preparamos un arreglo de claves y reglas
-    const claves = registros.map(r => r.colA);
-    const reglas = registros.map(r => r.colB);
+    // 1. Validamos cada fila: clave de cobro obligatoria y regla numérica entera.
+    //    Si alguna fila es inválida no se libera nada (el archivo se corrige y se vuelve a cargar).
+    const parejas = new Map(); // "clave|regla" -> observaciones (si se repite la pareja, gana la primera fila)
+    const invalidas = [];
+    registros.forEach((r, i) => {
+      const clave = String(r.colA);
+      const regla = Number(String(r.colB).trim());
+      if (clave === "" || String(r.colB).trim() === "" || !Number.isInteger(regla)) {
+        invalidas.push(i + 2); // número de fila en Excel (la 1 es el encabezado)
+        return;
+      }
+      const llave = clave + "|" + regla;
+      if (!parejas.has(llave)) parejas.set(llave, { clave, regla, observaciones: String(r.colJ) });
+    });
 
-    // 2. Actualización masiva usando CASE WHEN
-    const casesObservaciones = registros.map(r =>`WHEN cve_cobro = '${r.colA}' AND num_regla = ${r.colB} THEN '${r.colJ}'`).join(" ");
+    if (invalidas.length > 0) {
+      req.flash("error_msg", "No se liberó ninguna alerta. Revisa la clave de cobro (columna A) y el número de regla (columna B) en las filas: " + invalidas.slice(0, 20).join(", ") + (invalidas.length > 20 ? "…" : ""));
+      return res.redirect("/pld/bloqueos");
+    }
 
+    // 2. Actualización masiva parametrizada: se libera solo cada pareja exacta (clave, regla) del archivo
+    const lista = [...parejas.values()];
+    const casesObservaciones = lista.map(() => "WHEN cve_cobro = ? AND num_regla = ? THEN ?").join(" ");
     const updateQuery = `
       UPDATE remesas_in_bloqueadas
       SET status_bloqueo = '09',
           fec_liberacion = NOW(),
           observaciones = CASE ${casesObservaciones} END,
-          id_usuario = ${cod_usuario}
+          id_usuario = ?
       WHERE cod_empresa = ? AND status_bloqueo = '17'
-        AND cve_cobro IN (${claves.map(c => `'${c}'`).join(",")})
-        AND num_regla IN (${reglas.join(",")})
+        AND (cve_cobro, num_regla) IN (?)
     `;
+    const params = [
+      ...lista.flatMap(p => [p.clave, p.regla, p.observaciones]),
+      cod_usuario,
+      cod_empresa,
+      lista.map(p => [p.clave, p.regla])
+    ];
 
-    await pool.query(updateQuery, [cod_empresa]);
+    const resultado = await pool.query(updateQuery, params);
 
     // 3. Insertar bitácora (opcional: puedes usar batch insert si tu SP lo permite)
  /* for (const r of registros) {
@@ -3153,14 +3191,16 @@ router.post("/pld-upload-alertas", uploadFile_xls.single("flUpload"), async (req
       }
     }
 */
-    req.flash("success_msg", "Registros procesados correctamente");
+    req.flash("success_msg", "Registros procesados correctamente: " + resultado.affectedRows + " de " + lista.length + " alerta(s) liberada(s).");
     res.redirect("/pld/bloqueos");
 
   } catch (error) {
-    console.error("Error:", error);
-    req.flash("error_msg", error.message);
+    console.error("Error en carga de alertas:", error);
+    // processExcelFile solo borra el archivo si lo pudo leer
+    if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    // El detalle (SQL incluido) se queda en el log
+    req.flash("error_msg", "No se pudo procesar el archivo de alertas. Verifica su formato e intenta de nuevo.");
     res.redirect("/pld/bloqueos");
-    res.status(500).json({ ok: false, error: error.message });
   }
 });
 
