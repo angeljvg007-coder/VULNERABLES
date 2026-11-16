@@ -1,0 +1,211 @@
+{
+  "main": {
+    "id": "9666a419da207c94",
+    "type": "split",
+    "children": [
+      {
+        "id": "cc30cdedfd6849a3",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "1a75f636fbca3635",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Remesa de Dinero.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Remesa de Dinero"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "cad08e214e92918f",
+    "type": "split",
+    "children": [
+      {
+        "id": "5c636fd3367351a8",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "ad514a5ed8875687",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorador de archivos"
+            }
+          },
+          {
+            "id": "2facbe9c89a059e9",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Buscar"
+            }
+          },
+          {
+            "id": "1841d7fe8839b94b",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Marcadores"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "right": {
+    "id": "b2b6a22291b66407",
+    "type": "split",
+    "children": [
+      {
+        "id": "88a9b334df0e85af",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "7ca6eb3e606b497c",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "analisis-usuarios-menus-parametrizacion.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Enlaces entrantes"
+            }
+          },
+          {
+            "id": "ad01924bc5b4681c",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "analisis-usuarios-menus-parametrizacion.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Enlaces salientes"
+            }
+          },
+          {
+            "id": "3a89e4460cb258aa",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Etiquetas"
+            }
+          },
+          {
+            "id": "d99f3270d709a9db",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Todas las propiedades"
+            }
+          },
+          {
+            "id": "efcac3ba90544ceb",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "analisis-usuarios-menus-parametrizacion.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Esquema"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Abrir selector rápido": false,
+      "graph:Abrir vista gráfica": false,
+      "canvas:Crear nuevo lienzo": false,
+      "daily-notes:Abrir la nota de hoy": false,
+      "templates:Insertar plantilla": false,
+      "command-palette:Abrir paleta de comandos": false,
+      "bases:Crear nueva base": false
+    }
+  },
+  "active": "1a75f636fbca3635",
+  "lastOpenFiles": [
+    "despliegue-digitalocean/02-pasos-app-web.md",
+    "despliegue-digitalocean/01-configuracion-basica.md",
+    "despliegue-digitalocean/03-pasos-base-de-datos.md",
+    "despliegue-digitalocean/04-plan-respaldo-codigo.md.tmp.102952.0ceb8a9fc768",
+    "despliegue-digitalocean/03-pasos-base-de-datos.md.tmp.102952.015b43e941b7",
+    "despliegue-digitalocean/02-pasos-app-web.md.tmp.102952.47ac5ad6acf5",
+    "despliegue-digitalocean/01-configuracion-basica.md.tmp.102952.87aafb33824c",
+    "analisis-usuarios-menus-parametrizacion.md",
+    "despliegue-digitalocean/04-plan-respaldo-codigo.md",
+    "despliegue-digitalocean/04-plan-respaldo-codigo.md.tmp.318743.3c2e510790dc",
+    "despliegue-digitalocean/03-pasos-base-de-datos.md.tmp.318743.d855fac47742",
+    "despliegue-digitalocean/02-pasos-app-web.md.tmp.318743.0d194fe6a5a1",
+    "despliegue-digitalocean/01-configuracion-basica.md.tmp.318743.8e7e821971ed",
+    "despliegue-digitalocean",
+    "file:/home/osos/compliance_itech/sistema-pagos-remesas/OQ/paginas-configuracion.md",
+    "file:/home/osos/.claude/plans/toma-el-role-de-lexical-breeze.md"
+  ]
+}

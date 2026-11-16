@@ -1,0 +1,21 @@
+-- Datos de PRUEBA para la BD LOCAL: agente y sucursal para EM003 PRUEBAS HIDROCAR, con 3 usuarios de sucursal.
+-- Ejecutar con docker/seed/06_seed_agente_hidrocar.sh (revierte con 06_rollback_agente_hidrocar.sql).
+-- Solo usa SPs existentes del sistema. Passwords en texto plano porque asi los valida usp_valida_usuario.
+SET NAMES utf8mb4;
+
+-- Agente HIDROCAR-A (CDMX) y su sucursal (actividad 03, igual que EM001/EM002)
+CALL usp_inserta_agente_relacionado('EM003','AGENTE PRUEBAS HIDROCAR-A','5500000000','agente3a@pruebas.test','','N','MEX','09','015','0947','CIUDAD DE MEXICO','06700','CIUDAD DE MEXICO','CUAUHTEMOC','ROMA NORTE','AV. DE PRUEBAS','100','',1,'PM','','PAG2611043A1','',1,'2026-11-04',1,100000.0,'MXN','9900902','','','','','','','','','MEX','MEX','',1,'02',NULL,'HIDROCARA','AG');
+SET @ag := (SELECT cod_agente FROM agentes_relacionados WHERE cod_empresa='EM003' AND alias='HIDROCARA');
+CALL usp_inserta_agente_sucursales('EM003',@ag,'SUCURSAL PRUEBAS HIDROCAR-A','5500000000','N','MEX','09','015','0947','CIUDAD DE MEXICO','06700','CIUDAD DE MEXICO','CUAUHTEMOC','ROMA NORTE','AV. DE PRUEBAS','100','',1,'M','LUN-VIE 9:00-18:00',1,'','','03','',NULL,0);
+-- Empleados del agente (AG)
+CALL usp_inserta_empleado('EM003','CAJERO','PRUEBAS','HIDROCAR-A','5500000000','cajero3a@pruebas.test','1990-01-13','N','MEX','09','015','0947','CIUDAD DE MEXICO','06700','CIUDAD DE MEXICO','CUAUHTEMOC','ROMA NORTE','AV. DE PRUEBAS','100','',1,'','','','AG00000',@ag);
+CALL usp_inserta_empleado('EM003','CAJERO ADMIN','PRUEBAS','HIDROCAR-A','5500000000','cajadm3a@pruebas.test','1990-01-14','N','MEX','09','015','0947','CIUDAD DE MEXICO','06700','CIUDAD DE MEXICO','CUAUHTEMOC','ROMA NORTE','AV. DE PRUEBAS','100','',1,'','','','AG00000',@ag);
+CALL usp_inserta_empleado('EM003','ADMIN SUCURSAL','PRUEBAS','HIDROCAR-A','5500000000','admsuc3a@pruebas.test','1990-01-15','N','MEX','09','015','0947','CIUDAD DE MEXICO','06700','CIUDAD DE MEXICO','CUAUHTEMOC','ROMA NORTE','AV. DE PRUEBAS','100','',1,'','','','AG00000',@ag);
+-- Usuarios
+CALL usp_gestiona_usuario('EM003',(SELECT cod_empleado FROM empleados WHERE cod_empresa='EM003' AND nombre='CAJERO' AND apaterno='PRUEBAS' AND amaterno='HIDROCAR-A'),'hidrocar.aga.cajero','Pba-G6oLOY6273',5,(SELECT s.cod_sucursal FROM agentes_sucursales s JOIN agentes_relacionados a ON a.cod_empresa=s.cod_empresa AND a.cod_agente=s.cod_agente WHERE a.cod_empresa='EM003' AND a.alias='HIDROCARA' LIMIT 1),1);
+CALL usp_gestiona_usuario('EM003',(SELECT cod_empleado FROM empleados WHERE cod_empresa='EM003' AND nombre='CAJERO ADMIN' AND apaterno='PRUEBAS' AND amaterno='HIDROCAR-A'),'hidrocar.aga.cajadm','Pba-7RBd8yCcG3',4,(SELECT s.cod_sucursal FROM agentes_sucursales s JOIN agentes_relacionados a ON a.cod_empresa=s.cod_empresa AND a.cod_agente=s.cod_agente WHERE a.cod_empresa='EM003' AND a.alias='HIDROCARA' LIMIT 1),1);
+CALL usp_gestiona_usuario('EM003',(SELECT cod_empleado FROM empleados WHERE cod_empresa='EM003' AND nombre='ADMIN SUCURSAL' AND apaterno='PRUEBAS' AND amaterno='HIDROCAR-A'),'hidrocar.aga.admsuc','Pba-fFSP9EAygf',3,(SELECT s.cod_sucursal FROM agentes_sucursales s JOIN agentes_relacionados a ON a.cod_empresa=s.cod_empresa AND a.cod_agente=s.cod_agente WHERE a.cod_empresa='EM003' AND a.alias='HIDROCARA' LIMIT 1),1);
+-- Recibos ya dados de alta en EM003 (P, RP, CE): se asignan a la nueva sucursal
+CALL usp_asigna_recibo_sucursal('EM003',(SELECT s.cod_sucursal FROM agentes_sucursales s JOIN agentes_relacionados a ON a.cod_empresa=s.cod_empresa AND a.cod_agente=s.cod_agente WHERE a.cod_empresa='EM003' AND a.alias='HIDROCARA' LIMIT 1),(SELECT cod_plantilla FROM plantilla_recibos WHERE cod_empresa='EM003' AND tipo='P'));
+CALL usp_asigna_recibo_sucursal('EM003',(SELECT s.cod_sucursal FROM agentes_sucursales s JOIN agentes_relacionados a ON a.cod_empresa=s.cod_empresa AND a.cod_agente=s.cod_agente WHERE a.cod_empresa='EM003' AND a.alias='HIDROCARA' LIMIT 1),(SELECT cod_plantilla FROM plantilla_recibos WHERE cod_empresa='EM003' AND tipo='RP'));
+CALL usp_asigna_recibo_sucursal('EM003',(SELECT s.cod_sucursal FROM agentes_sucursales s JOIN agentes_relacionados a ON a.cod_empresa=s.cod_empresa AND a.cod_agente=s.cod_agente WHERE a.cod_empresa='EM003' AND a.alias='HIDROCARA' LIMIT 1),(SELECT cod_plantilla FROM plantilla_recibos WHERE cod_empresa='EM003' AND tipo='CE'));
