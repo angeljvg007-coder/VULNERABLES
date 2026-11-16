@@ -1,0 +1,148 @@
+
+  <script>
+  $(document).ready(function(){
+    setTipoDGRAL({{idControl}});
+    getCPGRAL({{idControl}});
+  });
+</script>
+<div class="row">
+  <div class="col-md-12">
+    <div class="pull-left">
+      <h5>{{titulo}}</h5>
+    </div>
+  </div>
+</div>
+ <div class="row">
+   <div class="col-md-2">
+      <div class="form-group">
+        <div class="radio">
+          <label>
+            {{#if dataCtrl}}
+            <input type="radio" name="optTipoDom{{idControl}}" id="optTipoDom{{idControl}}" onclick="javascript:getTipoDGRAL({{idControl}});" value="N" {{dataCtrl.tipoN}} >México
+            {{else}}
+             <input type="radio" name="optTipoDom{{idControl}}" id="optTipoDom{{idControl}}" onclick="javascript:getTipoDGRAL({{idControl}});" value="N" checked >México
+           
+            {{/if}}
+            
+          </label>
+        </div>
+      </div>                  
+   </div>
+    <div class="col-md-2">
+     <div class="form-group">
+        <div class="radio">
+          <label>
+            <input type="radio" name="optTipoDom{{idControl}}" id="optTipoDom{{idControl}}" value="I" onclick="javascript:getTipoDGRAL({{idControl}});" {{dataCtrl.tipoI}}>Otros países
+          </label>
+        </div>
+      </div>  
+    </div>
+   
+     <div class="col-md-8">
+        <div class="pull-right">
+          <input type="button" class="btn btn-warning" value="Limpiar domicilio" onclick="javascript:ClearDomicilioGRAL({{idControl}});" />
+        </div>
+     </div>
+    
+ </div>
+<div class="row">
+  <div class="col-md-3">
+                    <label>CP</label>
+                    <div class="form-group">
+                       
+                        <input id="txtCP{{idControl}}" name="txtCP{{idControl}}" type="text" class="form-control"  placeholder="CP" maxlength="10" onblur="javascript:getCPGRAL({{idControl}});" value="{{dataCtrl.cp}}">
+                    </div>
+  </div>
+  <div class="col-md-9">
+                    <div class="form-group">
+                    <label>País</label>
+                    <select id="cboPais{{idControl}}" name="cboPais{{idControl}}" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                        <option value="MEX" selected>MEXICO</option>
+                    </select>
+    </div>
+  </div>        
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+                    <label>Estado</label>
+                    <div class="form-group"> 
+                        
+                        <div id="dvEstadoCBO{{idControl}}">
+                          <select id="cboEstado{{idControl}}" name="cboEstado{{idControl}}" class="form-control select2" style="width: 100%;" onchange="javascript:getMpoGRAL({{idControl}});">
+                          <option value="">Selecciona el Estado</option>
+                          {{#each result_estados}}
+                              <option value="{{cod_estado}}">{{estado}}</option>
+                          {{/each }}
+                          </select>
+                        </div>
+                        <div id="dvEstadoTXT{{idControl}}" style="display:none;">
+                          <input type="text" id="txtEstado{{idControl}}" name="txtEstado{{idControl}}" class="form-control" style="width: 100%;" placeholder="Estado" value="{{dataCtrl.txtEstado}}">
+                        </div>
+                    </div>
+                    
+    </div>
+    <div class="col-md-6">
+                    <label>Municipio</label>
+                    <div class="form-group">
+                      
+                      <div id="dvMunicipioCBO{{idControl}}">
+                        <select id="cboMunicipio{{idControl}}" name="cboMunicipio{{idControl}}" class="form-control select2" style="width: 100%;" onchange="javascript:getColGRAL({{idControl}});">
+                        <option value="">Selecciona el Municipio</option>
+                        </select>
+                      </div>
+                       <div id="dvMunicipioTXT{{idControl}}" style="display:none;">
+                          <input type="text" id="txtMunicipio{{idControl}}" name="txtMunicipio{{idControl}}" class="form-control" style="width: 100%;" placeholder="Municipio" value="{{dataCtrl.txtMunicipio}}">
+                        </div>
+
+                    </div>
+    </div>        
+</div>
+<div class="row">
+  <div class="col-md-6">
+                        <label>Colonia</label>
+                    <div class="form-group">
+                        <div id="dvColoniaCBO{{idControl}}">
+                        <select id="cboColonia{{idControl}}" name="cboColonia{{idControl}}" class="form-control select2" style="width: 100%;" onchange="javascript:setCPGRAL({{idControl}});">
+                        <option value="">Selecciona la Colonia</option>
+                      </select>
+                       </div>
+                        <div id="dvColoniaTXT{{idControl}}" style="display:none;">
+                          <input type="text" id="txtColonia{{idControl}}" name="txtColonia{{idControl}}" class="form-control" style="width: 100%;" placeholder="Colonia" value="{{dataCtrl.txtColonia}}">
+                        </div>
+                    </div>
+
+  </div>  
+  <div class="col-md-6">
+    <label>Ciudad</label>
+                    <div class="form-group">
+                        
+                        <input type="text" id="txtCiudad{{idControl}}" name="txtCiudad{{idControl}}" class="form-control" style="width: 100%;" placeholder="Ciudad" value="{{dataCtrl.ciudad}}"> 
+                    </div>
+  </div>  
+</div>
+<div class="row">
+  <div class="col-md-12">
+                    <label>Calle</label>
+                    <div class="form-group">
+                        <input type="text"  name="txtCalle{{idControl}}" id="txtCalle{{idControl}}"  class="form-control" placeholder="Calle" value="{{dataCtrl.calle}}"></input>
+                    </div>
+  </div>    
+</div>
+<div class="row">
+  <div class="col-md-6">
+                    <label>Número Exterior</label>
+                    <div class="form-group">    
+                        <input type="text" id="txtNumExt{{idControl}}" name="txtNumExt{{idControl}}" class="form-control select2" style="width: 100%;" placeholder="No. Ext" value="{{dataCtrl.noext}}">
+                    </div>
+  </div>  
+  <div class="col-md-6">
+                    <label>Número Interior</label>
+                    <div class="form-group">
+                        <input type="text" id="txtNumInt{{idControl}}" name="txtNumInt{{idControl}}" class="form-control" style="width: 100%;" placeholder="No. Int" value="{{dataCtrl.noint}}"  >
+                      </select>
+                    </div>
+  </div>  
+</div>
+<input type="hidden" id="hfColonia{{idControl}}" name="hfColonia{{idControl}}" value="{{dataCtrl.cboColonia}}" />
+<input type="hidden" id="hfPais{{idControl}}" name="hfPais{{idControl}}" value="{{dataCtrl.pais}}" />

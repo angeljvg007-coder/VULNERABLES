@@ -1,0 +1,46 @@
+{{#compare tipoPersonaMostrar "==" "PM"}}
+{{> navigation-catalogos agentes = true tipoPersona =  "C" }}
+    <br>
+{{> button-buzon ModuleTitle="Configuración de Niveles - Agentes Relacionados"   ShowButton = true ShowBotonBack="true" pagina_back="/riesgos/catalogos/pm"}}
+{{else}}
+{{> navigation-catalogos agentes = true tipoPersona =  "PF"}}
+    <br>
+{{> button-buzon ModuleTitle="Configuración de Niveles - Agentes Relacionados"   ShowButton = true ShowBotonBack="true" pagina_back="/riesgos/catalogos"}}
+{{/compare}}
+
+
+
+
+
+<br>
+
+<div class="row">
+    <div class="col-sm-7">
+        <div class="general-content">
+           
+            <div class="box-body">
+                {{#if msgError}}
+                      <div class="callout callout-danger">
+                         <p>{{msgError}}</p>
+                    </div>
+                {{/if}}
+                {{#if errores}}
+                    <ul>
+                    {{#each errores}}
+                        <li>{{text}}</li>
+                    {{/each}}
+                    </ul>
+               {{/if}} 
+               <br>
+               {{#compare tipoPersonaMostrar "==" "PM"}}
+                    <div class="callout callout-info">
+                        La información de este catálogo se comparte con la sección de Persona Física, si realizas un cambio de nivel en alguno de los elementos este también se reflejará en PF 
+                    </div>
+               {{/compare}}
+               {{> detalle-catalogo-ctr filename="data_agentes" mensaje_tabla="Para reasignar el nivel de riesgo a cada Agente relacionado da clic en el botón Editar de cada registro"  action_update = "/riesgos/catalogos/ajx/updAgentes"}}
+            </div>
+        </div>
+    </div>  
+    <div class="col-sm-5">
+    </div>
+</div>   

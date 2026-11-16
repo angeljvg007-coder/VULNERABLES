@@ -1,0 +1,292 @@
+{{> button-buzon ModuleTitle="Configuración de Reglas"   ShowButton = true}}
+
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+
+<script lang="javascript">
+$(document).ready(function () {
+    
+    $("#cboTipoOperacion").change(function() {
+        getMomentoValidacion();
+    });
+
+    
+    getMomentoValidacion();
+    
+
+    var table = $('#tbResumen').DataTable({
+        "lengthMenu": [[50, 100, -1], [50, 100, "Todos"]],
+        responsive: true,
+       "buttons": [  
+                {  
+                    extend: 'copy',  
+                    className: 'btn btn-primary rounded-0',  
+                    text: '<i class="far fa-copy"></i> Copiar'  
+                },  
+                 
+                {  
+                    extend: 'print',  
+                    className: 'btn btn-primary rounded-0',  
+                    text: '<i class="fas fa-print"></i> Imprimir'  
+                }  ,
+                 {  
+                    extend: 'excel',  
+                    className: 'btn btn-primary rounded-0',  
+                    title : null,
+                    text: '<i class="far fa-file-excel"></i> Excel',
+                    filename: "detalle-empleados"
+                }
+            ]  ,
+        "language": {
+            "sProcessing": "Procesando...",
+            "sLengthMenu": "Mostrar _MENU_ registros",
+            "sZeroRecords": "No se encontraron resultados",
+            "sEmptyTable": "Ningún dato disponible en esta tabla",
+            "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+            "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+            "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+            "sInfoPostFix": "",
+            "sSearch": "Buscar:",
+            "sUrl": "",
+            "sInfoThousands": ",",
+            "sLoadingRecords": "Cargando...",
+            "oPaginate": {
+                "sFirst": "Primero",
+                "sLast": "Último",
+                "sNext": "Siguiente",
+                "sPrevious": "Anterior"
+            },
+            "oAria": {
+                "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+            },
+            "buttons": {
+                "copy": "Copiar",
+                "colvis": "Visibilidad"
+            }
+        }
+    });
+   table.buttons().container().insertBefore('div.dataTables_wrapper');
+    
+});
+
+
+function getMomentoValidacion() {
+    var select = $('#cboMomento').empty();
+    select.append( "<option value=''>Todos...</option>"); 
+    var mtoVal =  $("#cboTipoOperacion").val(); 
+    if(mtoVal != ""){   
+        $.ajax({
+                type: "POST",
+                url: '/ajx/GetMomentoValidacion',
+                data :{
+                    mtoVal : mtoVal
+                },
+                success: function(respuesta) {
+                    var select = $('#cboMomento').empty();
+                    var elemento = $("#hfIdfM").val();
+                    select.append( "<option value=''>Todos...</option>"); 
+                    $.each(respuesta, function(i,item) {
+                        var sel ="";
+                        if( item.id == elemento)
+                        {
+                            sel = "selected";
+                        }
+
+                        select.append( '<option '+ sel + ' value="'
+                                            + item.id
+                                            + '">'
+                                            + item.descripcion
+                                            + '</option>' ); 
+                    });  
+
+                },
+                error: function() {
+                alert("No se ha podido cargar el catalogo para el combo 'Momento de Validación'")
+                }
+            });   
+    }
+}
+
+
+
+    
+</script>
+{{#if ShowLoadReglas }}
+<center>
+    <div class="alert alert-warning alert-dismissible" >
+        No existen reglas cargadas para su configuración, debes primero cargar las reglas pre-registradas dando clic en el botón <i><b>"Cargar Reglas para configuración"</b></i>
+    </div>
+    <form action="/pld/loadReglas" method="POST">
+        <input type="submit" class="btn btn-info" value="Cargar Reglas para configuración" ></input>
+    </form>
+</center>
+{{/if}}
+{{#if ShowBusqueda}}
+<div class="general-content">
+    <div class="box-header with-border" style="background-color:">
+        
+            <div class="pull-left"><h5>Opciones de Búsqueda</h5></div>
+                <form action="/pld/loadReglas" method="POST">
+                    <input type="submit" class="btn btn-info pull-right" value="Verificar si existen nuevas reglas" ></input>
+                </form>
+    </div>
+    <!-- /.box-header -->   
+    <div class="box-body">
+        <form action="/pld/configuracion" method="POST">
+       <div class="row">
+            <div class="col-sm-3">
+                    <label>Tipo de Persona</label>
+                    <div class="form-group">
+                        <select id="cboTipoPersona" name="cboTipoPersona" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo">
+                           {{#select data.cod_tipo_persona}}
+                                <option value="" >Todos...</option>
+                                <option value="F">PERSONA FISICA</option>
+                                <option value="M">PERSONA MORAL</option>
+                            {{/select}}
+                        </select>      
+                    </div>
+            </div>
+           <div class="col-sm-3">
+                    <label>Tipo de Operación</label>
+                    <div class="form-group">
+                        <select id="cboTipoOperacion" name="cboTipoOperacion" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo">
+                           {{#select data.tipo_operacion}}
+                                <option value="" >Todos...</option>
+                                <option value="P">PAGOS DE REMESAS</option>
+                                <option value="E" >ENVIOS DE REMESAS</option>
+                                <option value="C" >ALTA DE CLIENTE</option>
+                            {{/select}}
+                        </select>      
+                    </div>
+            </div>
+           <div class="col-sm-3">
+                    <label>Tipo de Regla</label>
+                    <div class="form-group">
+                        <select id="cboTipoRegla" name="cboTipoRegla" class="form-control select2" style="width: 100%;" aria-placeholder="Regla">
+                           {{#select data.tipo_regla}}
+                            <option value="" >Todos...</option>
+                                {{#each result_tipoRegla}}
+                                    <option value="{{id}}">{{descripcion}}</option>
+                                {{/each}}
+                            {{/select}}
+                        </select>      
+                    </div>
+            </div>
+            
+            <div class="col-sm-3">
+                <label>Momento de Validación</label>
+                <div class="form-group">
+                    <select id="cboMomento" name="cboMomento" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                        <option value="">Todos...</option>
+                    </select> 
+                    <input type="hidden" id="hfIdfM" name = "hfIdfM" value="{{data.momento}}">     
+                </div>
+            </div>                
+       </div>
+        <div class="row">
+            <div class="col-sm-8">
+                <div class="form-group">
+                    <label>Descripción de la Regla</label>
+                    <input type="text"  name="txtDescripcion" id="txtDescripcion" value="{{data.descripcionRegla}}" class="form-control" placeholder="Nombre"></input>      
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <label>Status</label>
+                    <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                        {{#select data.status}}
+                            <option value="" >Todos...</option>
+                            {{#each result_status}}
+                                <option value="{{id}}">{{descripcion}}</option>
+                             {{/each}}
+                        {{/select}}
+                    </select>  
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12"><center><input type="submit" class="btn btn-custom" value="Buscar"></input></center></div>
+        </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-12">
+     {{#if resultReglas}}
+     <div class="general-content">
+            <div class="box-header">
+              <h5 >Resultados encontrados</h5>
+            </div>
+            <div class="box-body" style="max-height: 1500px; max-width: 100%; overflow:scroll">
+                <table id="tbResumen" class="table table-bordered table-hover table-condensed  table-striped" style="font-size: 11px; width:100%">
+                    <thead>
+                        <tr>
+                            <th>&nbsp;</th>
+                            <th class="th-sm text-center">Regla</th>
+                            <th class="th-sm text-center">Aplica para</th>
+                            <th class="th-sm text-center">Tipo de Persona</th>
+                            <th class="th-sm text-center">Tipo de Regla</th>
+                            <th class="th-sm text-center">Status</th>
+                            <th class="th-sm text-center">Descripción</th>
+                            <th class="th-sm text-center">Parámetro 1</th>
+                            <th class="th-sm text-center">Parámetro 2</th>
+                            <th class="th-sm text-center">Mensaje al Usuario</th>
+                            <th class="th-sm text-center">Momento de Validación</th>
+                            <th class="th-sm text-center">Aplica Bloqueo</th>
+                            <th class="th-sm" >&nbsp;</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each resultReglas}}
+                        <tr>
+                            {{#compare idTipoRegla "!=" "0" }}
+                                <td class="th-sm  text-center"><img src="/img/Tick-32.png" alt="Regla configurada" title="Regla configurada" width="16px" height="16px"></td>
+                            {{else}}
+                                <td class="th-sm  text-center"><img src="/img/Alert-32.png" alt="Regla no configurada" title="Regla no configurada" width="16px" height="16px"></td>
+                            {{/compare}}
+                            <td class="th-sm  text-center" width="50" >{{num_regla}}</td>
+                            <td class="th-sm  text-center" width="100">{{descripcion_esquema}}</td>
+                            <td class="th-sm  text-center">{{tipo_persona}}</td>
+                            <td class="th-sm  text-center">{{TipoRegla}}</td>
+                            {{#compare status "==" "ACTIVA"}}
+                                <th class="th-sm  text-center" style="color:green">{{status}}</th>
+                            {{else}}
+                                <th class="th-sm  text-center" style="color:red">{{status}}</th>
+                            {{/compare}} 
+                            
+                            <td class="th-sm  text-justify">{{descripcion_regla}}</td>
+                            <td class="th-sm  text-center">{{param1}}</td>
+                            <td class="th-sm  text-center">{{param2}}</td>
+                            <td class="th-sm  text-justify">{{mensaje_usuario}}</td>
+                            <td class="th-sm  text-center">{{momento}}</td>
+                             {{#compare aplica_bloqueo_des "==" "NO"}}
+                                <th class="th-sm  text-center" style="color:green">{{aplica_bloqueo_des}}</th>
+                            {{else}}
+                                <th class="th-sm  text-center" style="color:red">{{aplica_bloqueo_des}}</th>
+                            {{/compare}} 
+                            <th style="vertical-align: middle;">
+                                <form action="/pld/regla/edit" method="POST">
+                                    <input type="submit" class="btn btn-warning btn-block btn-xs" value="Editar"></input>
+                                    <input type="hidden" id="hfidnva" name="hfidnva" value="{{idRegla}}" ></input>
+                                    <input type="hidden" id="hfnunva" name="hfnunva" value="{{num_regla}}" ></input>
+                                </form>
+                            </th>
+                        </tr>
+                    {{/each}}    
+                    </tbody>
+                </table> 
+            </div>  
+     </div>       
+     {{else}}
+         <p class="lead">0 registros encontrados</p>
+     {{/if}}
+      
+    </div>
+</div>
+
+{{/if}}

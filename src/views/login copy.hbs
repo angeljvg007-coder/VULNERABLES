@@ -1,0 +1,54 @@
+<link rel="stylesheet" href="/css/login.css">
+<style>
+  .textodegradado {
+  background: -webkit-linear-gradient(rgb(27, 25, 25),white);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: tomato;  
+}
+</style>
+
+<div class="layerLogin">
+</div>
+
+<div class="mainbox col-sm-4 col-md-offset-2 col-sm-offset-4">
+  <div class="panel panel-info" >
+   <div class="panel-heading" style="background-color:black;color:white; ">
+                        <div class="panel-title">Acceso</div>
+                             </div>   
+  <div style="padding-top:30px;padding-bottom:30px; background-color:#F7F7F7; font-size:40pt; text-align:center " class="textodegradado">
+   ITECH
+  </div>
+  <!-- /.login-logo -->
+  <div style="padding-top:30px; background-color:#F7F7F7" class="panel-body" >
+    <p class="login-box-msg" >Ingresa tus credenciales para iniciar sesión</p>
+
+   <form action="/principal" method="POST" id="formValidationLogin"> 
+      <input type="hidden" value="traxpel" id="hfte" name="hfte">
+      <div class="form-group has-feedback">
+         <input type="text" name="txtusuario" id="txtusuario" class="form-control" autofocus placeholder="Usuario" value="{{email}}" />
+        <span class="glyphicon glyphicon-user form-control-feedback"></span>
+      </div>
+      <div class="form-group has-feedback">
+        <input type="password" name="txtpassword" id="password" class="form-control" placeholder="PASSWORD" value="{{password}}" />
+        <span class="glyphicon glyphicon-lock form-control-feedback"></span>
+      </div>
+       <div class="form-group has-feedback">
+        <input type="text" name="txtEmpresa" id="txtEmpresa" class="form-control" placeholder="Empresa" value="{{alias}}" />
+        <span class="glyphicon glyphicon-home form-control-feedback"></span>
+      </div>
+      <div class="row">
+        <div class="col-xs-12">
+          <button type="submit" class="btn btn-primary btn-block btn-flat" style="background-color:#1B56A4;">Ingresar al sistema</button>
+        </div>
+        <!-- /.col -->
+      </div>
+    </form>
+  </div>
+  <!-- /.login-box-body -->
+  </div>
+</div>
+
+
+
+

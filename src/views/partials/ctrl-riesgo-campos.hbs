@@ -1,0 +1,53 @@
+
+{{#compare tipoPersona "==" "PM"}}
+<script src="/js/funciones/funciones-camposRiesgoPM.js?v=1" lang="text/javascript"></script>
+<div class="row">
+    <div class="col-sm-12" >
+        <div class="box-body" style="font-size:15px">
+                        <div class="callout callout-info">
+                            Selecciona los campos que utilizarás en la Calificación de Riesgos para cada remesa, el sistema calculará el nivel de riesgo basado solo en los campos que tu hayas elegido<br>
+                            En la parte superior podrás configurar cada catálogo que participa en la calificación de riesgo
+                        </div>
+                         <h4 class="text-left" style="color:chocolate;">Configuración de elementos de riesgo - Alta de cliente</h4>
+                        <table id="tbCatalogoResultado"  class="table table-bordered table-hover table-condensed" style="font-size:11px">
+                            <thead>
+                                <tr style="text-align: center;">
+                                    <th rowspan="2" style="text-align: center;">ID</th>
+                                    <th rowspan="2" style="text-align: center;">CAMPO</th>
+                                    <th class="text-center" colspan="2">&nbsp;</th>   
+                                    <th rowspan="2" style="text-align: center;">CATEGORIA</th>
+                                </tr>
+                                <tr style="text-align: center;">
+                                    <th > <input type="checkbox" id="chkSelccionarAll" class="chkall"></th> 
+                                    <th style="text-align: center;">PORCENTAJE</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each campos}}
+                                    <tr>
+                                        <th style="text-align: center;width:8%">{{id_campo}}</th>
+                                        <td class="color_celda" style="text-align: left">{{descripcion}}</td>
+                                        <td><input  class="checkbox1" type="checkbox" id="P{{id}}" {{checked seleccionado_envio}} onclick="javascript:selchk(this);"> </td>
+                                        <td class="color_celda" style="text-align:left"><input type="text" id="txtP{{id}}" class="form-control input-sm textenvios" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{porcentaje_envio}}"></td>
+                                        <td class="color_celda" style="text-align:center">{{categoria}}</td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                        <br>
+                        <div class="pull-right">
+                            <input type="button" class="btn btn-custom" value="Guardar" onclick="javascript:return RegCampos_PM();"></input>
+                        </div>
+                    
+                    </div>
+                    <div class="overlay" id="hdoverlayPaises" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+                    </div>         
+    </div>
+                    <div class="overlay" id="hdoverlayPaises1" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+                    </div>        
+</div>
+
+
+{{/compare}}

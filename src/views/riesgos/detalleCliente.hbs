@@ -1,0 +1,688 @@
+{{> button-buzon ModuleTitle="Detalle del Cliente"  ShowButton = "true"  ShowBotonBack="true" pagina_back="/riesgos/calificacion"}}
+<script src="/js/FormsValidations/ClientesValidation.js?v=2.0.4" lang="text/javascript"></script>
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script> 
+<script language ="javascript" type="text/javascript" src="http://code.highcharts.com/highcharts.js"></script>
+<script language ="javascript" type="text/javascript" src="http://code.highcharts.com/modules/exporting.js"></script>
+<script language ="javascript" type="text/javascript" src="http://code.highcharts.com/modules/offline-exporting.js"></script>
+<script language ="javascript" type="text/javascript" src="http://code.highcharts.com/highcharts-3d.js"></script>
+<script src="https://code.highcharts.com/modules/export-data.js"></script>
+<script src="https://code.highcharts.com/modules/accessibility.js"></script>
+
+
+<script type="text/javascript" language="javascript"> 
+    $(document).ready(function() {
+        GetData(1,0);
+        GetData(1,1);
+    });
+
+function generaGrafica(contenedor, TipoGrafica, tituloGrafica, datos, colorDatos, tresd, formato, subtitulo, showValor , serie, serie_dos, colorDatos_dos  ){
+var render = false;
+var a = 10;
+var b = 25;
+var d = 70;
+var v = 25;
+var rotation = 0;
+if(datos.pagos.length > 20){ rotation = -45; }
+if(tresd== "1"){ 
+    render = true;
+    if(TipoGrafica=="pie"){
+        a = 50;
+        b = 0;
+        d = 0;
+        v = 0;
+    }
+}
+Highcharts.chart(contenedor, {
+            chart: {
+                backgroundColor: {
+                    linearGradient: [0, 0, 0, 400],
+                    stops: [
+                        [0, 'rgb(96, 96, 96)'],
+                        [1, 'rgb(16, 16, 16)']
+                    ]
+                },
+                borderWidth: 0,
+                borderRadius: 0,
+                plotBackgroundColor: null,
+                plotShadow: false,
+                plotBorderWidth: 0,
+                renderTo: contenedor,
+                rangeSelector: {
+                selected: 1,
+            },
+                events: {
+                        load: Highcharts.drawTable
+                        },
+                borderWidth: 1,
+                type: TipoGrafica,
+                options3d: {
+                    enabled: render,
+                    alpha: a,
+                    beta: b,
+                    depth: d,
+                    viewDistance: v
+                }
+            },
+            title: {
+                style: { 
+                    color: '#FFF',
+                    font: '16px Lucida Grande, Lucida Sans Unicode, Verdana, Arial, Helvetica, sans-serif'
+                },
+                text: tituloGrafica
+            },
+            subtitle: {
+                style: { 
+                    color: '#DDD',
+                    font: '12px Lucida Grande, Lucida Sans Unicode, Verdana, Arial, Helvetica, sans-serif'
+                },
+                text : subtitulo
+            },
+            xAxis: {
+                gridLineWidth: 0,
+                lineColor: '#999',
+                tickColor: '#999',
+                labels: {
+                    style: {
+                        rotation: rotation,
+                        fontSize: '9px',
+                        fontFamily: 'Verdana, sans-serif',
+                        color: '#999',
+                        fontWeight: 'bold'
+                    }
+                },
+                title: {
+                    style: {
+                        color: '#AAA',
+                        font: 'bold 12px Lucida Grande, Lucida Sans Unicode, Verdana, Arial, Helvetica, sans-serif'
+                    }				
+                },
+                type: 'category',
+            },
+            yAxis: {
+                alternateGridColor: null,
+                minorTickInterval: null,
+                gridLineColor: 'rgba(255, 255, 255, .1)',
+                lineWidth: 0,
+                tickWidth: 0,
+                labels: {
+                    style: {
+                        color: '#999',
+                        fontWeight: 'bold'
+                    }
+                },
+                title: {
+                    style: {
+                        color: '#AAA',
+                        font: 'bold 12px Lucida Grande, Lucida Sans Unicode, Verdana, Arial, Helvetica, sans-serif'
+                    }				
+                },
+                min: 0,
+                title: {
+                    text: ''
+                }
+            },
+            legend: {
+                enabled: true,
+                itemStyle: {
+                    color: '#CCC'
+                },
+                itemHoverStyle: {
+                    color: '#FFF'
+                },
+                itemHiddenStyle: {
+                    color: '#333'
+                }
+            },
+            tooltip: {
+                pointFormat: tituloGrafica + ': <b>' + formato + '</b>',
+                backgroundColor: {
+                    linearGradient: [0, 0, 0, 50],
+                    stops: [
+                        [0, 'rgba(96, 96, 96, .8)'],
+                        [1, 'rgba(16, 16, 16, .8)']
+                    ]
+                },
+                borderWidth: 0,
+                style: {
+                    color: '#FFF'
+                }
+            },
+             credits: {
+                enabled: false
+            },
+            plotOptions: {
+                line: {
+                    dataLabels: {
+                        color: '#CCC'
+                    },
+                    marker: {
+                        lineColor: '#333'
+                    }
+                },
+                spline: {
+                    marker: {
+                        lineColor: '#333'
+                    }
+                },
+                scatter: {
+                    marker: {
+                        lineColor: '#333'
+                    }
+                }
+            },
+            
+            toolbar: {
+                itemStyle: {
+                    color: '#CCC'
+                }
+            },
+            series: [
+            {
+                name: serie,
+                data: datos.pagos,
+                color: colorDatos,
+                dataLabels: {
+                    enabled: showValor,
+                    /*rotation: -90,*/
+                    color: '#FFFFFF',
+                    align: 'center',
+                    format: formato, // one decimal
+                    //y: -5, // 10 pixels down from the top
+                    style:  {
+                        fontSize: '7px',
+                        fontFamily: 'Verdana, sans-serif'
+                            }
+                    },
+                fillColor: {
+                    linearGradient: {
+                        x1: 0,
+                        y1: 0,
+                        x2: 0,
+                        y2: 1
+                    },
+                    stops: [
+                        [0, Highcharts.getOptions().colors[0]],
+                        [1, Highcharts.color(Highcharts.getOptions().colors[0]).setOpacity(0).get('rgba')]
+                    ]
+                }
+            },
+            {
+                name: serie_dos,
+                data: datos.envios,
+                color: colorDatos_dos,
+                dataLabels: {
+                    enabled: showValor,
+                    /*rotation: -90,*/
+                    color: '#FFFFFF',
+                    align: 'center',
+                    format: formato, // one decimal
+                    //y: -5, // 10 pixels down from the top
+                    style:  {
+                        fontSize: '7px',
+                        fontFamily: 'Verdana, sans-serif'
+                            }
+                    },
+                fillColor: {
+                    linearGradient: {
+                        x1: 0,
+                        y1: 0,
+                        x2: 0,
+                        y2: 1
+                    },
+                    stops: [
+                        [0, Highcharts.getOptions().colors[0]],
+                        [1, Highcharts.color(Highcharts.getOptions().colors[0]).setOpacity(0).get('rgba')]
+                    ]
+                }
+            }
+            ]
+        });
+
+}
+
+var graficas = [
+    {titulo : "Perfil Transaccional (Importe)", color: "#FF3E03", formato : "{point.y:,.0f}", metodo : "/ajx/dashboard_importe_by_ctep", param : "imp", nombreSerie : "Total Importe pagado", showValor : false, nombreSerie_dos : "Total Importe enviado", color_dos: "#EFFF03"},
+    {titulo : "Calificación X Remesa", color: "#FF3E03", formato : "{point.y:,.0f}", metodo : "/ajx/dashboard_calificacion_by_ctep", param : "vol", nombreSerie : "Calificación por remesas pagadas", showValor : false, nombreSerie_dos : "Calificación por remesas enviadas", color_dos: "#EFFF03"}
+  ];
+
+var subtitulos = ["Mensual","Semanal","Trimestral","Semestral","Anual"];
+
+
+function GetData(rango, id){
+     var tipo =  $("#cbotipografica" + id).val();
+     var render =  $("#cborender" + id).val();
+     var cod_cte = $("#hfidva").val();
+     var anioConsulta = $("#cboAnioBusqueda").val();
+     $("#hdoverlayDash" + id).show();
+     $.ajax({
+        type: "POST",
+        url: graficas[id].metodo,
+        data: { 
+            id_tipo: rango,
+            tipo_producto : graficas[id].param,
+            anio: anioConsulta,
+            cod_cliente : cod_cte
+        },
+        success: function(respuesta) {
+            $("#hdoverlayDash"+ id).hide();
+            var datosPagadosImporte = respuesta
+             generaGrafica('container'+ id, tipo, graficas[id].titulo, datosPagadosImporte, graficas[id].color, render, graficas[id].formato, subtitulos[rango] + " (" + anioConsulta + ")" , graficas[id].showValor, graficas[id].nombreSerie, graficas[id].nombreSerie_dos, graficas[id].color_dos);
+            $("#hdfGrafica"+ id).val(JSON.stringify(datosPagadosImporte));
+            $("#hdfsubtitle" + id).val(subtitulos[rango] + " (" + anioConsulta + ")" );
+        },
+        error: function() {
+          $("#hdoverlayDash"+ id).hide();  
+          fn_AlertModal("Alerta!","No se ha podido obtener la información para " + graficas[id].titulo);
+        }
+      });
+     
+}
+
+function verificaCambio(id){
+    var sel =  $("#cbotipografica" + id).val();
+    var render =  $("#cborender" + id).val();
+    var metodo = $("#hdfnombre_metodo" + id).val();
+    var rango = $("#hdfsubtitle" + id).val();
+    eval(metodo + "('" + sel + "','"+ render +"',"+ id +",'" + rango +"');");  
+}
+
+function CambiaGrafica(tipo, render, id, rango){
+    data = JSON.parse($("#hdfGrafica" +  id).val());
+    generaGrafica('container'+  id, tipo, graficas[id].titulo, data, graficas[id].color, render, graficas[id].formato, rango, graficas[id].showValor, graficas[id].nombreSerie, graficas[id].nombreSerie_dos, graficas[id].color_dos  );
+}
+
+
+
+
+</script>
+
+<style>
+
+.nopadding {
+   padding: 0 !important;
+   margin: 0 !important;
+}
+
+
+</style>
+<div class="tab" role="tabpanel">
+<ul class="nav nav-tabs" role="tablist">
+    <li role="presentation" class="active" >
+        <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone"><i class="fa fa-user"></i> Datos Generales</a>
+    </li>
+    <li role="presentation" >
+        <a href="#three" aria-controls="three" role="tab" data-toggle="tab" id="athree"><i class="fa fa-id-card-o"></i> Identificaciones</a>
+    </li>
+    <li role="presentation" >
+        <a href="#two" aria-controls="two" role="tab" data-toggle="tab" id="atwo"><i class="fa fa-file-text-o"></i> Movimientos</a>
+    </li>
+     <li role="presentation" >
+        <a href="#six" aria-controls="two" role="tab" data-toggle="tab" id="atwo"><i class="fa fa-address-book-o"></i> Perfil Transaccional</a>
+    </li>
+     <li role="presentation" >
+        <a href="#five" aria-controls="two" role="tab" data-toggle="tab" id="afive"><i class="fa fa-bar-chart"></i> Dashboard</a>
+    </li>
+    <li role="presentation" >
+        <a href="#four" aria-controls="four" role="tab" data-toggle="tab" id="afour"><i class="fa fa-wrench"></i> Acciones</a>
+    </li>
+</ul> 
+<div class="tab-content">
+    <div role="tabpanel" class="tab-pane fade in active" id="one">
+        <form action="/riesgos/detalleupd" method="POST" id="frm_addCliente" name="frm_addCliente">
+        <input type="hidden" id="hfidva" name="hfidva" value="{{data.cod_cliente}}"></input>
+        <input type="hidden" id="hfidvaST" name="hfidvaST" value="{{data.status}}"></input>
+                    <h5>Información personal
+                       <label class="pull-right">
+                        {{#compare data.esPepConfirmado "==" "SI"}}
+                        <span class="label" style="background-color: rgb(235, 21, 13); font-size: 17px" id="lblEstatusCliente">ES PEP</span>
+                        {{/compare}}  
+                        &nbsp;&nbsp;
+                        <span class="label" style="background-color: blueviolet; font-size: 17px" id="lblEstatusCliente">{{data.status_descripcion}}</span></label>
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                            <label>Nombre(s)</label>
+                            <input type="text" name="txtNombreCte" maxlength="50"  id="txtNombreCte" placeholder="Nombre" onkeypress="return filterOnlyLetters(event,this);" class="form-control"  value="{{data.nombre}}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                            <label>Apellido Paterno</label>
+                            <input type="text" name="txtApaterno" maxlength="50"  id="txtApaterno" placeholder="Apellido Paterno" onkeypress="return filterOnlyLetters(event,this);" class="form-control" value="{{data.apaterno}}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                            <label>Apellido Materno</label>
+                            <input type="text" name="txtAmaterno" maxlength="50"  id="txtAmaterno" placeholder="Apellido Materno" onkeypress="return filterOnlyLetters(event,this);" class="form-control" value="{{data.amaterno}}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-2">
+                            <label>Fecha de Nacimiento</label>
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-addon">
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
+                                    <input  id="txtFechaNacimiento" name="txtFechaNacimiento" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fechanacimiento}}" >
+                                </div>     
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <label>Lada</label>
+                            <div class="form-group">
+                                <input type="text"   name="txtLada" id="txtLada"  class="form-control OnlyNumbers" placeholder="Lada" minlength="2" maxlength="3" value="{{data.lada}}"></input>      
+                            </div>     
+                        </div>
+                        <div class="col-sm-2">
+                            <label>Teléfono</label>
+                            <div class="form-group">
+                                <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" minlength="7" maxlength="8" value="{{data.telefono}}"></input>      
+                            </div>     
+                        </div>
+                         <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label>Pais de Nacimiento</label>
+                                    <select id="cboPaisNacimiento" name = "cboPaisNacimiento" class="form-control select2">
+                                        {{#select data.paisNacimiento}}
+                                            <option value="" >Selecciona el pais de Nacimiento...</option>
+                                            {{#each result_paisesNac}}
+                                                <option value="{{cod_pais}}">{{pais}}</option>
+                                            {{/each}}
+                                        {{/select}}
+                                    </select>
+                                </div>     
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label>Nacionalidad</label>
+                                    <select id="cboNacionalidad" name = "cboNacionalidad" class="form-control select2">
+                                        {{#select data.nacionalidad}}
+                                            <option value="" >Selecciona la nacionalidad...</option>
+                                            {{#each result_paisesNac}}
+                                                <option value="{{cod_pais}}">{{nacionalidad}}</option>
+                                            {{/each}}
+                                        {{/select}}
+                                    </select>
+                                </div>     
+                            </div>
+                    </div>
+                    <div class="row">
+                         <div class="col-sm-2">
+                                            <label>Género</label>
+                                            <div class="form-group">
+                                                <select id="cboGenero" name = "cboGenero" class="form-control select2">
+                                                    {{#select data.genero}}
+                                                        <option value="" >Selecciona el Género...</option>
+                                                        {{#each result_genero}}
+                                                            <option value="{{id}}">{{descripcion}}</option>
+                                                        {{/each}}
+                                                    {{/select}}
+                                                </select>
+                                            </div>     
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                            <label>RFC</label>
+                            <input type="text" name="txtRFC" maxlength="13"  id="txtRFC" placeholder="RFC"  class="form-control" value="{{data.rfc}}">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                            <label>CURP</label>
+                            <input type="text" name="txtCURP" maxlength="18"  id="txtCURP" placeholder="CURP"  class="form-control" value="{{data.curp}}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                            <label>Email</label>
+                            <input type="text" name="txtEmail" maxlength="50"  id="txtEmail" placeholder="Email"  class="form-control" style="text-transform: none;" value="{{data.email}}">
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    {{> domicilio}}
+                    <hr>
+                    <div class="row">
+                    <div class="col-sm-12">
+                        <div class="pull-right">
+                            
+                            <input type="submit" class="btn btn-custom" value="Actualizar"></input>
+                        </div>
+                    </div>
+                </div>
+                
+        </form>
+    </div>
+    <div role="tabpanel" class="tab-pane fade in " id="two">
+        
+            <div class="box-header">
+                   <label class="pull-right" style="font-size: 17px">NIVEL DE RIESGO: &nbsp; <span class="label" style="background-color: {{data.color_nivel}}; color:black; font-size: 17px">{{data.nivel}}</span></label>
+            </div>
+            
+             
+        
+        {{> ctrl_perfil_transaccional_basico 
+            id="pnl_pag_nac" 
+            tipo = "p"
+            tituloPanel = "Pagos Nacionales" 
+            totalRemesas=resultados.result_pagos_nacionales.totalRemesas 
+            valorRiesgo = resultados.result_pagos_nacionales.valor_riesgo
+            PorcentajeRiesgo=resultados.result_pagos_nacionales.porcentaje_riesgo 
+            nivelRiesgo= resultados.result_pagos_nacionales.nivel_descripcion 
+            colorNivelRiesgo= resultados.result_pagos_nacionales.nivel_color 
+            resultData = resultados.result_pagos_nacionales.remesas 
+            nombreTabla = "dt04" 
+        }}
+        {{> ctrl_perfil_transaccional_basico 
+            id="pnl_pag_int" 
+            tipo = "p"
+            tituloPanel = "Pagos Internacionales" 
+            totalRemesas=resultados.result_pagos_internacionales.totalRemesas 
+            valorRiesgo = resultados.result_pagos_internacionales.valor_riesgo
+            PorcentajeRiesgo = resultados.result_pagos_internacionales.porcentaje_riesgo  
+            nivelRiesgo=resultados.result_pagos_internacionales.nivel_descripcion
+            colorNivelRiesgo=resultados.result_pagos_internacionales.nivel_color
+            resultData = resultados.result_pagos_internacionales.remesas 
+            nombreTabla = "dt02"
+        }}
+        {{> ctrl_perfil_transaccional_basico
+            id="pnl_env_int"
+            tipo = "e"
+            tituloPanel = "Envíos Internacionales" 
+            totalRemesas= resultados.result_envios_internacionales.totalRemesas 
+            valorRiesgo = resultados.result_envios_internacionales.valor_riesgo
+            PorcentajeRiesgo = resultados.result_envios_internacionales.porcentaje_riesgo 
+            nivelRiesgo=resultados.result_envios_internacionales.nivel_descripcion
+            colorNivelRiesgo=resultados.result_envios_internacionales.nivel_color
+            resultData = resultados.result_envios_internacionales.remesas 
+            nombreTabla = "dt01"
+        }}
+        {{> ctrl_perfil_transaccional_basico
+            id="pnl_env_nac" 
+            tipo = "e"
+            tituloPanel = "Envíos Nacionales" 
+            totalRemesas= resultados.result_envios_nacionales.totalRemesas 
+            valorRiesgo = resultados.result_envios_nacionales.valor_riesgo
+            PorcentajeRiesgo= resultados.result_envios_nacionales.porcentaje_riesgo 
+            nivelRiesgo=resultados.result_envios_nacionales.nivel_descripcion
+            colorNivelRiesgo=resultados.result_envios_nacionales.nivel_color 
+            resultData = resultados.result_envios_nacionales.remesas 
+            nombreTabla = "dt03"
+        }}
+        
+            </div>
+    <div role="tabpanel" class="tab-pane fade in " id="three">
+                <h5>Identificaciones asociadas</h5>
+                <br>
+                {{#compare resultIdentificaciones ">" "0"}}
+                <table id="tblIdentificaciones" class="table table-bordered table-hover table-condensed  table-striped" style="font-size: 12px; width:100%">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">TIPO</th>
+                            <th class="th-sm text-center">Id DE IDENTIFICACIÓN</th>
+                            <th class="th-sm text-center">FECHA DE EXPEDICIÓN</th>
+                            <th class="th-sm text-center">FECHA DE VIGENCIA</th>
+                            <th class="th-sm text-center">AÑO DE EXPEDICIÓN</th>
+                            <th class="th-sm text-center">AÑO DE VIGENCIA</th>
+                            <th class="th-sm text-center">PAIS DE EMISIÓN</th>
+                           <th class="th-sm text-center">&nbsp;</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each resultIdentificaciones}}
+                        <tr id="{{cod_cliente}}|{{cod_identificacion}}">
+                            
+                            <td class="th-sm  text-center">{{identificacion}}</td>
+                            <td class="th-sm  text-center">
+                                <input type="text" name="txtIdIdentificacion" maxlength="50"  id="txtIdIdentificacion" placeholder="Id Identificacion"  class="form-control" value="{{num_identificacion}}">
+                            </td>
+                            <td class="th-sm  text-left">
+                                 {{#compare EsFecha_expedicion "==" "S"}}
+                                    <input type="text" id="txtFechaExpedicion" name="txtFechaExpedicion" class="form-control " style="width: 100%;" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{fecha_expedicion}}">
+                                 {{else}}
+                                    {{fecha_expedicion}}
+                                 {{/compare}}
+                            </td>
+                            <td class="th-sm  text-left">
+                            {{#compare EsFecha_vigencia "==" "S"}}
+                                   <input type="text" id="txtFechaVigencia" name="txtFechaVigencia" class="form-control " style="width: 100%;" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{fecha_vigencia}}">
+                            {{else}}
+                                    {{fecha_vigencia}}
+                            {{/compare}}
+                            </td>
+                            <td class="th-sm  text-left">
+                            {{#compare EsAnio_expedicion "==" "S"}}
+                                   <input type="text" id="txtAnioExpedicion" maxlength="4" name="txtAnioExpedicion" class="form-control  OnlyNumbers" style="width: 100%;"  placeholder="Año" value="{{anio_expedicion}}"> 
+                           {{else}}
+                                    {{anio_expedicion}}
+                            {{/compare}}    
+                            </td>
+                            <td class="th-sm  text-center">
+                            {{#compare EsAnio_vigencia "==" "S"}}
+                                   <input type="text" id="txtAnioVigencia" maxlength="4" name="txtAnioVigencia" class="form-control  OnlyNumbers" style="width: 100%;" placeholder="Año" value="{{anio_vigencia}}"> 
+                            {{else}}
+                                    {{anio_vigencia}}
+                            {{/compare}}     
+                            </td>
+                            <td class="th-sm  text-center">
+                                {{#compare EsPaisEmision "==" "S"}}
+                                 <select id="cboEmision" name = "cboEmision" class="form-control select2">
+                                                        {{#select cod_pais}}
+                                                            <option value="" >Selecciona el pais de Emisión...</option>
+                                                            {{#each ../result_paisesNac}}
+                                                                <option value="{{cod_pais}}">{{pais}}</option>
+                                                            {{/each}}
+                                                        {{/select}}
+                                                    </select>
+                                {{else}}
+                                    {{pais}}
+                                {{/compare}}
+                                </td>
+                            
+                            <th>
+                                <input type="button" class="btn btn-warning btn-block btn-xs" value="Actualizar" onclick="javascript:fn_AsignaFuncionalidadBoton(this);"></input>
+                            </th>
+                           </tr>
+                    {{/each}}    
+                    </tbody>
+                </table> 
+            {{else}}
+                <p>No existen registros</p>
+            {{/compare}}
+
+        
+            <div class="overlay" id="hdoverlayIdentificaciones" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+            </div>
+         
+    </div>
+    <div role="tabpanel" class="tab-pane fade in " id="four">
+        <div>
+            <div>
+                 <div class="row">
+                      <div class="col-sm-12">
+                          <div class="form-group">
+                            <label>Observaciones</label>
+                            <textarea name="txtObservaciones" id="txtObservaciones"   class="form-control" rows="8" placeholder="Describe el problema"  maxlength="500"></textarea>
+                            <div id="textarea_feedbackO" style="color: black;"></div>
+                         </div>
+                      </div>
+                      <div class="col-sm-12">
+                        <div class="form-group text-center" id="dvBloquear">
+                            <input type="button" class="btn btn-danger " value="Bloquear" onclick="javascript:fn_setStatusCliente(2);"></input>
+                        </div>
+                         <div class="form-group text-center" id="dvDesbloquear">
+                            <input type="button" class="btn btn-custom " value="Desbloquear" onclick="javascript:fn_setStatusCliente(1);"></input>
+                        </div>
+                      </div>
+                      <br>
+                      <div class="col-sm-12">
+                          <div id="dvTablaStatus" style="overflow:auto; min-height;500px "></div>
+                      </div>
+                 </div>
+                
+                
+            </div>
+             <div class="overlay" id="hdoverlayBloqueo" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+            </div>
+        </div>    
+    </div>
+    <div role="tabpanel" class="tab-pane fade in " id="five">
+        <div>
+            <div>
+                <br>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <select id="cboAnioBusqueda" name = "cboAnioBusqueda" class="form-control select2" onchange="javascript:GetData(1,0);" >
+                            {{#select anioActual}}
+                                <option value="" >Selecciona el año de consulta...</option>
+                                {{#each result_ltAnios}}
+                                    <option value="{{id}}">{{value}}</option>
+                                {{/each}}
+                            {{/select}}
+                        </select>
+                        <br>
+                    </div>
+                </div>
+                <div class="row" style="padding-top: 2px;">
+                    <div class="col-md-12">
+                        {{> ctrl-grafica-perfil id_control = "0" height="300px" metodo_consulta = "GetData" tipo_grafica = "CambiaGrafica" tipoInicial="line"}}
+                    </div>
+                    <div class="overlay" id="hdoverlayDash0" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+                    </div>
+                </div>
+                <div class="row" style="padding-top: 10px;">
+                    <div class="col-md-12">
+                        {{> ctrl-grafica-perfil id_control = "1" height="300px" metodo_consulta = "GetData" tipo_grafica = "CambiaGrafica" tipoInicial="line"}}
+                    </div>
+                    <div class="overlay" id="hdoverlayDash1" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>        
+    <div role="tabpanel" class="tab-pane fade in " id="six">
+        <div style="text-align: right;font-size:18px; font-weight:bold">{{concat "("
+             data.cod_cliente ") " data.nombre " " data.apaterno " " data.amaterno}}</div>
+        <div>
+            <div style="min-height:400px ;">
+                <br>
+                        {{> ctrl-comportamiento-perfil }}
+            </div>
+        </div>
+    </div>        
+</div>
+</div>

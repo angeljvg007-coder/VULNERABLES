@@ -1,0 +1,175 @@
+{{#if tipoPersona}}
+<script lang="javascript">
+
+function PintaTabla(data){
+    var element = data.perfil;
+    var strHtml = '<table id="tbCatalogoResultado"  class="table table-bordered table-hover table-condensed" style="font-size:11px">';
+    strHtml = strHtml + '<thead>';
+    strHtml = strHtml + '<tr style="text-align: center;background-color:#AB998C;color:white">';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">No.</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:20%">Indicador</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:20%">Detalle</th> ';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Categoria</th>';
+    strHtml = strHtml + '<th style="text-align: center; width:10%">Peso Específico<br>Importancia</th>';
+    strHtml = strHtml + '<th style="text-align: center; width:10%">Valor para cada elemento</th>';
+    strHtml = strHtml + '<th style="text-align: center; width:10%">Valor en %</th>';
+    strHtml = strHtml + '<th style="text-align: center; width:10%">Suma de valores</th>';
+    strHtml = strHtml + '</tr>';
+    strHtml = strHtml + '</thead>';
+    strHtml = strHtml + '<tbody>';
+    element.forEach( function(item) {     
+        strHtml = strHtml + '<tr>';
+        strHtml = strHtml + '<th style="text-align: center;">'+ item.id_campo +'</th>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ item.indicador +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ item.valor_descripcion +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ item.categoria +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span id="spvalor_porcentaje'+ item.id_campo +'">'+ item.ponderacion +'</span> %</td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ item.valor_riesgo +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span id="spvalor_porcentaje'+ item.id_campo +'">'+ item.valor_porcentaje +'</span> %</td>';
+        strHtml = strHtml + '<td style="text-align: center;color:white;background-color:#B011C2">'+ item.suma_valores +'</td>';    
+        strHtml = strHtml + '</tr>';
+    });
+    strHtml = strHtml + '</tbody>';
+    strHtml = strHtml + '<tfoot>';
+    strHtml = strHtml + '<tr>';
+    strHtml = strHtml + '<th colspan="4" class="color_celda" style="text-align:right; font-size:15px">CALCULO DEL FACTOR DE RIESGO</th>';
+    strHtml = strHtml + '<th style="text-align:center; width:10%; background-color:#109927;color:white"><span id="spSumaPorcentajeD">'+ data.ponderacion_sumarizado +'</span>%</th>';
+    strHtml = strHtml + '<th class="color_celda" style="text-align:center; width:10%"><span id="spSumaValoresD">'+ data.valor_sumarizado +'</span></th>';
+    strHtml = strHtml + '<th class="color_celda" style="text-align:center; width:10%"><span id="spSumaValoresPorcentajeD">'+ data.valor_porcentaje_sumarizado +'</span>%</th>';
+    strHtml = strHtml + '<th  style="text-align:center;background-color:#F06F1C; color:white; width:10%"><span id="spSumafinalD">'+ data.suma_valores_sumarizado +'</span></th>';
+    strHtml = strHtml + '</tr>';
+    strHtml = strHtml + '</tfoot>';
+    strHtml = strHtml + '</table>';
+    strHtml = strHtml + '<hr />';
+    return strHtml;
+}
+
+function CargaPerfiles(){
+    $("#hdoverlayPaises2").show();    
+    $.ajax({
+        type: "POST",
+        url: "/perfil-pm/ajx/getPerfiles",
+        success: function(respuesta) {
+            var str_html = "";
+            $("#hdoverlayPaises2").hide();
+            if(respuesta.length >0 ){
+                str_html = str_html + "<div class='row'>";
+                respuesta.forEach( function(element) {
+                    
+                    str_html = str_html + "<div class='col-sm-12'>";
+                    str_html = str_html + "<label style='font-size:18px'>"+ element.titulo + "</label>";
+                    str_html = str_html + "</div>"; 
+                    str_html = str_html + "<div class='col-sm-12'>";
+                    str_html = str_html + PintaTabla(element);
+                    str_html = str_html + "</div>"; 
+                    
+                });
+                str_html = str_html + "</div>"; 
+                
+            }else{
+               str_html =  '<div class="callout callout-danger" >No existen perfiles iniciales configurados, debes configurar un perfil inicial para cada producto que tengas registrado dando click en el botón "<i><b>Configurar Perfil Inicial</b></i>" </div>'; 
+            }
+            $("#divdatagrid").html(str_html);
+        },
+        error: function() {
+            $("#hdoverlayPaises2").hide();
+            $.notify("Error al cargar la información de los perfiles", "error");
+        }
+    });
+}
+
+</script>
+{{else}}
+    <script lang="javascript">
+
+function PintaTabla(data){
+    var element = data.perfil;
+    var strHtml = '<table id="tbCatalogoResultado"  class="table table-bordered table-hover table-condensed" style="font-size:11px">';
+    strHtml = strHtml + '<thead>';
+    strHtml = strHtml + '<tr style="text-align: center;background-color:#AB998C;color:white">';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">No.</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:20%">Indicador</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:20%">Detalle</th> ';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Categoria</th>';
+    strHtml = strHtml + '<th style="text-align: center; width:10%">Peso Específico<br>Importancia</th>';
+    strHtml = strHtml + '<th style="text-align: center; width:10%">Valor para cada elemento</th>';
+    strHtml = strHtml + '<th style="text-align: center; width:10%">Valor en %</th>';
+    strHtml = strHtml + '<th style="text-align: center; width:10%">Suma de valores</th>';
+    strHtml = strHtml + '</tr>';
+    strHtml = strHtml + '</thead>';
+    strHtml = strHtml + '<tbody>';
+    element.forEach( function(item) {     
+        strHtml = strHtml + '<tr>';
+        strHtml = strHtml + '<th style="text-align: center;">'+ item.id_campo +'</th>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ item.indicador +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ item.valor_descripcion +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ item.categoria +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span id="spvalor_porcentaje'+ item.id_campo +'">'+ item.ponderacion +'</span> %</td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ item.valor_riesgo +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span id="spvalor_porcentaje'+ item.id_campo +'">'+ item.valor_porcentaje +'</span> %</td>';
+        strHtml = strHtml + '<td style="text-align: center;color:white;background-color:#B011C2">'+ item.suma_valores +'</td>';    
+        strHtml = strHtml + '</tr>';
+    });
+    strHtml = strHtml + '</tbody>';
+    strHtml = strHtml + '<tfoot>';
+    strHtml = strHtml + '<tr>';
+    strHtml = strHtml + '<th colspan="4" class="color_celda" style="text-align:right; font-size:15px">CALCULO DEL FACTOR DE RIESGO</th>';
+    strHtml = strHtml + '<th style="text-align:center; width:10%; background-color:#109927;color:white"><span id="spSumaPorcentajeD">'+ data.ponderacion_sumarizado +'</span>%</th>';
+    strHtml = strHtml + '<th class="color_celda" style="text-align:center; width:10%"><span id="spSumaValoresD">'+ data.valor_sumarizado +'</span></th>';
+    strHtml = strHtml + '<th class="color_celda" style="text-align:center; width:10%"><span id="spSumaValoresPorcentajeD">'+ data.valor_porcentaje_sumarizado +'</span>%</th>';
+    strHtml = strHtml + '<th  style="text-align:center;background-color:#F06F1C; color:white; width:10%"><span id="spSumafinalD">'+ data.suma_valores_sumarizado +'</span></th>';
+    strHtml = strHtml + '</tr>';
+    strHtml = strHtml + '</tfoot>';
+    strHtml = strHtml + '</table>';
+    strHtml = strHtml + '<hr />';
+    return strHtml;
+}
+
+function CargaPerfiles(){
+    $("#hdoverlayPaises2").show();    
+    $.ajax({
+        type: "POST",
+        url: "/perfil/ajx/getPerfiles",
+        success: function(respuesta) {
+            var str_html = "";
+            $("#hdoverlayPaises2").hide();
+            if(respuesta.length >0 ){
+                str_html = str_html + "<div class='row'>";
+                respuesta.forEach( function(element) {
+                    
+                    str_html = str_html + "<div class='col-sm-12'>";
+                    str_html = str_html + "<label style='font-size:18px'>"+ element.titulo + "</label>";
+                    str_html = str_html + "</div>"; 
+                    str_html = str_html + "<div class='col-sm-12'>";
+                    str_html = str_html + PintaTabla(element);
+                    str_html = str_html + "</div>"; 
+                    
+                });
+                str_html = str_html + "</div>"; 
+                
+            }else{
+               str_html =  '<div class="callout callout-danger" >No existen perfiles iniciales configurados, debes configurar un perfil inicial para cada producto que tengas registrado dando click en el botón "<i><b>Configurar Perfil Inicial</b></i>" </div>'; 
+            }
+            $("#divdatagrid").html(str_html);
+        },
+        error: function() {
+            $("#hdoverlayPaises2").hide();
+            $.notify("Error al cargar la información de los perfiles", "error");
+        }
+    });
+}
+
+</script>
+{{/if}}
+
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="box-body " style="font-size:15px; min-height:100px">
+            <div id="divdatagrid"></div>
+                <div class="overlay" id="hdoverlayPaises2" style="display: none;">
+                <i class="fa fa-refresh fa-spin"></i>
+            </div> 
+        </div>
+    </div>
+</div>

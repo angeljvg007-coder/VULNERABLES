@@ -1,0 +1,158 @@
+<script src="/js/funciones/funciones_empleadobusqueda.js" lang="text/javascript"></script>
+{{> button-buzon ModuleTitle="Mantenimiento de Empleados"   ShowButton = true}}
+
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+<style>
+    .spacingbutton{
+        padding-bottom:10px
+    }
+</style>
+<div class="general-content">
+    <div class="box-header with-border" style="background-color:">
+         <div class="breadcrumb text-right" style="width: 100%;">
+                    <div class="btn-group">
+                        <a class="btn btn-info dropdown-toggle" style="background-color: black;" data-toggle="dropdown" href="#">
+                            <i class="fa fa-bars"></i>
+                            <span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu pull-right" style="font-weight: bold;">
+                            <li><a href="/mantenimiento/empleados/add">Nuevo Empleado</a></li>
+                        </ul>
+                    </div>
+            </div>
+    </div>
+    <!-- /.box-header -->
+    <div class="box-body">
+        <form action="/mantenimiento/findEmpleados" method="POST">
+       <div class="row">
+           <div class="col-sm-4">
+                    <label>Tipo de Empleado</label>
+                    <div class="form-group">
+                        <select id="cboTipoEmpleado" name="cboTipoEmpleado" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                            {{#select tipoEmpleado}}
+                                <option value="">Todos...</option>
+                                <option value="TR">EMPLEADO DE TRANSMISOR (PROPIO)</option>
+                                <option value="AG">EMPLEADO DE AGENTE RELACIONADO</option>    
+                            {{/select}}
+                        </select>      
+                    </div>
+            </div>
+            <div class="col-sm-4">
+                <label>Agente Relacionado</label>
+                    <select id="cboAgente" name="cboAgente" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                        {{#select cod_agente}}
+                            <option value="" >Todos...</option>
+                            {{#each result_agentes}}
+                                <option value="{{cod_agente}}">{{cod_agente}} - {{nombre}}</option>
+                             {{/each}}
+                        {{/select}}
+                    </select>  
+            </div>
+            <div class="col-sm-4">
+                                    <label>Sucursal</label>
+                                    <div class="form-group">
+                                        <select id="cboSucursal" name="cboSucursal" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                                            {{#select cod_sucursal}}
+                                                <option value="">Selecciona la sucursal...</option>
+                                                {{#each result_sucursales}}
+                                                    <option value="{{cod_sucursal}}">{{nombre}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>      
+                                    </div>
+                                </div>
+                                <input type="hidden" id="hfCodSucursal" value="{{cod_sucursal}}">
+       </div>
+        <div class="row">
+            <div class="col-sm-5">
+                <div class="form-group">
+                    <label>Nombre del Empleado</label>
+                    <input type="text"  name="txtNombreBusqueda" id="txtNombreBusqueda" value="{{nombre}}" class="form-control" placeholder="Nombre"></input>      
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text"  name="txtUsuario" id="txtUsuario" value="{{usuario}}" class="form-control" placeholder="Nombre"></input>      
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <label>Status</label>
+                    <select id="optStatus" name="optStatus" class="form-control">
+                        {{#select status}}
+                            <option value="">Todos</option>
+                            <option value="1">Activos</option>
+                            <option value="0">Inactivos</option>
+                        {{/select}}
+                    </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12"><center><input type="submit" class="btn btn-custom" value="Consultar Información"></input></center></div>
+        </div>
+        </form>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-12">
+     {{#if result}}
+     <div class="general-content">
+            <div class="box-header">
+              <h5 >Resultados encontrados</h5>
+            </div>
+            <div class="box-body">
+                <table id="tbResumen" class="table table-bordered table-hover table-condensed  table-striped text-center" style="font-size: 10px; width:100%">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">Perfil</th>
+                            <th class="th-sm text-center">Nombre</th>
+                            <th class="th-sm text-center">Usuario</th>
+                            <th class="th-sm text-center">Domicilio</th>
+                            <th class="th-sm text-center">Status</th>
+                            <th class="th-sm text-center">Tipo</th>
+                            <th class="th-sm text-center">Agente</th>
+                            <th class="th-sm text-center">Sucursal</th>
+                            <th class="th-sm" >&nbsp;</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each result}}
+                          {{#compare descripcion_status "==" "ACTIVO"}}
+                                <tr>
+                                {{/compare}}
+                                {{#compare descripcion_status "==" "INACTIVO"}}
+                                <tr style="color: rgb(221, 33, 33)">
+                                {{/compare}}  
+                            <td class="th-sm  text-left">{{perfil}}</td>
+                            <td class="th-sm  text-left">{{nombre}}</td>
+                            <td class="th-sm  text-left">{{usuario}}</td>
+                            <td class="th-sm  text-left">{{domicilio}}</td>
+                            <td class="th-sm text-center"><b>{{descripcion_status}}</b></td>
+                            <td class="th-sm  text-center">{{descripcion_Tipo_empleado}}</td>
+                            <td class="th-sm  text-left">{{agente_relacionado}}</td>
+                            <td class="th-sm  text-left">{{sucursal}}</td>
+                            <th style="vertical-align: middle;">
+                                <form action="/mantenimiento/empleados/edit" method="POST">
+                                    <input type="submit" class="btn btn-warning btn-block btn-xs" value="Editar"></input>
+                                    <input type="hidden" id="hdActivaPanel" name="hdActivaPanel" value="C" ></input>
+                                    <input type="hidden" id="hfidnva" name="hfidnva" value="{{cod_empleado}}" ></input>
+                                </form>
+                            </th>
+                        </tr>
+                    {{/each}}    
+                    </tbody>
+                </table> 
+            </div>  
+     </div>       
+     {{else}}
+         <p class="lead">0 registros encontrados</p>
+     {{/if}}
+      
+    </div>
+</div>

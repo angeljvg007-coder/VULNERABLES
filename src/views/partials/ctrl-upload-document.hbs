@@ -1,0 +1,443 @@
+<script lang="javascript">
+    $(document).ready(function(){
+        var text_max_1 = 300;
+        $('#filedocument').change(function(){
+                var t = $(this).val();
+                $('#FileDes').val(t);
+        });
+        $('#textarea_feedbackDocument').html(text_max_1 + ' caracteres disponibles');
+
+        $('#txtMotivoDocument').keyup(function() {
+            var text_length = $('#txtMotivoDocument').val().length;
+            var text_remaining = text_max_1 - text_length;
+            $('#textarea_feedbackDocument').html(text_remaining + ' caracteres disponibles');
+        });
+
+        GetDocumentstype();
+        GetDocuments();
+
+    });
+
+    jQuery(function() {
+
+     jQuery("#frmUploaddocument").validate({
+           rules: {
+                cboDocumento: {
+                required: true
+                }
+            },
+           messages: {
+               cboDocumento: {
+                    required: "Debes indicar el tipo de documento"
+            }
+           },
+            submitHandler: function(form) {
+                CargaDocumento(form);
+            }
+        });
+
+        jQuery("#frm_eliminacion").validate({
+           rules: {
+                txtMotivoDocument: {
+                required: true
+                }
+            },
+           messages: {
+               txtMotivoDocument: {
+                    required: "Debes redactar el motivo de borrado"
+            }
+           },
+            submitHandler: function(form) {
+                DelFile();
+            }
+        });
+   }); 
+
+       function CargaDocumento(forma){
+        var id_control = $("#idControl").val();
+        var Dataform = new FormData(forma);
+        var result =  bootbox.confirm({
+                        title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                        message: "¿Estas seguro de querer subir el archivo seleccionado?, una vez cargado no será posible eliminarlo",
+                        buttons: {
+                            confirm: {
+                                label: '<i class="fa fa-check"></i> Aceptar',
+                                className: 'btn-primary'
+                            },
+                            cancel: {
+                                label: '<i class="fa fa-times"></i> Cancelar',
+                                className: 'btn-primary'
+                            }
+                        },
+                        callback: function (result) {
+                            if(result == true){
+                                $("#hdoverlayUpload").show();
+                                $.ajax({
+                                    type: "POST",
+                                    url: '/upload-document',
+                                    processData: false,
+                                    contentType: false,
+                                    cache: false,
+                                    data: Dataform,
+                                    success: function(resp) {
+                                        $("#hdoverlayUpload").hide();
+                                        $("#ModalShowUpload"+ id_control).modal('hide');
+                                        
+                                        GetDocuments();
+                                        $.notify(resp, "success"); 
+                                    },
+                                    error: function(request, status, error) {
+                                        $.notify("No se han podido cargar el documento adecuadamente: " + request.responseText, "error");
+                                    }
+                                });
+                            }
+                        }
+                    });
+    }
+
+    function DelFile(){
+        var id = $("#hfIdElementDocumento").val();
+        var ids = $("#hfIdElementDocumentoS").val();
+        
+        var motivo  = $("#txtMotivoDocument").val().toUpperCase();
+       var result =  bootbox.confirm({
+                        title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                        message: "¿Estas seguro de querer eliminar el archivo seleccionado?",
+                        buttons: {
+                            confirm: {
+                                label: '<i class="fa fa-check"></i> Aceptar',
+                                className: 'btn-primary'
+                            },
+                            cancel: {
+                                label: '<i class="fa fa-times"></i> Cancelar',
+                                className: 'btn-primary'
+                            }
+                        },
+                        callback: function (result) {
+                            if(result == true){
+                                $("#hdoverlayDelDoc").show();
+                                $.ajax({
+                                    type: "POST",
+                                    url: '/ajx/empresa/eliminaDocumento',
+                                    data: {
+                                        id : id,
+                                        ids : ids,
+                                        motivo : motivo
+                                    },
+                                    success: function(resp) {
+                                        $("#hdoverlayDelDoc").hide();
+                                        $("#Modalcnl").modal('hide');
+                                        GetDocuments();
+                                        if(resp.code=="00"){
+                                            $.notify(resp.msg, "success"); 
+                                        }else{
+                                            $.notify(resp.msg, "error"); 
+                                        }
+                                        
+                                    },
+                                    error: function(request, status, error) {
+                                        $.notify("No se han podido cargar el documento adecuadamente: " + request.responseText, "error");
+                                    }
+                                });
+                            }
+                        }
+                    });
+    }
+
+    function GetDocuments(){
+        var id_mod = $("#idMod").val();
+        var cod_cliente = $("#hfidCliente").val();
+        var tipo_cliente = $("#hftipoCliente").val();
+        
+        $.ajax({
+            type: "POST",
+            url: '/ajx/upload/getDocumentos',
+            data:{
+                mod : id_mod,
+                cod_cliente : cod_cliente,
+                tipo_cliente : tipo_cliente
+            },
+            success: function(respuesta_document) {
+                
+            $("#ltdocumentos").html("");
+            
+                if (respuesta_document.length > 0){
+                    $("#dvListadoDocumentos").show();
+                    var tabla = "<table id='tblDocumentos' class='table table-responsive table-bordered table-hover table-condensed  table-striped' style='font-size:11px'>";
+                    tabla =tabla + "<tr><th style='text-align:center'>Tipo de documento</th><th style='text-align:center'>Nombre del documento</th>";
+                    tabla = tabla +"<th style='text-align:center'>Fecha de registro</th><th style='text-align:center'>Status</th><th style='text-align:center'>Ver</th><th style='text-align:center'>Descargar</th><th style='text-align:center'>Eliminar</th></tr>";
+                    let funcion = "";
+                    let funcion2 = "";
+                    let hd = "";
+                    for (let i = 0; i < respuesta_document.length; i++) {
+                        let id = ""
+                        let bgColor = "style='color:green'";
+                        var detallesEl = "";
+                        if (respuesta_document[i].status_archivo == 0){
+                            bgColor = "style='color:red'";
+                            detallesEl = "<input type='hidden' id= 'hfg1"+ respuesta_document[i].id +"' value = '"+ respuesta_document[i].fecha_baja_formato +"' />";
+                            detallesEl = detallesEl + "<input type='hidden' id= 'hfg2"+ respuesta_document[i].id +"' value = '"+ respuesta_document[i].usuario +"' />";
+                            detallesEl = detallesEl + "<input type='hidden' id= 'hfg3"+ respuesta_document[i].id +"' value = '"+ respuesta_document[i].motivo +"' />";
+                            detallesEl = detallesEl + "<input type='hidden' id= 'hfg4"+ respuesta_document[i].id +"' value = '"+ respuesta_document[i].empresa_usuario +"' />";
+                        }
+                        hd = "<input type='hidden' id= 'hfgid"+ respuesta_document[i].id +"' value = '"+ respuesta_document[i].ggle_id +"' />";
+                        funcion = "javascript:setid("+ respuesta_document[i].id +");";
+                        tabla =tabla + "<tr>";
+                        tabla =tabla + "<td>" + respuesta_document[i].tipo_documento +"</td>";  
+                        tabla =tabla + "<td>"+ respuesta_document[i].ggle_name +"</td>";         
+                        tabla =tabla + "<td><center>"+ respuesta_document[i].fecharegistro_formato +"</center></td>";
+                        tabla =tabla + "<td "+ bgColor +"><center><b>"+ respuesta_document[i].status_archivo_descripcion +"</b></center></td>";
+                        if (respuesta_document[i].status_archivo==1){         
+                            tabla =tabla + "<th><center><a href='"+ respuesta_document[i].ggle_view +"' target = '_blank' alt='Ver documento'> <i class='fa fa-eye'></i></a></center></th>";         
+                            tabla =tabla + "<th><center><a href='"+ respuesta_document[i].ggle_download +"' alt='Descargar documento'> <i class='fa fa-download'></i></a></center></th>";         
+                            tabla =tabla + "<th>"+ hd +"<center><a data-following='false' class='follow' onclick='"+ funcion +"' data-toggle='modal' data-target='#Modalcnl' alt='Eliminar documento'> <i class='fa fa-trash'></i></a></center></th>";         
+                        }else{
+                            funcion2 = "javascript:viewid("+ respuesta_document[i].id +");";
+                            tabla =tabla + "<th>"+ detallesEl + hd +"<center><a data-following='false' class='follow' onclick='"+ funcion2 +"' data-toggle='modal' data-target='#Modalvdet' alt='Ver detalle'> <i class='fa fa-info-circle'></i></a></center></th>";
+                            tabla =tabla + "<th>&nbsp;</th>";         
+                            tabla =tabla + "<th>&nbsp;</th>";         
+                        }
+                        tabla =tabla + "</tr>";   
+                    }    
+                     
+                    tabla =tabla + "<table>";
+                
+                    $("#ltdocumentos").html(tabla); 
+                    $("#lbltotaldocumentos").text(respuesta_document.length);  
+                
+                }else{
+                    $("#dvListadoDocumentos").hide();
+                }
+              
+            },
+            error: function() {
+                $.notify("No se han podido obtener los documentos guardados", "error");
+            }
+        });
+        
+    }
+
+    function setid(registro)
+    {
+        var idg = $("#hfgid" +registro).val();
+        $("#hfIdElementDocumento").val(idg);
+        $("#hfIdElementDocumentoS").val(registro);
+        
+    }
+
+    function viewid(registro)
+    {
+        var id1 = $("#hfg1" +registro).val();
+        var id2 = $("#hfg2" +registro).val();
+        var id3 = $("#hfg3" +registro).val();
+        var id4 = $("#hfg4" +registro).val();
+
+        $("#lblFechaEliminacion").text(id1);
+        $("#lblUsuarioEliminacion").text(id2);
+        $("#lblMotivoEliminacion").text(id3);
+        $("#lblEmpresaEliminacion").text(id4);   
+    }
+
+    
+    function GetDocumentstype(){
+        $.ajax({
+            type: "POST",
+            url: '/ajx/upload/gettipoDocumento',
+            success: function(respuesta_document) {
+                var select = $('#cboDocumento').empty();
+                select.append( "<option value=''>Selecciona un tipo de Documento...</option>"); 
+                $.each(respuesta_document, function(i,item) {
+                    select.append( '<option value="'
+                                        + item.id
+                                        + '">'
+                                        + item.descripcion
+                                        + '</option>' ); 
+                });
+            },
+            error: function() {
+            $.notify("No se han podido obtener los tipos de documento", "error");
+            }
+        });
+    }
+
+    function ValidaAcceso(){
+        var id_control = $("#idControl").val();
+         $.ajax({
+            type: "POST",
+            url: '/ajx/upload/validaAccesoRepositorio',
+            success: function(respuesta) {
+                
+                if(respuesta=="0"){
+                     $("#ModalShowUpload"+ id_control).modal('hide');
+                    fn_AlertModal("Acceso no permitido", "Esta entidad no tiene configurado el acceso al repositorio para el almacenamiento de documentos");
+                    return false;
+                }else{
+                    $("#ModalShowUpload"+ id_control).modal('show');
+                }
+                
+            },
+            error: function() {
+            $("#ModalShowUpload"+ id_control).modal('hide');
+            $.notify("No se han podido validar el acceso a este control", "error");
+            }
+        });
+    }
+</script>
+<div class="row">
+    <div class="col-sm-2">
+        <button   class="btn btn-info btn-block" onclick="javascript:ValidaAcceso();" ><i class="fa fa-upload" aria-hidden="true"></i>&nbsp;&nbsp;&nbsp;Subir Documento</button>
+    </div>
+</div>
+<hr>
+<div class="row">
+    <div class="col-sm-12" id="dvListadoDocumentos" style="display: none;">
+        
+        <h5><b>Listado de documentos registrados: <span class="label" style="background-color: rgb(64, 209, 48); font-size: 11px" id="lbltotaldocumentos"></span></b></h5>
+        <div id="ltdocumentos"></div>
+    </div>
+</div>    
+<div class="modal fade" id="ModalShowUpload{{idControl}}" data-backdrop="static" data-keyboard="false" >
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style='background-color: #0480be; color:white'>
+                <button type="button" class="close" style="color:white;" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Sube tus documentos</h4>
+            </div>
+            
+            <div class="modal-body">
+                <form id="frmUploaddocument" name="frmUploaddocument" method="post">
+                <input  type="hidden" id="idMod" name ="idMod" value="{{id_modulo}}">
+                <input  type="hidden" id="idControl" name ="idControl" value="{{idControl}}">
+                <input  type="hidden" id="hfidCliente" name ="hfidCliente" value="{{idCliente}}">
+                <input  type="hidden" id="hftipoCliente" name ="hftipoCliente" value="{{tipoCliente}}">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <label>Tipo de Documento</label>
+                        <div class="form-group">
+                        <select id="cboDocumento" name = "cboDocumento" class="form-control select2">
+                                
+                                    <option value="" >Selecciona un tipo de Documento...</option>
+                                    {{#each result_documentos}}
+                                        <option value="{{id}}">{{descripcion}}</option>
+                                    {{/each}}
+                                
+                            </select>
+                        </div>    
+                    </div> 
+                </div>
+                <div class="row">
+                    <div class="col-sm-10">
+                        <div class="input-group">
+                            <span class=" input-group-btn">
+                                <span class="btn btn-primary btn-file">
+                                Seleccionar... 
+                                <input   name="filedocument" type="file" id="filedocument" required multiple>
+                                </span>
+                            </span>
+                            <input placeholder="Selecciona un documento" readonly class="form-control" name="FileDes" id="FileDes" type="text">
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <input type="submit" class="btn btn-info btn-block" value="Cargar" ></input>                  
+                    </div>
+                </div>
+            </form>
+            
+            </div>
+        </div>
+            <div class="overlay" id="hdoverlayUpload" style="display: none;">
+                <i class="fa fa-refresh fa-spin"></i>
+            </div>
+            <!-- /.modal-content -->
+    </div>
+          <!-- /.modal-dialog -->
+</div>
+
+
+    <div class="modal fade" id="Modalcnl" data-backdrop="static" data-keyboard="false" >
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style='background-color: #0480be; color:white'>
+                    <button type="button" class="close" style="color:white;" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Borrado de archivo</h4>
+                </div>
+                <div class="modal-body">
+                    <form  id="frm_eliminacion" name="frm_eliminacion">
+                    <input type="hidden" id="hfIdElementDocumento" name="hfIdElementDocumento"></input>
+                    <input type="hidden" id="hfIdElementDocumentoS" name="hfIdElementDocumentoS"></input>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                            <label>Describe el motivo por el cual quieres eliminar el archivo seleccionado</label>
+                            <textarea name="txtMotivoDocument" id="txtMotivoDocument"   class="form-control" rows="8"   maxlength="300"></textarea>
+                            <div id="textarea_feedbackDocument" style="color: black;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                        <div class="form-group text-center">
+                            <input type="submit" class="btn btn-custom" value=" Eliminar documento"></input>
+                        </div>
+                    </div> 
+                </div>
+                </form>
+                </div>
+                
+                <div class="overlay" id="hdoverlayDelDoc" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+                </div>
+                <!-- /.modal-content -->
+        </div>
+            <!-- /.modal-dialog -->
+    </div>
+</div>    
+<div class="modal fade" id="Modalvdet" data-backdrop="static" data-keyboard="false" >
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style='background-color: #0480be; color:white'>
+                    <button type="button" class="close" style="color:white;" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Detalle</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-4" style="text-align: right;">
+                                Fecha de Eliminación:
+                        </div>
+                        <div class="col-sm-8">
+                                <label id="lblFechaEliminacion"></label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4" style="text-align: right;">
+                                Usuario:
+                        </div>
+                        <div class="col-sm-8">
+                                <label id="lblUsuarioEliminacion"></label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4" style="text-align: right;">
+                                Empresa:
+                        </div>
+                        <div class="col-sm-8">
+                                <label id="lblEmpresaEliminacion"></label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4" style="text-align: right;">
+                                Motivo:
+                        </div>
+                        <div class="col-sm-8" style="text-align: justify;">
+                                <label id="lblMotivoEliminacion"></label>
+                        </div>
+                    </div>
+                </div>
+                <!-- /.modal-content -->
+        </div>
+            <!-- /.modal-dialog -->
+        </div>
+</div>        

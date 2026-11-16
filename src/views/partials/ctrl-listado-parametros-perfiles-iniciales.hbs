@@ -1,0 +1,149 @@
+{{#if tipoPersona}}
+
+<script lang="javascript">
+
+function PintaTablaParametros(data){
+    var element = data.registros;
+    var strHtml = '<table id="tbCatalogoResultadoParametros"  class="table table-bordered table-hover table-condensed" style="font-size:11px">';
+    strHtml = strHtml + '<thead>';
+    strHtml = strHtml + '<tr style="text-align: center;background-color:#AB998C;color:white">';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Indicador</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:20%">Descripción</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:20%">Operaciones</th> ';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Monto (%)</th>';
+    strHtml = strHtml + '</tr>';
+    strHtml = strHtml + '</thead>';
+    strHtml = strHtml + '<tbody>';
+    element.forEach( function(item) {     
+        let desc = "";
+        if(item.indicador == "S"){ desc = "Cuando ha rebasado X numero de operaciones en el periodo y % en monto aucumulado"; }else{ desc = "Cuando la diferencia es X numero de operaciones  en el periodo por debajo del mínimo sobre el perfil asignado y % en monto aucumulado";}
+        strHtml = strHtml + '<tr>';
+        strHtml = strHtml + '<td style="text-align: center;"><b>'+ item.indicador_descripcion +'</b></td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ desc.toUpperCase() +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ item.operaciones +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span>'+ item.monto +'</span> %</td>';
+        strHtml = strHtml + '</tr>';
+       
+    });
+    strHtml = strHtml + '</tbody>';
+    strHtml = strHtml + '</table>';
+    strHtml = strHtml + '<hr />';
+    return strHtml;
+}
+
+function CargaParametrosIniciales(){
+    $("#hdoverlayParametrosGet").show();    
+    $.ajax({
+        type: "POST",
+        url: "/perfil-pm/ajx/getParametrosIniciales",
+        success: function(respuesta) {
+            var str_html2 = "";
+            $("#hdoverlayParametrosGet").hide();
+            
+            if(respuesta.length >0 ){
+                str_html2 = str_html2 + "<div class='row'>";
+                respuesta.forEach( function(element) {        
+                    str_html2 = str_html2 + "<div class='col-sm-12'>";
+                    str_html2 = str_html2 + "<label style='font-size:18px'>Configuración de Parámetros para "+ element.Producto + "</label>";
+                    str_html2 = str_html2 + "</div>"; 
+                    str_html2 = str_html2 + "<div class='col-sm-12'>";
+                    str_html2 = str_html2 + PintaTablaParametros(element);
+                    str_html2 = str_html2 + "</div>"; 
+                    
+                });
+                str_html2 = str_html2 + "</div>"; 
+                
+            }else{
+               str_html2 =  '<div class="callout callout-danger" >No existen parámetros iniciales configurados, debes configurarlos para cada producto que tengas registrado dando clic en el botón "<i><b>Configurar Parámetros</b></i>" </div>'; 
+            }
+            $("#divdatagridParametros").html(str_html2);
+        },
+        error: function() {
+            $("#hdoverlayParametrosGet").hide();
+            $.notify("Error al cargar la información de los parámetros iniciales", "error");
+        }
+    });
+}
+
+</script>
+
+{{else}}
+<script lang="javascript">
+
+function PintaTablaParametros(data){
+    var element = data.registros;
+    var strHtml = '<table id="tbCatalogoResultadoParametros"  class="table table-bordered table-hover table-condensed" style="font-size:11px">';
+    strHtml = strHtml + '<thead>';
+    strHtml = strHtml + '<tr style="text-align: center;background-color:#AB998C;color:white">';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Indicador</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:20%">Descripción</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:20%">Operaciones</th> ';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Monto (%)</th>';
+    strHtml = strHtml + '</tr>';
+    strHtml = strHtml + '</thead>';
+    strHtml = strHtml + '<tbody>';
+    element.forEach( function(item) {     
+        let desc = "";
+        if(item.indicador == "S"){ desc = "Cuando ha rebasado X numero de operaciones en el periodo y % en monto aucumulado"; }else{ desc = "Cuando la diferencia es X numero de operaciones  en el periodo por debajo del mínimo sobre el perfil asignado y % en monto aucumulado";}
+        strHtml = strHtml + '<tr>';
+        strHtml = strHtml + '<td style="text-align: center;"><b>'+ item.indicador_descripcion +'</b></td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ desc.toUpperCase() +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ item.operaciones +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span>'+ item.monto +'</span> %</td>';
+        strHtml = strHtml + '</tr>';
+       
+    });
+    strHtml = strHtml + '</tbody>';
+    strHtml = strHtml + '</table>';
+    strHtml = strHtml + '<hr />';
+    return strHtml;
+}
+
+function CargaParametrosIniciales(){
+    $("#hdoverlayParametrosGet").show();    
+    $.ajax({
+        type: "POST",
+        url: "/perfil/ajx/getParametrosIniciales",
+        success: function(respuesta) {
+            var str_html2 = "";
+            $("#hdoverlayParametrosGet").hide();
+            
+            if(respuesta.length >0 ){
+                str_html2 = str_html2 + "<div class='row'>";
+                respuesta.forEach( function(element) {        
+                    str_html2 = str_html2 + "<div class='col-sm-12'>";
+                    str_html2 = str_html2 + "<label style='font-size:18px'>Configuración de Parámetros para "+ element.Producto + "</label>";
+                    str_html2 = str_html2 + "</div>"; 
+                    str_html2 = str_html2 + "<div class='col-sm-12'>";
+                    str_html2 = str_html2 + PintaTablaParametros(element);
+                    str_html2 = str_html2 + "</div>"; 
+                    
+                });
+                str_html2 = str_html2 + "</div>"; 
+                
+            }else{
+               str_html2 =  '<div class="callout callout-danger" >No existen parámetros iniciales configurados, debes configurarlos para cada producto que tengas registrado dando clic en el botón "<i><b>Configurar Parámetros</b></i>" </div>'; 
+            }
+            $("#divdatagridParametros").html(str_html2);
+        },
+        error: function() {
+            $("#hdoverlayParametrosGet").hide();
+            $.notify("Error al cargar la información de los parámetros iniciales", "error");
+        }
+    });
+}
+
+</script>
+{{/if}}
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="box-body " style="font-size:15px; min-height:100px">
+            
+            <div id="divdatagridParametros"></div>
+                <div class="overlay" id="hdoverlayParametrosGet" style="display: none;">
+                <i class="fa fa-refresh fa-spin"></i>
+            </div> 
+        </div>
+    </div>
+</div>

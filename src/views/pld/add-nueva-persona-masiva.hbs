@@ -1,0 +1,200 @@
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>
+
+
+<script lang="javascript">
+    $(document).ready(function () {
+        var table = $('#tbResumen').DataTable({
+                    "lengthMenu": [[25, 50, -1], [25, 50, "Todos"]],
+                    responsive: true,
+                    "buttons": [  
+                            {  
+                                extend: 'copy',  
+                                className: 'btn btn-primary rounded-0',  
+                                text: '<i class="far fa-copy"></i> Copiar'  
+                            },  
+                            
+                            {  
+                                extend: 'print',  
+                                className: 'btn btn-primary rounded-0',  
+                                text: '<i class="fas fa-print"></i> Imprimir'  
+                            }  ,
+                            {  
+                                extend: 'excel',  
+                                className: 'btn btn-primary rounded-0',  
+                                title : null,
+                                text: '<i class="far fa-file-excel"></i> Excel',
+                                filename: "alta_personas_bloqueadas_errores",
+                                exportOptions: {
+                                    columns: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
+                                }  
+                            }
+                        ]  ,
+                    "language": {
+                        "sProcessing": "Procesando...",
+                        "sLengthMenu": "Mostrar _MENU_ registros",
+                        "sZeroRecords": "No se encontraron resultados",
+                        "sEmptyTable": "Ningún dato disponible en esta tabla",
+                        "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                        "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                        "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                        "sInfoPostFix": "",
+                        "sSearch": "Buscar:",
+                        "sUrl": "",
+                        "sInfoThousands": ",",
+                        "sLoadingRecords": "Cargando...",
+                        "oPaginate": {
+                            "sFirst": "Primero",
+                            "sLast": "Último",
+                            "sNext": "Siguiente",
+                            "sPrevious": "Anterior"
+                        },
+                        "oAria": {
+                            "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                            "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                        },
+                        "buttons": {
+                            "copy": "Copiar",
+                            "colvis": "Visibilidad"
+                        }
+                    }
+                });
+                table.buttons().container().insertBefore($("#tbResumen"));
+    
+                var table2 = $('#tbResumen2').DataTable({
+                    "lengthMenu": [[25, 50, -1], [25, 50, "Todos"]],
+                    responsive: true,
+                    "buttons": [  
+                            {  
+                                extend: 'excel',  
+                                className: 'btn btn-primary rounded-0',  
+                                title : null,
+                                text: '<i class="far fa-file-excel"></i> Excel',
+                                filename: "alta_personas_bloqueadas_correctas"
+                            }
+                        ]  ,
+                    "language": {
+                        "sProcessing": "Procesando...",
+                        "sLengthMenu": "Mostrar _MENU_ registros",
+                        "sZeroRecords": "No se encontraron resultados",
+                        "sEmptyTable": "Ningún dato disponible en esta tabla",
+                        "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                        "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                        "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                        "sInfoPostFix": "",
+                        "sSearch": "Buscar:",
+                        "sUrl": "",
+                        "sInfoThousands": ",",
+                        "sLoadingRecords": "Cargando...",
+                        "oPaginate": {
+                            "sFirst": "Primero",
+                            "sLast": "Último",
+                            "sNext": "Siguiente",
+                            "sPrevious": "Anterior"
+                        },
+                        "oAria": {
+                            "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                            "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                        },
+                        "buttons": {
+                            "copy": "Copiar",
+                            "colvis": "Visibilidad"
+                        }
+                    }
+                });
+                table2.buttons().container().insertBefore($("#tbResumen2"));
+
+
+
+ });
+</script>
+
+<br>
+{{> button-buzon ModuleTitle="Carga Masiva de Personas bloqueadas"   ShowBotonBack=true  pagina_back="/pld/find-pbloq"}}
+
+
+<div class="row">
+    <div class="col-sm-12">
+         {{> upload-ctr descripcionUpload="Carga el archivo excel con la información de las personas bloqueadas" action="/pld/add-person-list/masiveLoadProcess" }}    
+    </div>
+</div>   
+<div class="row">
+    <div class="col-sm-12">
+        {{#compare errores.length ">" "0" }}
+        <div class="general-content">
+            <div class="box-body" style="max-width: 100%; overflow:scroll">
+               
+                    <h5 style="color:red; font-weight:bold">Registros no insertados en sistema: {{errores.length}}</h5>
+                     <table id="tbResumen" class="table table-responsive table-bordered table-hover table-condensed  table-striped" style="font-size: 10px;">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">REGISTRO EXCEL</th>
+                            <th class="th-sm text-center">DESCRIPCION DEL ERROR</th>
+                            <th class="th-sm text-center">TIPO PERSONA</th>
+                            <th class="th-sm text-center">OFICIO</th>
+                            <th class="th-sm text-center">ACUERDO</th>
+                            <th class="th-sm text-center">FECHA DE PUBLICACION</th>
+                            <th class="th-sm text-center">FECHA DE OFICIO</th>
+                            <th class="th-sm text-center">TIPO DE LISTA</th>
+                            <th class="th-sm text-center">RFC</th>
+                            <th class="th-sm text-center">NOMBRE</th>
+                            <th class="th-sm text-center">APELLIDO PATERNO</th>
+                            <th class="th-sm text-center">APELLIDO MATERNO</th>
+                            <th class="th-sm text-center">RAZON SOCIAL</th>
+                            <th class="th-sm text-center">FECHA DE NACIMIENTO O CONSTITUCION</th>
+                            <th class="th-sm text-center">GENERO</th>
+                            <th class="th-sm text-center">PAIS</th>
+                            <th class="th-sm text-center">CIUDAD</th>
+                            <th class="th-sm text-center">DIRECCION</th>
+                            <th class="th-sm text-center">ALIAS</th>
+                            <th class="th-sm text-center">CURP</th>
+                            <th class="th-sm text-center">NO OFICIO SIARA</th>
+                            <th class="th-sm text-center">AÑO LPB</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each errores}}
+                        <tr>
+                            <th class="th-sm  text-center">{{IDregistro}}</th>
+                            <td class="th-sm  text-center" style="color:red; font-weight:bold">{{descripcion}}</td>
+                            <th class="th-sm  text-center">{{registro.tipo_persona}}</th>
+                            <td class="th-sm  text-center">{{registro.oficio}}</td>
+                            <td class="th-sm  text-left">{{registro.acuerdo}}</td>
+                            <td class="th-sm  text-left">{{registro.fecha_publicacion_base}}</td>
+                            <td class="th-sm  text-left">{{registro.fecha_oficio_base}}</td>
+                            <td class="th-sm  text-left">{{registro.tipo_lista}}</td>
+                            <td class="th-sm  text-left">{{registro.rfc}}</td>
+                            <td class="th-sm  text-left">{{registro.nombre}}</td>
+                            <td class="th-sm  text-left">{{registro.apaterno}}</td>
+                            <td class="th-sm  text-left">{{registro.amaterno}}</td>
+                            <td class="th-sm  text-left">{{registro.razon_social}}</td>
+                            <td class="th-sm  text-left">{{registro.fechaNacimiento_base}}</td>
+                            <td class="th-sm  text-left">{{registro.genero}}</td>
+                            <td class="th-sm  text-left">{{registro.pais}}</td>
+                            <td class="th-sm  text-left">{{registro.ciudad}}</td>
+                            <td class="th-sm  text-left">{{registro.direccion}}</td>
+                            <td class="th-sm  text-left">{{registro.alias}}</td>
+                            <td class="th-sm  text-left">{{registro.curp}}</td>
+                            <td class="th-sm  text-left">{{registro.oficio_siara}}</td>
+                            <td class="th-sm  text-left">{{registro.anio}}</td>
+                            
+                        </tr>
+                    {{/each}}    
+                    </tbody>
+                </table> 
+               <br>
+            </div>
+        </div>
+        {{/compare}} 
+    </div>  
+</div>
+<br><bR>
+
+

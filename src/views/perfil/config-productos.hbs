@@ -1,0 +1,78 @@
+{{> navigation-catalogos productos = true tipoPersona =  "PFPERFIL"}}
+<script src="/js/funciones/funciones-perfil.js?v=2.0" lang="text/javascript"></script>
+<br>
+{{> button-buzon ModuleTitle="Configuración de elementos para perfil transaccional - Tipo de Producto"  ShowBotonBack="true" pagina_back="/perfil/configurador" ShowButton = true}}
+ 
+<script>
+    
+    $(document).ready(function() {    
+        fn_getcolor('optPagoNacionalCuenta');
+        fn_getcolor('optPagoNacionalVentanilla');
+    });
+
+    function fn_getcolor(obj){
+        var color = $('option:selected', $('#' + obj)).attr('color');
+        var pond = $("#" + obj).val();
+        $("#pnd" + obj).html(pond);
+       // $("#td" + obj).css("background-color", color);
+        $("#" + obj).css("background-color", color);
+        $('option:selected', $('#' + obj)).css("font-weight", "bold");
+    }
+</script>
+<div class="row">
+    <div class="col-sm-12">
+        <div class="general-content">
+            <div class="box-header">
+                <h4>Productos</h4>
+            </div>
+            <div class="box-body">
+                <table id="tblpagosN" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                    <thead>
+                        <tr style="text-align: center">
+                            <th style="text-align: center;vertical-align:middle; width:25%">PRODUCTO</th>
+                            <th style="text-align: center;vertical-align:middle; width:25%">PONDERACION</th>
+                            <th style="text-align: center;vertical-align:middle; width:50%">NIVEL DE RIESGO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="text-align: center;">
+                            <td>Pagos</td>
+                            <td id="pndoptPagoNacionalCuenta" style="text-align: center;"></td>
+                            <td id="tdoptPagoNacionalCuenta">
+                                <select name="optPagoNacionalCuenta" id="optPagoNacionalCuenta" class="form-control select2" style="width: 100%;" onchange="javascript:fn_getcolor('optPagoNacionalCuenta');">
+                                    <option value="" color="">Selecciona una opción</option>
+                                    {{#select pagos.pnc}}
+                                        {{#each plantilla}}    
+                                            <option value="{{id_nivel}}" color="{{color}}" style="background-color: {{color}};">{{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>
+                            </td>
+                        </tr>
+                        <tr style="text-align: center;">
+                            <td>Envios</td>
+                            <td id="pndoptPagoNacionalVentanilla" style="text-align: center;"></td>
+                            <td id="tdoptPagoNacionalVentanilla">
+                                <select name="optPagoNacionalVentanilla" id="optPagoNacionalVentanilla" class="form-control select2" style="width: 100%;" onchange="javascript:fn_getcolor('optPagoNacionalVentanilla');">
+                                    <option value="" color="">Selecciona una opción</option>
+                                    {{#select pagos.pnv}}
+                                        {{#each plantilla}}    
+                                            <option value="{{id_nivel}}" color="{{color}}" style="background-color: {{color}};">{{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+             <div class="overlay" id="hdoverlayPagos" style="display: none;">
+                <i class="fa fa-refresh fa-spin"></i>
+            </div>
+             <div class="box-footer">
+                  <center><input type="button" id="cmd3" value="Guardar información" class="btn btn-custom" onclick="fn_3();" ></center>
+             </div>
+        </div>
+    </div>  
+</div>  
+

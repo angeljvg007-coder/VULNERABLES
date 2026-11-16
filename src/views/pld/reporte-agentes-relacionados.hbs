@@ -1,0 +1,73 @@
+{{> button-buzon ModuleTitle="Reporte de Agentes relacionados"   }}
+<script src="/js/FormsValidations/ReporteRegulatorioValidation.js" lang="text/javascript"></script>
+<script lang="javascript">
+    $(document).ready(function(){
+        $("#cboTipoReporte").change(function() {
+                        fn_changeTipoReporte();
+                        $("#txtPeriodo").inputmask();
+        });
+    });
+
+    function fn_changeTipoReporte(){
+        var tipoReporte = $("#cboTipoReporte").val();
+            $("#pnl1").hide();
+            $("#pnl2").hide();
+        switch(tipoReporte){
+            case "1":
+                $("#pnl1").show();
+                break;
+            case "2":
+                $("#pnl2").show();
+                break;
+            case "3":
+                $("#pnl2").show();
+                break;
+            default:
+                $("#pnl1").show();
+                break;        
+        }  
+    }
+</script>  
+<form action="/pld/reporte-agentes/file" method="POST" id="frm_reporte_agente" name="frm_reporte_agente">  
+<div class="general-content">
+   
+    <div class="box-body">
+       <div class="row">
+          <div class="col-sm-3">
+                <label>Año reportado</label>
+                <div class="form-group">
+                    <input type="text"   name="txtPeriodoAnio" id="txtPeriodoAnio"  class="form-control OnlyNumbers" placeholder="Año (yyyy)" maxlength="4"></input>      
+                </div>
+            </div>
+           <div class="col-sm-3">
+              <label>Órgano Supervisor</label>
+                 <select id="cboOrgano" name="cboOrgano" class="form-control select2" style="width: 100%;" aria-placeholder="Organo">
+                                {{#select data.organo}}
+                                    <option value="">Selecciona un órgano...</option>   
+                                    {{#each result_organo}}
+                                        <option value="{{id}}"> {{descripcion}}</option>
+                                    {{/each}}     
+                                {{/select}}
+                            </select>   
+          </div>
+          <div class="col-sm-3">
+              <label>Formato de Archivo</label>
+                 <select id="cboFormato" name="cboFormato" class="form-control select2" style="width: 100%;" aria-placeholder="Organo">
+                                
+                               <option value="ART" selected>.ART</option>   
+                               <option value="xml">.XML</option>   
+                                
+                            </select>   
+          </div>
+      </div>
+    </div>
+</div>
+<br>
+<div class="row">
+     <div class="col-sm-12 text-center">
+           <input type="submit" class="btn btn-custom" value="Descargar Archivo"></input>
+     </div>
+</div>
+</div>
+
+</form>

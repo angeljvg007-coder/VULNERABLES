@@ -1,0 +1,320 @@
+{{#compare tipoPersona "==" "PFPERFIL"}}
+
+<script lang="javascript">
+    function LimpiaCamposParametros(){
+        $("#cboTipoproductoParam").val("0");        
+        $("#txtParameterOpS").val("");
+        $("#txtParameterMtS").val("");
+        $("#txtParameterOpB").val("");
+        $("#txtParameterMtB").val("");
+    }
+
+    function RegParametrosPerfil(){
+        let cbop = $("#cboTipoproductoParam").val();        
+        let data = [];
+        if(cbop=="0"){
+            fn_AlertModal("Validación de datos","Debes seleccionar el producto al que aplica esta configuración");
+            return false;
+        }
+        var txtOpS = $("#txtParameterOpS").val();
+        var txtMtS = $("#txtParameterMtS").val();
+        var txtOpB = $("#txtParameterOpB").val();
+        var txtMtB = $("#txtParameterMtB").val();
+
+        let msg = "";
+        if (txtOpS == ""){ msg = msg + "Debes asignar el número de operaciones para el indicador <b>Sube</b><br>";}
+        if (txtMtS == ""){ msg = msg + "Debes asignar el porcentaje para monto acumulado para el indicador <b>Sube</b><br>";}
+        if (txtOpB == ""){ msg = msg + "Debes asignar el número de operaciones para el indicador <b>Baja</b><br>";}
+        if (txtMtB == ""){ msg = msg + "Debes asignar el porcentaje para monto acumulado para el indicador <b>Baja</b><br>";}
+        if (msg !=""){
+            fn_AlertModal("Validación de datos",msg);
+            return false;
+        }
+
+        
+        let elemento1 = {indicador: "S", tipo:"PF", producto: cbop, operacion: txtOpS, monto: txtMtS }
+        let elemento2 = {indicador: "B", tipo:"PF", producto: cbop, operacion: txtOpB, monto: txtMtB }
+        data.push(elemento1);
+        data.push(elemento2);
+
+        var respuestaPregunta =  bootbox.confirm({
+            title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+            message: "<center>Si los parámetros a registrar para el producto de <b>"+ $("#cboTipoproductoParam option:selected").text() + "</b> ya existe en sistema, este producto será actualizado con la nueva información,<br> ¿Deseas guardar los datos capturados?</center>",
+            buttons: {
+                confirm: {
+                    label: '<i class="fa fa-check"></i> Aceptar',
+                    className: 'btn-primary'
+                },
+                cancel: {
+                    label: '<i class="fa fa-times"></i> Cancelar',
+                    className: 'btn-primary'
+                }
+            },
+            callback: function (respuestaPregunta) {
+                if(respuestaPregunta== true){
+                    $("#hdoverlayParametros").show();
+                    var valParam = JSON.stringify(data);
+                    $.ajax({
+                        type: "POST",
+                        url: "/perfil/ajx/updParametrosperfil",
+                        data: { 
+                            arregloDatos: valParam
+                        },
+                        success: function(respuesta) {
+                            $("#hdoverlayParametros").hide();
+                            
+                            if(respuesta =="OK")
+                            {
+                                $('#ModalformParam').modal('toggle');
+                                LimpiaCamposParametros();
+                                CargaParametrosIniciales();
+                                $.notify("Configuración guardada correctamente", "success"); 
+                            }else{
+                                $.notify(respuesta, "error");
+                            }
+                        },
+                        error: function() {
+                            $("#hdoverlayParametros").hide();
+                            $.notify("Error al tratar de actualizar la información, intenta de nuevo", "error");
+                        }
+                    });        
+                }
+            }
+        });
+
+    }
+</script>
+
+
+<div class="row">
+    <div class="col-sm-12" >
+        <div class="box box-info box-padding">
+            <div class="box-body " style="font-size:15px">
+                <div class="text-right"><button class="btn btn-warning btn-sm" onclick="javascript:LimpiaCamposParametros();">Limpiar formulario</button></div><br>
+
+                <table id="tbCatalogoResultado"  class="table table-bordered table-hover table-condensed" style="font-size:11px">
+                    <thead>
+                        <tr>
+                            <th style="text-align: right; vertical-align:middle"> Aplica a:</th><td>
+                                <select id="cboTipoproductoParam" name="cboTipoproductoParam" 
+                                            class="form-control select2" 
+                                            style="width: 100%;" 
+                                            aria-placeholder="Riesgo"
+                                    >
+                                        <option value="0">Selecciona</option>
+                                         {{#select valor_seleccionado}}
+                                            {{#each result_tipoProducto}}
+                                                <option value="{{id_elemento}}">{{descripcion}}</option>
+                                            {{/each}}
+                                        {{/select}}
+                                    </select>
+                            </td>
+                            <td colspan="2">&nbsp;</td>
+                        </tr>
+                        <tr style="text-align: center;background-color:lightgrey;">
+                            <th style="text-align: center;width:10%">indicador</th>
+                            <th style="text-align: center;width:60%">Descripción</th>
+                            <th style="text-align: center;width:15%">Operaciones</th> 
+                            <th style="text-align: center; width:15%">Monto (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                            <tr id="rowParamUpperS">
+                                <td  style="text-align: center; width:10%">Sube</td>
+                                <td  style="text-align: center; width:60%">
+                                    Cuando ha rebasado X numero de operaciones en el periodo y % en monto aucumulado
+                                </td>
+                                <td  style="text-align:center; width:15%">
+                                    <input type="text" id="txtParameterOpS"  class="form-control input-sm textpagos OnlyNumbers" placeholder="0" value="{{parametros_operaciones}}">
+                                </td>
+                                <td  style="text-align: center; width:15%">
+                                    <input type="text" id="txtParameterMtS"  class="form-control input-sm textpagos" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{parametros_monto}}"> 
+                                </td>
+                            </tr>
+                            <tr id="rowParamUpperB">
+                                <td  style="text-align: center; width:10%">Baja</td>
+                                <td  style="text-align: center; width:60%">
+                                    Cuando la diferencia es X numero de operaciones  en el periodo por debajo del mínimo sobre el perfil asignado y % en monto aucumulado
+                                </td>
+                                <td  style="text-align:center; width:15%">
+                                    <input type="text" id="txtParameterOpB"  class="form-control input-sm textpagos OnlyNumbers" placeholder="0" value="{{parametros_operaciones}}">
+                                </td>
+                                <td  style="text-align: center; width:15%">
+                                    <input type="text" id="txtParameterMtB"  class="form-control input-sm textpagos" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{parametros_monto}}"> 
+                                </td>
+                            </tr>
+                    </tbody>
+                </table>
+                <div class="pull-right" style="margin-top: 10px;">
+                    <input type="button" id="btnGuardarParametros" class="btn btn-custom" value="Guardar" onclick="javascript:return RegParametrosPerfil();"></input>
+                </div>
+               
+            </div>
+            <div class="overlay" id="hdoverlayParametros" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+            </div> 
+        </div>        
+    </div>
+</div>
+{{/compare}}
+
+{{#compare tipoPersona "==" "PMPERFIL"}}
+
+<script lang="javascript">
+    function LimpiaCamposParametros(){
+        $("#cboTipoproductoParam").val("0");        
+        $("#txtParameterOpS").val("");
+        $("#txtParameterMtS").val("");
+        $("#txtParameterOpB").val("");
+        $("#txtParameterMtB").val("");
+    }
+
+    function RegParametrosPerfil(){
+        let cbop = $("#cboTipoproductoParam").val();        
+        let data = [];
+        if(cbop=="0"){
+            fn_AlertModal("Validación de datos","Debes seleccionar el producto al que aplica esta configuración");
+            return false;
+        }
+        var txtOpS = $("#txtParameterOpS").val();
+        var txtMtS = $("#txtParameterMtS").val();
+        var txtOpB = $("#txtParameterOpB").val();
+        var txtMtB = $("#txtParameterMtB").val();
+
+        let msg = "";
+        if (txtOpS == ""){ msg = msg + "Debes asignar el número de operaciones para el indicador <b>Sube</b><br>";}
+        if (txtMtS == ""){ msg = msg + "Debes asignar el porcentaje para monto acumulado para el indicador <b>Sube</b><br>";}
+        if (txtOpB == ""){ msg = msg + "Debes asignar el número de operaciones para el indicador <b>Baja</b><br>";}
+        if (txtMtB == ""){ msg = msg + "Debes asignar el porcentaje para monto acumulado para el indicador <b>Baja</b><br>";}
+        if (msg !=""){
+            fn_AlertModal("Validación de datos",msg);
+            return false;
+        }
+
+        
+        let elemento1 = {indicador: "S", tipo:"PF", producto: cbop, operacion: txtOpS, monto: txtMtS }
+        let elemento2 = {indicador: "B", tipo:"PF", producto: cbop, operacion: txtOpB, monto: txtMtB }
+        data.push(elemento1);
+        data.push(elemento2);
+
+        var respuestaPregunta =  bootbox.confirm({
+            title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+            message: "<center>Si los parámetros a registrar para el producto de <b>"+ $("#cboTipoproductoParam option:selected").text() + "</b> ya existe en sistema, este producto será actualizado con la nueva información,<br> ¿Deseas guardar los datos capturados?</center>",
+            buttons: {
+                confirm: {
+                    label: '<i class="fa fa-check"></i> Aceptar',
+                    className: 'btn-primary'
+                },
+                cancel: {
+                    label: '<i class="fa fa-times"></i> Cancelar',
+                    className: 'btn-primary'
+                }
+            },
+            callback: function (respuestaPregunta) {
+                if(respuestaPregunta== true){
+                    $("#hdoverlayParametros").show();
+                    var valParam = JSON.stringify(data);
+                    $.ajax({
+                        type: "POST",
+                        url: "/perfil-pm/ajx/updParametrosperfil",
+                        data: { 
+                            arregloDatos: valParam
+                        },
+                        success: function(respuesta) {
+                            $("#hdoverlayParametros").hide();
+                            
+                            if(respuesta =="OK")
+                            {
+                                $('#ModalformParam').modal('toggle');
+                                LimpiaCamposParametros();
+                                CargaParametrosIniciales();
+                                $.notify("Configuración guardada correctamente", "success"); 
+                            }else{
+                                $.notify(respuesta, "error");
+                            }
+                        },
+                        error: function() {
+                            $("#hdoverlayParametros").hide();
+                            $.notify("Error al tratar de actualizar la información, intenta de nuevo", "error");
+                        }
+                    });        
+                }
+            }
+        });
+
+    }
+</script>
+
+
+<div class="row">
+    <div class="col-sm-12" >
+        <div class="box box-info box-padding">
+            <div class="box-body " style="font-size:15px">
+                <div class="text-right"><button class="btn btn-warning btn-sm" onclick="javascript:LimpiaCamposParametros();">Limpiar formulario</button></div><br>
+
+                <table id="tbCatalogoResultado"  class="table table-bordered table-hover table-condensed" style="font-size:11px">
+                    <thead>
+                        <tr>
+                            <th style="text-align: right; vertical-align:middle"> Aplica a:</th><td>
+                                <select id="cboTipoproductoParam" name="cboTipoproductoParam" 
+                                            class="form-control select2" 
+                                            style="width: 100%;" 
+                                            aria-placeholder="Riesgo"
+                                    >
+                                        <option value="0">Selecciona</option>
+                                         {{#select valor_seleccionado}}
+                                            {{#each result_tipoProducto}}
+                                                <option value="{{id_elemento}}">{{descripcion}}</option>
+                                            {{/each}}
+                                        {{/select}}
+                                    </select>
+                            </td>
+                            <td colspan="2">&nbsp;</td>
+                        </tr>
+                        <tr style="text-align: center;background-color:lightgrey;">
+                            <th style="text-align: center;width:10%">indicador</th>
+                            <th style="text-align: center;width:60%">Descripción</th>
+                            <th style="text-align: center;width:15%">Operaciones</th> 
+                            <th style="text-align: center; width:15%">Monto (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                            <tr id="rowParamUpperS">
+                                <td  style="text-align: center; width:10%">Sube</td>
+                                <td  style="text-align: center; width:60%">
+                                    Cuando ha rebasado X numero de operaciones en el periodo y % en monto aucumulado
+                                </td>
+                                <td  style="text-align:center; width:15%">
+                                    <input type="text" id="txtParameterOpS"  class="form-control input-sm textpagos OnlyNumbers" placeholder="0" value="{{parametros_operaciones}}">
+                                </td>
+                                <td  style="text-align: center; width:15%">
+                                    <input type="text" id="txtParameterMtS"  class="form-control input-sm textpagos" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{parametros_monto}}"> 
+                                </td>
+                            </tr>
+                            <tr id="rowParamUpperB">
+                                <td  style="text-align: center; width:10%">Baja</td>
+                                <td  style="text-align: center; width:60%">
+                                    Cuando la diferencia es X numero de operaciones  en el periodo por debajo del mínimo sobre el perfil asignado y % en monto aucumulado
+                                </td>
+                                <td  style="text-align:center; width:15%">
+                                    <input type="text" id="txtParameterOpB"  class="form-control input-sm textpagos OnlyNumbers" placeholder="0" value="{{parametros_operaciones}}">
+                                </td>
+                                <td  style="text-align: center; width:15%">
+                                    <input type="text" id="txtParameterMtB"  class="form-control input-sm textpagos" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{parametros_monto}}"> 
+                                </td>
+                            </tr>
+                    </tbody>
+                </table>
+                <div class="pull-right" style="margin-top: 10px;">
+                    <input type="button" id="btnGuardarParametros" class="btn btn-custom" value="Guardar" onclick="javascript:return RegParametrosPerfil();"></input>
+                </div>
+               
+            </div>
+            <div class="overlay" id="hdoverlayParametros" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+            </div> 
+        </div>        
+    </div>
+</div>
+{{/compare}}
+

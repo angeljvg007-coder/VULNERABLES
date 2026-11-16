@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png" />
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Compliance Itech</title>
+        
+        <!-- BOOTSRAP 4 -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+        <!-- CUSTOM CSS -->
+        <link rel="stylesheet" href="/css/style.css">
+        <link rel="stylesheet" href="/css/login.css?v=1.1">
+        <link rel="stylesheet" href="/js/bootstrap/css/bootstrap.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css" />
+        <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap3-dialog/1.34.5/css/bootstrap-dialog.min.css">
+        
+        <!-- AWESOME-->
+        <script src="https://kit.fontawesome.com/7f62361cc2.js" crossorigin="anonymous"></script>
+        <script src="/js/plugins/jQuery/jquery-2.2.3.min.js" ></script>
+        <script src="/js/bootstrap/js/bootstrap.min.js"></script>
+        <script src="/js/app.min.js"></script>
+        <script src=" /js/plugins/bootstrap-dialog.min.js"></script>
+        <script language="javascript" type="text/javascript" src="/js/plugins/jquery.validate.min.js"></script>
+        
+        <script src="/js/PortalServicios.js?v=1.0.2"></script>
+
+        <!--script src="/js/session-end-alert.js?v=1.0.0"></script-->
+        <!-- aftermain.hbs -->
+        
+        <script>        
+            $(function() {
+                $('formValidationLogin').submit(function(e) {
+                    e.preventDefault();
+                $("#overpreload").show();
+                });
+         
+                document.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                });
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'PrintScreen' || (e.ctrlKey && (e.key === 'c' || e.key === 'C'))) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        </script>
+    </head>
+    <body onsubmit="javascript:wait();" >
+        {{> messages}}
+        <div class="container-fluid">
+            <div class="row">
+                    <div style="margin-top: 160px; margin-left:240px" class="imgs">
+                            <center>
+                                <img src="/img/login/itech-logo.png">
+                            </center>
+                    </div>
+                
+                <div class="col-md-8 layerback">
+                  
+                </div>
+                <div class="col-md-4 layerLogin" >
+                    {{{body}}}
+                  <footer class="footer">
+                        <div class="row">
+                            <div class="col-md-8" ></div>
+                            <div class="col-md-4"><b>Copyright 2021© - Versión 1.0<br>Todos los derechos reservados</b></div> 
+                        </div>
+                    </footer>
+   
+                </div>
+            </div>
+        </div>
+        <div class="overlay" id="overpreload" style="display: none;">
+            <i class="fa fa-refresh fa-spin"></i>
+        </div>
+    </body>
+</html>

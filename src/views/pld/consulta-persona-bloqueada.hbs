@@ -1,0 +1,265 @@
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>
+<script language="javascript" type="text/javascript" src="/js/jquery.maskedinput.js"></script>
+
+{{> button-buzon ModuleTitle="Lista de personas bloqueadas"  ShowButton = false}}
+
+<script lang="javascript">
+ $(document).ready(function(){
+       var table = $('#tbResumen').DataTable({
+        "lengthMenu": [[50, 100, -1], [50, 100, "Todos"]],
+        responsive: true,
+       "buttons": [  
+                {  
+                    extend: 'copy',  
+                    className: 'btn btn-primary rounded-0',  
+                    text: '<i class="far fa-copy"></i> Copiar'  
+                },  
+                 
+                {  
+                    extend: 'print',  
+                    className: 'btn btn-primary rounded-0',  
+                    text: '<i class="fas fa-print"></i> Imprimir'  
+                }  ,
+                 {  
+                    extend: 'excel',  
+                    className: 'btn btn-primary rounded-0',  
+                    title : null,
+                    text: '<i class="far fa-file-excel"></i> Excel',
+                    filename: "lpb"
+                }
+            ]  ,
+        "language": {
+            "sProcessing": "Procesando...",
+            "sLengthMenu": "Mostrar _MENU_ registros",
+            "sZeroRecords": "No se encontraron resultados",
+            "sEmptyTable": "Ningún dato disponible en esta tabla",
+            "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+            "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+            "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+            "sInfoPostFix": "",
+            "sSearch": "Buscar:",
+            "sUrl": "",
+            "sInfoThousands": ",",
+            "sLoadingRecords": "Cargando...",
+            "oPaginate": {
+                "sFirst": "Primero",
+                "sLast": "Último",
+                "sNext": "Siguiente",
+                "sPrevious": "Anterior"
+            },
+            "oAria": {
+                "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+            },
+            "buttons": {
+                "copy": "Copiar",
+                "colvis": "Visibilidad"
+            }
+        }
+    });
+   table.buttons().container().insertBefore('div.dataTables_wrapper');   
+ });
+ function fn_msg_alerta() {
+            bootbox.confirm({
+                title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                message: "Debido a la cantidad de información, la consulta puede tardar un par de minutos <br> ¿Deseas continuar?",
+                buttons: {
+                    confirm: {
+                        label: '<i class="fa fa-check"></i> Aceptar',
+                        className: 'btn-primary'
+                    },
+                    cancel: {
+                        label: '<i class="fa fa-times"></i> Cancelar',
+                        className: 'btn-secondary'
+                    }
+                },
+                callback: function (result) {
+                    if (result) {
+                            $('#frm_consulta').submit();
+                    }
+                }
+            });
+            return false; // Evita el envío automático del formulario mientras se muestra el diálogo
+        }
+</script>
+
+    <div class="general-content">
+        <div class="box-header with-border">
+            <div class="pull-left"><h5>Opciones de Búsqueda</h5></div>
+
+
+            <div class="pull-right"> <a href="/pld/add-person-list/add-disc" class="btn btn-info btn-sm" title="Agrega una nueva persona a la lista interna de personas bloqueadas" style="margin-right:5px">Agregar Persona</a>
+            <a href="/pld/add-person-list/add-masive" class="btn btn-info btn-sm" title="Agrega varias personas a la lista interna de personas bloqueadas a través de un archivo excel">Carga Masiva</a></div>
+        </div>
+        <div class="box-body">
+            <div class="row"><div class="col-sm-12 text-center" style="color: blue;" >Última Fecha de actualización: <b>{{fecha_actualizacion}}</b></div></div>
+            <form action="/pld/find-pbloq" method="POST" id="frm_consulta" name="frm_consulta">
+                <div class="row">
+                    <div class="col-sm-2">
+                        <label>Código de Persona.</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtPersona" id="txtPersona"  class="form-control" placeholder="CODIGO" maxlength="9" minlength="9" value="{{parametrosBusqueda.id}}"></input>      
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <label>Tipo de Persona.</label>
+                        <div class="form-group">
+                            <select id="cboTipoPersona" name="cboTipoPersona" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo de Persona">
+                                {{#select parametrosBusqueda.tipo_persona}}  
+                                    <option value=""> Selecciona...</option>
+                                    {{#each result_tipo_persona}}
+                                        <option value="{{id}}"> {{descripcion}}</option>    
+                                    {{/each}}     
+                                {{/select}}
+                            </select>      
+                        </div>             
+                    </div>
+                    <div class="col-sm-5" >
+                        <label>Nombre o Razón Social.</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtRazonSocial" id="txtRazonSocial"  class="form-control" placeholder="Nombre o Razón Social" maxlength="100" value="{{parametrosBusqueda.razon_social}}"></input>      
+                        </div> 
+                    </div>
+                    <div class="col-sm-3">
+                                    <label>Tipo de Lista.</label>
+                                    <div class="form-group">
+                                        <select id="cboTipoLista" name="cboTipoLista" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo de Lista">
+                                            {{#select parametrosBusqueda.tipo_lista}}  
+                                                <option value=""> Selecciona... </option>
+                                                {{#each resultListas}}
+                                                    <option value="{{id}}"> {{descripcion}}</option>
+                                                {{/each}}     
+                                            {{/select}}
+                                        </select>      
+                                    </div>             
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <label>No de Oficio.</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtOficio" id="txtOficio"  class="form-control" placeholder="NO. DE OFICIO" maxlength="100" minlength="3" value="{{parametrosBusqueda.oficio}}"></input>      
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <label>No de Acuerdo.</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtAcuerdo" id="txtAcuerdo"  class="form-control" placeholder="NO. DE ACUERDO" maxlength="150" minlength="3" value="{{parametrosBusqueda.acuerdo}}"></input>      
+                        </div>
+                    </div>
+                <div class="col-sm-2">
+                    <label>RFC.</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtRFC" id="txtRFC"  class="form-control" placeholder="RFC" maxlength="100" value="{{parametrosBusqueda.rfc}}"></input>      
+                        </div> 
+                </div>
+               <div class="col-sm-3">
+                                    <label>Status</label>
+                                    <div class="form-group">
+                                        <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo de Lista">
+                                            {{#select parametrosBusqueda.status}}  
+                                                <option value=""> Selecciona... </option>
+                                                <option value="1">ACTIVO</option>
+                                                <option value="0">INACTIVO</option>     
+                                            {{/select}}
+                                        </select>      
+                                    </div>             
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <center>
+                            <input type="button" class="btn btn-custom" value="Consultar" onclick="javascript:return fn_msg_alerta();"></input>
+                        </center>
+                    </div>
+                </div> 
+            </form>
+        </div>
+    </div>
+
+<div class="row">
+    <div class="col-sm-12">
+     {{#compare resultlistado.length ">" "0"}}
+     <div class="general-content">
+            <div class="box-header">
+              <h5 >Resultados encontrados</h5>
+            </div>
+            <div class="panel-body" style="max-height: 1500px; max-width: 100%; overflow:scroll">
+                <table id="tbResumen" class="table table-responsive table-bordered table-hover table-condensed  table-striped" style="font-size: 10px;">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">DETALLE</th>
+                            <th class="th-sm text-center">ESTATUS</th>
+                            <th class="th-sm text-center">FECHA BAJA</th>
+                            <th class="th-sm text-center">NO. PERSONA</th>
+                            <th class="th-sm text-center">USUARIO</th>
+                            <th class="th-sm text-center">PERSONA</th>
+                            <th class="th-sm text-center">NOMBRE O RAZÓN SOCIAL</th>                            
+                            <th class="th-sm text-center">FECHA DE PUBLICACIÓN</th>
+                            <th class="th-sm text-center">NO. OFICIO</th>
+                            <th class="th-sm text-center">NO. ACUERDO</th>
+                            <th class="th-sm text-center">FECHA DE OFICIO</th>
+                            <th class="th-sm text-center">OFICIO SIARA</th>
+                            <th class="th-sm text-center">GENERO</th>
+                            <th class="th-sm text-center">RFC</th>
+                            <th class="th-sm text-center">CURP</th>
+                            <th class="th-sm text-center">AÑO LPB</th>
+                            <th class="th-sm text-center">PAIS</th>
+                            <th class="th-sm text-center">CIUDAD</th>
+                            <th class="th-sm text-center">DIRECCION</th>
+                            <th class="th-sm text-center">FECHA DE NAC/CONST</th>
+                            <th class="th-sm text-center">TIPO DE LISTA</th>
+                            <th class="th-sm text-center">OBSERVACIONES</th>
+                          
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each resultlistado}}
+                            <tr>
+                            <th>
+                                <a href="/pld/add-person-list/edit?hfidnva={{Folio}}" class="btn btn-info btn-block btn-xs" title=""><i class="fa fa-edit"></i></a>
+                            </th>
+                             {{#compare status "==" "1"}}
+                                <th class="th-sm  text-center" style="color:green">{{status_des}}</th>
+                            {{else}}
+                                <th class="th-sm  text-center" style="color:red">{{status_des}}</th>
+                            {{/compare}} 
+                            <td class="th-sm  text-center">{{fecha_baja}}</td> 
+                            <td class="th-sm  text-center">{{Folio}}</td>
+                            <td class="th-sm  text-center">{{usuario}}</td>
+                            <td class="th-sm  text-center">{{tipo_persona_des}}</td>
+                            <td class="th-sm  text-center">{{nombre_persona}}</td>
+                            <td class="th-sm  text-center">{{fec_publicacion_formato}}</td>
+                            <td class="th-sm  text-center">{{no_oficio}}</td>
+                            <td class="th-sm  text-center">{{acuerdo}}</td>
+                            <td class="th-sm  text-center">{{fec_oficio_formato}}</td>
+                            <td class="th-sm  text-center">{{oficio_siara}}</td>
+                            <td class="th-sm  text-center">{{genero}}</td>
+                            <td class="th-sm  text-center">{{rfc}}</td>
+                            <td class="th-sm  text-center">{{curp}}</td>
+                            <td class="th-sm  text-center">{{anio}}</td>
+                            <td class="th-sm  text-center">{{cod_pais_dom}}</td>
+                            <td class="th-sm  text-center">{{ciudad_dom}}</td>
+                            <td class="th-sm  text-center">{{direccion_dom}}</td>
+                            <td class="th-sm  text-center">{{fec_nac_con_formato}}</td>
+                            <td class="th-sm  text-center">{{tipo_lista_des}}</td>
+                            <td class="th-sm  text-center">{{observaciones}}</td>
+                        </tr>
+                    {{/each}}    
+                    </tbody>
+                </table> 
+            </div>  
+     </div>       
+     {{else}}
+         <p class="lead">0 registros encontrados</p>
+     {{/compare}}
+    </div>
+</div>

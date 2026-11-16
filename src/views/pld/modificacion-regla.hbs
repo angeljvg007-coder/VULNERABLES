@@ -1,0 +1,531 @@
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+<script src="/js/FormsValidations/ReglasPLDValidation.js?v=1.0" lang="text/javascript"></script>
+  <script src="/js/plugins/select2/select2.min.js"></script>
+    <link rel="stylesheet" href="/js/plugins/select2/select2.css">
+
+{{> button-buzon ModuleTitle="Modificación de Regla"   ShowButton = true ShowBotonBack="true" pagina_back="/pld/configuracion"}}
+
+<div class="general-content">
+    <!-- /.box-header -->
+    <div class="box-body">
+         <div class="row">
+           <div class="col-sm-12">
+               <label> <b>REGLA {{data.num_regla}}: &nbsp; </b> </label><label style="color:darkblue"> {{data.descripcionRegla}} - ({{data.descripcion_esquema}})</label>
+           </div>
+         </div>
+         <hr>
+        <form action="/pld/regla/edit-success" method="POST" id="frmModRegla" name="frmModRegla">
+       <div class="row">
+           <div class="col-sm-3">
+                    <label>Tipo de Regla</label>
+                    <div class="form-group">
+                        <select id="cboTipoRegla" name="cboTipoRegla" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                           {{#select data.tipo_regla}}
+                            <option value="" >Todos...</option>
+                                {{#each result_tipoRegla}}
+                                    <option value="{{id}}">{{descripcion}}</option>
+                                {{/each}}
+                            {{/select}}
+                        </select>      
+                    </div>
+            </div>
+            <div class="col-sm-3">
+                <label>Momento de Validación</label>
+                <div class="form-group">
+                    <select id="cboMomento" name="cboMomento" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                        {{#select data.momento}}
+                            <option value="">Todos...</option>
+                            {{#each result_momento}}
+                                <option value="{{id}}">{{descripcion}}</option>
+                            {{/each}}
+                        {{/select}}
+                    </select>      
+                </div>
+            </div>                
+            <div class="col-sm-2">
+                <label>Status</label>
+                    <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                        {{#select data.status}}
+                            <option value="" >Todos...</option>
+                            {{#each result_status}}
+                                <option value="{{id}}">{{descripcion}}</option>
+                             {{/each}}
+                        {{/select}}
+                    </select>  
+            </div>
+           <div class="col-sm-2">
+                <label>Acción</label>
+                <div class="form-group">
+                    <select id="cboAplica"
+                            name="cboAplica"
+                            class="form-control select2"
+                            style="width: 100%;"
+                            aria-placeholder="Aplica Bloqueo">
+
+                        {{#select data.aplicaBloqueo}}
+                            <option value="1">APLICA BLOQUEO</option>
+                            <option value="0">NO APLICA BLOQUEO</option>
+                        {{/select}}
+
+                    </select>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <label>Notifica por correo</label>
+                <div class="form-group">
+                    <select id="cboNotificaEmail" name="cboNotificaEmail" class="form-control select2" style="width: 100%;" aria-placeholder="Notifica correo">
+                        {{#select data.notificaCorreo}}
+                            <option value="0">NO</option>
+                            <option value="1">SI</option>
+                        {{/select}}
+                    </select>      
+                </div>
+            </div>                 
+       </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="form-group">
+                    <label>Mensaje a mostrar</label>
+                    <input type="text"  name="txtDescripcion" id="txtDescripcion" value="{{data.mensaje}}" class="form-control" placeholder="Mensaje"></input>      
+                </div>
+            </div>
+            
+        </div>
+        {{#compare data.cod_esquema "==" "C"}}
+        <div class="row">
+            <div class="col-sm-12">
+                <label>Aplica para la sección:</label><br>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-2">
+                <input  class="checkbox3" type="checkbox" id="Chk1" name="Chk1" {{checked data2.datos_generales}} /> &nbsp;<b> Datos Generales</b>
+            </div>
+            <div class="col-sm-2">
+                <input  class="checkbox3" type="checkbox" id="Chk2" name="Chk2" {{checked data2.apoderado_legal}} /> &nbsp;<b>Apoderado Legal</b> 
+            </div>
+            <div class="col-sm-2">
+                <input  class="checkbox3" type="checkbox" id="Chk3" name="Chk3" {{checked data2.accionistapf}} /> &nbsp;<b>Accionista PF</b>
+            </div>
+            <div class="col-sm-2">
+                <input  class="checkbox3" type="checkbox" id="Chk4" name="Chk4" {{checked data2.accionistapm}} /> &nbsp;<b>Accionista PM</b>
+            </div>
+            <div class="col-sm-2">
+                <input  class="checkbox3" type="checkbox" id="Chk5" name="Chk5" {{checked data2.propietario_real}} /> &nbsp;<b>Propietario Real</b>
+            </div>
+
+        </div>
+        {{/compare}}
+        <div class="row">
+            <div class="col-sm-2">
+                <div class="form-group">
+                    {{#compare data.tipoParametro "!=" "NA"}}
+                        <label>{{data.tipoValor}}</label>
+                        {{#compare data.tipoParametro "==" "INT"}}
+                            <input type="text"  name="txtParametro" id="txtParametro" value="{{data.parametro}}" class="form-control OnlyNumbers" placeholder="{{data.mascara}}"></input>      
+                        {{/compare}}
+                        {{#compare data.tipoParametro "==" "DOUBLE"}}
+                            <input type="text"  name="txtParametro" id="txtParametro" value="{{data.parametro}}" class="form-control" onkeypress="return filterFloat(event,this);" placeholder="{{data.mascara}}"></input>      
+                        {{/compare}}
+                        {{#compare data.tipoParametro "==" "IND_DOUBLE_DOUBLE"}}
+                            <input type="text"  name="txtParametro" id="txtParametro" value="{{data.parametro}}" class="form-control" onkeypress="return filterFloat(event,this);" placeholder="{{data.mascara}}"></input>      
+                        {{/compare}}
+                        {{#compare data.tipoParametro "==" "MULT_CAT_DOUBLE"}}
+                            <script>
+                                $(document).ready(function(){
+
+                                    $("#cboPlantillaAdd").select2({
+                                        placeholder: {
+                                            id: '', // the value of the option
+                                            text: 'Selecciona una Actividad...'
+                                        },
+                                        allowClear: true 
+                                    });
+                                });
+                            </script>
+                            <a data-following="false" class="btn btn-info" href="#" data-toggle="modal" data-target="#ModalAdd">Agregar Parámetros de Validación </a>                   
+ 
+                            <div class="modal fade" id="ModalAdd" data-backdrop="static" data-keyboard="false" >
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span></button>
+                                            <h4 class="modal-title">Agrega nuevo parámetro</h4>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                <div class="col-sm-8">
+                                                    <div class="form-group">
+                                                        <label>Catálogo</label>
+                                                        <select id="cboPlantillaAdd" name="cboPlantillaAdd" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                                                        {{#each result_catalogo}}
+                                                                <option value="{{id}}"> {{descripcion}}</option>
+                                                        {{/each}}
+                                                        </select>      
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <div class="form-group">
+                                                        <label>Importe</label>
+                                                        <input type="text"  name="txtParametro2" id="txtParametro2" onkeypress="return filterFloat(event,this);" class="form-control" placeholder="00.00"></input>      
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-12">
+                                                    <input type="button" class="btn btn-custom" id="cmdActonlyreg" value="Agregar" onclick="javascript:fn_addData();">
+                                                </div>
+                                            </div>     
+                                            <input type="hidden" id="hfpathAdd" value="{{action_add}}">
+                                        </div>
+                                    
+                                    </div>
+                                    <div class="overlay" id="hdoverlayTable" style="display: none;">
+                                            <i class="fa fa-refresh fa-spin"></i>
+                                        </div>
+                                        <!-- /.modal-content -->
+                                </div>
+                                    <!-- /.modal-dialog -->
+                            </div>
+
+                        {{/compare}}
+
+                        {{#compare data.tipoParametro "==" "MULT_INT"}}
+                            <a data-following="false" class="btn btn-info" href="#" data-toggle="modal" data-target="#ModalAdd">Agregar Parámetros de Validación </a> 
+                
+                            <div class="modal fade" id="ModalAdd" data-backdrop="static" data-keyboard="false" >
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span></button>
+                                            <h4 class="modal-title">Agrega nuevo parámetro</h4>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                <div class="col-sm-4">
+                                                    <div class="form-group">
+                                                        <label>Cantidad</label>
+                                                        <input type="text"  name="txtParametro2" id="txtParametro2"  class="form-control OnlyNumbers" placeholder="0"></input>      
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-12">
+                                                    <input type="button" class="btn btn-custom" id="cmdActonlyreg" value="Agregar" onclick="javascript:fn_addData();">
+                                                </div>
+                                            </div>     
+                                            <input type="hidden" id="hfpathAdd" value="{{action_add}}">
+                                        </div>
+                                    
+                                    </div>
+                                    <div class="overlay" id="hdoverlayTable" style="display: none;">
+                                            <i class="fa fa-refresh fa-spin"></i>
+                                        </div>
+                                        <!-- /.modal-content -->
+                                </div>
+                                    <!-- /.modal-dialog -->
+                            </div>
+
+                        {{/compare}}
+                        {{#compare data.tipoParametro "==" "MULT_DOUBLE"}}
+                            <a data-following="false" class="btn btn-info" href="#" data-toggle="modal" data-target="#ModalAdd">Agregar Parámetros de Validación </a> 
+                
+                            <div class="modal fade" id="ModalAdd" data-backdrop="static" data-keyboard="false" >
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span></button>
+                                            <h4 class="modal-title">Agrega nuevo parámetro</h4>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                <div class="col-sm-4">
+                                                    <div class="form-group">
+                                                        <label>Importe</label>
+                                                        <input type="text"  name="txtParametro2" id="txtParametro2" onkeypress="return filterFloat(event,this);" class="form-control" placeholder="00.00"></input>      
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-12">
+                                                    <input type="button" class="btn btn-custom" id="cmdActonlyreg" value="Agregar" onclick="javascript:fn_addData();">
+                                                </div>
+                                            </div>     
+                                            <input type="hidden" id="hfpathAdd" value="{{action_add}}">
+                                        </div>
+                                    
+                                    </div>
+                                    <div class="overlay" id="hdoverlayTable" style="display: none;">
+                                            <i class="fa fa-refresh fa-spin"></i>
+                                        </div>
+                                        <!-- /.modal-content -->
+                                </div>
+                                    <!-- /.modal-dialog -->
+                            </div>
+
+                        {{/compare}}
+                    {{/compare}} 
+                </div>
+            </div>
+            {{#compare data.tipoParametro "==" "IND_DOUBLE_DOUBLE"}}
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label>{{data.tipoValor2}}</label>
+                        <input type="text"  name="txtParametro2" id="txtParametro2" value="{{data.parametro2}}" class="form-control" onkeypress="return filterFloat(event,this);" placeholder="{{data.mascara}}"></input>      
+                    </div>
+                </div>
+                            
+            {{/compare}}
+        </div>
+        <div class="col-sm-12"><center><input type="submit" class="btn btn-custom pull-right" value="Guardar Cambios"></input></center></div>
+      
+        <div class="row">
+            {{#compare data.tipoParametro "==" "MULT_INT" }}
+             <div class="col-sm-6">
+                <table id="tbCatalogoResultado" name="tbCatalogoResultado" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Parámetro 1</th>
+                                        <th>&nbsp;</th>
+                                    
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each resultadoCatalogo}}
+                                    <tr class="text-center" id="row{{id}}">
+                                        <td>{{id}}</td>
+                                      <td> <input type="button" value="Eliminar" class="btn btn-xs btn-danger" onclick="javascript:Eliminar('{{id}}');"></td>
+                                    </tr> 
+                                    {{/each}}  
+                                </tbody>
+                </table> 
+            </div> 
+            <div class="overlay" id="hdoverlayTable3" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+            </div>
+            {{/compare}}
+            {{#compare data.tipoParametro "==" "MULT_DOUBLE" }}
+             <div class="col-sm-6">
+                <table id="tbCatalogoResultado" name="tbCatalogoResultado" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Parámetro 1</th>
+                                        <th>&nbsp;</th>
+                                    
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each resultadoCatalogo}}
+                                    <tr class="text-center" id="row{{id}}">
+                                        <td>{{id}}</td>
+                                      <td> <input type="button" value="Eliminar" class="btn btn-xs btn-danger" onclick="javascript:Eliminar('{{id}}');"></td>
+                                    </tr> 
+                                    {{/each}}  
+                                </tbody>
+                </table> 
+            </div> 
+            <div class="overlay" id="hdoverlayTable3" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+            </div>
+            {{/compare}}
+            {{#compare data.tipoParametro "==" "MULT_CAT_DOUBLE"}}
+                <div class="col-sm-6">
+                                <table id="tbCatalogoResultado" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Parámetro 1</th>
+                                        <th>Parámetro 2</th>
+                                        <th>&nbsp;</th>
+                                    
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each resultadoCatalogo}}
+                                    <tr class="text-center" id="row{{id}}">
+                                        <td>{{descripcion}}</td>
+                                        <td>{{parametro1}}</td>
+                                        <td> <input type="button" value="Eliminar" class="btn btn-xs btn-danger" onclick="javascript:Eliminar('{{id}}');"></td>
+                                    </tr> 
+                                    {{/each}}  
+                                </tbody>
+                            </table> 
+                </div>
+                <div class="overlay" id="hdoverlayTable3" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+                </div>
+            {{/compare}}
+
+              </div>
+        <input type="hidden" id="hfidnva" name="hfidnva" value="{{data.idRegla}}" ></input>
+        <input type="hidden" id="hfTipoValor" name="hfTipoValor" value="{{data.tipoValor}}" ></input>
+        <input type="hidden" id="hfTipoParametro" name="hfTipoParametro" value="{{data.tipoParametro}}" ></input>
+        <input type="hidden" id="hfNumRegla" value="{{data.num_regla}}">
+        <input type="hidden" id="hfAplicaBloqueo" value="{{data.aplicaBloqueo}}">
+        </form>
+    </div>
+</div>
+
+<script>
+
+$(document).ready(function () {
+
+    /*
+     * Reglas que permiten la acción:
+     *
+     * 2 - APLICA SOLO VALIDACION
+     *
+     * Únicamente cuando el momento de validación es 6.
+     */
+    const reglasSoloValidacion = [6, 41, 42, 43, 44];
+
+
+    /**
+     * Configura las opciones disponibles en el combo Acción
+     * dependiendo de:
+     *
+     * - Número de regla
+     * - Momento de validación
+     */
+    function configurarAcciones() {
+
+        const numRegla = parseInt(
+            $('#hfNumRegla').val(),
+            10
+        );
+
+        const idMomento = parseInt(
+            $('#cboMomento').val(),
+            10
+        );
+
+        const $cboAplica = $('#cboAplica');
+
+
+        /*
+         * La opción 2 únicamente está permitida cuando:
+         *
+         * regla = 6, 41, 42, 43 o 44
+         *
+         * Y
+         *
+         * momento = 6
+         */
+        const permiteSoloValidacion =
+            reglasSoloValidacion.includes(numRegla) &&
+            idMomento === 6;
+
+
+        if (permiteSoloValidacion) {
+
+            /*
+             * Evitamos agregar nuevamente la opción
+             * si ya existe.
+             */
+            if (
+                $cboAplica.find(
+                    'option[value="2"]'
+                ).length === 0
+            ) {
+
+                $cboAplica.append(
+                    '<option value="2">' +
+                    'APLICA SOLO VALIDACION' +
+                    '</option>'
+                );
+
+            }
+
+        } else {
+
+            /*
+             * Si la opción 2 estaba seleccionada
+             * y el usuario cambia el momento,
+             * regresamos a NO APLICA BLOQUEO.
+             */
+            if ($cboAplica.val() === '2') {
+
+                $cboAplica.val('0');
+
+            }
+
+
+            /*
+             * Eliminamos la opción 2 porque
+             * ya no está permitida.
+             */
+            $cboAplica
+                .find('option[value="2"]')
+                .remove();
+
+        }
+
+
+        /*
+         * Actualizamos Select2.
+         */
+        $cboAplica.trigger('change.select2');
+
+    }
+
+
+    /**
+     * Inicialización
+     *
+     * Es importante conservar el valor que viene
+     * actualmente de BD.
+     */
+    function inicializarAcciones() {
+
+        const aplicaBloqueoActual =
+            String($('#hfAplicaBloqueo').val());
+
+        configurarAcciones();
+
+
+        /*
+         * Si el registro ya estaba guardado como:
+         *
+         * 2 - APLICA SOLO VALIDACION
+         *
+         * intentamos seleccionarlo.
+         *
+         * Solamente existirá si la regla y el momento
+         * permiten esta opción.
+         */
+        if (
+            aplicaBloqueoActual === '2' &&
+            $('#cboAplica option[value="2"]').length > 0
+        ) {
+
+            $('#cboAplica')
+                .val('2')
+                .trigger('change.select2');
+
+        }
+
+    }
+
+
+    /*
+     * Configuración inicial al abrir
+     * Modificación de Regla.
+     */
+    inicializarAcciones();
+
+
+    /*
+     * Si cambia el momento de validación,
+     * recalculamos las acciones disponibles.
+     */
+    $('#cboMomento').on('change', function () {
+
+        configurarAcciones();
+
+    });
+
+});
+
+</script>

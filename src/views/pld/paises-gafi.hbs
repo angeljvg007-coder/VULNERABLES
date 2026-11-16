@@ -1,0 +1,58 @@
+{{> button-buzon ModuleTitle="Paises GAFI"   ShowButton = true}}
+<script src="/js/funciones/funciones-paisesgafi.js" lang="text/javascript"></script>
+
+<script lang="javascript">
+    $(document).ready(function () {
+        SelallchkboxN("tbCatalogoResultado");
+        SelallchkboxG("tbCatalogoResultado");
+        selItem();
+    });
+
+</script>
+
+
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="general-content">
+            <div class="box-header">
+                <h5 >Listado de paises</h5>
+            </div>
+            <div class="box-body">       
+                <div class="col-sm-6">
+                    <div style="height:400px; max-height: 500px; max-width: 100%; overflow-y:scroll">           
+                        <table id="tbCatalogoResultado"  class="table table-bordered table-hover table-condensed  table-striped" style="font-size:11px;width:500px; margin-top:0px; margin-right:10px">
+                            <thead>
+                                <tr style="text-align: center;">                        
+                                    <th style="text-align: center;vertical-align:middle;background-color:rgb(23, 23, 107);color:white; width:70px">Código ISO</th> 
+                                    <th style="text-align: center;vertical-align:middle;background-color:rgb(23, 23, 107);color:white; width:230px">Pais</th> 
+                                    <th  style="text-align: center;vertical-align:middle;background-color:rgb(6, 6, 7);color:white; width:100px"> <input type="checkbox" id="chkSeleccionarN"> LISTA NEGRA</th> 
+                                    <th  style="text-align: center;vertical-align:middle;background-color:rgb(140, 140, 149);color:white; width:100px"> <input type="checkbox" id="chkSeleccionarG"> LISTA GRIS</th> 
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each result_pais}}
+                                    <tr>
+                                        <th style="text-align: center;width:70px;text-transform:uppercase">{{cod_pais}}</th>
+                                        <td style="text-align: left;width:200px">{{pais}}</td>
+                                        <td class="text-center" style="width:80px"><input type="checkbox" class="checkboxN" id="{{cod_pais}}" {{checked seleccionado_n}} > </td>                                
+                                        <td class="text-center" style="width:80px"><input type="checkbox" class="checkboxG" id="{{cod_pais}}" {{checked seleccionado_g}} > </td>                                
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pull-right" style="margin-top: 10px;">
+                            <input type="button" class="btn btn-custom" value="Guardar" onclick="javascript:return RegCampos('tbCatalogoResultado');"></input>
+                    </div>
+                </div>    
+                <div class="col-sm-6">
+                     <div class="callout callout-info">
+                        Selecciona los países con base a la lista GAFI
+                    </div>
+                </div>    
+            
+            </div>
+        </div>       
+    </div>
+</div>

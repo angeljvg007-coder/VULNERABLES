@@ -1,0 +1,22 @@
+
+<link rel="stylesheet" href="/css/tab-skins.css">
+
+    {{> button-buzon ModuleTitle="Carga de documentos - Persona Moral" ShowBotonBack="false" ShowButton = false}}
+
+<div class="row">
+  <div class="col-md-12">
+    <div class="tab" role="tabpanel">
+        <div class="tab-content tabs">
+            <div role="tabpanel" class="tab-pane fade in active" id="mone">
+                <div class="tab" role="tabpanel">
+                   <div class="row">
+                      <div class="col-sm-12">
+                          {{> ctrl-upload-document idControl="02" id_modulo = "3" idCliente = user.cod_pm  tipoCliente = "clientePMDG" }}
+                      </div>
+                    </div>                 
+                </div>
+            </div>
+        </div>    
+    </div>
+  </div>
+</div> 

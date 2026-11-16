@@ -1,0 +1,132 @@
+{{> button-buzon ModuleTitle="Pago de operación Persona Moral" ShowButton = true}}
+
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  <script>
+     $(document).ready(function () {
+
+       
+
+  var table = $('#tbResumen').DataTable({
+            "lengthMenu": [[25, 50, -1], [25, 50, "Todos"]],
+            responsive: true,
+            "buttons": [  
+                    {  
+                        extend: 'copy',  
+                        className: 'btn btn-primary rounded-0',  
+                        text: '<i class="far fa-copy"></i> Copiar'  
+                    },  
+                     
+                    {  
+                        extend: 'print',  
+                        className: 'btn btn-primary rounded-0',  
+                        text: '<i class="fas fa-print"></i> Imprimir'  
+                    }  ,
+                     {  
+                        extend: 'excel',  
+                        className: 'btn btn-primary rounded-0',  
+                        title : null,
+                        text: '<i class="far fa-file-excel"></i> Excel',
+                        filename: "detalle-agentes"
+                    }
+                ]  ,
+            "language": {
+                "sProcessing": "Procesando...",
+                "sLengthMenu": "Mostrar _MENU_ registros",
+                "sZeroRecords": "No se encontraron resultados",
+                "sEmptyTable": "Ningún dato disponible en esta tabla",
+                "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                "sInfoPostFix": "",
+                "sSearch": "Buscar:",
+                "sUrl": "",
+                "sInfoThousands": ",",
+                "sLoadingRecords": "Cargando...",
+                "oPaginate": {
+                    "sFirst": "Primero",
+                    "sLast": "Último",
+                    "sNext": "Siguiente",
+                    "sPrevious": "Anterior"
+                },
+                "oAria": {
+                    "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                    "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                },
+                "buttons": {
+                    "copy": "Copiar",
+                    "colvis": "Visibilidad"
+                }
+            }
+        });
+        table.buttons().container().insertBefore('div.dataTables_wrapper');
+ });
+</script>
+
+<div class="row">
+    <div class="col-sm-12">
+     {{#if listado_ordenes}}
+     <div class="general-content">
+            <div class="box-header">
+              <h5 >Resultados encontrados</h5>
+            </div>
+            <div class="box-body">
+                <table id="tbResumen" class="table table-bordered table-hover table-condensed  table-striped text-center" style="font-size: 10px; width:100%">
+                    <thead>
+                        <tr>
+                            <th class="th-sm">Transmisor</th>
+                            <th class="th-sm">Corresponsal</th>
+                            <th class="th-sm text-center">Sucursal</th>
+                            <th class="th-sm text-center">Clave de operación</th>
+                            <th class="th-sm">Fecha de registro</th>
+                            <th class="th-sm text-center">Impore origen</th>
+                            <th class="th-sm text-center">Divisa origen</th>
+                            <th class="th-sm text-center">Tipo de cambio</th>
+                            <th class="th-sm text-center">Importe destino</th>
+                            <th class="th-sm">Dívisa destino</th>
+                            <th class="th-sm">Status</th>
+                            <th class="th-sm" >&nbsp;</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                      {{#each listado_ordenes}}
+                        <tr>
+                            <td class="th-sm  text-left">{{remesador}}</td>
+                            <td class="th-sm  text-left">{{corresponsal}}</td>
+                            <td class="th-sm text-center">{{sucursal}}</td>
+                            <td class="th-sm  text-center">{{cve_cobro}}</td>
+                            <td class="th-sm  text-left">{{fec_registro}}</td>
+                            <td class="th-sm  text-center"><b>{{importe_origen}}</b></td>
+                            <td class="th-sm  text-center">{{descripcion_divisa_origen}}</td>
+                            <td class="th-sm  text-center">{{tc}}</td>
+                            <td class="th-sm  text-center">{{importe_destino}}</td>
+                            <td class="th-sm  text-left">{{descripcion_divisa_destino}}</td>
+                            <td class="th-sm  text-left">{{status_descripcion}}</td>
+                            <th>
+                                <form action="/remesas-pm/pago-detalle" method="POST">
+                                    <input type="submit" class="btn btn-warning btn-block btn-xs" value="ver detalle"></input>
+                                    <input type="hidden" id="hdActivaPanel" name="hdActivaPanel" value="C" ></input>
+                                    <input type="hidden" id="hfidnva" name="hfidnva" value="{{cve_cobro}}" ></input>
+                                </form>
+                            </th>
+                        </tr>
+                    {{/each}}    
+                    </tbody>
+                </table> 
+            </div>  
+     </div>       
+     {{else}}
+         <p class="lead">0 registros encontrados</p>
+     {{/if}}
+      
+    </div>
+    
+</div>
+
+
+  

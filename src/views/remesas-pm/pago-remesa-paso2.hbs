@@ -1,0 +1,87 @@
+<script>
+$(document).ready(function () {
+  $('#btnPagar').on('click', function () {
+  if (validarReciboOperacion()) {  
+    var form = $('#frmLiquidaOperacion')[0]; // obtiene el formulario
+    var msg = ""; // mensaje adicional si lo deseas
+
+    bootbox.confirm({
+      title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</b></h4>",
+      message: "<br><center>¿Deseas continuar con el pago de la operación?</center>",
+      buttons: {
+        confirm: {
+          label: '<i class="fa fa-check"></i> Aceptar',
+          className: 'btn-primary'
+        },
+        cancel: {
+          label: '<i class="fa fa-times"></i> Cancelar',
+          className: 'btn-secondary'
+        }
+      },
+      callback: function (result) {
+        if (result === true) {
+
+          // si tienes un loader o animación, la ejecutas aquí
+          if (typeof wait === "function") wait();
+
+          // envía el formulario manualmente
+          form.submit();
+        }
+      }
+    });
+  }
+  });
+});
+
+function validarReciboOperacion() {
+    // 1️⃣ Validar si existe la tabla
+    var $tabla = $("#tblDocumentos");
+    if ($tabla.length === 0) {
+       fn_AlertModal("Documento obligatorio", "Debe capturar el recibo de operación para continuar con el pago.");
+        return false;
+    }
+
+    // 2️⃣ Recorrer los renglones y acceder al valor de la primera columna
+    var existeValor47 = false;
+    $tabla.find("tbody tr").each(function() {
+        // 3️⃣ Obtener el valor de la primera columna (quita espacios)
+        var valor = $.trim($(this).find("td:first").text());
+
+        // 4️⃣ Validar si es 47
+        if (valor === "47") {
+            existeValor47 = true;
+            return false; // detener el recorrido
+        }
+    });
+
+    // 5️⃣ Si no existe el valor 47
+    if (!existeValor47) {
+        fn_AlertModal("Documento obligatorio", "Debe capturar el recibo de operación para continuar con el pago.");
+        return false;
+    }
+
+    // 6️⃣ Si todo está bien, continuar con la rutina
+    return true;
+}
+
+</script>
+
+{{> button-buzon ModuleTitle="Pago de operación Persona Moral" ShowButton = true}}
+
+    <div class="row">
+        <div class="col-sm-12">
+            {{>persona-moral/ctrl_ficha_pago remesa = remesaPago showDocuments = true }}    
+        </div>
+    </div>   
+    <form action="/remesas-pm/pago-recibo" method="POST" id="frmLiquidaOperacion" name = "frmLiquidaOperacion">
+      <div class="row">
+          <div class="col-sm-12">
+              <div class="container" style="margin-top:10px;">
+                
+                  <input type="button" class="btn btn-custom pull-right" value="Pagar operación" id = "btnPagar" name="btnPagar"></input>
+                  <input type="hidden" id="hfidnva" name="hfidnva" value="{{remesaPago.remesa.cve_cobro}}" ></input>
+                
+              </div>        
+          </div>
+      </div>
+    </form> 

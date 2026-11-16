@@ -1,0 +1,250 @@
+{{> button-buzon ModuleTitle="Detalle del cliente PM bloqueado" ShowButton = true ShowBotonBack="true" pagina_back="/pld/bloqueos-cliente-pm"}}
+ <script src="/js/FormsValidations/pldValidation.js" lang="text/javascript"></script>
+ <script src="/js/funciones/pdfjs.js"></script>
+ <script language="javascript">
+ $(document).ready(function() {
+    var importe = $("#spImporte").html();
+    $("#spImporte").html(formatCurrency("es-MX", "MXN", 2, importe));
+    var text_max_1 = 300; 
+    var text_max_2 = 300;
+    $('#textarea_feedbackO').html(text_max_1 + ' caracteres disponibles');
+    $('#txtObservaciones').keyup(function() {
+        var text_length = $('#txtObservaciones').val().length;
+        var text_remaining = text_max_1 - text_length;
+        $('#textarea_feedbackO').html(text_remaining + ' caracteres disponibles');
+    });
+    $('#textarea_feedbackM').html(text_max_2 + ' caracteres disponibles');
+    $('#txtMotivo').keyup(function() {
+        var text_length = $('#txtMotivo').val().length;
+        var text_remaining = text_max_2 - text_length;
+        $('#textarea_feedbackM').html(text_remaining + ' caracteres disponibles');
+    });
+
+});
+
+function generatePDF() {
+    var rg = $("#hfrst").val();
+    $.ajax({
+    type: "POST",
+    url: '/pld/bloqueo/CompliancePDF',
+    data: { 
+    hfmovreg : rg
+    },
+    success: function(respuesta) {
+        $("#oculto").html(respuesta);
+        
+        const $elementoParaConvertir = document.body; // <-- Aquí puedes elegir cualquier elemento del DOM
+        html2pdf()
+            .set({
+                margin: 1,
+                filename: 'documento.pdf',
+                image: {
+                    type: 'jpeg',
+                    quality: 0.98
+                },
+                html2canvas: {
+                    scale: 3, // A mayor escala, mejores gráficos, pero más peso
+                    letterRendering: true,
+                },
+                jsPDF: {
+                    unit: "in",
+                    format: "a3",
+                    orientation: 'portrait' // landscape o portrait
+                }
+            })
+            .from($elementoParaConvertir)
+            .save()
+            .catch(err => console.log(err));
+
+    },
+    error: function(err) {
+        $("#hdoverlayIdentificaciones").hide();    
+        $.notify("Error al tratar de guardar la información de la identificación, intenta de nuevo", "error");
+    }
+    }); 
+}
+</script>
+
+
+        <div class="tab" role="tabpanel">
+            
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active" >
+                <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone">Reglas Aplicada</a>
+            </li>
+        </ul>  
+       
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane fade in active" id="one">
+                <label class="pull-right" style="font-size: 17px">ESTATUS: &nbsp; <span class="label" style="background-color:{{detalleRegistro.color}}; color:white; font-size: 17px">{{detalleRegistro.descripcion_status_pld}}</span></label>
+                <div class="row" style="font-size: 16px;">
+                    <div class="col-sm-8">
+                        <table class="table table-bordered table-hover table-condensed table-striped" style="font-size:14px">
+                                        <thead>
+
+                                        </thead>
+                                        <tbody>
+                                            <tr><th style="text-align: right;width:20%">Código:</th><td class="color_celda" style="text-align:left"><label id="lblOpcion">{{detalleRegistro.cod_cliente}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:20%" >Razón Social:</th><td class="color_celda" style="text-align:left"><label id="lblImporteDestino">{{detalleRegistro.razon_social}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:20%" >RFC:</th><td class="color_celda" style="text-align:left"><label id="lblDivisaDestino">{{detalleRegistro.rfc}}</label></td></tr>
+                                            
+                                        </tbody>
+                                    </table>
+                    </div>
+                </div>
+        
+                <label>Reglas por las que el cliente ha sido revisado:</label>
+                {{#each resultados}}
+                    <div class="box general-content">
+                        <div class="box-header with-border">
+                            <h3 class="box-title">SECCION - <b>{{seccion}} </b> </h3>
+                            <div class="box-tools pull-right">
+                            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="box-body">
+                            {{#each registros}}
+                                <div class="row" style="padding-top:20px;">
+                        <div class="col-sm-2">
+                            <label>Id de Regla</label>
+                                    <div class="form-group">
+                                        <span style="color:red;"><b>{{num_regla}}</b></span>
+                                    </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <label>Descripción</label>
+                                    <div class="form-group">
+                                        <span>{{descripcion_regla}}</span>
+                                    </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <label>Tipo</label>
+                                    <div class="form-group">
+                                        <span>{{tipo_regla}}</span>
+                                    </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <label>Fecha de Bloqueo</label>
+                                    <div class="form-group">
+                                        <span>{{fecha_bloqueo}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <label>Parametro 1 Aplicado</label>
+                                    <div class="form-group">
+                                        <span >{{parametro_1}}</span>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label>Parametro 2 Aplicado</label>
+                                    <div class="form-group">
+                                        <span>{{detalleRemesaB.parametro_2}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {{#compare num_regla "==" "36"}}
+                            <div class="row">
+                                <div class="col-sm-12">
+                                        {{> ctrl-listas-negras-pm 
+                                            data = casos_cumplimiento 
+                                            pid_registro = data.cod_registro
+                                            muestra_boton_certificado = false
+                                            pcod_esquema = cod_esq
+                                        }}
+
+                                </div>
+                            </div>
+                            {{/compare}}
+                            <hr>
+                        {{/each}}
+                    </div>
+                    </div>
+                {{/each}}    
+
+
+
+
+
+                
+            <!--    <div class="row">
+                    <div class="col-sm-12">
+                        <a href="/pld/detalleRemitente?cod={{detalleRemesaB.cod_cliente}}&mov={{detalleRemesaB.id_movimiento}}" class="btn btn-info pull-right"  ><i class="fa fa-find"></i>Ver detalle del remitente</a>
+                    </div>
+                </div>
+            -->
+                <br><br>
+                <form action="/pld/bloqueo/detalle-cliente-pm" method="POST" id="frm_revision" name="frm_revision">
+                    <input type="hidden" id="hfidnva" name="hfidnva" value="{{data.cod_registro}}"></input>
+                    <input type="hidden" id="hfacccion" name="hfacccion" value="actualiza"></input>
+                        <div class="box box-info">
+                            <div class="box-body">
+                                <h4>Revisión</h4>  
+                                <hr>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label>Observaciones</label>
+                                            <textarea name="txtObservaciones" id="txtObservaciones"   class="form-control" rows="8"   maxlength="500">{{detalleRegistro.observaciones}}</textarea>
+                                            <div id="textarea_feedbackO" style="color: black;"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="row">
+                                            <div class="col-sm-12">
+                                                <div class="form-group">
+                                                    <label>Estatus</label>
+                                                        <select id="cboStatusP" name = "cboStatusP" class="form-control select2">
+                                                            {{#select detalleRegistro.status_bloqueo}}
+                                                                {{#each result_statusPLD}}
+                                                                    <option value="{{id}}">{{descripcion}}</option>
+                                                                {{/each}}
+                                                            {{/select}}
+                                                        </select>
+                                                </div>   
+                                            </div>
+                                            <div class="col-sm-12">
+                                                <div class="form-group">
+                                                    <label>¿El cliente es PEP confirmado?</label>
+                                                        <select id="cboEsPEP" name = "cboEsPEP" class="form-control select2">
+                                                            {{#select detalleRegistro.esPepconfirmado}}
+                                                                    <option value="NO">NO</option>
+                                                                    <option value="SI">SI</option>
+                                                            {{/select}}
+                                                        </select>
+                                                </div>   
+                                            </div>   
+                                        </div>    
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-sm-12 text-center"> 
+                                        <div class="form-group text-center" id="dvDesbloquear"></div>
+                                            {{#compare detalleRegistro.status_bloqueo "!=" "09" }}
+                                                <input type="submit" class="btn btn-custom " value="Guardar"></input>
+                                            {{/compare}}
+                                            <a data-following="false"  href="/pld/bloqueos-cliente-pm" class="btn btn-danger" >Cancelar revisión</i></a>
+                                        </div>
+                                    </div> 
+                                </div>
+                                
+
+                            </div>
+                        </div>
+                 </form>
+            </div>
+            <div role="tabpanel" class="tab-pane fade in" id="two" name="two" style="overflow:scroll;min-height:500px">
+                {{> ctrl-listas-negras 
+                    data = detallelistasNegras 
+                    pid_registro = detalleRemesaB.id_movimiento
+                    muestra_boton_certificado = true
+                    pcod_esquema = cod_esq
+                }}
+            </div>
+            <div id="oculto" name="oculto" ></div>
+        </div>
+         </div>
+

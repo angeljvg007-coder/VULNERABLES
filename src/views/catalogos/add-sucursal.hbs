@@ -1,0 +1,451 @@
+<script src="/js/FormsValidations/SucursalesValidation.js?v=1.2" lang="text/javascript"></script>
+<script src="//cdn.ckeditor.com/4.16.2/full/ckeditor.js"></script>
+<script src="http://underscorejs.org/underscore-min.js"></script>
+<script src="/js/printThis.js" lang="text/javascript"></script>
+
+
+<style type="text/css">
+    .print_this{display:none;}
+        @media print {
+        .noprint{display: none;}
+        .print_this {
+        display: block;
+        }
+    }
+</style>
+ <script>
+      $(document).ready(function(){
+            getAgenteTipo();
+
+            $("#cboAgente").change(function() {
+                getAgenteTipo();
+            });
+
+           if($("#hdActivaPanel").val()=="A"){
+              //  $('#atwo').attr('class', 'disabled');
+              //  $('#athree').attr('class', 'disabled');
+                $('#afour').attr('class', 'disabled');
+            }else{
+                 $('#cboAgente').prop('disabled', 'disabled');
+            }
+           $(".mytabs a").click(function(e){
+                if ($(this).hasClass("disabled")) {
+                    e.preventDefault();
+                    fn_AlertModal("Opción no válida", "Para habilitar esta pestaña primero debes capturar los datos generales");
+                    return false;
+                }
+            });
+            CKEDITOR.replace('editorEnvio');
+            CKEDITOR.replace('editorPago');
+          
+      });
+ 
+
+    function getAgenteTipo() {
+        var  sel = $("#cboAgente").val();
+        if(sel!=""){
+            $.ajax({
+                type: "POST",
+                url: '/ajx/agente_tipo_servicio',
+                data: { 
+                    cod_agente : sel
+                },
+                success: function(respuesta) {
+                    let tipo = "";
+                    $.each(respuesta, function(i,item) {
+                    tipo = item.tipo_servicio
+                    });
+                    $("#hftiposervicioAg").val(tipo);
+                    if(tipo !="02"){
+                        $('#txtTelefono').prop('disabled', true);
+                        $('#txtTelefono').val("");
+                        $('#dvDomicilio').hide();
+                        
+                    }else{
+                        $('#txtTelefono').prop('disabled', false);
+                        $('#dvDomicilio').show();
+                    }
+                    
+                },
+                error: function() {
+                    fn_AlertModal("Alerta", "No es posible cargar el tipo de servicio para el Agente seleccionado");
+                }
+            });
+        }
+    }      
+ </script>
+{{#compare dt.action "==" 'A'}}
+    {{> button-buzon ModuleTitle="Nueva Sucursal"   ShowButton = true }}
+{{else}}
+    {{> button-buzon ModuleTitle="Edición de la Sucursal"   ShowButton = true ShowBotonBack="true" pagina_back="/mantenimiento/sucursales"}}
+     
+{{/compare}}
+  
+
+            <div class="tab" role="tabpanel">
+                <!-- Nav tabs -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active" >
+                <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone"><i class="fa fa-building"></i> Datos Generales</a>
+            </li>
+            {{#if showoldrecibo}}
+            <li role="presentation" >
+                <a href="#two" aria-controls="two" role="tab" data-toggle="tab" id="atwo"><i class="fa fa-file-text"></i> Configuración de Ticket de Envío</a>
+            </li>
+             <li role="presentation" >
+                <a href="#three" aria-controls="two" role="tab" data-toggle="tab" id="athree"><i class="fa fa-file-text"></i> Configuración de Ticket de Pago</a>
+            </li>
+            {{/if}}
+             <li role="presentation" >
+                <a href="#four" aria-controls="four" role="tab" data-toggle="tab" id="afour"><i class="fa fa-file-text"></i> Configuración de recibos</a>
+            </li>
+                </ul>
+                <!-- Tab panes -->
+                <div class="tab-content tabs">
+                    <div role="tabpanel" class="tab-pane fade in active" id="one">
+                         <div class="breadcrumb text-right" style="width: 100%;">
+                    <div class="btn-group">
+                        <a class="btn btn-info dropdown-toggle" style="background-color: black;" data-toggle="dropdown" href="#">
+                            <i class="fa fa-bars"></i>
+                            <span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu pull-right" style="font-weight: bold;">
+                            <li><a href="/mantenimiento/sucursales/add">Agregar otra sucursal</a></li>
+                        </ul>
+                    </div>
+            </div>
+
+
+                <form action="/mantenimiento/sucursales/addSucursalProcess" method="POST" id="frm_addSucursal" name="frm_addSucursal"  >
+                        <input type="hidden" id="hdActivaPanel" name="hdActivaPanel" value="{{dt.action}}" ></input>
+                        <input type="hidden" id="hfidnva" name="hfidnva" value="{{dt.id}}" ></input>
+                        <input type="hidden" id="hfidcoda" name="hfidcoda" value="{{data.cod_agente}}" ></input>
+                        <input type="hidden" id="hftiposervicioAg" name="hftiposervicioAg" />
+                   
+        
+            <h5>Datos de la Sucursal</h5>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <label>Agente Relacionado</label>
+                        <select id="cboAgente" name="cboAgente" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                {{#select data.cod_agente}}
+                                <option value="" >Selecciona un agente...</option>
+                                    {{#each result_agentes}}
+                                        <option value="{{cod_agente}}">{{cod_agente}} - {{nombre}}</option>
+                                    {{/each}}
+                                {{/select}}
+                            </select>  
+                    </div>
+                    <div class="col-sm-6">
+                    <div class="form-group">
+                        <div class="fieldContainer">
+                        <label>Nombre</label>
+                        <input type="text"  name="txtNombreSucursal" id="txtNombreSucursal"  class="form-control" placeholder="Nombre de la Sucursal" maxlength="100" value="{{data.nombre}}"></input>      
+                        </div>
+                    </div>
+                </div>  
+                </div>
+            <div class="row">
+                <div class="col-sm-3">
+                    <label>Teléfono</label>
+                    <div class="form-group">
+                        <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" maxlength="13" value="{{data.telefono}}"></input>      
+                    </div>     
+                </div>
+                <div class="col-sm-3">
+                    <label>Tipo</label>
+                        <div class="form-group">
+                            <select id="cboTipo" name="cboTipo" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                            
+                                {{#select data.tipo_sucursal}}
+                                <option value="" >Selecciona un tipo...</option>
+                                <option value="M" >MATRIZ</option>
+                                <option value="S" >SUCURSAL</option>
+                                <option value="T" >TERCEROS</option>
+                                {{/select}}
+                            </select>      
+                        </div>        
+                </div>   
+                <div class="col-sm-3">
+                            <label>Estatus</label>
+                        <div class="form-group">
+                            <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                            
+                                {{#select data.status}}
+                                <option value="1" >ACTIVO</option>
+                                <option value="0" >INACTIVO</option>
+                                {{/select}}
+                            </select>      
+                        </div>   
+                            
+                </div>    
+                <div class="col-sm-3">
+                            <label>Actividad</label>
+                        <div class="form-group">
+                            <select id="cboActividad" name="cboActividad" class="form-control select2" style="width: 100%;" aria-placeholder="Actividad">
+                            {{#select data.actividad}}
+                                <option value="" >Selecciona la actividad...</option>
+                                    {{#each result_actividad}}
+                                        <option value="{{id}}">{{descripcion}}</option>
+                                    {{/each}}
+                            {{/select}}
+                            </select>      
+                        </div>   
+                            
+                </div>     
+            </div>
+            <div id="dvDomicilio">
+            <hr>
+            {{> domicilio}}
+            </div>
+            <hr>
+            <h5>Datos Adicionales</h5>
+                <div class="row">
+                    <div class="col-sm-9">
+                        <label>Horarios</label>
+                        <div class="form-group">
+                                <input type="text" id="txtHorario" name="txtHorario" value="{{data.horario}}" class="form-control" placeholder="Lun. a Vier, Sab y/o Domingos" maxlength="150">    
+                        </div> 
+                    </div>  
+                    <div class="col-sm-3">
+                        <label>¿Esta en zona fronteriza?</label>
+                        <div class="form-group">
+                            <select id="cboZona" name="cboZona" class="form-control select2" style="width: 100%;" aria-placeholder="Actividad">
+                            {{#select data.zona_fronteriza}}
+                                <option value="" >Selecciona una opción...</option>
+                                <option value="0">NO</option>
+                                <option value="1">SI</option>    
+                            {{/select}}
+                            </select>      
+                        </div>       
+                    </div>   
+                </div>
+            <div class="row">
+                    <div class="col-sm-3">
+                        <label>Latitud</label>
+                        <div class="form-group">
+                                <input type="text" id="txtLatitud" name="txtLatitud" value="{{data.latitud}}" class="form-control" placeholder="0.00000" maxlength="25">    
+                        </div> 
+                    </div>  
+                    <div class="col-sm-3">
+                        <label>Longitud</label>
+                        <div class="form-group">
+                                <input type="text" id="txtLongitud" name="txtLongitud" value="{{data.longitud}}" class="form-control" placeholder="0.0000" maxlength="25">    
+                        </div> 
+                    </div>
+                    <div class="col-sm-3">
+                        <label>Código de Sucursal Externo</label>
+                        <div class="form-group">
+                                <input type="text" id="txtExterno" name="txtExterno" value="{{data.cod_sucursal_externo}}" class="form-control"  maxlength="60">    
+                        </div> 
+                    </div>
+                    <div class="col-sm-3">
+                        <label>Fecha de Baja</label>
+                        <div class="form-group">
+                             <div class="input-group">
+                                <div class="input-group-addon">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                                <input  id="txtFechaBaja" name="txtFechaBaja" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true"   placeholder="dd/mm/yyyy" value="{{data.fecha_baja_formato}}" >
+                            </div>     
+                        </div>
+                    </div>
+
+            </div>
+            <hr>
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="pull-right">
+                        <input type="submit" class="btn btn-custom" value="Guardar"></input>
+                        <a class="btn btn-danger" href="/mantenimiento/sucursales">Cancelar</a>
+                    </div>
+                </div>
+            </div>
+            
+    
+                
+    </form>
+            </div>
+                      <div role="tabpanel" class="tab-pane fade in" id="two">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="box box-info">
+                            <div class="box-body pad">
+                                <!-- <div class="row">
+                                    <div class="col-sm-12 text-right">
+                                    <ol class="breadcrumb">
+                                    <li><a data-following="false"  href="#" data-toggle="modal" data-target="#ModalShow3">| Agregar Plantilla</a></li>
+                                
+                                    </ol>
+                                    </div>
+                                </div>-->
+                                <div class="row">
+                                    <div class="col-sm-9">
+                                        <form>
+                                            <textarea id="editorEnvio" name="editorEnvio" rows="10" cols="80">
+                                            {{reciboEnvio.recibo}}                     
+                                            </textarea>
+                                            <br>
+                                            <input type="button" class="btn btn-custom pull-right" value="Guardar" onclick="javasrcipt:guardaTicket('E');">
+                                        </form>
+                                    </div>
+                                    <div class="col-sm-3">
+                                            <div class="callout callout-info">
+                                                Para la carga de datos dinámicos solo debes usar las palabras listadas a continuación y colocarlas entre dobles llaves. Puedes ocupar todas o solo algunas
+                                            </div>
+                                            <ul>
+                                                <li>&#123;&#123;clave_envio&#125;&#125;</li>
+                                                <li>&#123;&#123;nombre_agencia_creacion&#125;&#125;</li>
+                                                <li>&#123;&#123;sucursal_creacion&#125;&#125;</li>
+                                                <li>&#123;&#123;nombre_cajero&#125;&#125;</li>
+                                                <li>&#123;&#123;fecha_operacion&#125;&#125;</li>
+                                                <li>&#123;&#123;nombre_beneficiario&#125;&#125;</li>
+                                                <li>&#123;&#123;nombre_remitente&#125;&#125;</li>
+                                                <li>&#123;&#123;importe_recibir_beneficiario&#125;&#125;</li>
+                                                <li>&#123;&#123;iva&#125;&#125;</li>
+                                                <li>&#123;&#123;importe_cobrado_cliente&#125;&#125;</li>
+                                                <li>&#123;&#123;comision_envio&#125;&#125;</li>
+                                                <li>&#123;&#123;pais_destino&#125;&#125;</li>
+                                                <li>&#123;&#123;agencia_destino&#125;&#125;</li>
+                                                <li>&#123;&#123;sucursal_destino&#125;&#125;</li>
+                                                <li>&#123;&#123;importe_recibir_beneficiario_letra&#125;&#125;</li>
+                                                <li>&#123;&#123;importe_cobrado_cliente_letra&#125;&#125;</li>
+                                                <li>&#123;&#123;identificacion_remitente&#125;&#125;</li>
+                                                <li>&#123;&#123;folioId_remitente&#125;&#125;</li>
+                                                <li>&#123;&#123;pais_origen&#125;&#125;</li>
+                                                <li>&#123;&#123;divisa_origen&#125;&#125;</li>  
+                                                <li>&#123;&#123;cuenta_beneficiario&#125;&#125;</li>  
+                                                <li>&#123;&#123;banco_beneficiario&#125;&#125;</li>  
+                                            </ul>
+                                    </div>
+                                </div>
+                                
+                            </div> 
+                            <div class="overlay" id="hdoverlayticketEn" style="display: none;">
+                                <i class="fa fa-refresh fa-spin"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                <div role="tabpanel" class="tab-pane fade in" id="three">
+                    <div class="row">
+                    <div class="col-sm-12">
+                        <div class="box box-info">
+                            
+                                <div class="box-body pad">
+                                    
+<!-- Content Header (Page header) -->
+<!-- <div class="row">
+    <div class="col-sm-12 text-right">
+        <ol class="breadcrumb">
+    <li><a data-following="false"  href="#" data-toggle="modal" data-target="#ModalShow2">| Agregar Plantilla</a></li>
+    
+    </ol>
+    </div>
+</div>
+-->
+
+                                    <div class="row">
+                                        <div class="col-sm-9">
+                                            <form>
+                                                <textarea id="editorPago" name="editorPago" rows="10" cols="80">
+                                                    {{reciboPago.recibo}}                       
+                                                </textarea>
+                                                <br>
+                                                <input type="button" class="btn btn-custom pull-right" value="Guardar" onclick="javasrcipt:guardaTicket('P');">
+                                            </form>
+                                        </div>
+                                        <div class="col-sm-3">
+                                            <div class="callout callout-info">
+                                                Para la carga de datos dinámicos solo debes usar las palabras listadas a continuación y colocarlas entre dobles llaves. Puedes ocupar todas o solo algunas
+                                            </div>
+                                            <ul>
+                                                <li>&#123;&#123;clave_pago&#125;&#125;</li>
+                                                <li>&#123;&#123;nombre_agencia_creacion&#125;&#125;</li>
+                                                <li>&#123;&#123;sucursal_pago&#125;&#125;</li>
+                                                <li>&#123;&#123;nombre_cajero&#125;&#125;</li>
+                                                <li>&#123;&#123;fecha_pago&#125;&#125;</li>
+                                                <li>&#123;&#123;folioId_beneficiario&#125;&#125;</li>
+                                                <li>&#123;&#123;nombre_beneficiario&#125;&#125;</li>
+                                                <li>&#123;&#123;identificacion_beneficiario&#125;&#125;</li>
+                                                <li>&#123;&#123;nombre_remitente&#125;&#125;</li>
+                                                <li>&#123;&#123;importe_recibir_beneficiario&#125;&#125;</li>
+                                                <li>&#123;&#123;pais_origen&#125;&#125;</li>
+                                                <li>&#123;&#123;importe_origen&#125;&#125;</li>
+                                                <li>&#123;&#123;divisa_origen&#125;&#125;</li>
+                                                <li>&#123;&#123;divisa_destino&#125;&#125;</li>
+                                                <li>&#123;&#123;importe_recibir_beneficiario_letra&#125;&#125;</li>
+                                                <li>&#123;&#123;importe_origen_letra&#125;&#125;</li>
+                                            </ul>   
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+            
+                                <div class="overlay" id="hdoverlayTiketpa" style="display: none;">
+                                    <i class="fa fa-refresh fa-spin"></i>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+             <div role="tabpanel" class="tab-pane fade in" id="four">
+                <div class="box box-info">
+                    <div class="box-body">
+                        <h5>Asignación de recibos</h5>
+                         <form action="/mantenimiento/sucursales/asignaplantillaProcess" method="POST" id="frm_asignaPlantilla" name="frm_asignaPlantilla"  >       
+                             <input type="hidden" id="hfidnva" name="hfidnva" value="{{dt.id}}" ></input>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <label>Plantillas</label>
+                                <div class="form-group">
+                                    <select id="cboPlantillaRecibo" name = "cboPlantillaRecibo" class="form-control select2">
+                                            <option value="" >Selecciona una plantilla..</option>
+                                            {{#each result_plantillas_recibos}}
+                                                <option value="{{id}}">{{descripcion}}</option>
+                                            {{/each}}
+                                    </select>
+                                </div> 
+                            </div>
+                             <div class="col-sm-3">
+                                 <input type="submit" class="btn btn-custom" value="Asignar plantilla" style="margin-top:30px"></input>
+                             </div>
+                        </div>
+                        </form>
+                        <hr>
+                        <h5>Plantillas asignadas a la sucursal:</h5>
+                        {{#if result_recibos}}
+                            <table id="tbCatalogoResultado" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th class="text-center">Id</th>
+                                        <th class="text-center">Nombre</th>
+                                        <th class="text-center">Tipo</th>
+                                        <th>&nbsp;</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each result_recibos}}
+                                    <tr class="text-center" id="row{{cod_plantilla}}">
+                                        <td class="text-center">{{cod_plantilla}}</td>
+                                        <td>{{nombre_plantilla}}</td>
+                                        <td>{{descripcion_tipo}}</td>
+                                        <td><a  class="follow" href="javascript:delplantillaSucursal('{{cod_plantilla}}','{{../dt.id}}');"  >Eliminar</a></td>
+                                    </tr> 
+                                    {{/each}}  
+                                </tbody>
+                            </table>
+                            {{else}}
+                                <div class="callout callout-danger">
+                                    <p>No existe información de recibos cargados</p>
+                                </div>
+                            {{/if}}
+                    </div>
+                </div>
+             </div>
+                </div>
+            </div>
+
+
+
+

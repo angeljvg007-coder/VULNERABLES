@@ -1,0 +1,35 @@
+
+
+    {{> navigation-catalogos paises = true tipoPersona =  "PF" }}
+    <br>
+    {{> button-buzon ModuleTitle="Configuración de Niveles - Canal de Vinculación (Persona Física)"   ShowButton = true ShowBotonBack="true" pagina_back="/riesgos/catalogos"}}
+
+<div class="row">
+    <div class="col-sm-7">
+        <div class="general-content">
+            <div class="box-body">
+                {{#if msgError}}
+                      <div class="callout callout-danger">
+                         <p>{{msgError}}</p>
+                    </div>
+                {{/if}}
+                {{#if errores}}
+                    <ul>
+                    {{#each errores}}
+                        <li>{{text}}</li>
+                    {{/each}}
+                    </ul>
+               {{/if}} 
+               <br>
+               
+                    {{> detalle-catalogo-ctr filename="data_canal_vinculacion" 
+                    mensaje_tabla="1- Debes decargar en formato excel la información relacionada a los canales de vinculacion que se despliega en la siguiente tabla, despues deberas asignar la ponderación para cada descripción basada en la plantilla de nivel de riesgos que está asociada a tu Empresa." 
+                    action_carga="/riesgos/catalogos/CargaVinculacion" 
+                    action_update = "/riesgos/catalogos/ajx/updVinculacion"}}
+             
+         
+            </div>
+        </div>
+    </div>  
+   
+</div>   

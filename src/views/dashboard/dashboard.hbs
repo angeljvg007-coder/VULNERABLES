@@ -1,0 +1,426 @@
+<script language ="javascript" type="text/javascript" src="http://code.highcharts.com/highcharts.js"></script>
+<script language ="javascript" type="text/javascript" src="http://code.highcharts.com/modules/exporting.js"></script>
+<script language ="javascript" type="text/javascript" src="http://code.highcharts.com/modules/offline-exporting.js"></script>
+<script language ="javascript" type="text/javascript" src="http://code.highcharts.com/highcharts-3d.js"></script>
+<script src="https://code.highcharts.com/modules/export-data.js"></script>
+<script src="https://code.highcharts.com/modules/accessibility.js"></script>
+{{> button-buzon ModuleTitle="Dashboard - Comerciales"}}
+<style>
+
+.nopadding {
+   padding: 0 !important;
+   margin: 0 !important;
+}
+
+.highcharts-figure,
+.highcharts-data-table table {
+    min-width: 360px;
+    max-width: 800px;
+    margin: 1em auto;
+}
+
+.highcharts-data-table table {
+    font-family: Verdana, sans-serif;
+    border-collapse: collapse;
+    border: 1px solid #ebebeb;
+    margin: 10px auto;
+    text-align: center;
+    width: 100%;
+    max-width: 500px;
+    background-color: #000000;
+}
+
+.highcharts-data-table caption {
+    padding: 1em 0;
+    font-size: 1.2em;
+    color: #555;
+}
+
+.highcharts-data-table th {
+    font-weight: 600;
+    padding: 0.5em;
+}
+
+.highcharts-data-table td,
+.highcharts-data-table th,
+.highcharts-data-table caption {
+    padding: 0.5em;
+}
+
+.highcharts-data-table thead tr,
+.highcharts-data-table tr:nth-child(even) {
+    background: #f8f8f8;
+}
+
+.highcharts-data-table tr:hover {
+    background:#000000
+}
+
+tbody tr:nth-child(odd) {
+  background-color: #7e9bf8;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #0a2b41;
+}
+
+tbody tr {
+  background-image: url(noise.png);
+}
+
+table {
+  background-color: #678aeb;
+  font-size: 11px;
+}
+</style>
+<script>
+
+function generaGrafica(contenedor, TipoGrafica, tituloGrafica, datos, colorDatos, tresd, formato, subtitulo, showValor , serie ){
+var render = false;
+var a = 10;
+var b = 25;
+var d = 70;
+var v = 25;
+var rotation = 0;
+if(datos.length > 20){ rotation = -45; }
+if(tresd== "1"){ 
+    render = true;
+    if(TipoGrafica=="pie"){
+        a = 50;
+        b = 0;
+        d = 0;
+        v = 0;
+    }
+}
+Highcharts.chart(contenedor, {
+            chart: {
+                backgroundColor: {
+                    linearGradient: [0, 0, 0, 400],
+                    stops: [
+                        [0, 'rgb(96, 96, 96)'],
+                        [1, 'rgb(16, 16, 16)']
+                    ]
+                },
+                borderWidth: 0,
+                borderRadius: 0,
+                plotBackgroundColor: null,
+                plotShadow: false,
+                plotBorderWidth: 0,
+                renderTo: contenedor,
+                rangeSelector: {
+                selected: 1,
+            },
+                events: {
+                        load: Highcharts.drawTable
+                        },
+                borderWidth: 1,
+                type: TipoGrafica,
+                options3d: {
+                    enabled: render,
+                    alpha: a,
+                    beta: b,
+                    depth: d,
+                    viewDistance: v
+                }
+            },
+            title: {
+                style: { 
+                    color: '#FFF',
+                    font: '16px Lucida Grande, Lucida Sans Unicode, Verdana, Arial, Helvetica, sans-serif'
+                },
+                text: tituloGrafica
+            },
+            subtitle: {
+                style: { 
+                    color: '#DDD',
+                    font: '12px Lucida Grande, Lucida Sans Unicode, Verdana, Arial, Helvetica, sans-serif'
+                },
+                text : subtitulo
+            },
+            xAxis: {
+                gridLineWidth: 0,
+                lineColor: '#999',
+                tickColor: '#999',
+                labels: {
+                    style: {
+                        rotation: rotation,
+                        fontSize: '9px',
+                        fontFamily: 'Verdana, sans-serif',
+                        color: '#999',
+                        fontWeight: 'bold'
+                    }
+                },
+                title: {
+                    style: {
+                        color: '#AAA',
+                        font: 'bold 12px Lucida Grande, Lucida Sans Unicode, Verdana, Arial, Helvetica, sans-serif'
+                    }				
+                },
+                type: 'category',
+            },
+            yAxis: {
+                alternateGridColor: null,
+                minorTickInterval: null,
+                gridLineColor: 'rgba(255, 255, 255, .1)',
+                lineWidth: 0,
+                tickWidth: 0,
+                labels: {
+                    style: {
+                        color: '#999',
+                        fontWeight: 'bold'
+                    }
+                },
+                title: {
+                    style: {
+                        color: '#AAA',
+                        font: 'bold 12px Lucida Grande, Lucida Sans Unicode, Verdana, Arial, Helvetica, sans-serif'
+                    }				
+                },
+                min: 0,
+                title: {
+                    text: ''
+                }
+            },
+            legend: {
+                enabled: true,
+                itemStyle: {
+                    color: '#CCC'
+                },
+                itemHoverStyle: {
+                    color: '#FFF'
+                },
+                itemHiddenStyle: {
+                    color: '#333'
+                }
+            },
+            tooltip: {
+                pointFormat: tituloGrafica + ': <b>' + formato + '</b>',
+                backgroundColor: {
+                    linearGradient: [0, 0, 0, 50],
+                    stops: [
+                        [0, 'rgba(96, 96, 96, .8)'],
+                        [1, 'rgba(16, 16, 16, .8)']
+                    ]
+                },
+                borderWidth: 0,
+                style: {
+                    color: '#FFF'
+                }
+            },
+             credits: {
+                enabled: false
+            },
+            plotOptions: {
+                line: {
+                    dataLabels: {
+                        color: '#CCC'
+                    },
+                    marker: {
+                        lineColor: '#333'
+                    }
+                },
+                spline: {
+                    marker: {
+                        lineColor: '#333'
+                    }
+                },
+                scatter: {
+                    marker: {
+                        lineColor: '#333'
+                    }
+                }
+            },
+            
+            toolbar: {
+                itemStyle: {
+                    color: '#CCC'
+                }
+            },
+            series: [{
+                name: serie,
+                data: datos,
+                color: colorDatos,
+                dataLabels: {
+                    enabled: showValor,
+                    /*rotation: -90,*/
+                    color: '#FFFFFF',
+                    align: 'center',
+                    format: formato, // one decimal
+                    //y: -5, // 10 pixels down from the top
+                    style: {
+                        fontSize: '7px',
+                        fontFamily: 'Verdana, sans-serif'
+                    }
+                },
+                fillColor: {
+                linearGradient: {
+                    x1: 0,
+                    y1: 0,
+                    x2: 0,
+                    y2: 1
+                },
+                stops: [
+                    [0, Highcharts.getOptions().colors[0]],
+                    [1, Highcharts.color(Highcharts.getOptions().colors[0]).setOpacity(0).get('rgba')]
+                ]
+            }
+            }]
+        });
+
+}
+
+function verificaCambio(id){
+    var sel =  $("#cbotipografica" + id).val();
+    var render =  $("#cborender" + id).val();
+    var metodo = $("#hdfnombre_metodo" + id).val();
+    var rango = $("#hdfsubtitle" + id).val();
+    eval(metodo + "('" + sel + "','"+ render +"',"+ id +",'" + rango +"');");  
+}
+
+var graficas = [
+    {titulo : "Número Pagadas", color: "#309AC3", formato : "{point.y:,.0f}", metodo : "/ajx/dashboard_getPagados", param : "vol", nombreSerie : "Volumen", showValor : false},
+    {titulo : "Monto Pagado", color: "#FF530D", formato : "{point.y:,.2f}", metodo : "/ajx/dashboard_getPagados", param : "imp", nombreSerie : "Importe", showValor : false},
+    {titulo : "Monto Comisiones", color: "#3F9B72", formato : "{point.y:,.2f}", metodo : "/ajx/dashboard_getPagados", param : "com", nombreSerie : "importe", showValor : false},
+    {titulo : "Número Canceladas", color: "#B29026", formato : "{point.y:,.0f}", metodo : "/ajx/dashboard_getCancelados", param : "", nombreSerie : "Volumen", showValor : false},
+    {titulo : "Monto Canceladas", color: "#6B6E6D", formato : "{point.y:,.2f}", metodo : "/ajx/dashboard_getCanceladosImporte", param : "", nombreSerie : "Importe", showValor : false},
+    {titulo : "% Remesador", color: "#6B686D", formato : "{point.y:,.0f}", metodo : "/ajx/dashboard_getPagados", param : "rem", nombreSerie : "Porcentaje", showValor : true}
+  ];
+
+var subtitulos = ["","Semanal","Trimestral","Semestral","Anual"];
+
+$(document).ready(function(){
+    GetData(4,0);
+    GetData(4,1);
+    GetData(4,2);
+    GetData(4,3);
+    GetData(4,4);
+    GetData(4,5);
+    GetVariacion(4,6);
+    
+});
+
+
+
+function CambiaGrafica(tipo, render, id, rango){
+    data = JSON.parse($("#hdfGrafica" +  id).val());
+    generaGrafica('container'+  id, tipo, graficas[id].titulo, data, graficas[id].color, render, graficas[id].formato, rango, graficas[id].showValor, graficas[id].nombreSerie  );
+}
+
+function GetData(rango, id){
+     var tipo =  $("#cbotipografica" + id).val();
+     var render =  $("#cborender" + id).val();
+     
+     $.ajax({
+        type: "POST",
+        url: graficas[id].metodo,
+        data: { 
+            id_tipo: rango,
+            tipo_producto : graficas[id].param
+        },
+        success: function(respuesta) {
+            var datosPagadosImporte = respuesta
+             generaGrafica('container'+ id, tipo, graficas[id].titulo, datosPagadosImporte, graficas[id].color, render, graficas[id].formato, subtitulos[rango], graficas[id].showValor, graficas[id].nombreSerie  );
+            $("#hdfGrafica"+ id).val(JSON.stringify(datosPagadosImporte));
+            $("#hdfsubtitle" + id).val(subtitulos[rango]);
+        },
+        error: function() {
+          fn_AlertModal("Alerta!","No se ha podido obtener la información para " + graficas[id].titulo);
+        }
+      });
+}
+
+function GetVariacion(rango, id){
+    // var tipo =  $("#cbotipografica" + id).val();
+    // var render =  $("#cborender" + id).val();
+     $.ajax({
+        type: "POST",
+        url: "/ajx/dashboard_getVariacion",
+        data: { 
+            id_tipo: rango,
+            tipo_producto : "var"
+        },
+        success: function(respuesta) {
+            var datosPagadosImporte = respuesta
+             generaGraficaVariacion(datosPagadosImporte);
+            //$("#hdfGrafica"+ id).val(JSON.stringify(datosPagadosImporte));
+            //$("#hdfsubtitle" + id).val(subtitulos[rango]);
+        },
+        error: function() {
+          fn_AlertModal("Alerta!","No se ha podido obtener la información para variación ");
+        }
+    });
+}
+
+function generaGraficaVariacion(result){
+
+var montoActPagado = ReduceCifra(parseFloat(result[1].act));
+var montoComPagado = ReduceCifra(parseFloat(result[1].comp));
+
+var comisionActPagado = ReduceCifra(parseFloat(result[2].act));
+var comisionComPagado = ReduceCifra(parseFloat(result[2].comp));
+
+var canceladoActPagado = ReduceCifra(parseFloat(result[4].act));
+var canceladoComPagado = ReduceCifra(parseFloat(result[4].comp));
+
+ var positive = "<img src='/img/Chart-Up-Color.ico' width='20px' height='20px'>";   
+ var negative = "<img src='/img/Chart-Down-Color.ico' width='20px' height='20px'>";
+ var pinta = "<table  style='color:white; width:100%; spacing-left:5px; spacing-right:5px'>";
+ pinta = pinta + "<tr><td width='25%'>T. Pagadas</td><td width='25%'>Comp</td><td width='25%'>Var</td><td width='25%'></td></tr>";
+ pinta = pinta + "<tr><td>"+ parseInt(result[0].act) +"</td><td>"+ result[0].comp +"</td><td>"+ result[0].var +"%</td>";
+ if(result[0].indicador=="positivo"){pinta = pinta + "<td>"+ positive +"</td>";}else{pinta = pinta + "<td>"+ negative +"</td>";}
+ pinta = pinta + "</tr>";
+ pinta = pinta + "<tr><td>T. Pagado</td><td>Comp</td><td>Var</td><td></td></tr>";
+ pinta = pinta + "<tr><td>"+ formatCurrency("es-MX", "MXN", 2, montoActPagado[0]) +" " +  montoActPagado[1] +"</td><td>"+ formatCurrency("es-MX", "MXN", 2, montoComPagado[0]) + " " + montoComPagado[1] + "</td><td>"+ result[1].var +"%</td>";
+ if(result[1].indicador=="positivo"){pinta = pinta + "<td>"+ positive +"</td>";}else{pinta = pinta + "<td>"+ negative +"</td>";}
+ pinta = pinta + "</tr>";
+ pinta = pinta + "<tr><td>T. Comisiones</td><td>Comp</td><td>Var</td><td></td></tr>";
+ pinta = pinta + "<tr><td>"+ formatCurrency("es-MX", "MXN", 2, comisionActPagado[0]) + " "+ comisionActPagado[1] + "</td><td>"+ formatCurrency("es-MX", "MXN", 2, comisionComPagado[0]) + " " + comisionComPagado[1] +"</td><td>"+ result[2].var +"%</td>";
+ if(result[2].indicador=="positivo"){pinta = pinta + "<td>"+ positive +"</td>";}else{pinta = pinta + "<td>"+ negative +"</td>";}
+ pinta = pinta + "</tr>";
+ pinta = pinta + "<tr><td>T. Canceladas</td><td>Comp</td><td>Var</td><td></td></tr>";
+ pinta = pinta + "<tr><td>"+ parseInt(result[3].act) +"</td><td>"+ result[3].comp +"</td><td>"+ result[3].var +"%</td>";
+ if(result[3].indicador=="positivo"){pinta = pinta + "<td>"+ positive +"</td>";}else{pinta = pinta + "<td>"+ negative +"</td>";}
+ pinta = pinta + "</tr>";
+ pinta = pinta + "<tr><td>T. Cancelado</td><td>Comp</td><td>Var</td><td></td></tr>";
+ pinta = pinta + "<tr><td>"+ formatCurrency("es-MX", "MXN", 2, canceladoActPagado[0]) + " "+ canceladoActPagado[1] +"</td><td>"+ formatCurrency("es-MX", "MXN", 2, canceladoComPagado[0]) + " " + canceladoComPagado[1] +"</td><td>"+ result[4].var +"%</td>";
+ if(result[4].indicador=="positivo"){pinta = pinta + "<td>"+ positive +"</td>";}else{pinta = pinta + "<td>"+ negative +"</td>";}
+ pinta = pinta + "</tr>";
+ pinta = pinta + "</table>";   
+ $("#graficaVariacion").html(pinta); 
+}
+
+</script>
+
+<div class="row">
+  <div class="col-md-9 nopadding";>
+      <div class="col-md-6 nopadding">
+          {{> ctrl-grafica id_control = "0" height="250px" metodo_consulta = "GetData" tipo_grafica = "CambiaGrafica"}}
+      </div>
+      <div class="col-md-6 nopadding">
+           {{> ctrl-grafica id_control = "1" height="250px" metodo_consulta = "GetData" tipo_grafica = "CambiaGrafica"}}
+      </div>
+  </div>
+  <div class="col-md-3 nopadding text-center" style="background-color: #474545; height:285px">
+      <label class="center" style="padding-top:8px;color:#ffffff;font-size: 15px; font-family: Verdana, Arial, Helvetica, sans-serif;">Variación</label>
+       <div id="graficaVariacion">
+
+       </div>
+  </div>
+</div>
+<div class="row" style="padding-top: 2px;">
+    <div class="col-md-9 nopadding">
+        <div class="col-md-4 nopadding">
+            {{> ctrl-grafica id_control = "2" height="250px" metodo_consulta = "GetData" tipo_grafica = "CambiaGrafica" tipoInicial="column"}}
+        </div>
+        <div class="col-md-4 nopadding">
+            {{> ctrl-grafica id_control = "3" height="250px" metodo_consulta = "GetData" tipo_grafica = "CambiaGrafica" tipoInicial="column"}}
+        </div>
+        <div class="col-md-4 nopadding">
+            {{> ctrl-grafica id_control = "4" height="250px" metodo_consulta = "GetData" tipo_grafica = "CambiaGrafica" tipoInicial="column"}}
+        </div>
+    </div>
+    <div class="col-md-3 nopadding" >
+       {{> ctrl-grafica id_control = "5" height="250px" metodo_consulta = "GetData" tipo_grafica = "CambiaGrafica" tipoInicial="pie"}}
+       
+    </div>
+</div>

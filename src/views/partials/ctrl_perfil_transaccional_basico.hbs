@@ -1,0 +1,178 @@
+
+
+<div  class="panel panel-info" style="margin-top: 10px;">
+    <div class="panel-heading panel_cursor" style="background-color:transparent; color:#08293a">
+        <h4 class="panel-title" data-toggle="collapse" data-target="#{{id}}"  >
+            <div class="row">
+                <div class="col-md-3">
+                    <b>{{tituloPanel}}</b>
+                </div>
+                <div class="col-md-2"><label style="font-size:12px ;">Total de Remesas&nbsp;<span class="label" style="background-color:rgb(40, 156, 239); color:white">{{totalRemesas}}</span></label></div>
+                <div class="col-md-2"><label style="font-size:12px ;">Valor de Riesgo&nbsp;<span class="label" style="background-color:rgb(40, 156, 239); ; color:white">{{valorRiesgo}}</span></label></div>
+                <div class="col-md-2"><label style="font-size:12px ; ">Nivel de Riesgo&nbsp;<span class="label" style="background-color:{{colorNivelRiesgo}}; color:black">{{nivelRiesgo}}</span></label></div>
+                <div class="col-md-2"><label style="font-size:12px ; ">Porcentaje de Riesgo&nbsp;<span class="label" style="background-color:rgb(40, 156, 239); ; color:white">{{PorcentajeRiesgo}} % </span></label></div>
+            </div>
+        </h4>   
+    </div>
+    <div id="{{id}}" class="panel-collapse collapse">
+         <div class="panel-body" style="max-height: 1500px; max-width: 100%; overflow:scroll">
+            {{#compare resultData.length ">" "0"}}
+                <table id="{{nombreTabla}}" class="table table-bordered table-hover table-condensed  table-striped" style="font-size: 9px; width:100%; vertical-align:middle">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">CLAVE</th>
+                            <th class="th-sm text-center">ESTATUS</th>
+                            <th class="th-sm text-center">FECHA RECEPCION ITECH</th>
+                            <th class="th-sm text-center">FECHA RECEPCION TRANSMISOR</th>
+                            <th class="th-sm text-center">FECHA DE PAGO</th>
+                            <th class="th-sm text-center">PAIS ORIGEN</th>
+                            <th class="th-sm text-center">ESTADO ORIGEN</th>
+                            <th class="th-sm text-center">REMESADOR</th>
+                            <th class="th-sm text-center">DIVISA ORIGEN</th>
+                            <th class="th-sm text-center">MONTO ORIGEN</th>
+                            <th class="th-sm text-center">MONTO PAGO</th>
+                            
+                            {{#compare tipo "==" "e"}}
+                            <th class="th-sm text-center">NO. CLIENTE</th>
+                            {{/compare}}
+                            <th class="th-sm text-center">REMITENTE</th>
+                            
+                            {{#compare tipo "==" "p"}}
+                            <th class="th-sm text-center">NO. CLIENTE</th>
+                            {{/compare}}
+                            <th class="th-sm text-center">BENEFICIARIO</th>
+                            <th class="th-sm text-center">TIPO DE IDENTIFICACION</th>
+                            <th class="th-sm text-center">PRODUCTO</th>
+                            {{#compare tipo "==" "p"}}
+                            <th class="th-sm text-center">ESTADO DE PAGO</th>
+                            <th class="th-sm text-center">MUNICIPIO DE PAGO</th>
+                            {{/compare}}
+                            {{#compare tipo "==" "e"}}
+                            <th class="th-sm text-center">ESTADO DESTINO</th>
+                            <th class="th-sm text-center">MUNICIPIO DESTINO</th>
+                            {{/compare}}
+                            
+                            <th class="th-sm text-center">AGENTE</th>
+                            <th class="th-sm text-center">SUCURSAL</th>
+                            <th class="th-sm text-center">PROPÓSITO</th>
+                            <th class="th-sm text-center">CANTIDAD DE REMESAS</th>
+                            <th class="th-sm text-center">ACTIVIDAD ECONÓMICA</th>
+                            <th class="th-sm text-center">PARENTESCO</th>
+                            <th class="th-sm text-center">ORIGEN DE LOS RECURSOS</th>
+                            <th class="th-sm text-center">VALOR RIESGO</th>
+                            <th class="th-sm text-center">HISTORIA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each resultData}}
+                        <tr>
+                        
+                            {{#if ../funcionCargar}}
+                                <td class="th-sm  text-center"><a data-following="false" class="follow" href="#" data-toggle="modal" data-target="#ModalShow" onclick="{{funcionCargar}}('{{cve_cobro}}','{{cod_transmisor}}','{{cod_corresponsal}}','{{tipo_producto}}')">{{cve_cobro}}</a></td>
+                            {{else}}
+                                <td class="th-sm  text-center"><a data-following="false" class="follow" href="#" data-toggle="modal" data-target="#ModalShow" onclick="fn_cargaDetalleCte('{{cve_cobro}}','{{cod_transmisor}}','{{cod_corresponsal}}','{{tipo_producto}}')">{{cve_cobro}}</a></td>
+                            {{/if}}
+                                {{#compare status "==" "C"}}
+                                    <td class="th-sm  text-center" style="color:red">
+                                {{/compare}}
+                                {{#compare status "==" "P"}}
+                                    <td class="th-sm  text-center" style="color:green">    
+                                {{/compare}}
+                                {{#compare status "==" "R"}}
+                                    <td class="th-sm  text-center">    
+                                {{/compare}}
+                                <b>
+                                {{status_descripcion}}
+                                </b>
+                            </td>
+                            
+                            <td class="th-sm  text-center">{{fec_registro}}</td>
+                            <td class="th-sm  text-center">{{fec_recepcion_transmisor}}</td>
+                            <td class="th-sm  text-center">{{fec_status}}</td>
+                            <td class="th-sm  text-center">{{pais_origen}}</td>
+                            <td class="th-sm  text-center">{{estado_origen}}</td>
+                            <td class="th-sm  text-center">{{remesador}}</td>
+                            <td class="th-sm  text-center">{{descripcion_divisa_origen}}</td>
+                            <td class="th-sm  text-right">{{importe_origen}}</td>
+                            <td class="th-sm  text-right">{{#formatCurrency importe_destino}}{{/formatCurrency}}</td>
+                            
+                             {{#compare tipo "==" "e"}}
+                                <td class="th-sm  text-center">{{cod_cliente_remitente}}</td>
+                             {{/compare}}
+                            <td class="th-sm  text-center">{{nombre_remitente}}</td>
+                            
+                            {{#compare tipo "==" "p"}}
+                            <td class="th-sm  text-center">{{cod_cliente_beneficiario}}</td>
+                             {{/compare}}
+                            <td class="th-sm  text-center">{{nombre_beneficiario}}</td>
+                            <td class="th-sm  text-center">{{identificacion}}</td>
+                            <td class="th-sm  text-center">{{producto}}</td>
+                            <td class="th-sm  text-center">{{estado_destino}}</td>
+                            <td class="th-sm  text-center">{{municipio_destino}}</td>
+                            {{#compare tipo "==" "p"}}
+                                <td class="th-sm  text-center">{{agente_pago}}</td>
+                                <td class="th-sm  text-center">{{sucursal_pago}}</td>
+                            {{/compare}}
+                            {{#compare tipo "==" "e"}}
+                                <td class="th-sm  text-center">{{agente_creacion}}</td>
+                                <td class="th-sm  text-center">{{sucursal_creacion}}</td>
+                            {{/compare}}
+                            <td class="th-sm  text-center">{{proposito}}</td>
+                            <td class="th-sm  text-center">{{operaciones_esperadas}}</td>
+                            <td class="th-sm  text-center">{{actividad_economica}}</td>
+                            <td class="th-sm  text-center">{{parentesco}}</td>
+                            <td class="th-sm  text-center">{{origen_recursos_descripcion}}</td>
+                            <td class="th-sm  text-center"><span class="label" style="background-color:{{color_nivel}}; color:black">{{descripcion_nivel}}</span></td>
+                            <th>
+                                <a data-following="false"  href="#" data-toggle="modal" data-target="#ModalShow2"  class="btn btn-info btn-block btn-xs" onclick="fn_cargaHistorial('{{cve_cobro}}','{{cod_transmisor}}','{{cod_corresponsal}}','{{tipo}}')" ><i class="fa fa-folder-o"></i></a>
+                            </th>
+                        </tr>
+                    {{/each}}    
+                    </tbody>
+                </table> 
+            {{else}}
+                <p>No existen registros</p>
+            {{/compare}}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ModalShow" data-backdrop="static" data-keyboard="false" >
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style='background-color: #0480be; color:white'>
+                <button type="button" class="close" style="color:white;" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Calificaciones por Elemento de Riesgo</h4>
+            </div>
+            <div class="modal-body">
+                <div id="dvDetalleCal"></div>
+            </div>
+        </div>
+         <div class="overlay" id="hdoverlayTable" style="display: none;">
+                <i class="fa fa-refresh fa-spin"></i>
+            </div>
+            <!-- /.modal-content -->
+    </div>
+          <!-- /.modal-dialog -->
+</div>
+
+<div class="modal fade" id="ModalShow2" data-backdrop="static" data-keyboard="false" >
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style='background-color: #0480be; color:white'>
+                <button type="button" class="close" style="color:white;" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Trazabilidad</h4>
+            </div>
+            <div class="modal-body">
+                <div id="dvDetalleCal2"></div>
+            </div>
+        </div>
+         <div class="overlay" id="hdoverlayTable" style="display: none;">
+                <i class="fa fa-refresh fa-spin"></i>
+            </div>
+            <!-- /.modal-content -->
+    </div>
+          <!-- /.modal-dialog -->
+</div>

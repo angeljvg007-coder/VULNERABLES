@@ -1,0 +1,199 @@
+
+
+{{#compare tipoPersona "==" "PF"}}
+<script src="/js/funciones/funciones-camposRiesgo.js" lang="text/javascript"></script>
+<div class="row">
+    <div class="col-sm-7" >
+        <div class="box box-info box-padding">
+            <div class="box-body color_forma" style="font-size:15px">
+                <labe>Campos que se utilizarán en la calificación del Perfil Transaccional</labe>
+                <table id="tbCatalogoResultado"  class="table table-bordered table-hover table-condensed" style="font-size:11px">
+                    <thead>
+                        <tr style="text-align: center;">
+                            <th rowspan="2" style="text-align: center;">ID</th>
+                            <th rowspan="2" style="text-align: center;">CAMPO</th>
+                            <th class="text-center" colspan="2">APLICA PARA PAGOS</th> 
+                            <th class="text-center" colspan="2">APLICA PARA ENVIOS</th> 
+                            <th rowspan="2" style="text-align: center;">CATEGORIA</th>
+                        </tr>
+                        <tr style="text-align: center;">
+                            <th> <input type="checkbox" id="chkSelccionarAll"></th> 
+                            <th style="text-align: center;">PORCENTAJE</th>
+                            <th > <input type="checkbox" id="chkSelccionarAllEnvios"></th> 
+                            <th style="text-align: center;">PORCENTAJE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each campos}}
+                            <tr>
+                                <th style="text-align: center;width:8%">{{id}}</th>
+                                <td class="color_celda" style="text-align: left">{{descripcion}}</td>
+                                <td class="text-center" style="width:10%"><input class="checkbox1" type="checkbox" id="P{{id}}" {{checked seleccionado}} onclick="javascript:selchk(this);"> </td>
+                                <td class="color_celda" style="text-align: left"><input type="text" id="txtP{{id}}" class="form-control input-sm textpagos" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{porcentaje}}"></td>
+                                <td><input  class="checkbox2" type="checkbox" id="E{{id}}" {{checked seleccionado_envio}} onclick="javascript:selchk(this);"> </td>
+                                <td class="color_celda" style="text-align:left"><input type="text" id="txtE{{id}}" class="form-control input-sm textenvios" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{porcentaje_envio}}"></td>
+                                <td class="color_celda" style="text-align:center">{{categoria}}</td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+                
+                <div class="pull-right">
+                    <input type="button" class="btn btn-success" value="Guardar configuración" onclick="javascript:return RegCampos();"></input>
+                </div>
+               
+            </div>
+            <div class="overlay" id="hdoverlayPaises" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+            </div> 
+        </div>        
+    </div>
+    <div class="col-sm-5">
+         <div class="callout callout-info">
+             Selecciona los campos que utilizarás en la Calificación del perfil transaccional para cada remesa, el sistema calculará el nivel de riesgo basado solo en los campos que tu hayas elegido<br><br>
+             En la parte superior podrás configurar cada catálogo que participa en la calificación de riesgo
+         </div>
+    </div>
+</div>
+{{/compare}}
+
+{{#compare tipoPersona "==" "PM"}}
+<script src="/js/funciones/funciones-camposRiesgoPM.js" lang="text/javascript"></script>
+<div class="row">
+    <div class="col-sm-7" >
+        <div class="box box-info box-padding">
+            <ul class="nav nav-tabs mytabs" >
+                <li role="presentation" class="active" >
+                    <a href="#oneR" aria-controls="one" role="tab" data-toggle="tab" id="aoneR">Pagos</a>
+                </li>
+                <li role="presentation" >
+                    <a href="#twoR" aria-controls="two" role="tab" data-toggle="tab" id="atwoR">Envíos</a>
+                </li>
+                <li role="presentation" >
+                    <a href="#threeR" aria-controls="two" role="tab" data-toggle="tab" id="athreeR">Cliente</a>
+                </li>
+            </ul>  
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="oneR">
+                    <div class="box-body color_forma" style="font-size:15px">
+                        <label>Campos que se utilizarán en la calificación de Riesgo</label>
+                        <table id="tbCatalogoResultado"  class="table table-bordered table-hover table-condensed" style="font-size:11px">
+                            <thead>
+                                <tr style="text-align: center;">
+                                    <th rowspan="2" style="text-align: center;">ID</th>
+                                    <th rowspan="2" style="text-align: center;">CAMPO</th>
+                                    <th class="text-center" colspan="2">&nbsp;</th>   
+                                    <th rowspan="2" style="text-align: center;">CATEGORIA</th>
+                                </tr>
+                                <tr style="text-align: center;">
+                                    <th > <input type="checkbox" id="chkSelccionarAll"></th> 
+                                    <th style="text-align: center;">PORCENTAJE</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each campos}}
+                                    <tr>
+                                        <th style="text-align: center;width:8%">{{id}}</th>
+                                        <td class="color_celda" style="text-align: left">{{descripcion}}</td>
+                                        <td><input  class="checkbox1" type="checkbox" id="P{{id}}" {{checked seleccionado_envio}} onclick="javascript:selchk(this);"> </td>
+                                        <td class="color_celda" style="text-align:left"><input type="text" id="txtP{{id}}" class="form-control input-sm textenvios" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{porcentaje_envio}}"></td>
+                                        <td class="color_celda" style="text-align:center">{{categoria}}</td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                        <div class="pull-right">
+                            <input type="button" class="btn btn-success" value="Guardar" onclick="javascript:return RegCampos_PM();"></input>
+                        </div>
+                    
+                    </div>
+                    <div class="overlay" id="hdoverlayPaises" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+                    </div>         
+                </div>
+                <div role="tabpanel" class="tab-pane fade in" id="twoR">
+                    <div class="box-body color_forma" style="font-size:15px">
+                        <label>Campos que se utilizarán en la calificación de Riesgo</label>
+                        <table id="tbCatalogoResultado1"  class="table table-bordered table-hover table-condensed" style="font-size:11px">
+                            <thead>
+                                <tr style="text-align: center;">
+                                    <th rowspan="2" style="text-align: center;">ID</th>
+                                    <th rowspan="2" style="text-align: center;">CAMPO</th>
+                                    <th class="text-center" colspan="2">&nbsp;</th>   
+                                    <th rowspan="2" style="text-align: center;">CATEGORIA</th>
+                                </tr>
+                                <tr style="text-align: center;">
+                                    <th > <input type="checkbox" id="chkSelccionarAllEnvios"></th> 
+                                    <th style="text-align: center;">PORCENTAJE</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each campos}}
+                                    <tr>
+                                        <th style="text-align: center;width:8%">{{id}}</th>
+                                        <td class="color_celda" style="text-align: left">{{descripcion}}</td>
+                                        <td><input  class="checkbox2" type="checkbox" id="E{{id}}" {{checked seleccionado_envio}} onclick="javascript:selchk(this);"> </td>
+                                        <td class="color_celda" style="text-align:left"><input type="text" id="txtE{{id}}" class="form-control input-sm textenvios" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{porcentaje_envio}}"></td>
+                                        <td class="color_celda" style="text-align:center">{{categoria}}</td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                        <div class="pull-right">
+                            <input type="button" class="btn btn-success" value="Guardar" onclick="javascript:return RegCampos_PM();"></input>
+                        </div>
+                    </div>
+                    <div class="overlay" id="hdoverlayPaises1" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+                    </div>    
+                </div>
+                <div role="tabpanel" class="tab-pane fade in" id="threeR">
+                    <div class="box-body color_forma" style="font-size:15px">
+                        <label>Campos que se utilizarán en la calificación de Riesgo</label>
+                        <table id="tbCatalogoResultado2"  class="table table-bordered table-hover table-condensed" style="font-size:11px">
+                            <thead>
+                                <tr style="text-align: center;">
+                                    <th rowspan="2" style="text-align: center;">ID</th>
+                                    <th rowspan="2" style="text-align: center;">CAMPO</th>
+                                    <th class="text-center" colspan="2">&nbsp;</th>   
+                                    <th rowspan="2" style="text-align: center;">CATEGORIA</th>
+                                </tr>
+                                <tr style="text-align: center;">
+                                    <th > <input type="checkbox" id="chkSelccionarAllClientes"></th> 
+                                    <th style="text-align: center;">PORCENTAJE</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each campos}}
+                                    <tr>
+                                        <th style="text-align: center;width:8%">{{id}}</th>
+                                        <td class="color_celda" style="text-align: left">{{descripcion}}</td>
+                                        <td><input  class="checkbox3" type="checkbox" id="C{{id}}" {{checked seleccionado_envio}} onclick="javascript:selchk(this);"> </td>
+                                        <td class="color_celda" style="text-align:left"><input type="text" id="txtC{{id}}" class="form-control input-sm textenvios" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{porcentaje_envio}}"></td>
+                                        <td class="color_celda" style="text-align:center">{{categoria}}</td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                        
+                        <div class="pull-right">
+                            <input type="button" class="btn btn-success" value="Guardar" onclick="javascript:return RegCampos_PM();"></input>
+                        </div>
+                    
+                    </div>
+                    <div class="overlay" id="hdoverlayPaises2" style="display: none;">
+                            <i class="fa fa-refresh fa-spin"></i>
+                    </div>    
+                </div>
+            </div>
+        </div>        
+    </div>
+    <div class="col-sm-5">
+         <div class="callout callout-info">
+             Selecciona los campos que utilizarás en la Calificación de Riesgos para cada remesa, el sistema calculará el nivel de riesgo basado solo en los campos que tu hayas elegido<br><br>
+             En la parte posterior podrás configurar cada catálogo que participa en la calificación de riesgo
+         </div>
+    </div>
+</div>
+
+{{/compare}}

@@ -1,0 +1,108 @@
+    <script src="/js/plugins/select2/select2.min.js"></script>
+    <link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<script>
+
+    $(document).ready(function(){
+        $("#cboActividad").select2({
+            placeholder: {
+                id: '', // the value of the option
+                text: 'Selecciona una Actividad...'
+            },
+            allowClear: true 
+        });
+        $('#cboActividad').on('change', function () {
+            $(this).valid(); 
+        });
+    });
+</script>
+
+<div class="row">
+    <div class="col-md-6">
+        <label>Actividad Económica {{actividad}}</label>
+       <div class="form-group">
+            <select id="cboActividad" name = "cboActividad" class="form-control select2">
+                {{#select data.actividad}}
+                    <option value="" >Selecciona una actividad...</option>
+                    {{#each result_actividad}}
+                        <option value="{{id}}">{{descripcion}}</option>
+                    {{/each}}
+                {{/select}}
+            </select>
+        </div>     
+    </div>
+    <div class="col-md-6">
+        <label>Parentesco con el {{tipoPersona}}</label>
+        <div class="form-group">
+            
+            <select id="cboParentesco" name = "cboParentesco" class="form-control select2 ">
+                {{#select data.parentesco}}
+                    <option value="" >Selecciona el parentesco...</option>
+                    {{#each result_parentesco}}
+                        <option value="{{id}}">{{descripcion}}</option>
+                    {{/each}}
+                {{/select}}
+            </select>
+        </div>    
+    </div>
+</div>
+<div class="row">
+    {{#compare tipo_operacion "==" "E"}}
+        <div class="col-md-6"> 
+            <label id="lblTituloCombo">Origen de los recursos</label>
+                <div class="form-group">
+                    <select id="cboOrigen" name = "cboOrigen" class="form-control select2 ">
+                        {{#select data.proposito}}
+                            <option value="" >Selecciona una opción...</option>
+                            {{#each result_proposito}}
+                                <option value="{{id}}">{{descripcion}}</option>
+                            {{/each}}
+                        {{/select}}
+                    </select>
+                </div> 
+        </div>  
+        <div class="col-md-6">
+            <label>Destino de los recursos</label>
+            <div class="form-group">
+                <select id="cboIntencion" name = "cboIntencion" class="form-control select2 ">
+                    {{#select data.intencion}}
+                        <option value="" >Selecciona una opción...</option>
+                        {{#each result_proposito}}
+                            <option value="{{id}}">{{descripcion}}</option>
+                        {{/each}}
+                    {{/select}}
+                </select>
+            </div>    
+        </div>
+    {{else}}
+        <div class="col-md-6">
+            <label id="lblTituloCombo">Destino de los recursos</label>
+            <div class="form-group">
+                <select id="cboProposito" name = "cboProposito" class="form-control select2 ">
+                    {{#select data.proposito}}
+                        <option value="" >Selecciona una opción...</option>
+                        {{#each result_proposito}}
+                            <option value="{{id}}">{{descripcion}}</option>
+                        {{/each}}
+                    {{/select}}
+                </select>
+            </div>
+        </div>   
+    {{/compare}}
+</div>
+
+    {{#compare cod_proveedor "==" "MG"}}
+        <div class="col-md-6">
+            <label>Destino de los recursos</label>
+            <div class="form-group">
+                <select id="cboIntencion" name = "cboIntencion" class="form-control select2 ">
+                    {{#select data.intencion}}
+                        <option value="" >Selecciona una opción...</option>
+                        {{#each result_intencion}}
+                            <option value="{{id}}">{{descripcion}}</option>
+                        {{/each}}
+                    {{/select}}
+                </select>
+            </div>    
+        </div>
+    {{/compare}}
+</div>

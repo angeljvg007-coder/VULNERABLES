@@ -1,0 +1,120 @@
+<script>
+     $(document).ready(function() {
+            $('#flUpload').change(function(){
+
+            var validExts = new Array(".xlsx", ".xls",".XLS", ".XLSX");
+            var fileExt = this.value;
+            fileExt = fileExt.substring(fileExt.lastIndexOf('.'));
+            if (validExts.indexOf(fileExt) < 0) {
+                fn_AlertModal("Opción no válida","Solo se aceptan archivos de excel (extensión .xls, .xlsx)");
+            return false;
+                }else{
+                    var t = $(this).val();
+                    var labelText =  t
+                    $('#flUploadDes').val(labelText);
+                }
+            });
+
+    });
+    function validaUpload(){
+        
+        if($("#cboPM").val()==""){
+            fn_AlertModal("Campo Obligatorio","¡Debes seleccionar la empresa a la que asociaras el archivo!");
+            return false;
+        }
+        if($("#cboProposito").val()==""){
+            fn_AlertModal("Campo Obligatorio","¡Debes seleccionar un propósito para los envíos!");
+            return false;
+        }
+        if($("#cboSucursal").val()==""){
+            fn_AlertModal("Campo Obligatorio","¡Debes seleccionar la sucursal de destino!");
+            return false;
+        }
+     
+        if($("#flUpload").get(0).files.length === 0){
+            fn_AlertModal("Campo Obligatorio","¡Debes seleccionar el archivo correspondiente de tu computadora!");
+            return false;
+        }else{
+            $("#hdoverlay").show(); 
+        }
+    } 
+</script>
+<form action="{{action}}" method="POST" name="frmUploadFile" enctype="multipart/form-data">
+<div class="general-content">
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-sm-4">
+                        <label>Cliente Persona Moral</label>
+                            <div class="form-group">
+                                <select id="cboPM" name = "cboPM" class="form-control select2">
+                                    {{#select data.cod_subempresa}}
+                                        <option value="" >Selecciona un cliente...</option>
+                                        {{#each result_clientes}}
+                                            <option value="{{id}}">{{descripcion}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>
+                            </div>     
+                    </div>
+                    <div class="col-sm-4">
+                        <label>Propósito</label>
+                            <div class="form-group">
+                                <select id="cboProposito" name = "cboProposito" class="form-control select2">
+                                    {{#select data.cod_proposito}}
+                                        <option value="" >Selecciona un propósito...</option>
+                                        {{#each result_propositos}}
+                                            <option value="{{id}}">{{descripcion}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>
+                            </div>     
+                    </div>
+                    <div class="col-sm-4">
+                        <label>Sucursal</label>
+                            <div class="form-group">
+                                <select id="cboSucursal" name = "cboSucursal" class="form-control select2">
+                                    {{#select data.cod_sucursal}}
+                                        <option value="" >Selecciona una sucursal...</option>
+                                        {{#each result_sucursales}}
+                                            <option value="{{cod_sucursal}}">{{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>
+                            </div>     
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-8">
+                        
+                    <label >{{descripcionUpload}}</label>
+                        <div class="input-group">
+                            <span class=" input-group-btn">
+                                <span class="btn btn-primary btn-file">
+                                Selecciona...
+                                <input  accept="image/jpeg" name="flUpload" type="file" id="flUpload" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
+                                </span>
+                            </span>
+                            <input placeholder="Selecciona el archivo excel " readonly class="form-control" name="flUploadDes" id="flUploadDes" type="text">
+                        </div>
+                        <br>
+                       
+                    </div>
+                </div>
+                <div class="row">
+                        <div class="col-sm-12">
+                            <center>
+                             <div class=" input-group">
+                                <input type="hidden" value="{{filename}}" id="hfFilenamedoc">
+                                <input type="submit" class="btn btn-custom" value="Guardar datos" onclick="javascript:return validaUpload();"></input>
+                            </div>
+                            </center>
+                        </div>
+                    </div>
+                
+            </div>
+           
+            <div class="overlay" id="hdoverlay" style="display: none;">
+        <i class="fa fa-refresh fa-spin"></i>
+</div>
+</div>
+</form>

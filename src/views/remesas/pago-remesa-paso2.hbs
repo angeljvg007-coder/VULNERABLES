@@ -1,0 +1,187 @@
+<script src="/js/curp.js"></script>
+<script src="/js/FormsValidations/PagoValidation.js?v=2.0"></script>
+{{> button-buzon ModuleTitle="Pago de Remesa" ShowButton = true}}
+
+<script>
+     $(document).ready(function(){
+        $("#cboPaisNacimiento").change(function(){
+             var sel =  $("#cboPaisNacimiento").val();
+             $("#cboNacionalidad").val(sel);
+         });
+     });    
+</script>
+
+<div class="row">
+    <div class="col-sm-12">
+        <div style="background-image: url('/img/titles/titleDis1.png');" class="title_modulos_dis"><label>Búsqueda</label></div>
+        <div style="background-image: url('/img/titles/title2.png');" class="title_modulos"><label>Confirmación</label></div>
+        <div style="background-image: url('/img/titles/titleDis3.png');" class="title_modulos_dis"><label>Recibo de Pago</label></div>
+       
+    </div>
+    <div class="col-sm-12">
+         <div class="row">
+                <div class="col-sm-4" >
+                    <div class="box box-info color_forma box-padding">
+                        <div class="box-body"  style="font-size:15px; background-color:white">
+                            <h5><b>Datos de la Remesa</b></h5>
+                             <table class="table table-bordered table-hover table-condensed  table-striped" style="font-size:12px">
+                                        <tbody>
+                                            <tr><th style="text-align: right;width:50%">Clave de Cobro:</th><td class="color_celda"><label id="lblClave" style="color: red;">{{session.remesaPago.clave_cobro}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Transmisor:</th><td class="color_celda"><label id="lblTransmisor">{{session.remesaPago.transmisor}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Importe enviado:</th><td class="color_celda"><label id="lblTransmisor">{{session.remesaPago.importe_formato_origen}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Divisa enviada:</th><td class="color_celda"><label id="lblTransmisor">{{session.remesaPago.nombre_divisa_origen}}</label></td></tr>
+                                            <tr><th>&nbsp;</th></tr>
+                                            <tr><th style="text-align: right;width:50%;color:brown">Importe a pagar:</th><td class="color_celda" style="color:white; background-color:brown"><label id="lblimporte">{{session.remesaPago.importe_formato}}</label></td></tr>
+                                            
+                                            
+                                        </tbody>
+                             </table>   
+                        </div>
+                       
+                    </div>
+
+                    <div class="box box-info color_forma box-padding">
+                        <div class="box-body " style="font-size:15px; background-color:white">
+                            <h5><b>Datos del Remitente:</b></h5>
+                            <table class="table table-bordered table-hover table-condensed  table-striped" style="font-size:12px">
+                                        <tbody>
+                                            <tr><th style="text-align: right;width:50%">Nombre:</th><td class="color_celda"><label id="lblClave">{{session.remesaPago.nombre_completo_remitente}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">País de Origen:</th><td class="color_celda"><label id="lblTransmisor">{{session.remesaPago.nombre_pais_origen}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Estado de Origen:</th><td class="color_celda"><label id="lblTransmisor">{{session.remesaPago.estado_origen}}</label></td></tr>
+                                            
+                                        </tbody>
+                             </table> 
+                        </div>
+                       
+                    </div>
+
+                </div>
+                <div class="col-sm-8">
+                    <div class="box box-info color_forma box-padding">
+                        <div class="box-body " style="background-color:white" >
+                            {{#if CtrlBusqueda}}
+                            <h5>Datos de Identificación</h5>
+                            {{> identificacionCte-ctr tipoPersona="Beneficiario" urlforma = "/remesas/pago-confirmacion" tituloButton = "Cancelar" ShowPreguntas="true"}}
+                            {{/if}}
+                            {{#if CtrlConfirmaion}}
+                            <div id="frmDatos">
+                                <div class="row">
+                                    <div class="col-sm-2">
+                                        BENEFICIARIO:
+                                    </div>
+                                    <div class="col-sm-10">
+                                        <label id="lblNombrecliente">{{data.nombrecompleto}}</label>
+                                    </div>
+                                </div>
+                                <form action="/remesas/pago-recibo" method="POST" id="frmDatosPago" name="frmDatosPago">
+                                    <hr class="new1">
+                                    <div class="row">
+                                        <div class="col-sm-4">
+                                            <label>País de nacimiento</label>
+                                            <div class="form-group">
+                                                
+                                                <select id="cboPaisNacimiento" name = "cboPaisNacimiento" class="form-control select2">
+                                                    {{#select data.paisNacimiento}}
+                                                        <option value="" >Selecciona el país de nacimiento...</option>
+                                                        {{#each result_paisesNac}}
+                                                            <option value="{{cod_pais}}">{{pais}}</option>
+                                                        {{/each}}
+                                                    {{/select}}
+                                                </select>
+                                            </div>     
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <label>Nacionalidad</label>
+                                            <div class="form-group">
+                                                
+                                                <select id="cboNacionalidad" name = "cboNacionalidad" class="form-control select2">
+                                                    {{#select data.paisNacimiento}}
+                                                        <option value="" >Selecciona la nacionalidad...</option>
+                                                        {{#each result_paisesNac}}
+                                                            <option value="{{cod_pais}}">{{nacionalidad}}</option>
+                                                        {{/each}}
+                                                    {{/select}}
+                                                </select>
+                                            </div>     
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <label>Género</label>
+                                            <div class="form-group">
+                                                <select id="cboGenero" name = "cboGenero" class="form-control select2">
+                                                    {{#select data.genero}}
+                                                        <option value="" >Selecciona el Género...</option>
+                                                        {{#each result_genero}}
+                                                            <option value="{{id}}">{{descripcion}}</option>
+                                                        {{/each}}
+                                                    {{/select}}
+                                                </select>
+                                            </div>     
+                                        </div>
+                                        
+                                    </div>
+                                    {{> domicilio}}  
+                                    <hr class="new1">
+                                    <h5>Datos de Contacto</h5>
+                                    <label>
+                                        Para CDMX, Guadalajara y Monterrey la lada es de 2 dígitos.
+                                    </label>
+                                    <div class="row">
+                                        <div class="col-sm-2">
+                                            <label>Lada</label>
+                                            <div class="form-group">
+                                                <input type="text"   name="txtLada" id="txtLada"  class="form-control OnlyNumbers" placeholder="00" minlength="2" maxlength="3" value="{{data.lada}}"></input>      
+                                            </div>     
+                                        </div>  
+                                        <div class="col-sm-4">
+                                            <label>Teléfono</label>
+                                            <div class="form-group">
+                                                <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" maxlength="8" value="{{data.telefono}}"></input>      
+                                            </div>     
+                                        </div> 
+                                         <div class="col-md-6">
+                                            <label>Email</label>
+                                            <div class="form-group">
+                                            <input type="text" name="txtEmail" maxlength="50"  id="txtEmail" placeholder="Email"  class="form-control" style="text-transform: none;" value="{{data.email}}">
+                                            </div>
+                                        </div>                  
+                                    </div>
+                                    <hr class="new1">
+                                    <h5>Datos de Seguridad</h5>
+                                    {{> datos-adicionales-ctr tipoPersona = "remitente"  proveedor = cod_proveedor }}
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <input type="submit" class="btn btn-custom pull-right" value="Pagar" >
+                                            {{> button-cancelar tituloButton = "Cancelar Operación" url="/operaciones/cancelacionOperacionPago" mensaje = "¿Estás seguro de que deseas cancelar el pago? "}}                            
+                                        </div>
+                                    </div>
+                                    <input type="hidden" name="mgiTransactionSessionID" id="mgiTransactionSessionID" value="{{ data.mgiTransactionSessionID }}">
+                                </form>
+                            </div>
+                            {{/if}}
+                        </div>
+                    </div>
+                </div>
+                
+            </div>   
+    </div>
+</div>   
+
+  {{#if muestraMG }}
+<div class="row">
+{{#if MG_object_Params }}
+    
+    {{#if MG_object_Params.MG_mensajes_Bitacora }}
+        <div class="col-sm-12">
+                {{#each MG_object_Params.MG_mensajes_Bitacora}}
+                <div class="row" style="border:1px solid #FEFEFE">
+                        <div>[{{ fecha_registro }}] -{{ tipo }} - {{ endpoint }}</div>
+                        <div > {{ soapxml }} </div>
+                </div>
+                <hr />
+                {{/each}}
+        </div>
+    {{/if}}
+{{/if}}
+</div>
+{{/if}}
+

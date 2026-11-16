@@ -1,0 +1,53 @@
+{{#compare tipoPersonaMostrar "==" "PM"}}
+    {{> navigation-catalogos identificaciones = true tipoPersona =  "C" }}
+    <br>
+    {{> button-buzon ModuleTitle="Configuración de Niveles - Identificaciones (Persona Moral)"   ShowButton = true ShowBotonBack="true" pagina_back="/riesgos/catalogos/pm"}}
+{{else}}
+    {{> navigation-catalogos identificaciones = true tipoPersona =  "PF" }}
+    <br>
+    {{> button-buzon ModuleTitle="Configuración de Niveles - Identificaciones (Persona Física)"   ShowButton = true ShowBotonBack="true" pagina_back="/riesgos/catalogos"}}
+{{/compare}}
+
+<div class="row">
+    <div class="col-sm-7">
+        <div class="general-content">
+           
+            <div class="box-body">
+                {{#if msgError}}
+                      <div class="callout callout-danger">
+                         <p>{{msgError}}</p>
+                    </div>
+                {{/if}}
+                {{#if errores}}
+                    <ul>
+                    {{#each errores}}
+                        <li>{{text}}</li>
+                    {{/each}}
+                    </ul>
+               {{/if}} 
+               <br>
+
+                {{#compare tipoPersonaMostrar "==" "PM"}}
+                    {{> detalle-catalogo-ctr 
+                        filename="data_identificaciones" 
+                        IsAvaliableforUse = true 
+                        show-cargaCopia = "S"
+                        mensaje_tabla="Para asignar el nivel de riesgo a cada tipo de Identificación da clic en el botón Editar de cada registro" 
+                        action_carga="/riesgos/catalogos/CargaIdentificaciones-pm" 
+                        action_update = "/riesgos/catalogos/ajx/updIdentificaciones-pm" 
+                        AllowNewDescription = true 
+                        action_add= "/riesgos/catalogos/ajx/AddIdentificaciones-pm"
+                        action_copia="/riesgos/catalogos/CopiaIdentificaciones-pm" 
+                    }}
+                {{else}}
+               {{> detalle-catalogo-ctr filename="data_identificaciones" IsAvaliableforUse = true mensaje_tabla="Para asignar el nivel de riesgo a cada tipo de Identificación da clic en el botón Editar de cada registro" action_carga="/riesgos/catalogos/CargaIdentificaciones" action_update = "/riesgos/catalogos/ajx/updIdentificaciones" AllowNewDescription = true action_add= "/riesgos/catalogos/ajx/AddIdentificaciones"}}
+                {{/compare}}
+               
+
+               
+            </div>
+        </div>
+    </div>  
+    <div class="col-sm-5">
+    </div>
+</div>   

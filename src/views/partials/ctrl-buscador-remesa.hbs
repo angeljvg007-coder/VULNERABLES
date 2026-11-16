@@ -1,0 +1,260 @@
+
+{{#compare user.IdPerfilEquivalente "==" "5"}}
+<div class="row">
+            <div class="col-sm-4">
+                <label>Rango de fecha</label>
+                {{>ctrl-range-calendar}}
+            </div>
+           <div class="col-sm-4">
+                <label>Clave de remesa o folio interno</label>
+                <div class="form-group">
+                    <input type="text" id="txtRemesa" name="txtRemesa" class="form-control" maxlength="25" placeholder="Clave" value = "{{parametrosBusqueda.cve_cobro}}"  >     
+                </div>
+            </div>
+</div>
+{{/compare}}
+{{#compare user.IdPerfilEquivalente "==" "4"}}
+ <div class="row">
+            <div class="col-sm-4">
+                <label>Rango de fecha</label>
+                {{>ctrl-range-calendar}}
+            </div>
+           <div class="col-sm-4">
+                <label>Clave de remesa o folio interno</label>
+                <div class="form-group">
+                    <input type="text" id="txtRemesa" name="txtRemesa" class="form-control" maxlength="25" placeholder="Clave" value = "{{parametrosBusqueda.cve_cobro}}"  >     
+                </div>
+            </div>
+</div>
+{{/compare}}
+{{#compare user.IdPerfilEquivalente "==" "3"}}
+ <div class="row">
+            <div class="col-sm-4">
+                <label>Rango de fecha</label>
+                {{>ctrl-range-calendar}}
+            </div>
+           <div class="col-sm-4">
+                <label>Clave de remesa o folio interno</label>
+                <div class="form-group">
+                    <input type="text" id="txtRemesa" name="txtRemesa" class="form-control" maxlength="25" placeholder="Clave" value = "{{parametrosBusqueda.cve_cobro}}"  >     
+                </div>
+            </div>
+</div>
+{{/compare}}
+{{#compare user.IdPerfilEquivalente "==" "2"}}
+<div class="row">
+    <div class="col-sm-4">
+        <label>Rango de fecha</label>
+        {{>ctrl-range-calendar }}
+    </div>
+    <div class="col-sm-4">
+        <label>Clave de remesa o folio interno</label>
+        <div class="form-group">
+            <input type="text" id="txtRemesa" name="txtRemesa" class="form-control" maxlength="25" placeholder="Clave" value = "{{parametrosBusqueda.cve_cobro}}"  >     
+        </div>
+    </div>
+    <div class="col-sm-4">
+        
+        <label>Sucursal</label>
+        <div class="form-group">
+            <select multiple id="cboSucursal" name="cboSucursal" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                {{#select parametrosBusqueda.sucursal}}
+                    <option value="--">Todas...</option>
+                    {{#each result_sucursales}}
+                        <option value="{{cod_sucursal}}">{{nombre}}</option>
+                    {{/each}}
+                {{/select}}
+            </select>      
+        </div>
+    </div>
+</div>
+{{/compare}}
+
+{{#compare user.IdPerfilEquivalente "==" "1"}}
+<script>
+    $(document).ready(function () {
+        $("#cboAgente").change(function() {
+                cargaSucursal();
+        });
+         cargaSucursal();
+    });
+
+    function cargaSucursal(){
+    cod_agente = $("#cboAgente").val();
+    var select = $('#cboSucursal').empty();
+    if(cod_agente!=""){
+        $.ajax({
+             type: "POST",
+             url: '/mantenimiento/empleados/ajx/loadSucursales',
+             data: { 
+             id : cod_agente
+             },
+             success: function(respuesta) {
+                var seleccionado = $("#hfCodSucursal").val();
+                
+                select.append( "<option value='--'>Todas...</option>"); 
+                $.each(respuesta, function(i,item) {
+                    var sel = "";
+                    if(item.cod_sucursal==seleccionado){ sel ="selected"; }
+                    select.append( '<option '+ sel +' value="'
+                                        + item.cod_sucursal
+                                        + '">'
+                                        + item.nombre
+                                        + '</option>' ); 
+                });
+             },
+             error: function(err) {
+             $.notify("Error al consultar  las sucursales", "error"); 
+             }
+        });
+   } 
+}
+</script>
+<div class="row">
+    <div class="col-sm-4">
+        <label>Rango de fecha</label>
+        {{>ctrl-range-calendar}}
+    </div>
+    <div class="col-sm-4">
+        <label>Clave de remesa o folio interno</label>
+        <div class="form-group">
+            <input type="text" id="txtRemesa" name="txtRemesa" class="form-control" maxlength="25" placeholder="Clave" value = "{{parametrosBusqueda.cve_cobro}}"  >     
+        </div>
+    </div>
+        <div class="col-sm-4">
+        <label>Transmisor</label>
+        <div class="form-group">
+            <select id="cboTransmisor" name="cboTransmisor" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                {{#select parametrosBusqueda.transmisor}}
+                    <option value="--">Todos...</option>
+                    {{#each result_transmisores}}
+                        <option value="{{cod_remesador}}">{{nombre}}</option>
+                    {{/each}}
+                {{/select}}
+            </select>      
+        </div>
+    </div>
+   
+</div>
+<div class="row">
+ <div class="col-sm-4">
+                <label>Agente Relacionado</label>
+                    <select id="cboAgente" name="cboAgente" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                        {{#select parametrosBusqueda.agente}}
+                            <option value="" >Todos...</option>
+                            {{#each result_agentes}}
+                                <option value="{{cod_agente}}">{{cod_agente}} - {{nombre}}</option>
+                             {{/each}}
+                        {{/select}}
+                    </select>  
+            </div>
+<div class="col-sm-4">
+        <label>Sucursal</label>
+        <div class="form-group">
+            <select multiple id="cboSucursal" name="cboSucursal" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                {{#select parametrosBusqueda.sucursal}}
+                    <option value="--">Todas...</option>
+                    {{#each result_sucursales}}
+                        <option value="{{cod_sucursal}}">{{nombre}}</option>
+                    {{/each}}
+                {{/select}}
+            </select>      
+        </div>
+    </div>
+</div>
+{{/compare}}
+
+
+{{#compare user.IdPerfilEquivalente "==" "6"}}
+<script>
+    $(document).ready(function () {
+        $("#cboAgente").change(function() {
+                cargaSucursal();
+        });
+         cargaSucursal();
+    });
+
+    function cargaSucursal(){
+    cod_agente = $("#cboAgente").val();
+    var select = $('#cboSucursal').empty();
+    if(cod_agente!=""){
+        $.ajax({
+             type: "POST",
+             url: '/mantenimiento/empleados/ajx/loadSucursales',
+             data: { 
+             id : cod_agente
+             },
+             success: function(respuesta) {
+                var seleccionado = $("#hfCodSucursal").val();
+                
+                select.append( "<option value='--'>Todas...</option>"); 
+                $.each(respuesta, function(i,item) {
+                    var sel = "";
+                    if(item.cod_sucursal==seleccionado){ sel ="selected"; }
+                    select.append( '<option '+ sel +' value="'
+                                        + item.cod_sucursal
+                                        + '">'
+                                        + item.nombre
+                                        + '</option>' ); 
+                });
+             },
+             error: function(err) {
+             $.notify("Error al consultar  las sucursales", "error"); 
+             }
+        });
+   } 
+}
+</script>
+<div class="row">
+    <div class="col-sm-4">
+        <label>Rango de fecha</label>
+        {{>ctrl-range-calendar}}
+    </div>
+    <div class="col-sm-4">
+        <label>Clave de remesa o folio interno</label>
+        <div class="form-group">
+            <input type="text" id="txtRemesa" name="txtRemesa" class="form-control" maxlength="25" placeholder="Clave" value = "{{parametrosBusqueda.cve_cobro}}"  >     
+        </div>
+    </div>
+        <div class="col-sm-4">
+        <label>Transmisor</label>
+        <div class="form-group">
+            <select id="cboTransmisor" name="cboTransmisor" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                {{#select parametrosBusqueda.transmisor}}
+                    <option value="--">Todos...</option>
+                    {{#each result_transmisores}}
+                        <option value="{{cod_remesador}}">{{nombre}}</option>
+                    {{/each}}
+                {{/select}}
+            </select>      
+        </div>
+    </div>
+   
+</div>
+<div class="row">
+ <div class="col-sm-4">
+                <label>Agente Relacionado</label>
+                    <select id="cboAgente" name="cboAgente" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                        {{#select parametrosBusqueda.agente}}
+                            <option value="" >Todos...</option>
+                            {{#each result_agentes}}
+                                <option value="{{cod_agente}}">{{cod_agente}} - {{nombre}}</option>
+                             {{/each}}
+                        {{/select}}
+                    </select>  
+            </div>
+<div class="col-sm-4">
+        <label>Sucursal</label>
+        <div class="form-group">
+            <select multiple id="cboSucursal" name="cboSucursal" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                {{#select parametrosBusqueda.sucursal}}
+                    <option value="--">Todas...</option>
+                    {{#each result_sucursales}}
+                        <option value="{{cod_sucursal}}">{{nombre}}</option>
+                    {{/each}}
+                {{/select}}
+            </select>      
+        </div>
+    </div>
+</div>
+{{/compare}}

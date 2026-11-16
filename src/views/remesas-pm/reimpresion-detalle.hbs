@@ -1,0 +1,123 @@
+{{> button-buzon ModuleTitle="Detalle de la reimpresión del recibo Persona Moral"  ShowButton = "true"  ShowBotonBack="true" pagina_back="/remesas/reimpresion"}}
+
+<script src="/js/printThis.js" lang="text/javascript"></script>
+<style type="text/css">
+    .print_this{display:none;}
+    @media print {
+     .noprint{display: none;}
+     .print_this {
+       display: block;
+     }
+    }
+  </style>
+<script>
+    $(document).ready(function(){
+        var templateString = $("#reciboOculto").val();
+        $("#dvRecibo").html(templateString);
+        $("#dvRecibo").printThis();
+    });
+</script>
+
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="general-content">
+            <div class="box-body " style="background-color:white">
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Clave de Cobro:
+                    </div>
+                    <div class="col-sm-4">
+                        {{#compare tipo "==" "P" }}
+                            <label id="lblclave_envio" style="color:red">{{context.clave_pago}}</label>
+                        {{/compare }}
+                         {{#compare tipo "==" "RP" }}
+                            <label id="lblclave_envio" style="color:red">{{context.clave_pago}}</label>
+                        {{/compare }}
+                        {{#compare tipo "==" "E" }}
+                            <label id="lblclave_envio" style="color:red">{{context.clave_envio}}</label>
+                        {{/compare }}
+                         {{#compare tipo "==" "CE" }}
+                            <label id="lblclave_envio" style="color:red">{{context.clave_envio}}</label>
+                        {{/compare }}
+                    </div>
+                    <div class="col-sm-2 text-right">
+                        Fecha de Operación:
+                    </div>
+                    <div class="col-sm-4">
+                         {{#compare tipo "==" "P" }}
+                            <label id="lblfecha_operacion">{{context.fecha_pago}}</label>
+                        {{/compare }}
+                         {{#compare tipo "==" "PM" }}
+                            <label id="lblfecha_operacion">{{context.fecha_pago}}</label>
+                        {{/compare }}
+                        {{#compare tipo "==" "RP" }}
+                            <label id="lblfecha_operacion">{{context.fecha_pago}}</label>
+                        {{/compare }}
+                        {{#compare tipo "==" "E" }}
+                            <label id="lblfecha_operacion">{{context.fecha_operacion}}</label>
+                        {{/compare }}
+                         {{#compare tipo "==" "EM" }}
+                            <label id="lblfecha_operacion">{{context.fecha_operacion}}</label>
+                        {{/compare }}
+                        {{#compare tipo "==" "CE" }}
+                            <label id="lblfecha_operacion">{{context.fecha_operacion}}</label>
+                        {{/compare }}
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Remitente:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblnombre_remitente">{{context.nombre_remitente}}</label>
+                    </div>
+                    
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Beneficiario:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblnombre_beneficiario">{{context.nombre_beneficiario}}</label>
+                    </div>
+                   
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Importe pagado:
+                    </div>
+                    <div class="col-sm-10">
+                        {{#compare tipo "==" "P" }}
+                            <label id="lblimporte_recibir_beneficiario">{{context.importe_recibir_beneficiario}} MXN</label>
+                        {{/compare }}
+                        {{#compare tipo "==" "PM" }}
+                            <label id="lblimporte_recibir_beneficiario">{{context.importe_recibir_beneficiario}} MXN</label>
+                        {{/compare }}
+                         {{#compare tipo "==" "RP" }}
+                            <label id="lblimporte_recibir_beneficiario">{{context.importe_recibir_beneficiario}} MXN</label>
+                        {{/compare }}
+                        {{#compare tipo "==" "E" }}
+                            <label id="lblimporte_recibir_beneficiario">{{context.importe_cobrado_cliente}} MXN</label>
+                        {{/compare }}
+                        {{#compare tipo "==" "EM" }}
+                            <label id="lblimporte_recibir_beneficiario">{{context.importe_cobrado_cliente}} MXN</label>
+                        {{/compare }}
+                         {{#compare tipo "==" "CE" }}
+                            <label id="lblimporte_recibir_beneficiario">{{context.importe_cobrado_cliente}} MXN</label>
+                        {{/compare }}
+                        
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-12">
+        <input type="hidden" id="reciboOculto" value="{{ recibo.recibo }}">
+        <div id="dvRecibo" class="print_this"></div>
+    </div>
+</div>

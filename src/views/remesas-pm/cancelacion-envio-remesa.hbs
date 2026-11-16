@@ -1,0 +1,43 @@
+<script src="/js/FormsValidations/cancelacion-remesa.js"></script>
+{{> button-buzon ModuleTitle="Cancelación de Envío de Remesa Persona Moral" ShowButton = true}}
+<form action="/remesas/cancelacionenvio" method="POST" id="frmDespago">
+
+<div class="box box-info color_forma box-padding">
+        <div class="box-body" style="background-color: white;">
+          <div class="row">
+        
+            <div class="col-md-12">
+                <label>Ingresa clave de la remesa </label>
+                <div class="form-group">
+                    
+                    <input type="text" id="txtRemesa" name="txtRemesa" onkeypress="return filterTextNumbers(event,this);" class="form-control pull-right" style="width: 100%;" placeholder="Clave de Remesa" maxlength="25">
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <label>&nbsp;&nbsp;</label>
+                <div class="form-group">     
+                    <input type="submit" class="btn btn-custom pull-right" value="Consultar clave" />
+                    {{> button-cancelar tituloButton = "Cancelar Operación" url="/operaciones/cancelacionOperacion" mensaje = "¿Estás seguro de que deseas cancelar la operación de cancelación de envío?"}}
+                </div>     
+             </div> 
+          </div>
+        </div>
+</div>
+</form>
+
+<div class="row">
+    {{#if MG_object_Params }}
+
+    {{#if MG_object_Params.MG_mensajes_Bitacora }}
+    <div class="col-sm-12">
+        {{#each MG_object_Params.MG_mensajes_Bitacora}}
+        <div class="row" style="border:1px solid #FEFEFE">
+            <div>[{{ fecha_registro }}] -{{ tipo }} - {{ endpoint }}</div>
+            <div> {{ soapxml }} </div>
+        </div>
+        <hr />
+        {{/each}}
+    </div>
+    {{/if}}
+    {{/if}}
+</div>

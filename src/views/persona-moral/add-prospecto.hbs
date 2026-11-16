@@ -1,0 +1,108 @@
+<script src="/js/FormsValidations/PersonaMoralValidation.js?v=1.0" lang="text/javascript"></script>
+<link rel="stylesheet" href="/css/tab-skins.css">
+
+    {{> button-buzon ModuleTitle="Avance del Prospecto - Persona Moral" ShowBotonBack="true" pagina_back="/pld/prospecto-pm"   ShowButton = false}}
+
+<div class="row">
+<div class="col-md-12">
+<div class="tab" role="tabpanel">
+    <div class="tab-content tabs">
+        <div role="tabpanel" class="tab-pane fade in active" id="mone">
+            <div class="tab" role="tabpanel">
+    
+                <form action="/pld/prospecto-pm/addProcess" method="POST" id="frm_addEmpresa" name="frm_addEmpresa" >
+                    <input type="hidden" id="hdActivaPanel" name="hdActivaPanel" value="{{dt.action}}" ></input>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <label class="pull-right">
+                                <span class="label" style="background-color: {{data.color}}; font-size: 17px" id="lblEstatusCliente">{{data.nivel}}</span></label>
+                            </div>
+                        </div>
+                            <div class="row">
+                                <div class="col-sm-4">
+                                    <label>RFC / ID TAX</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtRFC" id="txtRFC"  class="form-control" placeholder="RFC" maxlength="13" value="{{data.rfc}}"></input>      
+                                    </div>     
+                                </div> 
+                                    <div class="col-sm-8">
+                                    <label>Razón Social</label>    
+                                    <div class="form-group">
+                                        <input type="text"  name="txtRazonSocial" id="txtRazonSocial"  class="form-control" placeholder="Razón Social" maxlength="100" value="{{data.razonSocial}}"></input>
+                                    </div>
+                                </div>
+                            </div>
+                             {{#compare dt.action "!=" "U"}}
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="pull-right">
+                                        <input type="submit" class="btn btn-custom" value="Guardar"></input>
+                                        {{#compare dt.action "==" 'I'}}
+                                        <a class="btn btn-danger" href="/pld/prospecto-pm">Cancelar</a>
+                                        {{/compare}}
+                                        <input type="hidden" id="hfidsecc1" name = "hfidsecc1" value="{{data.cod_cliente_pm}}" >
+                                    </div>
+                                </div>
+                            </div>
+                            {{/compare}}
+                           
+                
+                </form>
+                 {{#compare dt.action "==" "U"}}
+                             <hr>
+                            <label for="">Usuario asociado:</label>
+                            <table class="table table-bordered table-hover table-condensed table-striped" style="font-size:12px; width:30%">
+                                        <tbody>
+                                            <tr><th style="text-align: right;width:50%">Usuario:</th><td class="color_celda"><label id="lblPagador">{{data.usr}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Contraseña:</th><td class="color_celda"><label id="lblOpcion">{{data.pwd}}</label></td></tr>
+                                        </tbody>
+                                    </table>
+                    <hr>
+                    <div class="row">
+                                    <div class="col-sm-12">
+                                        {{> ctrl-upload-document idControl="02" id_modulo = "3" idCliente = data.cod_cliente_pm  tipoCliente = "clientePMDG" }}
+                                    </div>
+                                </div>  
+                    {{/compare}}
+                </div>
+        </div>
+    </div>    
+</div>
+
+
+  
+
+    </div>
+</div> 
+
+<div class="modal fade" id="ModalClone" data-backdrop="static" data-keyboard="false" >
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Copia de Información</h4>
+            </div>
+            <div class="modal-body">
+                 <div class="callout callout-info">
+                        Se calificará al cliente seleccionado, Si el cliente ya habia sido calificado anteriormente, estas calificaciones se eliminarán y se sustituirán por estas nuevas.<br>
+                </div>
+                    <form action="/mantenimiento/calificacion-cliente" method="post" id="frm_addCopia" name="frm_addCopia">
+                            <input type="hidden" id="hfidctecal" name = "hfidctecal" value="{{data.cod_cliente_pm}}" >
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <label>&nbsp;</label>
+                                    <center>
+                                    <div class="form-group">
+                                        <input type="submit" class="btn btn-custom" value="Calificar"></input>
+                                    </div>
+                                    </center>
+                                </div>
+                            </div>                      
+                    </form>
+            </div>
+        </div>
+            <!-- /.modal-content -->
+    </div>
+          <!-- /.modal-dialog -->
+</div>

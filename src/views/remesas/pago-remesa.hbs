@@ -1,0 +1,53 @@
+<script src="/js/FormsValidations/busquedaCveValidation.js?v=1.0.2"></script>
+{{> button-buzon ModuleTitle="Pago de Remesa" ShowButton = true}}
+<form action="/remesas/pago" method="POST" id="frmCveEnvio">
+
+
+
+ <div class="row">
+          <div class="col-sm-12">
+            <div style="background-image: url('/img/titles/title1.png');" class="title_modulos"><label>Búsqueda</label></div>
+            <div style="background-image: url('/img/titles/titleDis2.png');" class="title_modulos_dis"><label>Confirmación</label></div>
+            <div style="background-image: url('/img/titles/titleDis3.png');" class="title_modulos_dis"><label>Recibo de Pago</label></div>
+          </div>
+        </div>
+<div class="box box-info color_forma box-padding">
+        <div class="box-body" style="background-color: white;">
+          <div class="row">
+        
+            <div class="col-md-12">
+                <label>Ingresa la clave de la Remesa</label>
+                <div class="form-group">
+                    <input type="text" id="txtRemesa" name="txtRemesa" onkeypress="return filterTextNumbers(event,this);" class="form-control pull-right" style="width: 100%;" placeholder="Clave de Remesa" maxlength="25">
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <label>&nbsp;&nbsp;</label>
+                <div class="form-group">     
+                    <input type="submit" class="btn btn-custom pull-right" value="Consultar clave de cobro" />
+                    {{> button-cancelar tituloButton = "Cancelar Operación" url="/operaciones/cancelacionOperacion" mensaje = "¿Estás seguro de que deseas cancelar la operación de pago?"}}
+                </div>     
+             </div> 
+          </div>
+        </div>
+</div>
+</form>
+
+  {{#if muestraMG }}
+<div class="row">
+  {{#if MG_object_Params }}
+
+  {{#if MG_object_Params.MG_mensajes_Bitacora }}
+  <div class="col-sm-12">
+    {{#each MG_object_Params.MG_mensajes_Bitacora}}
+    <div class="row" style="border:1px solid #FEFEFE">
+      <div>[{{ fecha_registro }}] -{{ tipo }} - {{ endpoint }}</div>
+      <div> {{ soapxml }} </div>
+    </div>
+    <hr />
+    {{/each}}
+  </div>
+  {{/if}}
+  {{/if}}
+</div>
+{{/if}}

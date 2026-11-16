@@ -1,0 +1,211 @@
+<script src="/js/FormsValidations/EnvioValidationV2-pm.js?v=1.6"></script>
+
+{{> button-buzon ModuleTitle="Generar operación" ShowButton = true}}
+<style>
+    hr.new1 {
+  border-top: 1px solid white;
+}
+</style>
+<script lang="javascript">
+     $(document).ready(function(){
+        
+        $('#cboParentesco').change(function(){
+            fn_showParentesco();
+        });
+         $('#cboProposito').change(function(){
+            fn_showProposito();
+        });
+        $("#lblImporteEnviar").text(formatCurrency("es-MX", "MXN", 2, $("#lblImporteEnviar").text()));
+        $("#lblComision").text(formatCurrency("es-MX", "MXN", 2, $("#lblComision").text()));
+        $("#lblImporteTotal").text(formatCurrency("es-MX", "MXN", 2,  $("#lblImporteTotal").text()));
+        $("#lblImporteDestino").text(formatCurrency("es-MX", "MXN", 2,  $("#lblImporteDestino").text()));
+        $("#lblTC").text(formatCurrency("es-MX", "MXN", 4,  $("#lblTC").text()));
+        $("#lblIva").text(formatCurrency("es-MX", "MXN", 2,  $("#lblIva").text()));
+        
+
+
+     });
+
+
+</script>
+
+
+
+<div class="row">
+    <div class="col-sm-12">
+        <div style="background-image: url('/img/titles/titleDis1.png');" class="title_modulos_dis"><label>Cotización</label></div>
+        <div style="background-image: url('/img/titles/title2.png');" class="title_modulos"><label>Confirmación</label></div>
+        <div style="background-image: url('/img/titles/titleDis3.png');" class="title_modulos_dis"><label>Comprobante</label></div>
+    </div>
+    <div class="col-sm-12">
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="box box-info color_forma box-padding">
+                    <div class="box-body" style="background-color: white;">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <table class="table table-bordered table-hover table-condensed  table-striped" style="font-size:12px">
+                                    <tbody>
+                                        <tr><th style="text-align: right;width:50%">Pagador:</th><td class="color_celda"><label id="lblTransmisor">{{session.EnvioCotizacion.feeSeleccionada.nombre_corresponsal}}</label></td></tr>
+                                        <tr><th style="text-align: right;width:50%">País Destino:</th><td class="color_celda"><label id="lblPais">{{session.EnvioCotizacion.feeSeleccionada.pais}}</label></td></tr>
+                                        <tr><th style="text-align: right;width:50%">Sucursal:</th><td class="color_celda"><label id="lblSucursl">{{session.EnvioCotizacion.feeSeleccionada.sucursal}}</label></td></tr>
+                                        <tr><th style="text-align: right;width:50%">Tipo de servicio:</th><td class="color_celda"><label id="lbltipoServicio">{{session.EnvioCotizacion.feeSeleccionada.tipo_servicio}}</label></td></tr>
+                                        <tr><th style="text-align: right;width:50%" >Importe destino:</th><td class="color_celda"><label id="lblImporteDestino">{{session.EnvioCotizacion.feeSeleccionada.importe_destino}}</label></td></tr>
+                                        <tr><th style="text-align: right;width:50%" >Divisa destino:</th><td class="color_celda"><label id="lblDivisaDestino">{{session.EnvioCotizacion.feeSeleccionada.cod_divisa_destino}}</label></td></tr>
+                                        <tr><th style="text-align: right;width:50%" >Tipo de cambio:</th><td class="color_celda"><label id="lblTC">{{session.EnvioCotizacion.feeSeleccionada.tipo_cambio}}</label></td></tr>
+                                            
+                                        <tr><th style="text-align: right;width:50%">Importe a Enviar:</th><td class="color_celda"><label id="lblImporteEnviar">{{session.EnvioCotizacion.feeSeleccionada.importe_real_enviar}}</label></td></tr>
+                                        <tr><th style="text-align: right;width:50%" >Comisión:</th><td class="color_celda"><label id="lblComision">{{session.EnvioCotizacion.comision}}</label></td></tr>
+                                        <tr><th style="text-align: right;width:50%" >IVA:</th><td class="color_celda"><label id="lblIva">{{session.EnvioCotizacion.feeSeleccionada.iva_aplicable}}</label></td></tr>
+                                        <tr><th style="text-align: right;width:50%">Importe total:</th><td class="color_celda_imp"><label id="lblImporteTotal">{{session.EnvioCotizacion.ImporteCobrado}}</label></td></tr>
+                                    </tbody>
+                                </table>         
+                            </div>     
+                        </div>
+                        <br>
+                            <div class="row">
+                                <div class="col-sm-12" style="text-align: center; display:none" id="dvContinuar">
+                                    <input type="hidden" id="hfComision" name="hfComision">
+                                    <input type="hidden" id="hfIva" name="hfIva">
+                                    <input type="hidden" id="hfImporteTotal" name="hfImporteTotal">
+                                    <input type="submit" id="cmdContinuarPaso2" class="btn btn-custom" value="Continuar" />
+                                </div>
+                            </div>
+                    </div>
+                </div>                
+            </div>
+            <hr>
+            <div class="col-sm-8">
+                <div class="box box-info color_forma box-padding" style="margin-top:-40px">
+                    <div class="box-body " style="background-color: white;">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <label>Remitente</label>
+                                <div class="form-group">
+                                    <select id="cboPM" name = "cboPM" class="form-control select2">
+                                        {{#select data.cod_pm}}
+                                            <option value="" >Selecciona un cliente...</option>
+                                            {{#each catalogos.result_clientes}}
+                                                <option value="{{id}}">{{descripcion}}</option>
+                                            {{/each}}
+                                        {{/select}}
+                                    </select>
+                                </div>     
+                            </div>
+                        </div> 
+                        <div class="row">
+                            <div class="col-sm-12" id="dvCuentasPM"></div>   
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12" id="dvBeneficiario">
+                                <label>Beneficiario</label>
+                                <div class="form-group">
+                                    <select id="cboBeneficiario" name = "cboBeneficiario" class="form-control select2">
+                                        {{#select data.cod_beneficiario}}
+                                            <option value="" >Selecciona un beneficiario...</option>
+                                            {{#each result_beneficiarios}}
+                                                <option value="{{id}}">{{descripcion}}</option>
+                                            {{/each}}
+                                        {{/select}}
+                                    </select>
+                                </div>     
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12" id="dvCuentasBenefPM" name="dvCuentasBenefPM"></div>  
+                        </div>
+                        <div class="row"> 
+                            <div class="col-md-6" id="dvProposito">
+                                <label>Propósito de los fondos</label>
+                                <div class="form-group">
+                                    
+                                    <select id="cboProposito" name = "cboProposito" class="form-control select2 ">
+                                        {{#select data.proposito}}
+                                            <option value="" >Selecciona el Propósito...</option>
+                                            {{#each catalogos.result_propositos}}
+                                                <option value="{{id}}">{{descripcion}}</option>
+                                            {{/each}}
+                                        {{/select}}
+                                    </select>
+                                </div>    
+                            </div>
+                            <div class="col-md-6" id="dvParentesco">
+                                <label>Relación con el remitente</label>
+                                <div class="form-group">
+                                    
+                                    <select id="cboParentesco" name = "cboParentesco" class="form-control select2 ">
+                                        {{#select data.parentesco}}
+                                            <option value="" >Selecciona...</option>
+                                            {{#each catalogos.result_parentesco}}
+                                                <option value="{{id}}">{{descripcion}}</option>
+                                            {{/each}}
+                                        {{/select}}
+                                    </select>
+                                </div>    
+                            </div>
+                        </div>
+                        <div class="row"> 
+                            <div class="col-md-6" id="dvtxtProposito" style="display: none;">
+                                <label>Indica el propósito</label>
+                                <div class="form-group">
+                                    <input type="text" name="txtProposito" id="txtProposito" maxlength="50" class="form-control"  placeholder="Propósito"  value="{{data.proposito_des}}" ></input>
+                                </div>    
+                            </div>
+                            <div class="col-md-6" id="dvtxtParentesco"  style="display: none;">
+                                <label>Indica la relación con el remitente</label>
+                                <div class="form-group">
+                                    <input type="text" name="txtParentesco" id="txtParentesco" maxlength="50" class="form-control"  placeholder="Relación"  value="{{data.parentesco_des}}" ></input>
+                                </div>    
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12" id="dvMensaje">
+                                <label>Mensaje</label>
+                                <div class="form-group">
+                                    <input type="text" name="txtMensaje" id="txtMensaje" maxlength="200" class="form-control"  placeholder="Mensaje"  value="{{data.mensaje}}" ></input>      
+                                </div>
+                            </div>  
+                        </div>
+                        
+                        <div id="dvupdoc"style="display:none">
+                            <hr>
+                            {{> ctrl-upload-document colspan = "12" idControl="01" id_modulo = "16" idCliente = cve_cobro_generada  tipoCliente = "remesa_pm" ExcluyetiposDoc = "[47]"}}
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                
+                            </div>
+                        </div>
+                        <hr>
+                        <form action="/remesas-pm/new-confirmacion" method="POST" id="frmDatosEnvio" name="frmDatosEnvio">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <input type="submit" class="btn btn-custom pull-right" value="Continuar" id="cmdGenerar" >
+                                    {{> button-cancelar tituloButton = "Cancelar Operación" url="/menu" mensaje = "¿Estas seguro de que deseas cancelar la operación de envío?, la información capturada hasta este momento se borrará "}}                                                                
+                                </div>
+                            </div>
+                            
+                            <input type="hidden" id="hfcboPM" name="hfcboPM"> 
+                            <input type="hidden" id="hfcboBeneficiario" name="hfcboBeneficiario"> 
+                            <input type="hidden" id="hfcboProposito" name="hfcboProposito">
+                            <input type="hidden" id="hfcboParentesco" name="hfcboParentesco">
+                            <input type="hidden" id="hftxtMensaje" name="hftxtMensaje">
+                            <input type="hidden" id="hfCtaSeleccionada" name="hfCtaSeleccionada"> 
+                            <input type="hidden" id="hfCtaBenefSeleccionada" name="hfCtaBenefSeleccionada">
+                            <input type="hidden" id="hftr" name="hftr" value="{{user.transmisor}}">
+                            <input type="hidden" id="hfCR" name="hfCR" value="{{session.EnvioCotizacion.feeSeleccionada.nombre_corresponsal}}">
+                            <input type="hidden" id="hfID" name="hfID" value="{{session.EnvioCotizacion.feeSeleccionada.importe_destino}}">
+                            <input type="hidden" id="hfTC" name="hfTC" value="{{session.EnvioCotizacion.feeSeleccionada.tipo_cambio}}">
+                        
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>  
+    </div>
+</div>   
+
+
+
+
+

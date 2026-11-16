@@ -1,0 +1,63 @@
+ <!-- Control Sidebar -->
+  <aside class="control-sidebar control-sidebar-dark">
+    <!-- Create the tabs -->
+     {{#compare user.IdPerfil "==" 0 }}
+            <div style="padding-top: 10px;">
+              <center>
+                <a href="/acceso" class="btn btn-light" ><i class="fa fa-exchange"></i> <span>Cambiar de Empresa</span></a>
+              </center>
+            </div>
+            <hr>
+            {{/compare }}  
+
+    <ul class="nav nav-tabs nav-justified control-sidebar-tabs">
+      <li class="active"><a href="#control-sidebar-home-tab" data-toggle="tab"><i class="fa fa-tags"></i></a></li>
+      <li><a href="#control-sidebar-settings-tab" data-toggle="tab"><i class="fa fa-wrench"></i></a></li>
+    </ul>
+    
+    <!-- Tab panes -->
+    <div class="tab-content" >
+      <!-- Home tab content -->
+      <div class="tab-pane active" id="control-sidebar-home-tab">
+
+         
+
+        <h3 class="control-sidebar-heading">Mantenimiento a Catálogos</h3>
+        <ul class="control-sidebar-menu">
+          {{#each session.submenu}}
+            <li>
+            <a href="{{pagina}}" onclick="wait();">
+              <i class="{{imagen}}"></i>
+              <div class="menu-info">
+                <h4 class="control-sidebar-subheading">{{nombre}}</h4>
+                  <p>{{descripcion}}</p>
+              </div>
+            </a>
+          </li>
+          {{/each}}
+        </ul>
+        <!-- /.control-sidebar-menu -->
+      </div>
+      <div class="tab-pane" id="control-sidebar-settings-tab">
+        <h3 class="control-sidebar-heading">Configuraciones Generales</h3>
+        <ul class="control-sidebar-menu">
+          {{#each session.submenu_sec}}
+            <li>
+            <a href="{{pagina}}" onclick="wait();">
+              <i class="{{imagen}}"></i>
+              <div class="menu-info">
+                <h4 class="control-sidebar-subheading">{{nombre}}</h4>
+                  <p>{{descripcion}}</p>
+              </div>
+            </a>
+          </li>
+          {{/each}}
+        </ul>
+        
+      </div>
+      <!-- /.tab-pane -->
+      <!-- Stats tab content -->
+     
+  </aside>
+
+  <div class="control-sidebar-bg"></div>

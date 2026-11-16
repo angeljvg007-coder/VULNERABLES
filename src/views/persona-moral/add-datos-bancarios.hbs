@@ -1,0 +1,242 @@
+<script src="/js/FormsValidations/PersonaMoralValidation.js?v=2.0" lang="text/javascript"></script>
+<script src="/js/plugins/select2/select2.min.js"></script>
+<link rel="stylesheet" href="/css/tab-skins.css">
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+
+{{> button-buzon ModuleTitle="Mantenimiento Catálogo Cliente Persona Moral" ShowBotonBack="true" pagina_back="/mantenimiento/persona-moral"   ShowButton = false}}
+    <script>
+        $(document).ready(function(){
+
+           
+
+            if($("#hdActivaPanel").val()=="A"){
+                $('#atwo').attr('class', 'disabled');
+            }
+
+            $(".mytabs a").click(function(e){
+                if ($(this).hasClass("disabled")) {
+                    e.preventDefault();
+                    fn_AlertModal("Opción no válida", "Para habilitar esta pestaña primero debes capturar los datos generales");
+                    return false;
+                }
+            });
+
+            
+
+            $('#cboPaisOrigenCuenta').change(function(){
+            getBancos();
+            });
+
+            // Listener general
+            $("#tbResumenAccionistas").on("click", ".btn-editar", function () {
+                let row = $(this).closest("tr");
+                let id = row.data("id");
+                let boton = $(this);
+
+                // Si ya está en modo guardar → actualizar registro
+                
+                if (boton.hasClass("modo-guardar")) {
+                    guardarCambiosCuenta(row, id, boton);
+                    return;
+                }
+
+                // Ejecutar función que activa el modo edición
+                activarEdicion(row, boton);
+            });
+
+             $("#cboBanco").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona el banco...'
+                },
+                allowClear: true 
+            });
+
+        });
+
+        function getBancos(idControl) {
+            disabledControls(true);
+            var cbo = $('#cboPaisOrigenCuenta').val();
+        
+            $.ajax({
+                type: "POST",
+                url: '/ajx/get_bancos_by_pais',
+                data: { 
+                    id: cbo
+                },
+                success: function(respuesta) {
+
+                    var select = $('#cboBanco').empty();
+                    if(respuesta.length>0){                    
+                        select.append( "<option value=''>Selecciona el Banco</option>"); 
+                        $.each(respuesta, function(i,item) {
+                            select.append( '<option value="'
+                                                + item.cod_banco
+                                                + '">'
+                                                + item.banco
+                                                + '</option>' ); 
+                        }); 
+                        disabledControls(false);
+                        
+                    }else{
+                         select.append( "<option value=''>Selecciona el Banco</option>"); 
+                         fn_AlertModal("Error de consulta", "No existen bancos para el país seleccionado");
+                    }
+                },
+                error: function() {
+                console.log("No se ha podido obtener la información");
+                }
+            });
+    
+  
+};
+    function disabledControls(flag){
+        $('#cboBanco').prop('disabled', flag);
+        $('#txtClabeBanco').prop('disabled', flag);
+        $('#cboDivisaCuenta').prop('disabled', flag);
+        $('#btnsecc5').prop('disabled', flag);
+
+        if(flag== true){
+            $('#txtClabeBanco').val('');
+            $('#cboDivisaCuenta').val('');
+            $('#cboDivisaCuenta').val('');
+        }
+    }
+    </script>
+     
+     
+<div class="row">
+<div class="col-md-12">
+    <div class="tab" role="tabpanel">
+        {{>ctrl-menu-main-pm id="1"}}
+        <div class="tab-content tabs">
+            <div role="tabpanel" class="tab-pane fade in active" id="mone">
+                <div class="tab" role="tabpanel">
+    {{>ctrl-menu-pm id="5"}}
+    <div class="tab-content tabs">
+            <div role="tabpanel" class="tab-pane fade in active" id="five">
+                    <form action="/mantenimiento/persona-moral/addDatosbancariosProcess" method="POST" id="frm_addDatosBancarios" name="frm_addDatosBancarios" >
+                    
+                    <div class="container-fluid  margin-body-tab">
+                        <h4 class="text-left" style="color:chocolate;">{{session.nombre_comercial_pm}}</h4>
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <label>País origen de la cuenta</label>
+                                    <div class="form-group">
+                                    <select id="cboPaisOrigenCuenta" name = "cboPaisOrigenCuenta" class="form-control select2">
+                                                <option value="" >Selecciona origen...</option>
+                                                {{#each catalogos.result_paises}}
+                                                    <option value="{{cod_pais}}">{{pais}}</option>
+                                                {{/each}}
+                                        </select>
+                                    </div>    
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Banco</label>
+                                    <div class="form-group">
+                                        <select id="cboBanco" name = "cboBanco" class="form-control select2" disabled="true">
+                                                <option value="" >Selecciona banco...</option>
+                                                    {{#each catalogos.result_bancos}}
+                                                        <option value="{{cod_banco}}">{{banco}}</option>
+                                                    {{/each}}
+                                        </select>
+                                    </div>    
+                                </div>     
+                                <div class="col-sm-3">
+                                    <label># Cuenta</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtClabeBanco" id="txtClabeBanco"  class="form-control OnlyNumbers" placeholder="Cuenta" maxlength="18" disabled="true"></input>      
+                                    </div>     
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Divísa de la cuenta</label>
+                                    <div class="form-group">
+                                    <select id="cboDivisaCuenta" name = "cboDivisaCuenta" class="form-control select2" disabled="true">
+                                                <option value="" >Selecciona divisa...</option>
+                                                {{#each catalogos.result_divisas}}
+                                                    <option value="{{id}}">{{descripcion}}</option>
+                                                {{/each}}
+                                        </select>
+                                    </div>    
+                                </div>   
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="pull-right">
+                                        <input type="submit" id="btnsecc5" class="btn btn-custom" value="Guardar datos Bancarios" disabled="true"></input>
+                                        <input type="hidden" id="hfidsecc5" name = "hfidsecc5" value="{{data.cod_cliente_pm}}" >
+                                    </div>
+                                </div>
+                            </div>        
+                    </div>
+                    </form>
+                    <hr>
+                    <div class="row">
+                        <div class="col-sm-12">
+                             {{#compare data.result.length ">" "0"}}
+                    <table id="tbResumenAccionistas" class="table table-responsive table-bordered table-hover table-condensed table-striped" style="font-size: 10px;">
+                        <thead>
+                            <tr>
+                                <th class="text-center">ORIGEN</th>
+                                <th class="text-center">BANCO</th>
+                                <th class="text-center">CUENTA</th>
+                                <th class="text-center">DIVISA</th>
+                                <th class="text-center">STATUS</th>
+                                <th class="text-center">ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each data.result}}
+                            <tr data-id="{{num_cuenta}}">
+                                <td class="text-center">{{pais_origen_cuenta}}</td>
+                                <td class="text-center">{{banco}}</td>
+
+                                <!-- Campos editables -->
+                                <td class="text-center campo-num">{{num_cuenta}}</td>
+                                <td class="text-center campo-divisa">{{divisa_cuenta}}</td>
+                                <td class="text-center campo-status">{{status_descripcion}}</td>
+
+                                <td class="text-center">
+                                    <button class="btn btn-primary btn-sm btn-editar">Editar</button>
+                                </td>
+                            </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+
+
+                    {{else}}
+                        <div class="alert alert-warning">
+                            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                            No existen cuentas registradas
+                        </div>
+                    {{/compare}}
+                        </div>   
+                    </div>
+
+             {{#if data.result}}
+                <hr>
+                <div role="tabpanel" class="tab-pane fade in " id="four">
+                    <div class="box box-info">
+                        <div class="box-body">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    {{> ctrl-upload-document idControl="02" id_modulo = "9" idCliente = data.cod_cliente_pm  tipoCliente = "clientePMDB" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>   
+                {{/if}}        
+            </div>
+ 
+    </div>   
+</div>  
+
+            </div>
+        </div>    
+    </div>
+
+        </div>
+</div> 

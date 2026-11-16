@@ -1,0 +1,65 @@
+
+{{> button-buzon ModuleTitle="Configuración de campos obligatorios por nivel de monto" ShowButton = false}}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+<link rel="stylesheet" href="/css/tab-skins.css">
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="tab" role="tabpanel">      
+            <ul class="nav nav-tabs mytabs" role="tablist" >
+                <li role="presentation" class="active" >
+                    <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone"><i class="fa fa-exchange"></i> Pagos de remesa </a>
+                </li> 
+                <li role="presentation">
+                    <a href="/pld/config-campos-obl-envpf" id="atwo"><i class="fa fa-exchange"></i> Envíos de remesa </a>
+                </li> 
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="one">
+                    <div class="box-body">
+                        <div class="tab" role="tabpanel">            
+                            <ul class="nav nav-tabs mytabs" role="tablist" >
+                                <li role="presentation" class="active">
+                                    <a href="#oneS" aria-controls="one_s" role="tab" data-toggle="tab" id="aoneS"><i class="fa fa-money"></i> Entrega en Efectivo </a>
+                                </li> 
+                                <li role="presentation" >
+                                    <a href="#twoS" aria-controls="two_s" role="tab" data-toggle="tab" id="atwoS"><i class="fa fa-credit-card"></i> Depósito </a>
+                                </li> 
+                            </ul>   
+                            <div class="tab-content">
+                                <div role="tabpanel" class="tab-pane fade in active" id="oneS">
+                                    {{> ctrl-campos-requeridos 
+                                            resultset = reusltEfectivo 
+                                            idTipoServicio="02" 
+                                            tipo_operacion = "P"
+                                            nivel_grupo = "1"
+                                            cabeceras = plantilla_niveles
+                                            titulo-control = "Pago con entrega en efectivo" }}
+                                </div>    
+                                <div role="tabpanel" class="tab-pane fade in" id="twoS">
+                                    {{> ctrl-campos-requeridos 
+                                            resultset = reusltDeposito 
+                                            idTipoServicio="03" 
+                                            cabeceras = plantilla_niveles
+                                            tipo_operacion = "P"
+                                            nivel_grupo = "1"
+                                            titulo-control = "Pago con depósito"}}
+                                </div>    
+                            </div>
+                        </div>    
+                    </div>
+                </div>
+             </div>
+        </div>
+    </div>
+</div>
+
+
+
+

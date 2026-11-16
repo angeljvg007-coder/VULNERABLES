@@ -1,0 +1,35 @@
+<script src="/js/FormsValidations/BuzonValidation.js" lang="text/javascript"></script>
+            <!-- /.box-header -->
+            <form method="POST" id="frmBuzon" name="frmBuzon">
+                <div class="box-body" style="background-color: rgba(0, 0, 0, 0.829); color:white">
+                    
+                    <div class="callout callout-info">
+                        <p>Recuerda: Este buzón te permite reportar de manera anónima y confidencial cualquier situación inusual  que consideres sobre los clientes y compañeros de trabajo.</p>
+                    </div>
+                    
+                    <div class="form-group">
+                            <label>Categoría</label>
+                            <select id="cboCategoria" name="cboCategoria" class="form-control select2" style="width: 100%;" aria-placeholder="Categoría">
+                                <option value="">Selecciona una Categoría</option>
+                                <option value="1">REPORTE DE OPERACION INUSUAL</option>
+                                <option value="2">REPORTE INTERNA PREOCUPANTE</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Describa las razones por las que realiza el reporte</label>
+                            <textarea name="txtDescription" id="txtDescription"   class="form-control" rows="8" placeholder="Describe el problema"  maxlength="1500"></textarea>
+                            <div id="textarea_feedback"></div>
+                        </div>
+                        <div class="pull-right">
+                            <input type="submit" class="btn btn-custom" value="Enviar" id="cmdReportarBuzon"  />
+                            {{#if ShowCancel}}
+                            <input type="button" class="btn btn-danger" value="Cancelar"  data-dismiss="modal" />
+                            {{/if}}
+                        
+                        </div>
+                </div>
+                
+             </form>
+             <div class="overlay" id="hdoverlayTiketpa" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+                </div>

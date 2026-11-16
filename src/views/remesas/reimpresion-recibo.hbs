@@ -1,0 +1,51 @@
+{{> button-buzon ModuleTitle="Reimpresión de recibos"  ShowBotonBack="true" pagina_back="/menu"}}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+<script src="/js/FormsValidations/ConsultaRemesas.js?v=1.0" lang="text/javascript"></script>
+<style>
+td.details-control {
+    background: url('https://cdn.rawgit.com/DataTables/DataTables/6c7ada53ebc228ea9bc28b1b216e793b1825d188/examples/resources/details_open.png') no-repeat center center;
+    cursor: pointer;
+}
+tr.shown td.details-control {
+    background: url('https://cdn.rawgit.com/DataTables/DataTables/6c7ada53ebc228ea9bc28b1b216e793b1825d188/examples/resources/details_close.png') no-repeat center center;
+}
+</style>
+
+<div class="general-content">
+    <!-- /.box-header -->  
+     <form action="/remesas/reimpresion" method="POST" id="frmBusqremesa"> 
+    <div class="box-body">
+        <div class="row">
+            <div class="col-sm-4">
+                <label>Tipo</label>
+                <div class="form-group">
+                    <select id="cboTipo" name="cboTipo" class="form-control select2" style="width: 100%;" aria-placeholder="Status">
+                        {{#select parametrosBusqueda.tipo}}
+                            <option value="">Selecciona una opción...</option>
+                            {{#each result_tipo}}
+                                <option value="{{cod_tipo}}">{{nombre}}</option>
+                            {{/each}}
+                        {{/select}}
+                    </select>      
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <label>Clave de Remesa</label>
+                <div class="form-group">
+                    <input type="text" id="txtRemesa" name="txtRemesa" class="form-control" maxlength="25" placeholder="Clave" value = "{{parametrosBusqueda.cve_cobro}}"  >     
+                </div>
+            </div>     
+        </div>
+        <div class="row">
+            <div class="col-sm-12"><center><input type="submit" class="btn btn-custom" value="Reimprimir"></input></center></div>
+        </div>
+    </div>
+    </form>
+</div>
+

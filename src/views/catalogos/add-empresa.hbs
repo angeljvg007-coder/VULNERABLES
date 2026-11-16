@@ -1,0 +1,414 @@
+<script src="/js/FormsValidations/EmpresasValidation.js" lang="text/javascript"></script>
+<script src="/js/plugins/select2/select2.min.js"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<link rel="stylesheet" href="/css/tab-skins.css">
+{{#compare dt.action "==" 'A'}}
+    {{> button-buzon ModuleTitle="Nueva Empresa"   ShowButton = true}}
+{{else}}
+    
+    {{> button-buzon ModuleTitle="Edición de la Empresa"  ShowButton = true}}
+{{/compare}}
+    <script>
+        $(document).ready(function(){
+            if($("#hdActivaPanel").val()=="A"){
+                $('#atwo').attr('class', 'disabled');
+            }
+            $(".mytabs a").click(function(e){
+                if ($(this).hasClass("disabled")) {
+                    e.preventDefault();
+                    fn_AlertModal("Opción no válida", "Para habilitar esta pestaña primero debes capturar los datos generales");
+                    return false;
+                }
+            });
+        });
+        $(document).ready(function() {
+            $('#flLogo').change(function(){
+                var t = $(this).val();
+                var labelText =  t
+                $('#imgLogoDes').val(labelText);
+            });
+
+            $("#cboActividad").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona una Actividad...'
+                },
+                allowClear: true 
+            });
+        });
+
+       
+
+    </script>
+
+    <div class="tab" role="tabpanel">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active" >
+                <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone"><i class="fa fa-building"></i> Datos generales</a>
+            </li>
+            {{#compare dt.action "==" "C"}}
+            <li role="presentation" >
+                <a href="#four" aria-controls="four" role="tab" data-toggle="tab" id="afour"><i class="fa fa-file"></i> Documentos</a>
+            </li>
+            {{/compare}}
+            {{#compare user.IdPerfilCliente "==" "0"}}
+            <li role="presentation" >
+                <a href="#two" aria-controls="two" role="tab" data-toggle="tab" id="atwo"><i class="fa fa-cog"></i> Configuraciones adicionales</a>
+            </li>
+            {{/compare}}
+        </ul>
+        <div class="tab-content tabs">
+            <div role="tabpanel" class="tab-pane fade in active" id="one">
+                    <form action="/mantenimiento/empresas/addEmpresaProcess" method="POST" id="frm_addEmpresa" name="frm_addEmpresa" enctype="multipart/form-data"  >
+                         <input type="hidden" id="hdActivaPanel" name="hdActivaPanel" value="{{dt.action}}" ></input>
+                         <input type="hidden" id="hfidnva" name="hfidnva" value="{{dt.id}}" ></input>
+                        <div class="container-fluid margin-body-tab">
+                <h5>Datos de la Empresa</h5>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <label>Actividad Económica</label>
+                        <div class="form-group">
+                            <select id="cboActividad" name = "cboActividad" class="form-control select2">
+                                {{#select data.cod_actividad}}
+                                    <option value="" >Selecciona una actividad...</option>
+                                    {{#each result_actividad}}
+                                        <option value="{{id}}">{{descripcion}}</option>
+                                    {{/each}}
+                                {{/select}}
+                            </select>
+                        </div> 
+                    </div>
+                    <div class="col-sm-2">
+                        <label>RFC</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtRFC" id="txtRFC"  class="form-control" placeholder="RFC" maxlength="13" value="{{data.rfc}}"></input>      
+                        </div>     
+                    </div> 
+                    <div class="col-sm-5">
+                        <div class="form-group">
+                            <div clas="fieldContainer">
+                            <label>Razón Social</label>
+                            <input type="text"  name="txtNombreEmpresa" id="txtNombreEmpresa"  class="form-control" placeholder="Nombre de la Empresa" maxlength="100" value="{{data.nombre}}"></input>      
+                            </div>
+                        </div>
+                    </div>  
+                    <div class="col-sm-2">
+                        <label>Teléfono</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" maxlength="13" value="{{data.telefono}}"></input>      
+                        </div>     
+                    </div>    
+                </div>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <label>Página Web</label>
+                            <input type="text"   name="txtWeb" id="txtWeb"  class="form-control" style="text-transform:none" placeholder="PÁGINA WEB" maxlength="45" value="{{data.web}}"></input>      
+                        </div>     
+                    </div>
+                    <div class="col-sm-6">
+                        <label>Correo Electrónico</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtEmail" id="txtEmail"  class="form-control" style="text-transform:none" placeholder="CORREO ELECTRÓNICO" maxlength="60" value="{{data.email}}"></input>      
+                        </div>     
+                    </div>                
+                </div>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <label>Logo</label>
+                        <div class="input-group">
+                            <span class=" input-group-btn">
+                                <span class="btn btn-primary btn-file">
+                                Seleccionar... 
+                                <input  accept="image/jpeg" name="flLogo" type="file" id="flLogo">
+                                </span>
+                            </span>
+                            <input placeholder="Selecciona alguna imagen para tu logo" readonly class="form-control" name="imgLogoDes" id="imgLogoDes" type="text">
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                         <label>No. Registo CNBV</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtRegistroCNBV" id="txtRegistroCNBV"  class="form-control OnlyNumbers" placeholder="NO. REG." maxlength="5" value="{{data.no_registro}}"></input>      
+                        </div>
+                    </div> 
+                    <div class="col-sm-2">
+                        <label>Fecha Inicial Registro</label>
+                        <div class="form-group">
+                             <div class="input-group">
+                                <div class="input-group-addon">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                                <input  id="txtFechaIniCNBV" name="txtFechaIniCNBV" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecha_registro_inicio}}" >
+                            </div>     
+                        </div>
+                    </div> 
+                    <div class="col-sm-2">
+                        <label>Fecha Final Registro</label>
+                        <div class="form-group">
+                             <div class="input-group">
+                                <div class="input-group-addon">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                                <input  id="txtFechaFinCNBV" name="txtFechaFinCNBV" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecha_registro_fin}}" >
+                            </div>     
+                        </div>
+                    </div> 
+                </div>
+                {{#compare user.IdPerfil "==" 0}}
+                <div class="row">
+                    <div class="col-sm-6">
+                         
+                            <label>Estatus</label>
+                            <div class="form-group">
+                                <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                
+                                    {{#select data.status}}
+                                    <option value="1" >ACTIVO</option>
+                                    <option value="0" >INACTIVO</option>
+                                    {{/select}}
+                                </select>      
+                            </div>
+                               
+                    </div> 
+                     <div class="col-sm-6">
+                         
+                            <label>Alias</label>
+                            <div class="form-group">
+                                <input type="text"  name="txtAlias" id="txtAlias"  class="form-control" placeholder="Alias de la Empresa" maxlength="20" value="{{data.alias}}"></input>      
+                            </div>
+                               
+                    </div> 
+                </div>
+                 {{/compare}} 
+                <hr>
+                {{> domicilio}}
+                <hr>
+                <div class="row">
+                    <div class="col-sm-4">
+                         
+                            <label>¿Va a operar con clientes Persona Morales?</label>
+                            <div class="form-group">
+                                <select id="cboOperaPersonaMoral" name="cboOperaPersonaMoral" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                    {{#select data.operaPersonaMoral}}
+                                    <option value="N" >NO</option>
+                                    <option value="S" >SI</option>
+                                    {{/select}}
+                                </select>      
+                            </div>      
+                    </div>
+                     {{#compare dt.action "!=" 'A'}}
+                        <div class="col-sm-3">
+                        <label>Nivel de Riesgo</label>
+                        <div class="form-group">
+                            <select id="cboPlantillaAdd" name="cboPlantillaAdd" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                                {{#select data.id_nivel}}
+                                    <option value="">Selecciona un nivel de riesgo...</option>
+                                    {{#each plantilla}}
+                                            <option value="{{id_nivel}}" style="background-color: {{color}};"> {{nombre}}</option>
+                                    {{/each}}
+                                {{/select}}
+                            </select>      
+                        </div>
+                    </div>   
+                    {{/compare}} 
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="pull-right">
+                            <input type="submit" class="btn btn-custom" value="Guardar"></input>
+                            {{#compare user.IdPerfilCliente "==" "0"}}
+                                <a class="btn btn-danger" href="/mantenimiento/empresas">Cancelar</a>
+                            {{else}}
+                                <a class="btn btn-danger" href="/menu">Cancelar</a>
+                            {{/compare}}    
+
+                        </div>
+                    </div>
+                </div>
+            
+                        </div>    
+                    </form>
+                </div>
+                {{#compare dt.action "==" "C"}}
+                 <div role="tabpanel" class="tab-pane fade in " id="four">
+                         <div class="container-fluid margin-body-tab">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    {{> ctrl-upload-document idControl="01" id_modulo = "11" idCliente = dt.id  tipoCliente = "empresa" }}
+                                </div>
+                            </div>
+                        </div>
+                    
+                </div> 
+                {{/compare}}
+                {{#compare user.IdPerfilCliente "==" "0"}}
+
+                    <script lang="javascript">
+                        function  CreateApi(tipo){
+                            var msg = "";
+                            var not = "";
+                            var noterror = "";
+                            var txta = $("#txtApiKey").val();
+                            var id = $("#hfidnva").val();
+                            
+                            
+                            if (txta=="" && tipo != "add"){
+                                $.notify("No existe Api Key a eliminar", "error");
+                            }else{        
+                                if(tipo == "add"){
+                                    msg = "¿Deseas generar el Api Key para otorgar el acceso al uso de los servicios web?";
+                                    not = "generada";
+                                    noterror = "generar";
+                                }else{
+                                    msg = "¿Deseas eliminar el Api Key?, si realizas esta acción, la empresa ya no tendrá acceso al uso de web services?";
+                                    not = "eliminada";
+                                    noterror = "eliminar";
+                                }
+                                var result =  bootbox.confirm({
+                                title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                                message: msg,
+                                buttons: {
+                                    confirm: {
+                                        label: '<i class="fa fa-check"></i> Aceptar',
+                                        className: 'btn-primary'
+                                    },
+                                    cancel: {
+                                        label: '<i class="fa fa-times"></i> Cancelar',
+                                        className: 'btn-primary'
+                                    }
+                                },
+                                callback: function (result) {
+                                    if(result == true){
+                                        $("#hdoverlayTable3").show();
+                                        $.ajax({
+                                            type: "POST",
+                                            url: '/ajx/empresas/ManageApi',
+                                            data:{
+                                                accion : tipo,
+                                                hfidnva : id
+                                            },
+                                            success: function(respuesta) {
+                                                $("#txtApiKey").val(respuesta);
+                                                    $.notify("Api Key "+ not +" correctamente", "success");
+                                            },
+                                            error: function() {
+                                            $.notify("No se ha podido "+ noterror +" el Api key", "error");
+                                            }
+                                        }); 
+                                    }
+                                }
+                            });
+                        }
+                    }
+                        function  GeneraCarpetasRepositorio(){
+                            var msg = "";
+                            var not = "";
+                            var id = $("#hfidnva").val();
+                            msg = "¿Deseas sincronizar / crear las carpetas de los módulos correspondientes en el repositorio?";
+                            var result =  bootbox.confirm({
+                                title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                                message: msg,
+                                buttons: {
+                                    confirm: {
+                                        label: '<i class="fa fa-check"></i> Aceptar',
+                                        className: 'btn-primary'
+                                    },
+                                    cancel: {
+                                        label: '<i class="fa fa-times"></i> Cancelar',
+                                        className: 'btn-primary'
+                                    }
+                                },
+                                callback: function (result) {
+                                    if(result == true){
+                                        $.ajax({
+                                            type: "POST",
+                                            url: '/ajx/empresa/cargaCarpetas',
+                                            data:{
+                                                cod_empresa : id
+                                            },
+                                            success: function(respuesta) {
+                                                if(respuesta.code=='00'){
+                                                    $.notify(respuesta.msg, "success");
+                                                }else{
+                                                    $.notify("No se han podido crear las carpetas: " + respuesta.msg , "error");
+                                                }
+                                            },
+                                            error: function(request, status, error) {
+                                            $.notify("No se han podido crear las carpetas: " + request.responseText , "error");
+                                            }
+                                        });   
+                                    }
+                                }
+                            });
+                        }
+                    </script>
+                    <div role="tabpanel" class="tab-pane fade in" id="two">
+                        <div class="container-fluid margin-body-tab">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                 Código de Empresa : <b> {{dt.id}} </b>       
+                                </div>
+                                <hr>
+                                 <div class="col-sm-8">
+                                    <label><i>Api Key para acceso a Web Services</i></label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtApiKey" id="txtApiKey"  class="form-control" style="text-transform:none" readonly="true" placeholder="API KEY" maxlength="60" value="{{data.api_key}}"></input>      
+                                    </div>     
+                                </div>  
+                                <div class="col-sm-2">
+                                    <label><br></label>
+                                    <div class="form-group">
+                                        <input type="button"   name="cmdApiKey" id="cmdApiKey"  class="btn btn-custom" value="Generar" onclick="javascript:CreateApi('add');"></input>                                              
+                                        <input type="button"   name="cmdApiKeyd" id="cmdApiKeyd"  class="btn btn-danger" value="Eliminar" onclick="javascript:CreateApi('del');"></input>                                              
+                                    </div>     
+                                </div>    
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <label><i>Configuración de repostorio para almacenamiento de documentos</i></label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <label>Cuenta de correo</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtcorreoD" id="txtcorreoD"  class="form-control" style="text-transform:none" readonly="true" placeholder="API KEY" maxlength="60" value="{{data.api_key}}"></input>      
+                                    </div>     
+                                </div>    
+                                <div class="col-sm-2">
+                                    <label>Contraseña</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtpwdD" id="txtpwdD"  class="form-control" style="text-transform:none" readonly="true" placeholder="API KEY" maxlength="60" value="{{data.api_key}}"></input>      
+                                    </div>     
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Nombre de archivo de configuración (.json)</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtarchivoD" id="txtarchivoD"  class="form-control" style="text-transform:none" readonly="true" placeholder="API KEY" maxlength="60" value="{{data.api_key}}"></input>      
+                                    </div>     
+                                </div>
+                                <div class="col-sm-4">
+                                    <label>Id de Carpeta raiz</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtidraizD" id="txtidraizD"  class="form-control" style="text-transform:none" readonly="true" placeholder="API KEY" maxlength="60" value="{{data.api_key}}"></input>      
+                                    </div>     
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="form-group">
+                                        <input type="button"   name="cmdFolder" id="cmdFolder"  class="btn btn-custom" value="Crear Carpetas en repositorio" onclick="javascript:GeneraCarpetasRepositorio();"></input>                                              
+                                    </div>     
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {{/compare}}        
+        </div>
+    </div>
+
+        
+        
+   

@@ -1,0 +1,165 @@
+{{> button-buzon ModuleTitle="Nuevo Reporte Regulatorio"  ShowButton = false ShowBotonBack="true" pagina_back="/pld/reporte-regulatorio" }}
+<script src="/js/FormsValidations/ReporteRegulatorioValidation.js" lang="text/javascript"></script>
+<script lang="javascript">
+    $(document).ready(function(){
+        $("#cboTipoReporte").change(function() {
+                        fn_changeTipoReporte();
+                        $("#txtPeriodo").inputmask();
+        });
+
+        fn_changeTipoReporte();
+        $("#txtPeriodo").inputmask();
+    });
+
+    function fn_changeTipoReporte(){
+        var tipoReporte = $("#cboTipoReporte").val();
+            $("#pnl1").hide();
+            $("#pnl2").hide();
+        switch(tipoReporte){
+            case "1":
+                $("#pnl1").show();
+                break;
+            case "2":
+                $("#pnl2").show();
+                break;
+            case "3":
+                $("#pnl2").show();
+                break;
+            default:
+                $("#pnl1").show();
+                break;        
+        }  
+    }
+</script>  
+<form action="/pld/reporte-regulatorio/addProcess" method="POST" id="frm_nuevo_reporte" name="frm_nuevo_reporte">  
+<div class="general-content">
+   
+    <div class="box-body">
+       <div class="row">
+          <div class="col-sm-3">
+              <label>Tipo  de reporte</label>
+                <div class="form-group">
+                    <select id="cboTipoReporte" name="cboTipoReporte" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                        {{#select data.tipo_reporte}}
+                            <option value="">Selecciona un tipo de reporte...</option>   
+                            {{#each result_tipo_reporte}}
+                                <option value="{{id}}"> {{descripcion}}</option>
+                            {{/each}}     
+                        {{/select}}
+                    </select>      
+                </div>     
+          </div>
+          <div class="col-sm-3">
+                <label>Periodo del Reporte</label>
+                <div id="pnl1">
+                    <div class="row">
+                        <div class="col-sm-5">
+                            <input type="text"   name="txtPeriodoAnio" id="txtPeriodoAnio"  class="form-control OnlyNumbers" placeholder="Año (yyyy)" maxlength="4" value="{{data.PeriodoAnio}}"></input>      
+                        </div>
+                        <div class="col-sm-7">
+                            <select id="cboPeriodoMes" name="cboPeriodoMes" class="form-control select2" style="width: 100%;" aria-placeholder="Periodo">
+                                {{#select data.periodo_mes}}
+                                    <option value="">Periodo...</option>   
+                                    {{#each result_periodo}}
+                                        <option value="{{id}}"> {{descripcion}}</option>
+                                    {{/each}}     
+                                {{/select}}
+                            </select>  
+                        </div>
+                    </div>
+                </div>
+                <div id="pnl2" style="display: none;">
+                    <div class="form-group">
+                            <div class="input-group">
+                            <div class="input-group-addon">
+                                <i class="fa fa-calendar"></i>
+                            </div>
+                            <input  id="txtPeriodo" name="txtPeriodo" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.periodo}}" >
+                        </div>     
+                    </div>
+                </div>
+            </div>
+           <div class="col-sm-3">
+              <label>Órgano Supervisor</label>
+                 <select id="cboOrgano" name="cboOrgano" class="form-control select2" style="width: 100%;" aria-placeholder="Organo">
+                                {{#select data.organo}}
+                                    <option value="">Selecciona un órgano...</option>   
+                                    {{#each result_organo}}
+                                        <option value="{{id}}"> {{descripcion}}</option>
+                                    {{/each}}     
+                                {{/select}}
+                            </select>   
+          </div>
+          <div class="col-sm-3">
+              <label>Clave del sujeto Obligado</label>
+                <div class="form-group">
+                    <input type="text"   name="txtClave" id="txtClave"  class="form-control" placeholder="Clave" maxlength="13" value="{{data.no_registro}}" readonly="true"></input>      
+                </div> 
+          </div>
+      </div>
+      <div class="row">
+          <div class="col-sm-12 text-right">
+              <input type="submit" class="btn btn-custom" value="Guardar"></input>
+          </div>
+      </div>
+    </div>
+</div>
+</form>
+
+<br>
+<div class="row">
+    <div class="col-sm-12">
+     {{#compare reporteGenerado.length ">" "0"}}
+     <div class="box">
+            <div class="box-header">
+              <h5 >Reporte Generado</h5>
+            </div>
+            <div class="box-body">
+                <table id="tbResumen" class="table table-responsive table-bordered table-hover table-condensed  table-striped" style="font-size: 10px;">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">NÚMERO DE REPORTE</th>
+                            <th class="th-sm text-center">TIPO DE REPORTE</th>
+                            <th class="th-sm text-center">PERIODO</th>                            
+                            <th class="th-sm text-center">ORGANO SUPERVISOR</th>
+                            <th class="th-sm text-center">CLAVE DE SUJETO OBLIGADO</th>
+                            <th class="th-sm text-center">USUARIO</th>
+                            <th class="th-sm text-center">FECHA DE REGISTRO</th>
+                            <th class="th-sm text-center">&nbsp;</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each reporteGenerado}}
+
+                            <tr>
+                       
+                           
+                            <td class="th-sm  text-center">{{num_reporte}}</td>
+                            <td class="th-sm  text-center">{{tipo_reporte}}</td>
+                            <td class="th-sm  text-center">{{periodo}}</td>
+                            <td class="th-sm  text-left">{{organo}}</td>
+                            <td class="th-sm  text-left">{{clave_sujeto}}</td>
+                            <td class="th-sm  text-left">{{usuario}}</td>
+                            <td class="th-sm  text-center">{{fecha_registro}}</td>
+                             <th>
+                                <a href="/pld/reporte-regulatorio/newreg?hfidnva={{cod_reporte}}" class="btn btn-info btn-block btn-xs" title="Agregar Registro"  >Agregar registro</a>
+                            </th>
+                        </tr>
+    
+                    {{/each}}    
+                    </tbody>
+                </table> 
+            </div>  
+     </div>       
+     {{/compare}}
+      
+    </div>
+ 
+  <div class="row">
+    <div class="col-sm-12">
+
+       
+
+    </div>  
+  </div>
+</div>

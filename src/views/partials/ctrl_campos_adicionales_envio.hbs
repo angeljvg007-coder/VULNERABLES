@@ -1,0 +1,32 @@
+
+{{#compare resultFields.length "!=" "0"}}
+    <div class="row">
+    {{#each resultFields}}
+        {{#compare type "==" "txt"}}
+        <div class="col-sm-{{long}}">
+            <div class="form-group">
+                <label>{{name}}</label>
+                <input type="text"  name="{{field}}" id="{{field}}"  class="form-control" placeholder="{{name}}" maxlength="{{max_length}}"  value="{{getValue ../data name_value}}"></input>       
+            </div>
+        </div> 
+        {{/compare}}
+        {{#compare type "==" "cbo"}}
+        <div class="col-sm-{{long}}">
+            <div class="form-group">
+                <label>{{name}}</label>
+                <select name="{{field}}" id="{{field}}" class="form-control select2">
+                    {{#select (getValue ../data name_value)}}
+                        <option value="" >Selecciona una opción...</option>
+                        {{#each (getArray dataSource)}}
+                            <option value="{{getValue this ../dataSource_value}}" >
+                                {{getValue this ../dataSource_text}}
+                            </option>
+                        {{/each}}
+                    {{/select}}
+                </select>
+            </div>
+        </div> 
+        {{/compare}}
+    {{/each}}
+    </div>
+{{/compare}}

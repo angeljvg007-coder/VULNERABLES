@@ -1,0 +1,242 @@
+.menu{
+
+    margin: 0;
+    display: flex;
+    /* Works well with 100% width  */
+    width: 32.05em;
+    font-size: 1.5em;
+    padding: 0 2.85em;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bgColorMenu);
+    
+}
+
+.menu__item{
+    
+    all: unset;
+    flex-grow: 1;
+    z-index: 100;
+    display: flex;
+    cursor: pointer;
+    position: relative;
+    border-radius: 50%;
+    align-items: center;
+    will-change: transform;
+    justify-content: center;
+    padding: 0.55em 0 0.85em;
+    transition: transform var(--timeOut , var(--duration));
+    
+}
+
+.menu__item::before{
+    
+    content: "";
+    z-index: -1;
+    width: 4.2em;
+    height: 4.2em;
+    border-radius: 50%;
+    position: absolute;
+    transform: scale(0);
+    transition: background-color var(--duration), transform var(--duration);
+    
+}
+
+
+.menu__item.active {
+
+    transform: translate3d(0, -.8em , 0);
+
+}
+
+.menu__item.active::before{
+    
+    transform: scale(1);
+    background-color: var(--bgColorItem);
+
+}
+
+.icon{
+    
+    width: 2.6em;
+    height: 2.6em;
+    stroke: white;
+    fill: transparent;
+    stroke-width: 1pt;
+    stroke-miterlimit: 10;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 400;
+    
+}
+
+.menu__item.active .icon {
+
+    animation: strok 1.5s reverse;
+    
+}
+
+@keyframes strok {
+
+    100% {
+
+        stroke-dashoffset: 400;
+
+    }
+
+}
+
+.menu__border{
+
+    left: 0;
+    bottom: 99%;
+    width: 10.9em;
+    height: 2.4em;
+    position: absolute;
+    clip-path: url(#menu);
+    will-change: transform;
+    background-color: var(--bgColorMenu);
+    transition: transform var(--timeOut , var(--duration));
+    
+}
+
+.svg-container {
+
+    width: 0;
+    height: 0;
+}
+
+
+@media screen and (max-width: 50em) {
+    .menu{
+        font-size: .8em;
+    }
+}
+
+
+a:hover,
+a:focus{
+    text-decoration: none;
+    outline: none;
+}
+.tab{
+    
+    font-family: 'Source Sans Pro', sans-serif;
+    padding: 15px;
+    border-radius: 15px;
+}
+.tab .nav-tabs{
+    margin: 0;
+    border: none;
+}
+.tab .nav-tabs li a{
+    color: rgb(11, 14, 75);
+    background: white;
+    font-size: 12px;
+    font-weight:bold;
+    text-transform: capitalize;
+    padding: 8px 25px 10px;
+    margin: 0 10px 13px 0;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 0 10px -3px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s ease 0s;
+}
+.tab .nav-tabs li.active a,
+.tab .nav-tabs li a:hover,
+.tab .nav-tabs li.active a:hover{
+    color: #f8f8fb;
+    background:#d4d8e9;
+    border: none;
+}
+.tab .nav-tabs li a:before{
+    content: "";
+    background: rgb(11, 14, 75);
+    border-radius: 50%;
+    opacity: 0;
+    filter: blur(5px);
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    right: 7px;
+    bottom: 7px;
+    z-index: -1;
+    transition: all 0.3s ease-out 0s;
+    font-size: 12px;
+}
+.tab .nav-tabs li.active a:before,
+.tab .nav-tabs li a:hover:before{
+    border-radius: 10px;
+    opacity: 1;
+    filter: blur(0);
+}
+.tab .tab-content{
+    color: #000;
+    font-size: 13px;
+    font-family: 'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    line-height: 25px;
+    padding: 10px;
+    border-radius: 20px;
+    box-shadow: 0 0 10px -3px rgba(0,0,0,0.25);
+    position: relative;
+    background-color: #FFF;
+}
+@media only screen and (max-width: 479px){
+    .tab .nav-tabs li{
+        width: 100%;
+        text-align: center;
+    }
+    .tab .nav-tabs li a{ margin: 0 0 10px; }
+}
+
+.general-content{
+    color: #000;
+    font-size: 13px;
+    font-family: 'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    line-height: 25px;
+    border-radius: 20px;
+    box-shadow: 0 0 10px -3px rgba(0,0,0,0.25);
+    position: relative;
+    background-color: #FFF;
+    margin-bottom: 20px;
+}
+
+
+
+
+
+  .btn-custom {
+    background-color:  rgb(11, 14, 75);
+    color:white;
+    border-color: #080537;
+  } 
+  
+  .btn-custom:hover, .btn-custom:active {
+    color:white;
+    background-color: #1e256d;
+  }
+  
+  .btn-custom.focus, .btn-custom:focus {
+    color:white;
+    background-color: #1e256d;
+  }
+
+  .btn-light {
+    background-color: white;
+    color:rgb(11, 14, 75);
+    border-color: white;
+  } 
+  
+  .btn-light:hover, .btn-light:active {
+    color:rgb(11, 14, 75);
+    background-color: #e3e3e6;
+  }
+  
+  .btn-light.focus, .btn-custom:focus {
+    color:rgb(11, 14, 75);
+    background-color: #e3e3e6;
+  }

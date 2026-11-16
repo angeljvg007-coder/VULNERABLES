@@ -1,0 +1,424 @@
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>
+{{> button-buzon ModuleTitle="Detalle de Reporte Regulatorio" ShowBotonBack="true" pagina_back="/pld/reporte-regulatorio"  ShowButton = false }}
+<style>
+    .verticalmiddle{
+        style="vertical-align: middle;
+    }
+</style>
+<script lang="javascript">
+    $(document).ready(function(){
+    var table = $('#tbResumen').DataTable({
+        "lengthMenu": [[25, 50, -1], [25, 50, "Todos"]],
+        responsive: true,
+        "buttons": [  
+                {  
+                    extend: 'copy',  
+                    className: 'btn btn-primary rounded-0',  
+                    text: '<i class="far fa-copy"></i> Copiar'  
+                },  
+                
+                {  
+                    extend: 'print',  
+                    className: 'btn btn-primary rounded-0',  
+                    text: '<i class="fas fa-print"></i> Imprimir'  
+                }  ,
+                {  
+                    extend: 'excel',  
+                    className: 'btn btn-primary rounded-0',  
+                    title : null,
+                    text: '<i class="far fa-file-excel"></i> Excel',
+                    filename: "detalle-agentes"
+                }
+            ]  ,
+        "language": {
+            "sProcessing": "Procesando...",
+            "sLengthMenu": "Mostrar _MENU_ registros",
+            "sZeroRecords": "No se encontraron resultados",
+            "sEmptyTable": "Ningún dato disponible en esta tabla",
+            "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+            "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+            "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+            "sInfoPostFix": "",
+            "sSearch": "Buscar:",
+            "sUrl": "",
+            "sInfoThousands": ",",
+            "sLoadingRecords": "Cargando...",
+            "oPaginate": {
+                "sFirst": "Primero",
+                "sLast": "Último",
+                "sNext": "Siguiente",
+                "sPrevious": "Anterior"
+            },
+            "oAria": {
+                "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+            },
+            "buttons": {
+                "copy": "Copiar",
+                "colvis": "Visibilidad"
+            }
+        }
+    });
+    table.buttons().container().insertBefore('div.dataTables_wrapper');
+
+});
+    function ValidaCancelacion(){
+       bootbox.confirm({
+                          title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                          message: "¿Deseas eliminar el reporte?",
+                          buttons: {
+                              confirm: {
+                                  label: '<i class="fa fa-check"></i> Aceptar',
+                                  className: 'btn-primary'
+                              },
+                              cancel: {
+                                  label: '<i class="fa fa-times"></i> Cancelar',
+                                  className: 'btn-primary'
+                              }
+                          },
+                          callback: function (result) {
+                             if(result== true){
+                                $("#frm_consulta").submit();
+                             }
+                          }
+                      });
+    }
+    function ConfirmaDeleteRegistro(cod_reporte, cod_registro){
+        bootbox.confirm({
+                          title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                          message: "¿Deseas eliminar el registro con folio "+ cod_registro +"?",
+                          buttons: {
+                              confirm: {
+                                  label: '<i class="fa fa-check"></i> Aceptar',
+                                  className: 'btn-primary'
+                              },
+                              cancel: {
+                                  label: '<i class="fa fa-times"></i> Cancelar',
+                                  className: 'btn-primary'
+                              }
+                          },
+                          callback: function (result) {
+                             if(result== true){
+                               $(location).attr('href', '/pld/reporte-regulatorio/delreg?hfidnva='+ cod_reporte +'&hfidsda='+ cod_registro )
+                             }
+                          }
+                      });
+    }
+
+     function CierraReporte(cod_reporte){
+        bootbox.confirm({
+                          title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                          message: "¿Estas seguro de que quieres cerrar el reporte?<br> Una vez realizado no podrás agregar, editar o eliminar ningun registro asociado.",
+                          buttons: {
+                              confirm: {
+                                  label: '<i class="fa fa-check"></i> Aceptar',
+                                  className: 'btn-primary'
+                              },
+                              cancel: {
+                                  label: '<i class="fa fa-times"></i> Cancelar',
+                                  className: 'btn-primary'
+                              }
+                          },
+                          callback: function (result) {
+                             if(result== true){
+                               $(location).attr('href', '/pld/reporte-regulatorio/closereport?hfidnva='+ cod_reporte);
+                             }
+                          }
+                      });
+    }
+</script>
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="general-content">
+            <div class="box-header ">
+                {{#compare data.cod_status "==" "C"}}
+                <div class="pull-right"  style="padding-right: 5px;"> <a href="/pld/reporte-regulatorio/newreg?hfidnva={{data.cod_reporte}}" style="background-color: black;" class="btn btn-info btn-sm">Agregar registro</a></div>
+                <form action="/pld/reporte-regulatorio/delete" method="POST" id="frm_consulta" name="frm_consulta" >
+                    <input type="hidden" id="hfnoreporte" name="hfnoreporte" value="{{data.cod_reporte}}" >
+                    <div class="pull-right" style="padding-right: 5px;"><input type="button" class="btn btn-info btn-sm" onclick="javascript:ValidaCancelacion();" style="background-color: black;" value="Eliminar Reporte"> </div>
+                </form>
+                {{/compare}}
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Número de Reporte:
+                    </div>
+                    <div class="col-sm-4">
+                         <label id="lblnumreporte" style="color:red">{{data.num_reporte}}</label>
+                    </div>
+                    <div class="col-sm-2 text-right">
+                        Fecha de Operación:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblfecha_operacion">{{data.fecha_registro}}</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Tipo de Reporte:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lbltiporeporte">{{data.tipo_reporte}}</label>
+                    </div>
+                    <div class="col-sm-2 text-right">
+                        Usuario:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lvlusuario">{{data.usuario}}</label>
+                    </div>
+                    
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Periodo:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblperiodo">{{data.periodo}}</label>
+                    </div>
+                   <div class="col-sm-2 text-right">
+                        Status:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lvlusuario">{{data.status}}</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Órgano Supervisor:
+                    </div>
+                    <div class="col-sm-10">
+                        <label id="lblOrgano">{{data.organo}}</label>
+                    </div>
+                </div>
+                 <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Clave de Sujeto obligado:
+                    </div>
+                    <div class="col-sm-10">
+                        <label id="lblOrgano">{{data.clave_sujeto}}</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-12">
+     {{#compare registrosReporte.length ">" "0"}}
+     <div class="general-content">
+            <div class="box-header">
+              <h4 >Resultados encontrados:</h4>
+            </div>
+            <div class="box-body" style="max-height: 1500px; max-width: 100%; overflow:scroll">
+                <table id="tbResumen" class="table table-responsive table-bordered table-hover table-condensed  table-striped" style="font-size: 10px;">
+                    <thead>
+                        <tr style="background-color: rgb(125, 125, 177); color:white">
+                            <th class='th-sm text-center' colspan="9" style="vertical-align: middle;">Sección - Generales</th>
+                            <th class='th-sm text-center' colspan="5" style="vertical-align: middle;">Sección - Datos de la Operación</th>
+                            <th class='th-sm text-center' colspan="14" style="vertical-align: middle;">Sección - Datos del Cliente o Usuario</th>
+                            <th class='th-sm text-center' colspan="5" style="vertical-align: middle;">Sección - Agente o Apoderado de Seguros y Fianzas y/o Agente Relacionado</th>
+                            <th class='th-sm text-center' colspan="6" style="vertical-align: middle;">Sección - Cuentas o personas relacionadas de la operación a reportar</th>
+                            <th class='th-sm text-center' colspan="2" style="vertical-align: middle;">Descripción o razones de la Inusualidad</th>
+                        </tr>
+                        <tr style="background-color: rgb(177, 177, 231);">
+                            <th class='th-sm text-center'>1</th>
+                            <th class='th-sm text-center'>2</th>
+                            <th class='th-sm text-center'>3</th>
+                            <th class='th-sm text-center'>4</th>
+                            <th class='th-sm text-center'>5</th>
+                            <th class='th-sm text-center'>6</th>
+                            <th class='th-sm text-center'>7</th>
+                            <th class='th-sm text-center'>8</th>
+                            <th class='th-sm text-center'>9</th>
+                            <th class='th-sm text-center'>10</th>
+                            <th class='th-sm text-center'>11</th>
+                            <th class='th-sm text-center'>12</th>
+                            <th class='th-sm text-center'>13</th>
+                            <th class='th-sm text-center'>14</th>
+                            <th class='th-sm text-center'>15</th>
+                            <th class='th-sm text-center'>16</th>
+                            <th class='th-sm text-center'>17</th>
+                            <th class='th-sm text-center'>18</th>
+                            <th class='th-sm text-center'>19</th>
+                            <th class='th-sm text-center'>20</th>
+                            <th class='th-sm text-center'>21</th>
+                            <th class='th-sm text-center'>22</th>
+                            <th class='th-sm text-center'>23</th>
+                            <th class='th-sm text-center'>24</th>
+                            <th class='th-sm text-center'>25</th>
+                            <th class='th-sm text-center'>26</th>
+                            <th class='th-sm text-center'>27</th>
+                            <th class='th-sm text-center'>28</th>
+                            <th class='th-sm text-center'>29</th>
+                            <th class='th-sm text-center'>30</th>
+                            <th class='th-sm text-center'>31</th>
+                            <th class='th-sm text-center'>32</th>
+                            <th class='th-sm text-center'>33</th>
+                            <th class='th-sm text-center'>34</th>
+                            <th class='th-sm text-center'>35</th>
+                            <th class='th-sm text-center'>36</th>
+                            <th class='th-sm text-center'>37</th>
+                            <th class='th-sm text-center'>38</th>
+                            <th class='th-sm text-center'>39</th>
+                            <th class='th-sm text-center'>40</th>
+                            <th class='th-sm text-center'>41</th>
+                            <th class='th-sm text-center'>&nbsp;</th>
+                            <th class='th-sm text-center'>&nbsp;</th>
+                            <th class='th-sm text-center'>&nbsp;</th>
+                            <th class='th-sm text-center'>&nbsp;</th>
+                            <th class='th-sm text-center'>&nbsp;</th>
+                            <th class='th-sm text-center' colspan="2">&nbsp;</th>
+                        </tr>
+                        <tr style="background-color: rgb(102, 102, 145); color:white">
+                            <th class='th-sm text-center' style="vertical-align: middle;">Tipo de Reporte</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Perido del Reporte</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Folio</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Organo Supervisor</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Clave del Sujeto Obligado</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Localidad</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Sucursal</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Tipo de Operación</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Instrumento Monetario</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Numero de cuenta, Contrato, Operación, Poliza o Número de Seguridad Social</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Monto</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Moneda</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Fecha de la Operación</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Fecha de detección de la operación</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">País de Nacionalidad</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Tipo de Persona</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Razón Social o Denominación</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Nombre</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Apellido Paterno</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Apellido Materno</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">RFC</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">CURP</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Fecha de Nacimiento </th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Domicilio</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Colonia</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Ciudad o Población</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Teléfono Oficina/Particular</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Actividad Económica</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Agente Relacionado nombre, Razón Social o Denominación, o del Transmisor de Dinero (Razón Social)</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Apellido Paterno</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Apellido Materno</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">RFC</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">CURP</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Consecutivo de Cuentas y/o Personas Relacionadas</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Número de envío(s) o remesa(s) relacionado(s) o Número de seguridad social</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Clave del Sujeto Obligado</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Nombre del Titular de la Cuenta o de la Persona Relacionada</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Apellido Paterno</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Apellido Materno</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Descripción de la Operación</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Razones por las que el Acto u Operación se Considera Inusual o Preocupante</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Usuario</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Fecha de Captura</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Fecha de Envío</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">Status</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;">No. de reporte</th>
+                            <th class='th-sm text-center' style="vertical-align: middle;" colspan="2">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each registrosReporte}}
+                            <tr >
+                            <td class='th-sm  text-center'>{{campo1}}</td>
+                            <td class='th-sm  text-center'>{{campo2}}</td>
+                            <td class='th-sm  text-center'>{{campo3}}</td>
+                            <td class='th-sm  text-center'>{{campo4}}</td>
+                            <td class='th-sm  text-center'>{{campo5}}</td>
+                            <td class='th-sm  text-center'>{{campo6}}</td>
+                            <td class='th-sm  text-center'>{{campo7}}</td>
+                            <td class='th-sm  text-center'>{{campo8}}</td>
+                            <td class='th-sm  text-center'>{{campo9}}</td>
+                            <td class='th-sm  text-center'>{{campo10}}</td>
+                            <td class='th-sm  text-center'>{{campo11}}</td>
+                            <td class='th-sm  text-center'>{{campo12}}</td>
+                            <td class='th-sm  text-center'>{{campo13}}</td>
+                            <td class='th-sm  text-center'>{{campo14}}</td>
+                            <td class='th-sm  text-center'>{{campo15}}</td>
+                            <td class='th-sm  text-center'>{{campo16}}</td>
+                            <td class='th-sm  text-center'>{{campo17}}</td>
+                            <td class='th-sm  text-center'>{{campo18}}</td>
+                            <td class='th-sm  text-center'>{{campo19}}</td>
+                            <td class='th-sm  text-center'>{{campo20}}</td>
+                            <td class='th-sm  text-center'>{{campo21}}</td>
+                            <td class='th-sm  text-center'>{{campo22}}</td>
+                            <td class='th-sm  text-center'>{{campo23}}</td>
+                            <td class='th-sm  text-center'>{{campo24}}</td>
+                            <td class='th-sm  text-center'>{{campo25}}</td>
+                            <td class='th-sm  text-center'>{{campo26}}</td>
+                            <td class='th-sm  text-center'>{{campo27}}</td>
+                            <td class='th-sm  text-center'>{{campo28}}</td>
+                            <td class='th-sm  text-center'>{{campo29}}</td>
+                            <td class='th-sm  text-center'>{{campo30}}</td>
+                            <td class='th-sm  text-center'>{{campo31}}</td>
+                            <td class='th-sm  text-center'>{{campo32}}</td>
+                            <td class='th-sm  text-center'>{{campo33}}</td>
+                            <td class='th-sm  text-center'>{{campo34}}</td>
+                            <td class='th-sm  text-center'>{{campo35}}</td>
+                            <td class='th-sm  text-center'>{{campo36}}</td>
+                            <td class='th-sm  text-center'>{{campo37}}</td>
+                            <td class='th-sm  text-center'>{{campo38}}</td>
+                            <td class='th-sm  text-center'>{{campo39}}</td>
+                            <td class='th-sm  text-center'>{{campo40}}</td>
+                            <td class='th-sm  text-center'>{{campo41}}</td>
+                            <td class='th-sm  text-center'>{{desc_usuario}}</td>
+                            <td class='th-sm  text-center'>{{fecha_captura}}</td>
+                            <td class='th-sm  text-center'></td>
+                            <td class='th-sm  text-center'>{{desc_status}}</td>
+                            <td class='th-sm  text-center'>{{num_reporte}}</td>
+                            {{#compare cod_status "==" "C"}}
+                             <th>
+                                <a href="/pld/reporte-regulatorio/editreg?hfidnva={{cod_reporte}}&hfidsda={{folio}}" class="btn btn-info btn-block btn-xs" title="Ver detalle"  >Editar</a>
+                            </th>
+                             <th>
+                                 <input type="button" onclick="javascript:ConfirmaDeleteRegistro('{{cod_reporte}}','{{folio}}');" class="btn btn-danger btn-block btn-xs" value="Eliminar" />
+                            </th>
+                            {{/compare}}
+                            {{#compare cod_status "==" "G"}}
+                            <th>
+                                &nbsp;
+                            </th>
+                             <th>
+                                 &nbsp;
+                            </th>
+                            {{/compare}}
+                        </tr>
+                            
+                    {{/each}}    
+                            
+                    </tbody>
+                </table> 
+            </div>  
+     </div>  
+     <div class="col-sm-12 text-center">
+        {{#compare data.cod_status "==" "G" }}
+            <a href="/pld/reporte-regulatorio/file?hfidnva={{data.cod_reporte}}" class="btn btn-custom btn-sm">Descargar Archivo</a>
+        {{/compare}}
+        {{#compare data.cod_status "==" "C" }}
+            <input type="button" class="btn btn-custom btn-sm" value="Cerrar Reporte" onclick="javascript:CierraReporte('{{data.cod_reporte}}');" />
+        {{/compare}}
+
+         
+     </div>
+    <div class="col-sm-12">
+     {{else}}
+          <div class="alert alert-warning alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                <h4><i class="icon fa fa-warning"></i> Atención!</h4>
+                No existen registros asociados a este reporte
+              </div>
+     {{/compare}}
+      
+    </div>
+</div>

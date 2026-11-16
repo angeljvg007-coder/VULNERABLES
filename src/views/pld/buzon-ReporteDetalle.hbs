@@ -1,0 +1,148 @@
+{{> button-buzon ModuleTitle="Detalle del Reporte de Buzón"   ShowButton = true ShowBotonBack="true" pagina_back="/pld/buzon"}}
+<script src="/js/FormsValidations/EvaluacionBuzonValidacion.js" lang="text/javascript"></script>
+<link rel="stylesheet" href="/css/tab-skins.css">
+
+<div class="tab" role="tabpanel"> 
+    <ul class="nav nav-tabs mytabs" role="tablist" >
+        <li role="presentation" class="active" >
+            <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone"><i class="fa fa-building"></i> Reporte</a>
+        </li>
+        <li role="presentation" >
+            <a href="#four" aria-controls="four" role="tab" data-toggle="tab" id="afour"><i class="fa fa-folder-open"></i> Documentos</a>
+        </li>
+    </ul>  
+    <div class="tab-content tabs">
+        <div role="tabpanel" class="tab-pane fade in active" id="one">
+             
+            <div class="container-fluid margin-body-tab">
+            <form id="frmDetalleBuzon" method="POST" action="/pld/revisionReporte/success" >
+                <input type="hidden" id="hfidnva" name="hfidnva" value="{{data.folio}}" ></input>         
+                    <div class="row">
+                        <div class="col-sm-2 text-right">
+                            Folio:
+                        </div>
+                        <div class="col-sm-4">
+                            <label id="lblclave_envio" style="color:red">{{data.folio}}</label>
+                        </div>
+                        <div class="col-sm-2 text-right">
+                            Fecha:
+                        </div>
+                        <div class="col-sm-4">
+                            <label id="lblfecha_operacion">{{data.fecha_operacion}}</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-2 text-right">
+                            Agente:
+                        </div>
+                        <div class="col-sm-4">
+                            <label id="lblnombre_remitente">{{data.agencia}}</label>
+                        </div>
+                        <div class="col-sm-2 text-right">
+                            Sucursal:
+                        </div>
+                        <div class="col-sm-4">
+                            <label id="lbliva">{{data.sucursal}}</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-2 text-right">
+                            Nombre:
+                        </div>
+                        <div class="col-sm-4">
+                            <label id="lblnombre_beneficiario">{{data.empleado}}</label>
+                        </div>
+                        <div class="col-sm-2 text-right">
+                            Categoria:
+                        </div>
+                        <div class="col-sm-4">
+                            <label id="lblimporte_cobrado_cliente">{{data.categoria}}</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-2 text-right">
+                            Status:
+                        </div>
+                        <div class="col-sm-4">
+                            <label id="lblpais_destino">{{data.status}}</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-2 text-right">
+                            Descripción del Reporte:
+                        </div>
+                        <div class="col-sm-10 text-justify">
+                        <div style="width:100%;min-height:60px; background-color: rgb(236, 233, 233); border-width: 1px; border-style: dotted;">{{data.descripcion}}</div>
+                        </div>
+                    </div>
+                    <hr>  
+                    {{#compare data.id_status "!=" "C"}} 
+                    <h5>Evaluar Reporte:</h5>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <label>Categoria</label>
+                            <div class="form-group">
+                                <select id="cboCategoria" name="cboCategoria" class="form-control select2" style="width: 100%;" aria-placeholder="Categoria">
+                                {{#select data.id_categoria}}
+                                    <option value="" >Todos...</option>
+                                        {{#each result_categoria}}
+                                            <option value="{{id}}">{{descripcion}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>      
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                        <label>Status</label>
+                            <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                {{#select data.id_status}}
+                                    <option value="" >Todos...</option>
+                                    {{#each result_status}}
+                                        <option value="{{id}}">{{descripcion}}</option>
+                                    {{/each}}
+                                {{/select}}
+                            </select>  
+                        </div> 
+                    </div> 
+                    {{else}}
+                    <h5>Evaluación:</h5>
+                    {{/compare}}
+                    <div class="row">
+                        <div class="col-sm-8">
+                            {{#compare data.id_status "!=" "C"}} 
+                            <div class="form-group">
+                                <textarea name="txtDescriptionO" id="txtDescriptionO"   class="form-control" rows="8" placeholder="OBSERVACIONES"  maxlength="1000">{{data.observaciones}}</textarea>
+                                <div id="textarea_feedbackO"></div>
+                            </div>
+                             {{else}}
+                                 <div style="width:100%;min-height:200px; background-color: rgb(236, 233, 233); border-width: 1px; border-style: dotted;">{{data.observaciones}}</div>
+                            {{/compare}}
+                        </div>
+                    </div>
+                    {{#compare data.id_status "!=" "C"}} 
+                    <div class="row" style="margin-top:5px">
+                        <div class="col-sm-12  text-right">
+                            <input type="submit" value="Actualizar" class="btn btn-custom">
+                        </div>
+                    </div>
+                    {{/compare}}
+                
+            
+        
+        
+            </form>
+            </div>        
+        </div>
+       <div role="tabpanel" class="tab-pane fade in " id="four">
+                       
+                         <div class="container-fluid margin-body-tab">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    {{> ctrl-upload-document idControl="01" id_modulo = "18" idCliente = data.folio  tipoCliente = "buzon" }}
+                                </div>
+                            </div>
+                        </div>
+                    
+        </div> 
+    </div>
+</div>   

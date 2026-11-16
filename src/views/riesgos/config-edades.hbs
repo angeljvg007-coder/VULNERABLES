@@ -1,0 +1,45 @@
+
+    {{> navigation-catalogos edades = true tipoPersona =  "PF"}}     
+    <br>
+    {{> button-buzon ModuleTitle="Configuración de Niveles - Edades (Persona Fisica)" ShowBotonBack="true" pagina_back="/riesgos/catalogos" ShowButton = true}}
+
+
+<br>
+
+<div class="row">
+    <div class="col-sm-7">
+        <div class="general-content">
+           
+            <div class="box-body">
+                {{#if msgError}}
+                      <div class="callout callout-danger">
+                         <p>{{msgError}}</p>
+                    </div>
+                {{/if}}
+                {{#if errores}}
+                    <ul>
+                    {{#each errores}}
+                        <li>{{text}}</li>
+                    {{/each}}
+                    </ul>
+               {{/if}} 
+               <br>
+              
+                    {{> detalle-catalogo-ctr 
+                        filename="data_edades" 
+                        IsAvaliableforUse = true 
+                        mensaje_tabla="Para asignar el nivel de riesgo a cada rango de edad da clic en el botón Editar de cada registro" 
+                        action_update = "/riesgos/catalogos/ajx/updEdades" 
+                        AllowNewDescription = true 
+                        action_add= "/riesgos/catalogos/ajx/AddEdades"
+                        manual_upload = true
+                        isRange = true
+                         }}
+             
+               
+            </div>
+        </div>
+    </div>  
+    <div class="col-sm-5">
+    </div>
+</div>   

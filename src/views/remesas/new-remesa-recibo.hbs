@@ -1,0 +1,141 @@
+
+<script src="/js/printThis.js" lang="text/javascript"></script>
+<style type="text/css">
+    .print_this{display:none;}
+    @media print {
+     .noprint{display: none;}
+     .print_this {
+       display: block;
+     }    }
+  </style>
+<script>
+    $(document).ready(function(){
+        var templateString = $("#reciboOculto").val();
+       
+        $("#dvRecibo").html(templateString);
+        $("#dvRecibo").printThis();
+    });
+
+    function Confirma(){
+        var result =  bootbox.confirm({
+                         title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                         message: "¿Deseas reimprimir el recibo?",
+                         buttons: {
+                             confirm: {
+                                 label: '<i class="fa fa-check"></i> Aceptar',
+                                 className: 'btn-primary'
+                             },
+                             cancel: {
+                                 label: '<i class="fa fa-times"></i> Cancelar',
+                                 className: 'btn-primary'
+                             }
+                         },
+                         callback: function (result) {
+                              if(result== true){
+                                    $(location).attr('href','/remesas/comprobante-envio');
+                                }
+                         }
+                     });
+    }
+</script>
+<div class="row">
+        <div class="col-sm-12">
+            <div style="background-image: url('/img/titles/titleDis1.png');" class="title_modulos_dis"><label>Cotización</label></div>
+            <div style="background-image: url('/img/titles/titleDis2.png');" class="title_modulos_dis"><label>Confirmación</label></div>
+            <div style="background-image: url('/img/titles/title3.png');" class="title_modulos"><label>Recibo de Envío</label></div>
+        </div>
+</div>
+<div class="row">
+    <div class="col-sm-12">
+        <div class="box box-info color_forma box-padding">
+            <div class="box-body " style="background-color: white;">
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Clave de Cobro:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblclave_envio" style="color:red">{{context.clave_envio}}</label>
+                    </div>
+                    <div class="col-sm-2 text-right">
+                        Fecha de Operación:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblfecha_operacion">{{context.fecha_operacion}}</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Remitente:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblnombre_remitente">{{context.nombre_remitente}}</label>
+                    </div>
+                    <div class="col-sm-2 text-right">
+                        Importe enviado:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblimporte_recibir_beneficiario">{{context.importe_recibir_beneficiario}} </label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Beneficiario:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblnombre_beneficiario">{{context.nombre_beneficiario}}</label>
+                    </div>
+                    <div class="col-sm-2 text-right">
+                        Comisión cobrada:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblcomision">{{context.comision_envio}}</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        País Destino:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblpais_destino">{{context.pais_destino}}</label>
+                    </div>
+                    <div class="col-sm-2 text-right">
+                        IVA cobrado:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lbliva">{{context.iva}}</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Agencia de Envío:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblagencia_destino">{{context.agencia_destino}} - {{context.sucursal_destino}}</label>
+                    </div>
+                     <div class="col-sm-2 text-right">
+                        Importe cobrado:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblimporte_cobrado_cliente" style="color:blue">{{context.importe_cobrado_cliente}}</label>
+                    </div>
+                </div>
+               
+                <div class="row">
+                    <div class="col-sm-12 text-center">
+                         <button class="btn btn-warning"  onclick="javascript:return Confirma();" >Imprimir Recibo</button> 
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12 text-center">
+        <a class="btn btn-custom"  href="/operaciones/cancelacionOperacion" >Finalizar Operación de Envío.</a> 
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-12">
+        <input type="hidden" id="reciboOculto" value="{{ recibo.recibo }}">
+        <div id="dvRecibo" class="print_this"></div>
+    </div>
+</div>
+ 

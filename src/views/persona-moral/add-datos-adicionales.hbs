@@ -1,0 +1,165 @@
+<script src="/js/FormsValidations/PersonaMoralValidation.js?v=2.0" lang="text/javascript"></script>
+<script src="/js/plugins/select2/select2.min.js"></script>
+<script src="/js/ajx-pais-estado-municipio.js" lang="text/javascript"></script>
+<script src="/js/FormsValidations/IdentificacionValidation-gral.js" lang="text/javascript"></script>
+<script src="/js/ajx-domicilio-dos.js?v=1-0" lang="text/javascript"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<link rel="stylesheet" href="/css/tab-skins.css">
+{{> button-buzon ModuleTitle="Mantenimiento Catálogo Cliente Persona Moral" ShowBotonBack="true" pagina_back="/mantenimiento/persona-moral"   ShowButton = false}}
+    <script>
+        $(document).ready(function(){
+            if($("#hdActivaPanel").val()=="A"){
+                $('#atwo').attr('class', 'disabled');
+            }
+
+            $(".mytabs a").click(function(e){
+                if ($(this).hasClass("disabled")) {
+                    e.preventDefault();
+                    fn_AlertModal("Opción no válida", "Para habilitar esta pestaña primero debes capturar los datos generales");
+                    return false;
+                }
+            });
+
+            $("#cboActividad").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona una Actividad...'
+                },
+                allowClear: true 
+            });
+        });
+        $(document).ready(function() {
+            $('#flLogo').change(function(){
+                var t = $(this).val();
+                var labelText =  t
+                $('#imgLogoDes').val(labelText);
+            });
+
+            $("#cboActividad").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona una Actividad...'
+                },
+                allowClear: true 
+            });
+        });
+
+       
+
+    </script>
+
+<div class="row">
+<div class="col-md-12">
+    <div class="tab" role="tabpanel">
+        {{>ctrl-menu-main-pm id="1"}}
+        <div class="tab-content tabs">
+            <div role="tabpanel" class="tab-pane fade in active" id="mone">
+                <div class="tab" role="tabpanel">
+   {{>ctrl-menu-pm id="6"}}
+    <div class="tab-content tabs">
+            <div role="tabpanel" class="tab-pane fade in active" id="six">
+                <form action="/mantenimiento/persona-moral/addadicionalesProcess" method="POST" id="frm_addadicionales" name="frm_addadicionales" >
+                   
+                    <div class="container-fluid  margin-body-tab">
+                        <h4 class="text-left" style="color:chocolate;">{{session.nombre_comercial_pm}}</h4>
+                         <div class="row">
+                                <div class="col-sm-3">
+                                    <label>Fecha de firma de contrato</label>
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-addon">
+                                                <i class="fa fa-calendar"></i>
+                                            </div>
+                                            <input  id="txtFechaContrato" name="txtFechaContrato" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '2019', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fechacontrato}}" >
+                                        </div>     
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label>Importe Máximo</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtImporteMax" id="txtImporteMax" onkeypress="return filterFloat(event,this);"  class="form-control" style="text-transform:none" placeholder="00.00" maxlength="10" value="{{data.importe_max}}"></input>      
+                                    </div>     
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Divisa</label>
+                                    <div class="form-group">
+                                        <select id="cboDivisa" name="cboDivisa" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                            {{#select data.divisa_importe_max}}
+                                                <option value="">Selecciona una divisa...</option>
+                                                <option value="USD">DOLARES</option>
+                                                <option value="MXN">PESOS MEXICANOS</option>          
+                                            {{/select}}
+                                        </select>      
+                                    </div>     
+                                </div>
+                                <div class="col-sm-4">
+                                    <label>Nivel de Riesgo</label>
+                                    <div class="form-group">
+                                        <select id="cboPlantillaAdd" name="cboPlantillaAdd" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                                            {{#select data.id_nivel}}
+                                                <option value="">Selecciona un nivel de riesgo...</option>
+                                                {{#each catalogos.result_nivel}}
+                                                        <option value="{{id_nivel}}" style="background-color: {{color}};"> {{nombre}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>      
+                                    </div>
+                                </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-3">
+                        <div class="form-group">
+                            <label>Comisión a aplicar</label>
+                            <input type="text"   name="txtComision" id="txtComision" onkeypress="return filterFloat(event,this);"  class="form-control" style="text-transform:none" placeholder="00.00" maxlength="10" value="{{data.comision}}"></input>      
+                        </div>     
+                    </div>
+                    <div class="col-sm-3">
+                        <label>Divisa de Comisión</label>
+                        <div class="form-group">
+                            <select id="cboDivisaComision" name="cboDivisaComision" class="form-control select2" style="width: 100%;" aria-placeholder="Comsisión">
+                                {{#select data.divisa_comision}}
+                                    <option value="">Selecciona una divisa...</option>
+                                    <option value="USD">DOLARES</option>
+                                    <option value="MXN">PESOS MEXICANOS</option>
+                                    <option value="EUR">EUROS</option>          
+                                {{/select}}
+                            </select>      
+                        </div>     
+                    </div>      
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="pull-right">
+                                    <input type="submit" id="btnsecc6" class="btn btn-custom" value="Guardar datos Adicionales"></input>
+                                    <input type="hidden" id="hfidsecc6" name = "hfidsecc6" value="{{data.cod_cliente_pm}}" >
+                                </div>
+                            </div>
+                        </div>    
+                    </div>
+                    
+                </form>
+
+                {{#if data.fechacontrato}}
+                <hr>
+                <div role="tabpanel" class="tab-pane fade in " id="four">
+                    <div class="box box-info">
+                        <div class="box-body">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    {{> ctrl-upload-document idControl="02" id_modulo = "10" idCliente = data.cod_cliente_pm  tipoCliente = "clientePMDA" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>   
+                {{/if}}  
+            </div>
+    </div>   
+</div>  
+            </div>
+        </div>    
+    </div>
+
+
+        </div>
+</div> 

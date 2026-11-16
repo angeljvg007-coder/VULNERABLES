@@ -1,0 +1,31 @@
+        <ul class="nav nav-tabs" role="tablist">         
+            {{#compare id "==" "1"}}
+                <li role="presentation" class="active" >
+                    <a href="#mone" aria-controls="one" role="tab" id="aone"><i class="fa fa-building"></i> Datos del Cliente</a>
+                </li>    
+            {{else}} 
+                <li role="presentation">
+                    <a href="/mantenimiento/persona-moral/edit" aria-controls="one" role="tab" id="aone"><i class="fa fa-building"></i> Datos del Cliente</a>
+                </li>
+            {{/compare}}
+            {{#compare dt.action "==" "U"}}
+                {{#compare id "==" "2"}}
+                        <li role="presentation" class="active" >
+                            <a href="#mtwo" aria-controls="one" role="tab" id="aone"><i class="fa fa-users"></i> Beneficiarios</a>
+                        </li>    
+                    {{else}} 
+                        <li role="presentation">
+                            <a href="/mantenimiento/persona-moral/beneficiarios-pm" aria-controls="two" role="tab" id="atwo"><i class="fa fa-users"></i> Beneficiarios</a>
+                        </li>
+                    {{/compare}}
+                {{#compare id "==" "3"}}
+                    <li role="presentation" class="active" >
+                        <a href="#mtwo" aria-controls="one" role="tab" id="aone"><i class="fa fa-user"></i> Movimientos</a>
+                    </li>    
+                {{else}} 
+                    <li role="presentation">
+                        <a href="/mantenimiento/persona-moral/movimimientos" aria-controls="two" role="tab" id="atwo"><i class="fa fa-user"></i> Movimientos</a>
+                    </li>
+                {{/compare}}
+            {{/compare}}    
+    </ul>

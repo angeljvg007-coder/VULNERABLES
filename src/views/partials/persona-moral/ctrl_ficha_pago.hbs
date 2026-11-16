@@ -1,0 +1,176 @@
+<style>
+  .info-row {
+    display: flex;
+    margin-bottom: 6px;
+  }
+
+  .info-label {
+    flex: 0 0 35%;
+    font-weight: bold;
+    color: #333;
+    text-align: right;
+    padding-right: 10px;
+  }
+
+  .info-value {
+    flex: 1;
+    color: #065746;
+  }
+
+  h4.section-title {
+    border-bottom: 2px solid #065746;
+    color: #065746;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+
+  .panel-body p {
+    margin-bottom: 4px;
+  }
+  .mensaje-box {
+  border: 2px solid #f0dd29; /* gris oscuro */
+  border-radius: 8px;
+  margin: 15px;
+  padding: 15px;
+  background-color: #f9f9f9; /* gris claro suave */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.mensaje-text {
+  font-weight: 700;
+  color: #333;
+  word-break: break-word;
+  white-space: pre-wrap; /* conserva saltos de línea */
+}
+</style>
+
+<div class="container" style="margin-top:10px;">
+  <div class="panel panel-primary">
+    <div class="panel-heading" style="font-weight:bold; font-size:16px;">
+      Datos de la operación:
+      <span style="float:right;">{{remesa.remesa.cve_cobro}}</span>
+    </div>
+
+    <div class="panel-body">
+       <!-- ===================== ESTADO ===================== -->
+      <div class="row" style="margin-top:5px; padding-top:10px;">
+        <div class="col-md-12 text-right">
+          {{#compare remesa.remesa.status "==" "P"}}
+            <span class="label label-success" style="font-size:13px;">
+              <i class="fa fa-check-circle"></i> Pagada
+            </span>
+          {{else}}
+            <span class="label label-warning" style="font-size:13px;">
+              <i class="fa fa-clock-o"></i> Pendiente
+            </span>
+          {{/compare}}
+          <span style="margin-left:10px; color:#333;">{{remesa.remesa.fec_pago}}</span>
+        </div>
+      </div>
+      <!-- ===================== REMITENTE ===================== -->
+      <div class="row" style="margin-bottom:10px;">
+        <div class="col-md-12">
+          <h4 class="section-title">
+            <i class="fa fa-user"></i> Remitente
+          </h4>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="info-row"><div class="info-label">Nombre:</div><div class="info-value">{{remesa.remesa.nombre_remitente}}</div></div>
+          <div class="info-row"><div class="info-label">País:</div><div class="info-value">{{remesa.remitente.pais_domicilio}}</div></div>
+          <div class="info-row"><div class="info-label">Dirección:</div><div class="info-value">{{concat remesa.remitente.calle ", " remesa.remitente.no_ext remesa.remitente.no_int " Col." remesa.remitente.asentamiento ", CP " remesa.remitente.cp }}</div></div>
+          <div class="info-row"><div class="info-label">Ciudad:</div><div class="info-value">{{remesa.remitente.ciudad}}</div></div>
+          <div class="info-row"><div class="info-label">Provincia:</div><div class="info-value">{{remesa.remitente.estado}}</div></div>
+          <div class="info-row"><div class="info-label">Teléfono:</div><div class="info-value">{{remesa.remitente.Telefono}}</div></div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="info-row"><div class="info-label">RFC / Tax ID:</div><div class="info-value" style="color:blue;">{{remesa.remitente.rfc}}</div></div>
+          <div class="info-row"><div class="info-label">E-Mail:</div><div class="info-value"><a href="mailto:{{remesa.remitente.email}}">{{remesa.remitente.email}}</a></div></div>
+        </div>
+      </div>
+
+      <!-- ===================== BENEFICIARIO ===================== -->
+      <div class="row" style="margin-top:20px;">
+        <div class="col-md-12">
+          <h4 class="section-title">
+            <i class="fa fa-user"></i> Beneficiario
+          </h4>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="info-row"><div class="info-label">Nombre:</div><div class="info-value">{{remesa.remesa.nombre_beneficiario}}</div></div>
+          <div class="info-row"><div class="info-label">País:</div><div class="info-value">{{remesa.beneficiario.pais_domicilio}}</div></div>
+          <div class="info-row"><div class="info-label">Ciudad:</div><div class="info-value">{{remesa.beneficiario.ciudad}}</div></div>
+          <div class="info-row"><div class="info-label">Barrio:</div><div class="info-value">{{remesa.beneficiario.asentamiento}}</div></div>
+          <div class="info-row"><div class="info-label">Calle:</div><div class="info-value">{{concat remesa.beneficiario.calle ", " remesa.beneficiario.no_ext remesa.beneficiario.no_int}}</div></div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="info-row"><div class="info-label">Teléfono:</div><div class="info-value">{{remesa.beneficiario.telefono}}</div></div>
+          <div class="info-row"><div class="info-label">Banco destino:</div><div class="info-value">{{remesa.remesa.banco}}</div></div>
+          <div class="info-row"><div class="info-label">Cuenta destino:</div><div class="info-value" style="color:blue;"><b>{{remesa.remesa.cuenta_beneficiario}}</b></div></div>
+        </div>
+      </div>
+
+      <!-- ===================== DATOS DE LA OPERACIÓN ===================== -->
+      <div class="row" style="margin-top:20px;">
+        <div class="col-md-12">
+          <h4 class="section-title">
+            <i class="fa fa-file-text"></i> Datos de la operación
+          </h4>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="info-row"><div class="info-label">Referencia:</div><div class="info-value">{{remesa.remesa.cve_cobro}}</div></div>
+          <div class="info-row"><div class="info-label">Fecha de registro:</div><div class="info-value">{{remesa.remesa.fec_registro}}</div></div>
+          <div class="info-row"><div class="info-label">País Origen:</div><div class="info-value">{{remesa.remesa.pais_origen}}</div></div>
+          <div class="info-row"><div class="info-label">País Destino:</div><div class="info-value">{{remesa.remesa.pais_destino}}</div></div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="info-row"><div class="info-label">Remesador:</div><div class="info-value">{{remesa.remesa.remesador}}</div></div>
+          <div class="info-row"><div class="info-label">Corresponsal:</div><div class="info-value">{{remesa.remesa.corresponsal}}</div></div>
+          <div class="info-row"><div class="info-label">Red de pago:</div><div class="info-value">{{remesa.remesa.sucursal}}</div></div>
+          <div class="info-row"><div class="info-label">Tipo de pago:</div><div class="info-value">{{remesa.remesa.producto}}</div></div>
+        </div>
+    
+        <div class="col-md-4">
+          <div class="info-row">
+            <div class="info-label">Nominal:</div>
+            <div class="info-value">{{formatCurrency remesa.remesa.importe_origen}} {{remesa.remesa.divisa_origen}}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">A pagar:</div>
+            <div class="info-value" style="color:green; font-weight:bold;">{{formatCurrency remesa.remesa.importe_destino}} {{remesa.remesa.divisa_destino}}</div>
+          </div>
+        </div>
+      </div>
+      
+      {{#compare remesa.remesa.mensaje "!=" ""}}
+      <!-- Campo Mensaje (sección separada) -->
+        <div class="row mt-3">
+        <div class="col-12">
+          <div class="mensaje-box">
+            <div class="mensaje-text">{{remesa.remesa.mensaje}}</div>
+          </div>
+        </div>
+      </div>
+      {{/compare}}
+     
+      <hr>
+      {{#if showDocuments}}
+        {{> ctrl-upload-document colspan = "12" idControl="01" id_modulo = "16" idCliente = remesa.remesa.cve_cobro  tipoCliente = "remesa_pm" loadtiposDoc = "[47]" }}
+      {{/if}}
+    </div>
+  </div>
+</div>

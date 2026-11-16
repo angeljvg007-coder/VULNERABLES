@@ -1,0 +1,200 @@
+{{> button-buzon ModuleTitle="Informe de operaciones - Remesas Pagadas"   ShowButton = true  ShowBotonBack="true" pagina_back="/menu"}}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+<script src="/js/funciones/funciones_reporteRemesas.js" lang="text/javascript"></script>
+<style>
+td.details-control {
+    background: url('https://cdn.rawgit.com/DataTables/DataTables/6c7ada53ebc228ea9bc28b1b216e793b1825d188/examples/resources/details_open.png') no-repeat center center;
+    cursor: pointer;
+}
+tr.shown td.details-control {
+    background: url('https://cdn.rawgit.com/DataTables/DataTables/6c7ada53ebc228ea9bc28b1b216e793b1825d188/examples/resources/details_close.png') no-repeat center center;
+}
+</style>
+
+<div class="general-content">
+    <!-- /.box-header -->   
+    <div class="box-body">
+        <form action="/reportes/operaciones" method="POST">
+         {{>ctrl-buscador-remesa}} 
+        <div class="row">
+            <div class="col-sm-12"><center><input type="submit" class="btn btn-custom" value="Consultar Información"></input></center></div>
+        </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-12">
+     {{#compare resultReportes.length ">" "0"}}
+     <div class="general-content">
+            <div class="box-header">
+              <h5 >Resultados encontrados</h5>
+              {{#compare user.IdPerfilCliente "!=" "1"}}
+              <a class="btn btn-warning btn-sm pull-right" href="/reportes/descargaReporteRemesas?tp=AE">Resumen en formato Excel</a>
+              
+                <div class="box-body">
+                <table id="tbResumen" class="table table-bordered table-hover table-condensed  table-striped" style="font-size: 10px; width:100%">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">CLAVE</th>
+                            <th class="th-sm text-center">STATUS</th>
+                            <th class="th-sm text-center">NO. OPERACION</th>
+                            <th class="th-sm text-center">PAIS REMITENTE</th>
+                            <th class="th-sm text-center">ESTADO REMITENTE</th>
+                            <th class="th-sm text-center">REMITENTE</th>
+                            <th class="th-sm text-center">BENEFICIARIO</th>
+                            <th class="th-sm text-center">REMESADOR</th>
+                            <th class="th-sm text-center">FECHA DE PAGO</th>
+                            <th class="th-sm text-center">TIPO DE CAMBIO</th>
+                            <th class="th-sm text-center">IMPORTE PAGADO</th>
+                            <th class="th-sm text-center">AGENCIA</th>
+                            <th class="th-sm text-center">SUCURSAL</th>
+                            <th class="th-sm text-center">ESTADO DE LA SUCURSAL</th>
+                            <th class="th-sm text-center">NOMBRE USUARIO</th>
+                            <th class="th-sm text-center">USUARIO</th>
+                           
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each resultReportes}}
+                        <tr>
+                           
+                            <td class="th-sm  text-center">{{cve_cobro}}</td>
+                            <td class="th-sm  text-center">{{descripcion_status}}</td>
+                            <td class="th-sm  text-center">{{operacion}}</td>
+                            <td class="th-sm  text-center">{{pais_domicilio_remitente}}</td>
+                            <td class="th-sm  text-left">{{estado_domicilio_remitente}}</td>
+                            <td class="th-sm  text-left">{{nombre_remitente}}</td>
+                            <td class="th-sm  text-left">{{nombre_beneficiario}}</td>
+                            <td class="th-sm  text-center">{{remesador}}</td>
+                            <td class="th-sm  text-center">{{fec_status}}</td>
+                            <td class="th-sm  text-center">{{tc}}</td>
+                            <td class="th-sm  text-right">{{importe_destino}}</td>
+                            <td class="th-sm  text-center">{{agente_pago}}</td>
+                            <td class="th-sm  text-center">{{cod_sucursal_pago_externo}} - {{sucursal_pago}}</td>
+                            <td class="th-sm  text-center">{{estado_pago}}</td>
+                            <td class="th-sm  text-center">{{nombre_empleado}}</td>
+                            <td class="th-sm  text-center">{{usuario}}</td>
+                           
+                        </tr>
+    
+                    {{/each}}    
+                    </tbody>
+                </table> 
+            </div>  
+              
+              {{else}}
+              <div class="row">
+                    <div class="col-sm-12">
+                        <div class="pull-right"  style="padding-right: 5px;"><a class="btn btn-warning btn-sm pull-right" href="/reportes/descargaReporteRemesas?tp=TE">Resumen en formato Excel (Transmisores)</a></div>
+                        <div class="pull-right"  style="padding-right: 5px;"><a class="btn btn-warning btn-sm pull-right" href="/reportes/descargaReporteRemesas?tp=AE">Resumen en formato Excel (Agentes)</a></div>
+                    </div>
+              </div>
+              <div class="row">
+                    <div class="col-sm-12">
+                        <div class="box-body" style="max-height: 1500px; max-width: 100%; overflow:scroll">
+                <table id="tbResumen" class="table table-bordered table-hover table-condensed  table-striped" style="font-size: 10px; width:100%">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">CLAVE</th>
+                            <th class="th-sm text-center">ESTATUS</th>
+                            <th class="th-sm text-center">FECHA DE REGISTRO</th>
+                            <th class="th-sm text-center">FECHA DE PAGO</th>
+                            <th class="th-sm text-center">NO. OPERACION</th>
+                            <th class="th-sm text-center">DIVISA ORIGEN</th>
+                            <th class="th-sm text-center">MONTO ORIGEN</th>
+                            <th class="th-sm text-center">MONTO PAGO</th>
+                            <th class="th-sm text-center">REMITENTE</th>
+                            <th class="th-sm text-center">PAIS ORIGEN</th>
+                            <th class="th-sm text-center">ESTADO ORIGEN</th>
+                            <th class="th-sm text-center">REMESADOR</th>
+                            <th class="th-sm text-center">CÓDIGO DE SUCURSAL DE PAGO</th>
+                            <th class="th-sm text-center">NOMBRE DE SUCURSAL DE PAGO</th>
+                            <th class="th-sm text-center">ESTADO DE SUCURSAL DE PAGO</th>
+                            <th class="th-sm text-center">NO. CLIENTE</th>
+                            <th class="th-sm text-center">BENEFICIARIO</th>
+                            <th class="th-sm text-center">TELÉFONO DEL BENEFICIARIO</th>
+                            <th class="th-sm text-center">TIPO DE IDENTIFICACION</th>
+                            <th class="th-sm text-center">ID DE IDENTIFICACION</th>
+                            <th class="th-sm text-center">PRODUCTO</th>
+                            <th class="th-sm text-center">ESTADO DESTINO</th>
+                            <th class="th-sm text-center">MUNICIPIO DESTINO</th>
+                            <th class="th-sm text-center">AGENTE</th>
+                            <th class="th-sm text-center">PROPÓSITO</th>
+                            <th class="th-sm text-center">CANTIDAD DE REMESAS</th>
+                            <th class="th-sm text-center">ACTIVIDAD ECONÓMICA</th>
+                            <th class="th-sm text-center">PARENTESCO</th>
+                            <th class="th-sm text-center">USUARIO</th>
+                            <th class="th-sm text-center">VALOR RIESGO</th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each resultReportes}}
+                        <tr>
+                        
+                            <td class="th-sm  text-center">{{cve_cobro}}</td>
+                            <td class="th-sm  text-center">{{status_descripcion}}</td>
+                            <td class="th-sm  text-center">{{fec_registro}}</td>
+                            <td class="th-sm  text-center">{{fec_status}}</td>
+                            <td class="th-sm  text-center">{{operacion}}</td>
+                            <td class="th-sm  text-center">{{descripcion_divisa_origen}}</td>
+                            <td class="th-sm  text-right">{{importe_origen}}</td>
+                            <td class="th-sm  text-right">{{importe_destino}}</td>
+                            <td class="th-sm  text-center">{{nombre_remitente}}</td>
+                            <td class="th-sm  text-center">{{pais_origen}}</td>
+                            <td class="th-sm  text-center">{{estado_origen}}</td>
+                            <td class="th-sm  text-center">{{remesador}}</td>
+                            <td class="th-sm  text-center">{{cod_sucursal_pago_externo}}</td>
+                            <td class="th-sm  text-center">{{sucursal_pago}}</td>
+                            <td class="th-sm  text-center">{{estado_pago}}</td>
+                            <td class="th-sm  text-center">{{cod_cliente_beneficiario}}</td>
+                            <td class="th-sm  text-center">{{nombre_beneficiario}}</td>
+                            <td class="th-sm  text-center">{{telefono_beneficiario}}</td>
+                            <td class="th-sm  text-center">{{identificacion}}</td>
+                            <td class="th-sm  text-center">{{num_identificacion}}</td>
+                            <td class="th-sm  text-center">{{producto}}</td>
+                            <td class="th-sm  text-center">{{estado_destino}}</td>
+                            <td class="th-sm  text-center">{{municipio_destino}}</td>
+                            <td class="th-sm  text-center">{{agente_pago}}</td>
+                         
+                            <td class="th-sm  text-center">{{proposito}}</td>
+                            <td class="th-sm  text-center">{{operaciones_esperadas}}</td>
+                            <td class="th-sm  text-center">{{actividad_economica}}</td>
+                            <td class="th-sm  text-center">{{parentesco}}</td>
+                            <td class="th-sm  text-center">{{usuario}}</td>
+                            <td class="th-sm  text-center"><span class="label" style="background-color:{{color_nivel}}; color:black">{{descripcion_nivel}}</span></td>
+                            
+                        </tr>
+                    {{/each}}    
+                    </tbody>
+                </table> 
+                </div>
+                    </div>
+              </div>    
+              
+              
+              {{/compare}}
+            </div>
+          
+     </div>       
+     {{else}}
+         <p class="lead">0 registros encontrados</p>
+     {{/compare}}
+      
+    </div>
+ 
+  <div class="row">
+    <div class="col-sm-12">
+
+       
+
+    </div>  
+  </div>
+</div>

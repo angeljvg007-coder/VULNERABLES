@@ -1,0 +1,131 @@
+{{> button-buzon ModuleTitle="Revisión de casos PLD"}}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+<script src="/js/FormsValidations/RemesasBloqueadasValidacion.js?v=1.0.1" lang="text/javascript"></script>
+<style>
+td.details-control {
+    background: url('https://cdn.rawgit.com/DataTables/DataTables/6c7ada53ebc228ea9bc28b1b216e793b1825d188/examples/resources/details_open.png') no-repeat center center;
+    cursor: pointer;
+}
+tr.shown td.details-control {
+    background: url('https://cdn.rawgit.com/DataTables/DataTables/6c7ada53ebc228ea9bc28b1b216e793b1825d188/examples/resources/details_close.png') no-repeat center center;
+}
+</style>
+
+<div class="general-content">
+    <!-- /.box-header -->   
+    <div class="box-body">
+        <form action="/pld/bloqueos" method="POST">
+            <div class="row">
+                <div class="col-sm-3">
+                    <label>Clave de Remesa</label>
+                    <div class="form-group">
+                        <input type="text"   name="txtRemesa" id="txtRemesa"  class="form-control " placeholder="REMESA" maxlength="25" value="{{parametrosBusqueda.cod_cliente}}"></input>      
+                    </div>     
+                </div>
+                <div class="col-sm-3">
+                        <label style="padding-top: 3px;">Rango de fechas:</label>
+                        {{>ctrl-range-calendar inicializaControl=true}}
+                </div>
+                <div class="col-sm-2">
+                    <label>Regla</label>
+                    <div class="form-group">
+                        <input type="text"   name="txtNoRegla" id="txtNoRegla"  class="form-control OnlyNumbers" placeholder="NO. DE REGLA" maxlength="2" value="{{parametrosBusqueda.num_regla}}"></input>      
+                    </div>     
+                </div>
+                <div class="col-sm-4">
+                    <label>Status PLD</label>
+                    <div class="form-group">
+                        <select id="cboStatusPLD" name="cboStatusPLD" class="form-control select2" style="width: 100%;" aria-placeholder="Status">
+                           {{#select parametrosBusqueda.statuspld}}
+                            <option value="--" >Todos...</option>
+                                {{#each resultStatus}}
+                                    <option value="{{id}}">{{descripcion}}</option>
+                                {{/each}}
+                            {{/select}}
+                        </select>      
+                    </div>
+            </div>
+            </div>  
+            <div class="row">
+                 <div class="col-sm-12"><center><input type="submit" class="btn btn-custom" value="Buscar"></input></center></div>
+            </div>      
+        </form>
+    </div>
+</div>
+{{#compare user.IdEmpresaCliente "==" "EM016"}}
+<div class="row">
+    <div class="col-sm-12">
+        {{> ctrl-upload-alertas descripcionUpload="Selecciona el archivo excel con la información de la alertas revisadas" action="/pld-upload-alertas"}}    
+    </div>
+</div>
+{{/compare}}
+<div class="row">
+    <div class="col-sm-12">
+     {{#compare resultReportes.length ">" "0"}}
+     <div class="general-content">
+            <div class="box-header">
+              <h5 >Resultados encontrados</h5>
+            </div>
+            <div class="box-body">
+                <table id="tbResumen" class="table table-responsive table-bordered table-hover table-condensed  table-striped" style="font-size: 10px;">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">REMESA</th>
+                            <th class="th-sm text-center">REGLA APLICADA</th>
+                            <th class="th-sm text-center">FECHA DE REGISTRO</th>
+                            <th class="th-sm text-center">FECHA DE BLOQUEO</th>
+                            <th class="th-sm text-center">REMESADOR</th>
+                            <th class="th-sm text-center">BENEFICIARIO</th>
+                            <th class="th-sm text-center">REMITENTE</th>
+                            <th class="th-sm text-center">VALOR A PAGAR</th>
+                            <th class="th-sm text-center">ESTATUS</th>
+                            <th class="th-sm text-center">SUCURSAL DE PAGO</th>
+                            <th class="th-sm text-center">OBSERVACIONES</th>
+                            <th class="th-sm text-center">&nbsp;</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each resultReportes}}
+                        <tr>
+                           
+                            <td class="th-sm  text-center">{{cve_cobro}}</td>
+                            <td class="th-sm  text-center">{{num_regla}}</td>
+                            <td class="th-sm  text-center">{{fec_registro}}</td>
+                            <td class="th-sm  text-center">{{fec_bloqueo}}</td>
+                            <td class="th-sm  text-left">{{transmisor}}</td>
+                            <td class="th-sm  text-left">{{beneficiario}}</td>
+                            <td class="th-sm  text-left">{{remitente}}</td>
+                            <td class="th-sm  text-center">{{importe_destino}}</td>
+                            <td class="th-sm  text-center">{{descripcion_status_pld}}</td>
+                            <td class="th-sm  text-center">{{nombre_sucursal_pago}}</td>
+                            <td class="th-sm  text-center">{{observaciones}}</td>
+                            <th>
+                                             <a href="/pld/bloqueo/detalle?hfidnva={{id_movimiento}}" class="btn btn-info btn-block btn-xs" title="Detalles"  ><i class="fa fa-edit"></i></a>
+                            </th>
+                        </tr>
+    
+                    {{/each}}    
+                    </tbody>
+                </table> 
+            </div>  
+     </div>       
+     {{else}}
+         <p class="lead">0 registros encontrados</p>
+     {{/compare}}
+      
+    </div>
+ 
+  <div class="row">
+    <div class="col-sm-12">
+
+       
+
+    </div>  
+  </div>
+</div>

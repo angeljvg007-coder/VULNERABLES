@@ -1,0 +1,87 @@
+<script>
+     $(document).ready(function() {
+           fn_cargaDetalleCte();
+     });
+
+    function fn_cargaDetalleCte(){
+        cod_cliente = $("#hdfcte").val();
+
+     $.ajax({
+     type: "POST",
+     url: '/riesgos/cliente/detalleCalificacion-pm',
+     data: { 
+         cod: cod_cliente
+     },
+     success: function(respuesta) {
+         $("#dvDetalleCal").html('Cargando datos...');
+         var tabla = "";
+        /* tabla += "<div class='row'><div class='col-md-12 text-right'><b>Plantilla usada: " +  respuesta.resumen[0].plantilla_aplicada +"</b></div></div>"
+         tabla += " <div class='row'>";
+         tabla += " <div class='col-md-2'><label style='font-size:11px;'>" + cve +"</label></div>";
+         tabla += " <div class='col-md-2 text-center'><label style='font-size:11px;'>Total de Reglas: " +  respuesta.resumen[0].total_campos_calificados +"</label></div>";
+         tabla += " <div class='col-md-2 text-center'><label style='font-size:11px;'>Valor de Riesgo: " + respuesta.resumen[0].calificacion +"</label></div>";
+         tabla += " <div class='col-md-3 text-center'><label style='font-size:11px;'>Nivel de Riesgo&nbsp;<span class='label' style='background-color:"+respuesta.resumen[0].color_nivel +"; color:black'>"+ respuesta.resumen[0].descripcion_nivel +"</span></label></div>";
+         tabla += " <div class='col-md-3 text-right'><label style='font-size:11px;'>Porcentaje de Riesgo: " + respuesta.resumen[0].porcentaje_riesgo +"%</label></div>";
+         tabla += " </div>";
+         tabla += " <div class='row'>";
+         tabla += " <div class='col-md-12'>";
+         */
+         tabla += "<table class='table table-bordered table-hover table-condensed  table-striped' style='font-size: 10px;'>";
+         tabla += "<tr class='th-sm  text-center; font-weight:bold'>";
+         tabla += "<th class='th-sm  text-center'>Sección</th>";
+         tabla += "<th class='th-sm  text-center'>Id</th>";
+         tabla += "<th class='th-sm  text-center'>Elemento de Riesgo</th>";
+         tabla += "<th class='th-sm  text-center'>Factor de riesgo</th>";
+         tabla += "<th class='th-sm  text-center'>Peso Asignado (Importancia)</th>";
+         tabla += "<th class='th-sm  text-center'>Peso Real (Importancia)</th>";
+         tabla += "<th class='th-sm  text-center'>Valor calificado</th>";
+         tabla += "<th class='th-sm  text-center'>Valor de riesgo</th>";
+         tabla += "<th class='th-sm  text-center'>Valor en %</th>";
+         tabla += "<th class='th-sm  text-center'>Nivel de riesgo</th>";
+         tabla += "<th class='th-sm  text-center'>Descripción</th></tr>";
+         var sumPorcentaje = 0.00;
+         var sumPorcentajeReal = 0.00;
+         var sumcalificacion = 0;
+         var valorporcentaje = 0.00;
+         var valordecimal = 0.00;
+         var sumavalorporcentaje = 0.00;
+         var sumavalordecimal = 0.00;
+ 
+         $.each(respuesta, function(i,item) {
+
+            sumPorcentaje = sumPorcentaje + parseFloat(item.porcentaje_asignado_campo);
+            sumPorcentajeReal = sumPorcentajeReal + parseFloat(item.porcentaje_real_asignado);
+            sumcalificacion = sumcalificacion + parseInt(item.calificacion);
+            sumavalorporcentaje = sumavalorporcentaje + parseInt(item.valor_porcentaje);
+            sumavalordecimal = sumavalordecimal + parseFloat(item.nivel_riesgo);
+
+             tabla += "<tr>";
+             
+             tabla += "<td class='th-sm  text-center'>" + item.seccion + "</td>";  
+             tabla += "<td class='th-sm  text-center'>" + item.id_campo + "</td>";
+             tabla += "<td class='th-sm  text-center'>" + item.descripcion + "</td>";  
+             tabla += "<td class='th-sm  text-center'>" + item.categoria + "</td>";  
+             tabla += "<td class='th-sm  text-center'>" + item.porcentaje_asignado_campo + "%</td>";      
+             tabla += "<td class='th-sm  text-center'>" + item.porcentaje_real_asignado + "%</td>";      
+             tabla += "<td class='th-sm  text-center'>" + item.valor_elemento+ "</td>";  
+             tabla += "<td class='th-sm  text-center'>" + item.calificacion + "</td>";  
+             tabla += "<td class='th-sm  text-center'>" + item.valor_porcentaje + "%</td>";  
+             tabla += "<td class='th-sm  text-center'>" + item.nivel_riesgo + "</td>";  
+             tabla += "<td class='th-sm  text-center'>" + "<span class='label' style='background-color:" + item.color +"; color:black'>" + item.nivel_riesgo_descripcion + "</span></td>";  
+             tabla += "<tr>";
+             
+         });
+         tabla += "<tr class='th-sm  text-center; font-weight:bold'><th  colspan='4' class='text-right'>Nivel de Riesgo</th><th class='text-center'>"+ sumPorcentaje.toFixed(2) +"%</th><th class='text-center'>"+ sumPorcentajeReal.toFixed(2) +"%</th><th>&nbsp;</th><th  class='text-center'>"+ sumcalificacion +"</th><th class='text-center'>"+sumavalorporcentaje.toFixed(2) +"%</th><th class='text-center'>"+ sumavalordecimal.toFixed(2) +"</th></tr>";
+         tabla += "</table>";
+         tabla += " </div>";
+         tabla += " </div>";
+         $("#dvDetalleCal").html(tabla);
+     },
+     error: function() {
+          $("#dvDetalleCal").html('No se ha podido obtener la información');
+     }
+   });
+ }
+</script>
+<input type="hidden" id ="hdfcte" name="hdfcte" value="{{pcod_cliente}}">
+<div id="dvDetalleCal"></div>

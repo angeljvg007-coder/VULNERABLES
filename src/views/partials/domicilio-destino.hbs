@@ -1,0 +1,69 @@
+<script src="/js/ajx-dom-dest.js?v=1.2" lang="text/javascript"></script>
+  <script>
+  $(document).ready(function(){
+     $("#cboPais").change(function() {
+          getEdo();
+          CambiaControles();
+          clean_fields();
+     });
+     $("#cboMunicipio").change(function() {
+          getSucursal();
+     });  
+  });
+</script>
+<div class="row">
+  <div class="col-md-12">
+    <h5>
+      Destino.
+    </h5>
+  </div>
+</div>   
+<div class="row">
+   <div class="col-md-6">
+                    <div class="form-group">
+                    <label>País</label>
+                    <select id="cboPais" name="cboPais" class="form-control select2 " style="width: 100%;" aria-placeholder="Estado">
+                      {{#select datos.cod_pais}}
+                      <option value=''>Selecciona el país
+                        {{/select}}
+                      </option> 
+                    </select>
+                    </div>
+    </div>
+  <div class="col-md-6">
+                    <div class="form-group"> 
+                        <label>Estado</label>
+                        <div id="dvEstadoCBO">
+                          <select id="cboEstado" name="cboEstado" class="form-control select2 " style="width: 100%;" onchange="javascript:getMpo();">
+                          <option value="">Selecciona el Estado</option>
+                          {{#each result_estados}}
+                              <option value="{{cod_estado}}">{{estado}}</option>
+                          {{/each }}
+                          </select>
+                        </div>
+                        <div id="dvEstadoTXT" style="display:none;">
+                          <input type="text" id="txtEstado" name="txtEstado" class="form-control " style="width: 100%;" placeholder="Estado" value="{{data.txtEstado}}">
+                        </div>
+                    </div>
+                    
+    </div>    
+</div>
+<div class="row">
+  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Municipio</label>
+                      <div id="dvMunicipioCBO">
+                        <select id="cboMunicipio" name="cboMunicipio" class="form-control select2 " style="width: 100%;" onchange="javascript:getCol();">
+                        <option value="">Selecciona el Municipio</option>
+                        </select>
+                      </div>
+                       <div id="dvMunicipioTXT" style="display:none;">
+                          <input type="text" id="txtMunicipio" name="txtMunicipio" class="form-control " style="width: 100%;" placeholder="Municipio" value="{{data.txtMunicipio}}">
+                        </div>
+                    </div>
+    </div>    
+</div>
+<input type="hidden" id = "hfPais" name = "hfPais" value="{{datos.cod_pais_destino}}">
+<input type="hidden" id = "hfEstado" name="hfEstado" value="{{datos.cod_estado_destino}}">
+<input type="hidden" id = "hfMpo" name = "hfMpo" value="{{datos.cod_municipio_destino}}">
+

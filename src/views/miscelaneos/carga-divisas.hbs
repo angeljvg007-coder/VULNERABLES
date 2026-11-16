@@ -1,0 +1,312 @@
+{{> button-buzon ModuleTitle="Carga de divisas" ShowBotonBack="true" pagina_back="/menu"}}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+<script src="/src/public/js/plugins/select2/select2.min.js"></script>
+<link rel="stylesheet" href="/src/public/js/plugins/select2/select2.css">
+<style>
+#tbTiposCambio_processing {
+    background-color: darkgrey;
+    color: white;
+    position: fixed;
+    top: 300px;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+}
+</style>
+
+<div class="general-content">
+    <!-- Filtros de búsqueda -->
+    <div class="box-body">
+         
+         <div class="row">
+            <form action="/misc/carga-divisas" method="POST">
+            <div class="col-sm-4">
+                <label>Fecha de Operación</label>
+                 <input  id="txtFechaOperacion" name="txtFechaOperacion" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecha_operacion}}" >
+            </div>
+            <div class="col-sm-4 align-self-end">
+                    <br>
+                 <input type="submit" id="btnConsultar" class="btn btn-custom" value="Consultar Información">
+            </div></form>
+             <div class="col-sm-4 align-self-end" style="text-align: right;">
+                <br>
+                 {{> ctrl-add-divisa}}
+                        
+            </div>
+        </div>
+       
+        
+    </div>
+</div>
+
+{{#if resultados}}
+<form id="formGuardar" method="POST" action="/misc/processsavetc">
+<input type="hidden" name="cambios" id="inputCambios">
+<div class="general-content">
+    <div class="box-header">
+        <h5 style="display: inline-block;">Resultados encontrados</h5>
+        {{#if mostrarBotones}}
+            <div style="float: right;">
+                <button id="btnEditar" type="button" class="btn btn-warning btn-sm" style="float: right; margin-left: 5px;">Editar tipos de cambio</button>
+                <button id="btnGuardar" type="submit" class="btn btn-success btn-sm" disabled>Guardar cambios</button>
+            </div>
+        {{/if}}
+    </div>
+    <div class="box-body">
+            <table id="tbTiposCambio" class="table table-bordered table-hover table-striped table-condensed" style="font-size: 12px;width:100%">
+                <thead>
+                    <tr class="text-center" style="background-color: rgb(4, 72, 78); color:white;font-weight:bold;text-align:center;">
+                        <td hidden>ID</td>
+                        <td>Fecha Operación</td>
+                        <td>Corresponsal</td>
+                        <td>País</td>
+                        <td>Divisa origen</td>
+                        <td>Divisa destino</td>
+                        <td data-editable="true">Tipo Cambio</td>
+                        <td data-editable="true">Spread</td>
+                        <td>Tipo Cambio + Spread</td>
+                        <td>Fecha Actualización</td>
+                        <td>Usuario Modifica</td>
+                        <td>Aplica a operaciones con</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each resultados}}
+                    <tr style="text-align: center;">
+                        <td hidden>{{id}}</td>
+                        <td>{{fecha_operacion}}</td>
+                        <td>{{nombre}}</td>
+                        <td>{{pais}}</td>
+                        <td>{{cod_divisa_origen}}</td>
+                        <td>{{cod_divisa}}</td>
+                        <td data-field="tipo_cambio">{{tipo_cambio}}</td>
+                        <td data-field="spread">{{spread}}</td>
+                        <td>{{tipo_cambio_spread}}</td>
+                        <td>{{fec_update}}</td>
+                        <td>{{cod_usuario_modifica}}</td>
+                        <td>{{proceso}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+    </div>
+</div>
+</form>
+{{/if}}
+
+<div class="general-content">
+    <div class="box-body">
+        <div class="row">
+            <div class="col-sm-12" >
+                <h5 style="display: inline-block;">Histórico de Tipo de Cambio capturados</h5>
+            </div>
+            <div  class="col-sm-12">
+                <form method="POST" action="/misc/historico-cargatc">
+                <div class="col-sm-3" style="text-align:right">
+                    <label style="padding-top: 3px;">Selecciona el rango de fechas:</label>
+                </div>
+                <div class="col-sm-3">
+                    {{>ctrl-range-calendar}}
+                </div>
+                <div class="col-sm-3"><input type="submit" value="Consultar periodo" class="btn btn-custom"></div>
+            </form>
+            </div>
+            <div class="col-sm-12">
+                <br>
+            {{#if resultado_hs}}
+            <div class="general-content">
+                    <div class="box-header">
+                    <h5 style="display: inline-block;">Resultados encontrados</h5>
+                    </div>
+                    <div class="box-body">
+                        <table id="tbTiposCambioHS" class="table table-bordered table-hover table-striped table-condensed" style="font-size: 12px;width:100%">
+                <thead>
+                    <tr class="text-center" style="background-color: rgb(4, 72, 78); color:white;font-weight:bold;text-align:center;">
+                        <td hidden>ID</td>
+                        <td>Fecha Operación</td>
+                        <td>Corresponsal</td>
+                        <td>País</td>
+                        <td>Divisa origen</td>
+                        <td>Divisa destino</td>
+                        <td data-editable="true">Tipo Cambio</td>
+                        <td data-editable="true">Spread</td>
+                        <td>Tipo Cambio + Spread</td>
+                        <td>Fecha Actualización</td>
+                        <td>Usuario Modifica</td>
+                        <td>Aplica a operaciones con</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each resultado_hs}}
+                                <tr style="text-align: center;">
+                                    <td hidden>{{id}}</td>
+                                    <td>{{fecha_operacion}}</td>
+                                    <td>{{nombre}}</td>
+                                    <td>{{pais}}</td>
+                                    <td>{{cod_divisa_origen}}</td>
+                                    <td>{{cod_divisa}}</td>
+                                    <td data-field="tipo_cambio">{{tipo_cambio}}</td>
+                                    <td data-field="spread">{{spread}}</td>
+                                    <td>{{tipo_cambio_spread}}</td>
+                                    <td>{{fec_update}}</td>
+                                    <td>{{cod_usuario_modifica}}</td>
+                                    <td>{{proceso}}</td>
+                                </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </div>  
+            </div>       
+            {{else}}
+                <h5 style="display: inline-block;">0 registros encontrados</h5>
+            {{/if}}
+            
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+    // Inicializar DataTable
+    
+    var table2 = $('#tbTiposCambioHS').DataTable({
+        lengthMenu: [[25, 50, -1], [25, 50, "Todos"]],
+        responsive: true,
+        buttons: [
+            { extend: 'copy', className: 'btn btn-primary rounded-0', text: '<i class="far fa-copy"></i> Copiar' },
+            { extend: 'print', className: 'btn btn-primary rounded-0', text: '<i class="fas fa-print"></i> Imprimir' },
+            { extend: 'excel', className: 'btn btn-primary rounded-0', title: null, text: '<i class="far fa-file-excel"></i> Excel', filename: "detalle-empresas" }
+        ],
+        language: {
+            sProcessing: "Procesando...",
+            sLengthMenu: "Mostrar _MENU_ registros",
+            sZeroRecords: "No se encontraron resultados",
+            sEmptyTable: "Ningún dato disponible en esta tabla",
+            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
+            sInfoFiltered: "(filtrado de _MAX_ registros)",
+            sSearch: "Buscar:",
+            oPaginate: { sFirst: "Primero", sLast: "Último", sNext: "Siguiente", sPrevious: "Anterior" }
+        }
+    });
+    table2.buttons().container().insertBefore('div.dataTables_wrapper');
+
+    // Mascara de fecha
+    $("#txtFechaOperacion").inputmask();
+
+    // Botón Editar
+    $('#btnEditar').on('click', function () {
+        $('#btnGuardar').prop('disabled', false);
+
+        $('#tbTiposCambio tbody tr').each(function () {
+            const fila = $(this);
+
+            // TC editable
+            const tcCell = fila.find('td[data-field="tipo_cambio"]');
+            let valorTC = tcCell.text().trim();
+            if (!valorTC) valorTC = "0";
+            tcCell.html(`<input type="text" class="form-control form-control-sm"  onkeypress="return filterFloat_4Decimales(event,this);" value="${valorTC}" data-original="${valorTC}">`);
+
+            // Spread editable
+            const spreadCell = fila.find('td[data-field="spread"]');
+            let valorSpread = spreadCell.text().trim();
+            if (!valorSpread) valorSpread = "0";
+            spreadCell.html(`<input type="text" class="form-control form-control-sm" onkeypress="return filterOnlyNumbers(event,this);" value="${valorSpread}" data-original="${valorSpread}">`);
+
+            // TC + Spread como label (texto)
+            recalcularTCSpread(fila);
+        });
+    });
+
+    // Recalcular TC+Spread en inputs al modificar
+    $('#tbTiposCambio').on('input', 'td[data-field="tipo_cambio"] input, td[data-field="spread"] input', function () {
+        const fila = $(this).closest('tr');
+        recalcularTCSpread(fila);
+    });
+
+    // Guardar cambios
+    $('#formGuardar').on('submit', function (e) {
+        e.preventDefault(); // esto asegura que nunca envíe automáticamente
+        const form = this;  // guardar referencia al formulario
+        const cambios = [];
+        $('#tbTiposCambio tbody tr').each(function () {
+            const id = $(this).find('td').eq(0).text().trim();
+            const fechaOperacion = $(this).find('td').eq(1).text().trim(); // nueva columna: Fecha de operación
+            const tipoCambioCell = $(this).find('td[data-field="tipo_cambio"] input');
+            const spreadCell = $(this).find('td[data-field="spread"] input');
+        
+            if (tipoCambioCell.length && spreadCell.length) {
+                
+                let tipoCambio = parseFloat(tipoCambioCell.val()) || 0;
+                let spread = parseFloat(spreadCell.val()) || 0;
+                let tipoCambioOriginal = parseFloat(tipoCambioCell.data('original')) || 0;
+                let spreadOriginal = parseFloat(spreadCell.data('original')) || 0;
+                if (tipoCambio !== tipoCambioOriginal || spread !== spreadOriginal) {
+                    const tipoCambioSpread = tipoCambio + (spread / 1000);
+                    cambios.push({
+                        id: id,
+                        fecha_operacion: fechaOperacion,
+                        tipo_cambio: tipoCambio,
+                        spread: spread,
+                        tipo_cambio_spread: tipoCambioSpread.toFixed(5)
+                    });
+                }
+            }
+        });
+        if (cambios.length === 0) {
+            fn_AlertModal("", "No se han detectado cambios en los registros.");
+            return false;
+        }else{
+            $('body').removeAttr('onsubmit');
+            bootbox.confirm({
+                title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                message: "¿Deseas guardar los cambios capturados?",
+                buttons: {
+                    confirm: {
+                        label: '<i class="fa fa-check"></i> Aceptar',
+                        className: 'btn-primary'
+                    },
+                    cancel: {
+                        label: '<i class="fa fa-times"></i> Cancelar',
+                        className: 'btn-primary'
+                    }
+                },
+                callback: function (result) {
+                    if (result) {
+                        $('#inputCambios').val(JSON.stringify(cambios));
+                        wait("Guardando información...");
+                        form.submit();
+                    } else {
+                        // reactivar el onsubmit del body si es necesario
+                        $('body').attr('onsubmit', 'javascript:wait();');
+                    }
+                }
+            });
+        }
+    });
+});
+
+ // Función para recalcular TC + Spread
+    function recalcularTCSpread(fila) {
+        const tipoCambioInput = fila.find('td[data-field="tipo_cambio"] input');
+        const spreadInput = fila.find('td[data-field="spread"] input');
+        const tcSpreadCell = fila.find('td').eq(8); // columna "TC + Spread"
+        let tc = parseFloat(tipoCambioInput.val()) || 0;
+        let spread = parseFloat(spreadInput.val()) || 0;
+        let resultado = tc + (spread / 1000);
+        tcSpreadCell.text(resultado.toFixed(5));
+    }
+
+</script>

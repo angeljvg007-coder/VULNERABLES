@@ -1,0 +1,146 @@
+
+<script src="/js/FormsValidations/ConsultaManualValidation.js" lang="text/javascript"></script>
+{{> button-buzon ModuleTitle="Consulta Manual en listas negras" ShowButton = true ShowBotonBack="true" pagina_back="/pld/bloqueos"}}
+<script>
+$(document).ready(function(){
+    fn_changeTipoReporte();
+        $("#cboTipoPersona").change(function() {
+            fn_changeTipoReporte();
+        });
+});
+
+function fn_changeTipoReporte(){
+        var tipoReporte = $("#cboTipoPersona").val();
+            $("#pnl1").hide();
+            $("#pnl2").hide();
+        switch(tipoReporte){
+            case "PF":
+                $("#pnl1").show();
+                $("#txtNombrePM").val('');
+                break;
+            case "PM":
+                $("#pnl2").show();
+                $("#txtNombre").val('');
+                break;
+        }  
+    }
+
+</script>
+<form action="/pld/consulta-manual" method="POST" id="frm_consulta" name="frm_consulta"  >
+<div class="general-content">
+        <div class="box-body">
+            <div class="row">
+                <div class="col-sm-3">
+                    <label>Tipo de Persona a consultar</label>
+                     <div class="form-group">
+                            <select id="cboTipoPersona" name = "cboTipoPersona" class="form-control select2">
+                                {{#select parametrosBusqueda.tipo_persona}}
+                                        <option value="PF">PERSONA FISICA</option>
+                                        <option value="PM">PERSONA MORAL</option>
+                                {{/select}}
+                            </select>
+                    </div>                       
+                </div>
+            </div>
+            <div id="pnl1">
+            <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <div clas="fieldContainer">
+                            <label>Nombre</label>
+                            <input type="text"  name="txtNombre" id="txtNombre"  class="form-control" placeholder="Nombre" maxlength="50" value="{{parametrosBusqueda.nombre}}"></input>      
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <div clas="fieldContainer">
+                            <label>Apellido Paterno</label>
+                            <input type="text"  name="txtApaterno" id="txtApaterno"  class="form-control" placeholder="Apellido Paterno" maxlength="50" value="{{parametrosBusqueda.apaterno}}"></input>      
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <div clas="fieldContainer">
+                            <label>Apellido Materno</label>
+                            <input type="text"  name="txtAmaterno" id="txtAmaterno"  class="form-control" placeholder="Apellido Materno" maxlength="50" value="{{parametrosBusqueda.amaterno}}"></input>      
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <label>Fecha de Nacimiento</label>
+                        <div class="form-group">
+                             <div class="input-group">
+                                <div class="input-group-addon">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                                <input  id="txtFechaNacimiento" name="txtFechaNacimiento" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{parametrosBusqueda.fechanacimiento}}" >
+                            </div>     
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <label>RFC</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtRFC" id="txtRFC"  class="form-control" placeholder="RFC" maxlength="13" value="{{parametrosBusqueda.rfc}}"></input>      
+                        </div>
+                    </div>    
+                    <div class="col-sm-4">
+                        <label>CURP</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtCURP" id="txtCURP"  class="form-control" placeholder="CURP" maxlength="18" minlength="18" value="{{parametrosBusqueda.curp}}"></input>      
+                        </div>     
+                    </div>
+                </div>
+            </div>
+            <div id="pnl2">
+                <div class="row">
+                    <div class="col-sm-8">
+                        <div class="form-group">
+                            <div class="fieldContainer">
+                            <label>Razón Social</label>
+                            <input type="text"  name="txtNombrePM" id="txtNombrePM"  class="form-control" placeholder="Razón Social" maxlength="150" value="{{parametrosBusqueda.nombrePM}}"></input>      
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <label>RFC</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtRFCPM" id="txtRFCPM"  class="form-control" placeholder="RFC" maxlength="12" value="{{parametrosBusqueda.rfcPM}}"></input>      
+                        </div>
+                    </div>    
+                </div>
+            </div>     
+            <div class="row">
+                 <div class="col-sm-12"><center><input type="submit" class="btn btn-custom" value="Buscar"></input></center></div>
+            </div>  
+        </div>
+</div>    
+</form>
+
+        {{#compare code "==" "01"}}
+        <div class="row">
+        <div class="col-sm-12">
+        <div class="general-content">
+        <div class="box-body">
+
+         {{> ctrl-listas-negras 
+                    data = resultados 
+                    pid_registro = "adm"
+                    muestra_boton_certificado = true
+         }}
+        </div>
+        </div>
+        </div>
+        </div>
+        {{/compare}}
+        {{#compare code "==" "00"}}
+            <div class="callout callout-success">{{msg}}</div>
+        {{/compare}}
+
+         {{#compare code "==" "99"}}
+            <div class="callout callout-warning">{{msg}}</div>
+        {{/compare}}
+      

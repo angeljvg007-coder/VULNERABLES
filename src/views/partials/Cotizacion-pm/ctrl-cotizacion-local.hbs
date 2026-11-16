@@ -1,0 +1,28 @@
+{{> domicilio-destino datos = data}}
+<div class="row">
+        <div class="col-sm-6">
+            <label>Sucursal Destino</label>
+        <div class="form-group">
+            {{#select data.cod_transmisor}}
+            <select id="cboSucursalDestino" name="cboSucursalDestino" class="form-control select2" style="width: 100%;" aria-placeholder="Persona">
+                <option value="" >Selecciona una sucursal...</option>         
+            </select>      
+            {{/select}}
+            
+        </div>     
+    </div>
+    <div class="col-sm-3">
+            <label>Importe a enviar</label>
+            <div class="form-group">
+                
+                <input type="text"   name="txtImporte" id="txtImporte"  class="form-control " oninput="formatoMoneda(event)" placeholder="$0.00"   value="{{data.importe}}"></input>      
+            </div>     
+    </div> 
+        <div class="col-sm-12">
+            <label>&nbsp;&nbsp;</label>
+            <div class="form-group">     
+                <input type="button"   name="cmdCotizacion" id="cmdCotizacion"  class="btn btn-custom pull-right"   value="Realizar Cotización" onclick="javascript:Cotiza();"></input>      
+                {{> button-cancelar tituloButton = "Cancelar Operación" url="/operaciones/cancelacionOperacion" mensaje = "¿Estás seguro de que deseas cancelar la operación de envío?, la información capturada hasta este momento se borrará "}}
+                </div>     
+    </div> 
+</div>

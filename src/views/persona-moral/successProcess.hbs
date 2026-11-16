@@ -1,0 +1,49 @@
+ <script>
+      $(document).ready(function(){
+          $("#lblimporte_cobrado_cliente").text(formatCurrency("es-MX", "MXN", 2, $("#lblimporte_cobrado_cliente").text()));
+      });
+ </script>
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="box box-info color_forma box-padding">
+            <div class="box-body " style="background-color: white;">
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Clave de Cobro:
+                    </div>
+                     <div class="col-sm-4">
+                        <label id="lblclave_envio" style="color:red">{{cve_remesa}}</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Remitente:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblnombre_remitente">{{data.remitente}}</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Beneficiario:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblnombre_beneficiario">{{data.beneficiario}}</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        Importe:
+                    </div>
+                    <div class="col-sm-4">
+                        <label id="lblimporte_cobrado_cliente">{{data.importe}}</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12 text-center">
+        <a class="btn btn-custom"  href="/persona-moral/envio-individual" >Finalizar Operación de Envío.</a> 
+    </div>
+</div>

@@ -1,0 +1,168 @@
+
+  {{#compare data.length ">" "0"}}
+  
+   <div class="row">
+       <div class="col-sm-6">
+        <h4 class="text-left">Coincidencias encontradas: {{data.length}} </h4>
+       </div>
+       <div class="col-sm-6">
+            {{#compare muestra_boton_certificado "==" true}}
+                <div class="text-right" style="padding-right:5px">
+                        <input type="hidden" id="hfrst" name="hfrst" value="{{pid_registro}}" >
+                        <input type="hidden" id="hfrstm" name="hfrstm" value="{{pcod_esquema}}" >
+                        <a href="/pld/bloqueo/CompliancePDF?hfmovreg={{pid_registro}}&hfmov={{pcod_esquema}}" class="btn btn-custom btn-sm" target="_blank">Obtener Cédula</a></div>
+                    
+                </div>
+             {{/compare}}  
+        </div>
+        <hr>
+        <div style="overflow:auto; max-height:500px">
+       {{#each data}}
+       
+        
+            <div class="row">
+                 <div class="col-sm-2">
+                    <label>Cod. Individuo</label>
+                    <div class="form-group">
+                        <span id="denomicacion"><a href="{{Enlace}}" target="_blank">{{Cod_Individuo}}</a></span>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <label>Denominación</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Denominacion}}</span>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <label>Identificación</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Identificacion}}</span>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <label>Id Tributaria</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Id_Tributaria}}</span>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <label>Otra Identificación</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Otra_Identificacion}}</span>
+                    </div>
+                </div>
+            </div>
+             <div class="row">
+                 <div class="col-sm-2">
+                    <label>Fecha Nacimiento</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Fecha_nacimiento}}</span>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <label>Cargo</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Cargo}}</span>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <label>Lugar de Trabajo</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Lugar_Trabajo}}</span>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <label>Dirección</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Direccion}}</span>
+                    </div>
+                </div>
+             </div>
+             <div class="row">
+                <div class="col-sm-2">
+                    <label>Género</label>
+                    <div class="form-group">
+                        <span id="genero">{{genero}}</span>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <label>Parentesco</label>
+                    <div class="form-group">
+                        <span id="genero">{{parentesco}}</span>
+                    </div>
+                </div>
+             </div>
+            <div class="row">
+                <div class="col-sm-2">
+                    <label>Tipo</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Tipo}}</span>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <label>SubTipo</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Sub_Tipo}}</span>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <label>Estado</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Estado}}</span>
+                    </div>
+                </div>
+                 <div class="col-sm-3">
+                    <label>Finalización del Cargo</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Finalizacion_cargo}}</span>
+                    </div>
+                </div>
+               
+            </div>
+            <div class="row">
+                <div class="col-sm-2">
+                    <label>País Lista</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Pais_Lista}}</span>
+                    </div>
+                </div>
+                 <div class="col-sm-3">
+                    <label>Lista</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Lista}}</span>
+                    </div>
+                </div>
+                 <div class="col-sm-3">
+                    <label>Exactitud Denominación</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Exactitud_Denominacion}}</span>
+                    </div>
+                </div>
+                 <div class="col-sm-3">
+                    <label>Exactitud Identificación</label>
+                    <div class="form-group">
+                        <span id="denomicacion">{{Exactitud_Identificacion}}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-2">
+                    <label>Id Rel.</label>
+                    <div class="form-group">
+                        <span id="idRel">{{idRel}}</span>
+                    </div>
+                </div>
+            </div>
+
+        <hr>
+        {{/each}}    
+                </div>
+    {{/compare}}
+
+    {{#compare data.length "==" "0"}}
+    <div class="row">
+       <div class="col-sm-6">
+            <h4 class="text-left">No existen coincidencias</h4>
+       </div>
+    </div>
+    {{/compare }}

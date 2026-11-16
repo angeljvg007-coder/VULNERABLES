@@ -1,0 +1,146 @@
+<script>
+
+    
+ $(document).ready(function() {
+ $("#cboEmpresa").change(function() {
+          getAgentes();
+     });
+ $("#cboAgenteDestino").change(function() {
+          getSucursal();
+     });
+ });
+    
+    function ValidaSeleccion(){
+      var t = $("#cboEmpresa").val();
+      if(t ==""){
+          fn_AlertModal("Alerta","Debes de seleccionar al menos una empresa  iniciar sesión como empresa cliente.");
+          return false;
+      }else{
+        var texto = $("#cboEmpresa option:selected").text();
+        $("#txtNombreEmpresa").val(texto);
+
+        var s = $("#cboAgenteDestino option:selected").text();
+        $("#txtAgenciaSel").val(s);
+
+        var texto2 = $("#cboSucursalDestino option:selected").text();
+        $("#txtSucursalSel").val(texto2);
+
+      }
+    }
+   
+    function getAgentes() {
+        var  sel = $("#cboEmpresa").val();
+    $.ajax({
+        type: "POST",
+        url: '/ajx/agentes',
+         data: { 
+            id : sel
+         },
+        success: function(respuesta) {
+            var select = $('#cboAgenteDestino').empty();
+            select.append( "<option value=''>Selecciona un Agente...</option>"); 
+            $.each(respuesta, function(i,item) {
+               
+ 
+                select.append( '<option ' + sel + ' value="'
+                                     + item.cod_agente
+                                     + '">'
+                                     + item.nombre
+                                     + '</option>' ); 
+            });
+        },
+        error: function() {
+          console.log("No se ha podido obtener la información");
+        }
+      });
+    
+  
+};
+
+function getSucursal() {
+    var  sel = $("#cboEmpresa").val();
+    var  agt = $("#cboAgenteDestino").val();
+    $.ajax({
+        type: "POST",
+        url: '/ajx/sucursales_seleccion',
+         data: { 
+            id : sel,
+            cod_agente: agt
+         },
+        success: function(respuesta) {
+            var select = $('#cboSucursalDestino').empty();
+            select.append( "<option value=''>Selecciona una sucursal...</option>"); 
+            $.each(respuesta, function(i,item) {
+                select.append( '<option ' + sel + ' value="'
+                                     + item.cod_sucursal
+                                     + '">'
+                                     + item.nombre
+                                     + '</option>' ); 
+            });
+        },
+        error: function() {
+          console.log("No se ha podido obtener la información");
+        }
+    });
+};
+
+</script>
+
+<div class="general-content">
+    <div class="box-body">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <h4>Bienvenido {{user.Nombre}}.<br>
+                    Estas ingresando como administrador del sistema
+                    <br><br>
+                    Da clic en el botón  <i>"Iniciar como Administrador"</i> <b>si deseas continuar con este perfil</b> , <br>
+                    Si deseas iniciar como Administrador de Empresa cliente debes seleccionar la empresa <br>
+                    y dar clic en <i>"Iniciar como esta Empresa "</i>.
+                    </h4>
+                    <center>
+                        <a href="/asigna" class="btn btn-custom">Iniciar como Administrador</a>
+                        <hr>
+                    </center>
+                </div>
+            </div>
+            <div class="row">
+                <form action="/asigna" method="POST">
+                    <div class="col-md-4 text-center">
+                    <div class="form-group">
+                            <input type="hidden" id="txtNombreEmpresa" name="txtNombreEmpresa" >
+                            <select id="cboEmpresa" name="cboEmpresa" class="form-control select2" style="width: 100%;" >
+                            <option value="">Selecciona una Empresa</option>
+                            {{#each resultado}}
+                                <option value="{{idEmpresa}}">{{nombre}}</option>
+                            {{/each}}
+                            </select>
+                        
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <select id="cboAgenteDestino" name="cboAgenteDestino" class="form-control select2" style="width: 100%;" aria-placeholder="Persona">
+                                <option value="" >Selecciona un Agente...</option>         
+                            </select>      
+                        </div>     
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <select id="cboSucursalDestino" name="cboSucursalDestino" class="form-control select2" style="width: 100%;" aria-placeholder="Persona">
+                                <option value="" >Selecciona una sucursal...</option>         
+                            </select>      
+                        </div>     
+                    </div>
+                    <div class="col-sm-12 text-center" >
+                        <input type="submit" class="btn btn-custom" value="Iniciar como esta Empresa" onclick="javascript:return ValidaSeleccion();"> 
+                    </div> 
+                    <input type="hidden" id="txtAgenciaSel" name="txtAgenciaSel">
+                    <input type="hidden" id="txtSucursalSel" name="txtSucursalSel">
+                </form>                      
+            </div>
+    </div>    
+</div>
+    
+ 
+
+  

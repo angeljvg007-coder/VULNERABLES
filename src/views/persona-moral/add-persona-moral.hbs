@@ -1,0 +1,154 @@
+<script src="/js/FormsValidations/PersonaMoralValidation.js?v=2.0" lang="text/javascript"></script>
+<script src="/js/plugins/select2/select2.min.js"></script>
+<script src="/js/ajx-pais-estado-municipio.js" lang="text/javascript"></script>
+<script src="/js/FormsValidations/IdentificacionValidation-gral.js" lang="text/javascript"></script>
+<script src="/js/ajx-domicilio-dos.js?v=1-0" lang="text/javascript"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<link rel="stylesheet" href="/css/tab-skins.css">
+{{#compare dt.action "==" 'I'}}
+    {{> button-buzon ModuleTitle="Mantenimiento Catálogo Cliente Persona Moral"   ShowButton = false}}
+{{else}}
+    {{> button-buzon ModuleTitle="Mantenimiento Catálogo Cliente Persona Moral" ShowBotonBack="true" pagina_back="/mantenimiento/persona-moral"   ShowButton = false}}
+{{/compare}}
+    
+    <script>
+        $(document).ready(function(){
+            if($("#hdActivaPanel").val()=="A"){
+                $('#atwo').attr('class', 'disabled');
+            }
+
+            $(".mytabs a").click(function(e){
+                if ($(this).hasClass("disabled")) {
+                    e.preventDefault();
+                    fn_AlertModal("Opción no válida", "Para habilitar esta pestaña primero debes capturar los datos generales");
+                    return false;
+                }
+            });
+
+            $("#cboActividad").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona una Actividad...'
+                },
+                allowClear: true 
+            });
+        });
+        $(document).ready(function() {
+            $('#flLogo').change(function(){
+                var t = $(this).val();
+                var labelText =  t
+                $('#imgLogoDes').val(labelText);
+            });
+
+            $("#cboActividad").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona una Actividad...'
+                },
+                allowClear: true 
+            });
+        });
+
+       
+
+    </script>
+       
+<div class="row">
+<div class="col-md-12">
+<div class="tab" role="tabpanel">
+    {{>ctrl-menu-main-pm id="1"}}
+    <div class="tab-content tabs">
+        <div role="tabpanel" class="tab-pane fade in active" id="mone">
+            <div class="tab" role="tabpanel">
+                <div class="breadcrumb text-right" style="width: 100%;">
+                    <div class="btn-group">
+                        <a class="btn btn-info dropdown-toggle" style="background-color: black;" data-toggle="dropdown" href="#">
+                            <i class="fa fa-bars"></i>
+                            <span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu pull-right" style="font-weight: bold;">
+                            <li><a data-following="false"  href="#" data-toggle="modal" data-target="#ModalReglas">Reglas PLD</a></li>
+                            <li><a data-following="false"  href="#" data-toggle="modal" data-target="#ModalClone">Calificar cliente</a></li>
+                        </ul>
+                    </div>
+                        </div>
+                    {{>ctrl-menu-pm id="1"}}
+                    <div class="tab-content tabs">
+                            <div role="tabpanel" class="tab-pane fade in active" id="one">
+                                {{>persona-moral/ctrl-datos-generales }}
+                            </div>
+                    </div>   
+                </div>
+        </div>
+    </div>    
+</div>
+
+
+  
+
+    </div>
+</div> 
+
+<div class="modal fade" id="ModalReglas" data-backdrop="static" data-keyboard="false" >
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Aviso</h4>
+            </div>
+            <div class="modal-body">
+                 <div class="callout callout-info">
+                        Se validará al cliente seleccionado por reglas PLD.<br>
+                </div>
+                    <form action="/mantenimiento/reglasPLD-cliente" method="post" id="frm_valReglas" name="frm_valReglas">
+                            <input type="hidden" id="hfidctecal" name = "hfidctecal" value="{{data.cod_cliente_pm}}" >
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <label>&nbsp;</label>
+                                    <center>
+                                    <div class="form-group">
+                                        <input type="submit" class="btn btn-custom" value="Validar Reglas PLD"></input>
+                                    </div>
+                                    </center>
+                                </div>
+                            </div>                      
+                    </form>
+            </div>
+        </div>
+            <!-- /.modal-content -->
+    </div>
+          <!-- /.modal-dialog -->
+</div>
+
+<div class="modal fade" id="ModalClone" data-backdrop="static" data-keyboard="false" >
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Aviso</h4>
+            </div>
+            <div class="modal-body">
+                 <div class="callout callout-info">
+                        Se calificará al cliente seleccionado, Si el cliente ya habia sido calificado anteriormente, estas calificaciones se eliminarán y se sustituirán por estas nuevas.<br>
+                </div>
+                    <form action="/mantenimiento/calificacion-cliente" method="post" id="frm_addCopia" name="frm_addCopia">
+                            <input type="hidden" id="hfidctecal" name = "hfidctecal" value="{{data.cod_cliente_pm}}" >
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <label>&nbsp;</label>
+                                    <center>
+                                    <div class="form-group">
+                                        <input type="submit" class="btn btn-custom" value="Calificar"></input>
+                                    </div>
+                                    </center>
+                                </div>
+                            </div>                      
+                    </form>
+            </div>
+        </div>
+            <!-- /.modal-content -->
+    </div>
+          <!-- /.modal-dialog -->
+</div>

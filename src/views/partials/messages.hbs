@@ -1,0 +1,75 @@
+{{#if success_msg}}
+  <input type="hidden" id="_msg" value="{{success_msg}}">
+   <script>
+       $(document).ready(function(){
+            $.notify($("#_msg").val(), "success");
+       });
+   </script>
+{{/if}}
+
+{{#if error_msg}}
+<input type="hidden" id="_msg" value="{{error_msg}}">
+   <script>
+       $(document).ready(function(){
+            $.notify($("#_msg").val(), {
+                        className: "error",
+                        autoHide: true,
+                         autoHideDelay: 10000 // en milisegundos 10 segundos)
+            });
+       });
+   </script>
+{{/if}}
+
+{{#if alert_msg}}
+<input type="hidden" id="_msg" value="{{alert_msg}}">
+   <script>
+       $(document).ready(function(){
+           $.notify($("#_msg").val(), {
+                        className: "warn",
+                        autoHide: true,
+                        autoHideDelay: 10000 // en milisegundos (10 segundos)
+            });
+       });
+   </script>
+{{/if}}
+
+{{#if info_msg}}
+<input type="hidden" id="_msg" value="{{info_msg}}">
+   <script>
+       $(document).ready(function(){
+           $.notify($("#_msg").val(), {
+                        className: "info",
+                        autoHide: true,
+                         autoHideDelay: 10000 // en milisegundos (10 segundos)
+            });
+       });
+   </script>
+{{/if}}
+
+{{#if message}}
+<input type="hidden" id="_msg" value="{{message}}">
+<script>
+    jQuery(document).ready(function () {
+    fn_ErrorModal("Error" , $("#_msg").val());
+    });
+</script>
+{{/if}}
+
+{{#if alert_message}}
+<input type="hidden" id="_msg" value="{{alert_message}}">
+<script>
+    jQuery(document).ready(function () {
+    fn_AlertModal("Mensaje de Alerta" , $("#_msg").val());
+    });
+</script>
+{{/if}}
+
+{{#if success_message}}
+<input type="hidden" id="_msg" value="{{success_message}}">
+<script>
+    jQuery(document).ready(function () {
+    fn_SuccessModal("Mensaje de Éxito" , $("#_msg").val());
+    });
+</script>
+{{/if}}
+

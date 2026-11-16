@@ -1,0 +1,214 @@
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>
+
+
+<script lang="javascript">
+    $(document).ready(function () {
+        var table = $('#tbResumen').DataTable({
+                    "lengthMenu": [[25, 50, -1], [25, 50, "Todos"]],
+                    responsive: true,
+                    "buttons": [  
+                            {  
+                                extend: 'copy',  
+                                className: 'btn btn-primary rounded-0',  
+                                text: '<i class="far fa-copy"></i> Copiar'  
+                            },  
+                            
+                            {  
+                                extend: 'print',  
+                                className: 'btn btn-primary rounded-0',  
+                                text: '<i class="fas fa-print"></i> Imprimir'  
+                            }  ,
+                            {  
+                                extend: 'excel',  
+                                className: 'btn btn-primary rounded-0',  
+                                title : null,
+                                text: '<i class="far fa-file-excel"></i> Excel',
+                                filename: "detalle-beneficiario_errores",
+                                exportOptions: {
+                                    columns: [2, 3, 4, 5, 6]
+                                }  
+                            }
+                        ]  ,
+                    "language": {
+                        "sProcessing": "Procesando...",
+                        "sLengthMenu": "Mostrar _MENU_ registros",
+                        "sZeroRecords": "No se encontraron resultados",
+                        "sEmptyTable": "Ningún dato disponible en esta tabla",
+                        "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                        "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                        "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                        "sInfoPostFix": "",
+                        "sSearch": "Buscar:",
+                        "sUrl": "",
+                        "sInfoThousands": ",",
+                        "sLoadingRecords": "Cargando...",
+                        "oPaginate": {
+                            "sFirst": "Primero",
+                            "sLast": "Último",
+                            "sNext": "Siguiente",
+                            "sPrevious": "Anterior"
+                        },
+                        "oAria": {
+                            "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                            "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                        },
+                        "buttons": {
+                            "copy": "Copiar",
+                            "colvis": "Visibilidad"
+                        }
+                    }
+                });
+                table.buttons().container().insertBefore($("#tbResumen"));
+    
+                var table2 = $('#tbResumen2').DataTable({
+                    "lengthMenu": [[25, 50, -1], [25, 50, "Todos"]],
+                    responsive: true,
+                    "buttons": [  
+                            {  
+                                extend: 'copy',  
+                                className: 'btn btn-primary rounded-0',  
+                                text: '<i class="far fa-copy"></i> Copiar'  
+                            },  
+                            
+                            {  
+                                extend: 'print',  
+                                className: 'btn btn-primary rounded-0',  
+                                text: '<i class="fas fa-print"></i> Imprimir'  
+                            }  ,
+                            {  
+                                extend: 'excel',  
+                                className: 'btn btn-primary rounded-0',  
+                                title : null,
+                                text: '<i class="far fa-file-excel"></i> Excel',
+                                filename: "detalle-beneficiario_errores"
+                            }
+                        ]  ,
+                    "language": {
+                        "sProcessing": "Procesando...",
+                        "sLengthMenu": "Mostrar _MENU_ registros",
+                        "sZeroRecords": "No se encontraron resultados",
+                        "sEmptyTable": "Ningún dato disponible en esta tabla",
+                        "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                        "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                        "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                        "sInfoPostFix": "",
+                        "sSearch": "Buscar:",
+                        "sUrl": "",
+                        "sInfoThousands": ",",
+                        "sLoadingRecords": "Cargando...",
+                        "oPaginate": {
+                            "sFirst": "Primero",
+                            "sLast": "Último",
+                            "sNext": "Siguiente",
+                            "sPrevious": "Anterior"
+                        },
+                        "oAria": {
+                            "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                            "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                        },
+                        "buttons": {
+                            "copy": "Copiar",
+                            "colvis": "Visibilidad"
+                        }
+                    }
+                });
+                table2.buttons().container().insertBefore($("#tbResumen2"));
+
+
+
+ });
+</script>
+
+<br>
+{{> button-buzon ModuleTitle="Generación de Envíos"   ShowButton = false ShowBotonBack="true" pagina_back="/persona-moral/envio-masivo"}}
+<div class="row">
+    <div class="col-sm-12">
+         {{> upload-ctr-pm-envios descripcionUpload="Carga el archivo excel con la información de los beneficiarios a los cuales se les generarán las remesas" action="/persona-moral/GeneracionMasivaprocess" result_clientes = result_clientes }}    
+    </div>
+</div>   
+
+<div class="row">
+    <div class="col-sm-12">
+        {{#compare errores.length ">" "0" }}
+        <div class="general-content">
+            <div class="box-body">
+               
+                    <h5 style="color:red; font-weight:bold">Registros no insertados en sistema: {{errores.length}}</h5>
+                     <table id="tbResumen" class="table table-responsive table-bordered table-hover table-condensed  table-striped" style="font-size: 10px;">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">REGISTRO EXCEL</th>
+                            <th class="th-sm text-center">DESCRIPCION DEL ERROR</th>
+                            <th class="th-sm text-center">COD EMPRESA</th>
+                            <th class="th-sm text-center">COD BENEFICIARIO</th>
+                            <th class="th-sm text-center">NOMBRE</th>
+                            <th class="th-sm text-center">IMPORTE A ENVIAR</th>
+                            <th class="th-sm text-center">CURP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each errores}}
+                        <tr>
+                            <th class="th-sm  text-center">{{IDregistro}}</th>
+                            <td class="th-sm  text-center" style="color:red; font-weight:bold">{{descripcion}}</td>
+                            <th class="th-sm  text-center">{{registro.cod_subempresa}}</th>
+                            <td class="th-sm  text-center">{{cod_beneficiario}}</td>
+                            <td class="th-sm  text-left">{{registro.nombre}}</td>
+                            <td class="th-sm  text-left">{{registro.importe}}</td>
+                            <td class="th-sm  text-left">{{registro.curp}}</td>
+                            
+                        </tr>
+                    {{/each}}    
+                    </tbody>
+                </table> 
+               <br>
+            </div>
+        </div>
+        {{/compare}} 
+    </div>  
+</div>
+<div class="row">
+    <div class="col-sm-12">
+        {{#compare RegistrosExitosos.length ">" "0" }}
+        <div class="general-content">
+            <div class="box-body">
+               
+                    <h5 style="font-weight:bold">Remesas creadas en sistema: {{RegistrosExitosos.length}}</h5>
+                     <table id="tbResumen2" class="table table-responsive table-bordered table-hover table-condensed  table-striped" style="font-size: 10px;">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">COD EMPRESA</th>
+                            <th class="th-sm text-center">COD_CLIENTE</th>
+                            <th class="th-sm text-center">NOMBRE</th>
+                            <th class="th-sm text-center">CURP</th>
+                            <th class="th-sm text-center">NUMERO DE REMESA</th>
+                            <th class="th-sm text-center">IMPORTE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each RegistrosExitosos}}
+                        <tr>
+                            <th class="th-sm  text-center">{{registro.cod_subempresa}}</th>
+                            <td class="th-sm  text-center">{{registro.cod_beneficiario}}</td>
+                            <td class="th-sm  text-left">{{registro.nombre}}</td>
+                            <td class="th-sm  text-left">{{registro.curp}}</td>
+                            <td class="th-sm  text-left">{{cod_remesa}}</td>
+                            <td class="th-sm  text-center">{{registro.importe}}</td>
+                        </tr>
+                    {{/each}}    
+                    </tbody>
+                </table> 
+               <br>
+            </div>
+        </div>
+        {{/compare}} 
+    </div>  
+</div>
+

@@ -1,0 +1,304 @@
+
+<script src="/js/FormsValidations/EmpleadosValidation.js?v=1.3" lang="text/javascript"></script>
+{{#compare dt.action "==" 'A'}}
+    {{> button-buzon ModuleTitle="Nuevo Empleado"  ShowButton = true}}
+{{else}}
+    {{> button-buzon ModuleTitle="Edición de Empleado" ShowBotonBack="true" pagina_back="/mantenimiento/empleados"}}
+{{/compare}}
+
+<div class="tab" role="tabpanel">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active" >
+                <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone"><i class="fa fa-user"></i> Datos de Empleado</a>
+            </li>
+            <li role="presentation" >
+                <a href="#two" aria-controls="two" role="tab" data-toggle="tab" id="atwo"><i class="fa fa-address-book-o"></i> Usuario Asociado</a>
+            </li>
+            {{#compare dt.action "==" 'C'}}
+            <li role="presentation" >
+                <a href="#four" aria-controls="four" role="tab" data-toggle="tab" id="afour"><i class="fa fa-file"></i> Documentos</a>
+            </li>
+            {{/compare}}
+        </ul>  
+<div class="tab-content">
+<div role="tabpanel" class="tab-pane fade in active" id="one">
+            <div class="breadcrumb text-right" style="width: 100%;">
+                    <div class="btn-group">
+                        <a class="btn btn-info dropdown-toggle" style="background-color: black;" data-toggle="dropdown" href="#">
+                            <i class="fa fa-bars"></i>
+                            <span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu pull-right" style="font-weight: bold;">
+                            <li><a href="/mantenimiento/empleados/add">Agregar nuevo empleado</a></li>
+                        </ul>
+                    </div>
+            </div>
+<form action="/mantenimiento/empleados/addEmpleadosProcess" method="POST" id="frm_addEmpleado" name="frm_addEmpleado"  >
+    <input type="hidden" id="hdActivaPanel" name="hdActivaPanel" value="{{dt.action}}" ></input>
+    <input type="hidden" id="hfidnva" name="hfidnva" value="{{dt.id}}" ></input>
+    <input type="hidden" id="hfcbo1" value="{{data.tipo_empleado}}" />
+    <input type="hidden" id="hfcbo2" value="{{data.cod_agente}}" />
+            <h5>Datos Generales {{data.cod_agente}}</h5>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <div clas="fieldContainer">
+                            <label>Nombre</label>
+                            <input type="text"  name="txtNombre" id="txtNombre"  class="form-control" placeholder="Nombre" maxlength="50" value="{{data.nombre}}"></input>      
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <div clas="fieldContainer">
+                            <label>Apellido Paterno</label>
+                            <input type="text"  name="txtApaterno" id="txtApaterno"  class="form-control" placeholder="Apellido Paterno" maxlength="50" value="{{data.apaterno}}"></input>      
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <div clas="fieldContainer">
+                            <label>Apellido Materno</label>
+                            <input type="text"  name="txtAmaterno" id="txtAmaterno"  class="form-control" placeholder="Apellido Materno" maxlength="50" value="{{data.amaterno}}"></input>      
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <label>Fecha de Nacimiento</label>
+                        <div class="form-group">
+                             <div class="input-group">
+                                <div class="input-group-addon">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                                <input  id="txtFechaNacimiento" name="txtFechaNacimiento" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecha_Nacimiento_formato}}" >
+                            </div>     
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <label>Teléfono</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" maxlength="13" value="{{data.telefono}}"></input>      
+                        </div>     
+                    </div>
+                     <div class="col-sm-5">
+                        <label>Correo Electrónico</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtCorreo" id="txtCorreo" style="text-transform:none"  class="form-control" placeholder="Correo Electrónico" maxlength="50" value="{{data.email}}"></input>      
+                        </div>     
+                    </div>
+                    <div class="col-sm-3">
+                            <label>Estatus</label>
+                            <div class="form-group">
+                                <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                
+                                    {{#select data.status}}
+                                    <option value="1" >ACTIVO</option>
+                                    <option value="0" >INACTIVO</option>
+                                    {{/select}}
+                                </select>      
+                            </div>     
+                    </div>      
+                </div>
+                <hr>
+                {{> domicilio}}
+                <hr>
+                <h5>Otros datos</h5>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <label>RFC</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtRFC" id="txtRFC"  class="form-control" placeholder="RFC" maxlength="13" value="{{data.rfc}}"></input>      
+                        </div>
+                    </div>    
+                    <div class="col-sm-4">
+                        <label>CURP</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtCURP" id="txtCURP"  class="form-control" placeholder="CURP" maxlength="18" minlength="18" value="{{data.curp}}"></input>      
+                        </div>     
+                    </div>
+                    <div class="col-sm-4">
+                        <label>NSS</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtNSS" id="txtNSS"  class="form-control" placeholder="Número de Seguridad Social" maxlength="15"  value="{{data.nss}}"></input>      
+                        </div>     
+                    </div> 
+                </div> 
+                <hr>
+                <h5>Clasificación</h5>
+                <div class="callout callout-info">
+                    <h3><b>¿Cómo seleccionar el tipo de empleado?</b></h3>
+                    <ul>
+                        <li>Si tu empleado realizará funciones administrativas (PF y/o PM), selecciona <strong>Empleado de Transmisor Propio</strong></li>
+                        <li>Si tu empleado realizará funciones operativas de Persona Físca (Envios y Pagos), selecciona <strong>Empleado de Agente relacionado</strong> y selecciona al agente relacionado que NO SEA PM del combo "Agente relacionado"</li>
+                        <li>Si tu empleado realizará carga de documentos de empresas PM, selecciona <strong> Empleado del transmisor del que se cargaran documentos</strong> y NO SELECCIONES AGENTE RELACIONADO DEL COMBO "AGENTE RELACIONADO"</li>
+                        <li>Si tu empleado realizará funciones operativas de Persona Moral (Envios y Pagos), selecciona <strong>Empleado del transmisor al cual perteneca</strong>y selecciona al agente relacionado que sea PM del combo "Agente relacionado"</li>
+                    </ul>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <label>Tipo de Empleado {{data.tipo_empleado_full}}</label>
+                        <div class="form-group">
+                            <select id="cboTipoEmpleado" name="cboTipoEmpleado" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                                
+                                {{#select data.tipo_empleado_full}}
+                                    <option value="">Selecciona el Tipo de Empleado...</option>
+                                        {{#each result_tipo_empleado}}
+                                            <option value="{{id}}">{{descripcion}}</option>
+                                        {{/each}}
+                                {{/select}}
+                            </select>      
+                        </div>
+                    </div>
+                     <div class="col-sm-5">
+                        <label>Agente Relacionado</label>
+                          <select id="cboAgente" name="cboAgente" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                    {{#select data.cod_agente}}
+                                    <option value="" >Selecciona un agente...</option>
+                                        {{#each result_agentes}}
+                                            <option value="{{cod_agente}}">{{cod_agente}} - {{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select> 
+                    </div>
+                </div>
+                
+                <hr>
+                {{#compare data.cod_agente "==" '00000'}}
+                
+                <h5>configuraciones generales</h5>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <label>Recibe Notificación PLD</label>
+                        <div class="form-group">
+                            <select id="cboNotificaEmail" name="cboNotificaEmail" class="form-control select2" style="width: 100%;" aria-placeholder="Notifica correo">
+                                {{#select data.recibeCorreoPLD}}
+                                    <option value="0">NO</option>
+                                    <option value="1">SI</option>
+                                {{/select}}
+                            </select>      
+                        </div>
+                    </div>       
+                </div>
+                {{/compare}}
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="pull-right">
+                            <input type="submit" class="btn btn-custom" value="Guardar"></input>
+                                <a class="btn btn-danger" href="/mantenimiento/empleados">Cancelar</a>
+                        </div>
+                    </div>
+                </div>
+              
+        
+                   
+</form>
+</div>
+
+    <div role="tabpanel" class="tab-pane fade in" id="two">
+        <form  id="frmUsuario" name="frmUsuario" method="POST" >
+            <div class="row">
+                <div class="col-sm-8">
+                    <div class="box-body">
+                        <div class="row">
+                                <div class="col-sm-6">
+                                    <label>Perfil</label>
+                                    <div class="form-group">
+                                        <select id="cboPerfil" name="cboPerfil" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                                            {{#select datausuario.idperfil}}
+                                                <option value="">Selecciona el perfil de usuario...</option>
+                                                {{#each result_perfiles}}
+                                                    <option value="{{id_perfil}}">{{descripcion}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>      
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>Sucursal</label>
+                                    <div class="form-group">
+                                        <select id="cboSucursal" name="cboSucursal" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                                            {{#select datausuario.cod_sucursal}}
+                                                <option value="">Selecciona la sucursal...</option>
+                                                {{#each result_sucursales}}
+                                                    <option value="{{cod_sucursal}}">{{nombre}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>      
+                                    </div>
+                                </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-8">
+                                <label>Usuario</label> 
+                                    <div class="form-group">
+                                        <input type="text"   name="txtUsuario" id="txtUsuario" style="text-transform:none" class="form-control" placeholder="Usuario" maxlength="60"  value="{{datausuario.usuario}}"></input>      
+                                    </div> 
+                            </div>
+                            
+                            <div class="col-sm-4">
+                                <label>Contraseña</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtPassword" id="txtPassword" style="text-transform:none" class="form-control" placeholder="Contraseña" maxlength="36"  value="{{datausuario.pwd}}"></input>      
+                                        <span id="passstrength"></span>
+                                    </div> 
+                            </div>
+                            <div class="col-sm-4">
+                                        <label>Estatus</label>
+                                        <div class="form-group">
+                                            <select id="cboStatusUsuario" name="cboStatusUsuario" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                            
+                                                {{#select datausuario.status}}
+                                                <option value="1" >ACTIVO</option>
+                                                <option value="0" >INACTIVO</option>
+                                                {{/select}}
+                                            </select>      
+                                        </div> 
+                            </div>
+                        </div>
+                        <div>
+                            <div class="col-sm-12">
+                                <div class="pull-right">
+                                        <input type="submit" class="btn btn-custom" value="Guardar"></input>
+                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="col-sm-4">
+                    <div class="row">
+                        <br>
+                        <div class="col-sm-1"></div>
+                        <div class="col-sm-10">
+                            <div class="box box-warning" id="dvContenedorDes">
+                                <div class="box-header with-border">Detalle del Perfil Seleccionado:</div>
+                            </div>
+                            <div class="box-body" id="dvDescripcion" style="max-height: 90px;   margin: 0em; overflow-y: auto;">
+                                
+                            </div>
+                        </div>    
+                        <div class="col-sm-1"></div>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="overlay" id="hdoverlayUsuario" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+            </div>
+        
+        </form>
+    </div>
+    {{#compare dt.action "==" 'C'}}
+    <div role="tabpanel" class="tab-pane fade in " id="four">
+                <div class="row">
+                    <div class="col-sm-12">
+                         {{> ctrl-upload-document idControl="01" id_modulo = "13" idCliente = dt.id  tipoCliente = "empleado" }}
+                    </div>
+                </div>
+    </div>
+    {{/compare}}
+</div>
+</div>

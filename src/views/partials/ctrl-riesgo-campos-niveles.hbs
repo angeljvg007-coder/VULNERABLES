@@ -1,0 +1,178 @@
+<script src="/js/funciones/funciones-camposRiesgo.js?v=1.0" lang="text/javascript"></script>
+<script lang="javascript">
+
+
+$(document).ready(function(){
+        Selallchkbox('{{idTipoServicio}}','{{idTipoServicio}}tbCatalogoResultado');
+});
+
+function RegCampos(tipo_servicio, nombre_tabla, tipo_operacion){
+    
+    var id = "";
+    let arregloNiveles = [];
+    let nivel_grupo = $("#"+ tipo_servicio + "hfnivel_grupo").val();
+    let bandera = true;
+    
+    let iteraciones = [];
+    let iteracionesd = [];
+
+    
+    switch(nivel_grupo.toString()) {
+    case "1":
+    
+        iteraciones = ['1', '2', '3', '4'];
+        iteracionesd = ['Menor a 500 USD','De a 500 a 2,999.99 USD','De a 3,000 a 4999.99 USD','Mayor o igual a 5,000 USD'];
+    
+        break;
+    case "2":
+    
+        iteraciones = new Array('1', '2', '3', '4','5','6');
+        iteracionesd = new Array('Menor a 500 USD','De a 500 a 2,999.99 USD','De a 3,000 a 4,999.99 USD','De a 3,000 a 49999.99 USD','De 50,000 a 99,999.99 USD','Mayor o igual a 100,000 USD');
+        break;
+    }
+    
+    for(let x=0; x < iteraciones.length; x++){
+        var id = "";
+        var suma = 0; 
+        var contador = 0;
+        var contadortxt = 0;
+        
+        $('#'+ nombre_tabla +' tr').each(function (i, row) {
+            var $actualrow = $(row);
+            if($actualrow.find('input[class="'+ tipo_servicio +'checkbox'+ iteraciones[x]  +'"]').is(':checked')){
+                
+                contador = contador + 1;
+                var chk = $actualrow.find('input[class="'+ tipo_servicio +'checkbox'+iteraciones[x]+'"]');
+                if(chk.attr("id")!= tipo_servicio +"chkSelccionar" + iteraciones[x]){
+                    var txt = $actualrow.find('input[class="'+ iteraciones[x] + ' form-control input-sm textpagos"]').val();
+                    if(txt==""){
+                        txt = 0;
+                        $actualrow.find('input[class="form-control input-sm textpagos"]').val(" ");
+                    }else{
+                        contadortxt = contadortxt + 1;
+                    }
+                    suma += parseFloat(txt);
+                    id = id + chk.attr("id") + ":" + txt + "|";
+                    
+                }
+            }
+        });
+        id = id.substring(0, id.length-1);
+        arregloNiveles.push(id);
+        
+        if(contador != contadortxt){
+            bandera = false;
+            fn_AlertModal("Campos Obligatorios", "Debes capturar los porcentajes para las casillas seleccionadas correspondientes al rango de " + iteracionesd[x]);
+            break;
+        }else{
+
+            if(contador>0){
+                if(suma > 0){   
+                    if(suma!=100){
+                        bandera = false;
+                        fn_AlertModal("Campos Obligatorios", "El porcentaje total de los campos seleccionados para el rango de " + iteracionesd[x] + " debe sumar 100%, (porcentaje actual capturado: " + suma + "%) ");
+                        break;                    
+                    }
+                }else{
+                        bandera = false;
+                        fn_AlertModal("Campos Obligatorios", "El porcentaje total de los campos seleccionados para el rango de " + iteracionesd[x] + " debe sumar 100%, (porcentaje actual capturado: " + suma + "%) ");
+                        break;                    
+                }
+            }
+        }    
+    }
+
+    if(bandera == false){return false;}
+    
+
+    $("#"+ tipo_servicio + "hdoverlayPaises").show();
+     $.ajax({
+            type: "POST",
+            url: "/riesgos/ajx/updCamposNV",
+            data: { 
+                campos: JSON.stringify(arregloNiveles),
+                tiposervicio : tipo_servicio,
+                tipooperacion : tipo_operacion,
+                nivel_grupo : nivel_grupo
+            },
+            success: function(respuesta) {
+                $("#"+ tipo_servicio + "hdoverlayPaises").hide();
+                if(respuesta =="OK")
+                {
+                    $.notify("Campos actualizados correctamente", "success"); 
+                }else{
+                    $.notify(respuesta, "error");
+                }
+            },
+            error: function() {
+                $("#"+ tipo_servicio + "hdoverlayPaises").hide();
+                $.notify("Error al tratar de actualizar la información, intenta de nuevo", "error");
+            }
+    });
+}
+
+</script>
+<div class="row">
+    <div class="col-sm-12" >
+        <div>
+            <div class="box-body " style="font-size:15px">
+                <div class="callout callout-info">
+                    Selecciona los campos que utilizarás en la calificación de riesgos para cada remesa con base al importe de esta, el sistema calculará el nivel de riesgo basado solo en los campos que tu hayas elegido<br>
+                </div>
+                <h4 class="text-left" style="color:chocolate;">{{titulo-control}}</h4>
+                <table id="{{idTipoServicio}}tbCatalogoResultado"  class="table table-bordered table-hover table-condensed" style="font-size:11px" width="100%">
+                    <thead>
+                        <tr style="text-align: center;">
+                            <th rowspan="2" style="text-align: center; vertical-align:middle" >ID</th>
+                            <th rowspan="2" style="text-align: center; vertical-align:middle" >CAMPO</th>
+                            {{#each cabeceras}}
+                                <th class="text-center" style="width:15%" id="{{id_nivel}}" colspan="2">{{descripcion}}</th> 
+                            {{/each}}
+                            <th rowspan="2" style="text-align: center; vertical-align:middle" >Categoría</th>
+                        </tr>
+                        <tr style="text-align: center;">
+                            <th style="text-align: center;vertical-align:middle; width:5%"> <input type="checkbox" id="{{idTipoServicio}}chkSelccionar1"></th> 
+                             <th style="text-align: center; width:10%">PORCENTAJE</th>
+                            <th style="text-align: center;vertical-align:middle; width:5%"> <input type="checkbox" id="{{idTipoServicio}}chkSelccionar2"></th> 
+                             <th style="text-align: center;; width:10%">PORCENTAJE</th>
+                            <th style="text-align: center;vertical-align:middle; width:5%"> <input type="checkbox" id="{{idTipoServicio}}chkSelccionar3"></th> 
+                             <th style="text-align: center; width:10%">PORCENTAJE</th>
+                            <th style="text-align: center;vertical-align:middle; width:5%"> <input type="checkbox" id="{{idTipoServicio}}chkSelccionar4"></th> 
+                             <th style="text-align: center; width:10%">PORCENTAJE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each resultset}}
+                            <tr>
+                                <th style="text-align: center;width:5%;text-transform:uppercase">{{id_campo}}</th>
+                                <td style="text-align: center;width:30%">{{descripcion}}</td>
+                                {{#compare ../cabeceras.length "==" "4"}}
+                                <!-- arreglo cabeceras -->
+                                <td class="text-center" style="width:50px"><input type="checkbox" class="{{tipo_servicio}}checkbox1" id="{{tipo_servicio}}_1_{{id_campo}}" {{checked level1Sel}} ></td>
+                                <td class="color_celda" style="width:100px;text-align: left"><input type="text" id="txt{{tipo_servicio}}_1_{{id_campo}}" class="1 form-control input-sm textpagos" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{level1Por}}"></td>
+                                <td class="text-center" style="width:50px"><input type="checkbox" class="{{tipo_servicio}}checkbox2" id="{{tipo_servicio}}_2_{{id_campo}}" {{checked level2Sel}} > </td>
+                                <td class="color_celda" style="width:100px;text-align: left"><input type="text" id="txt{{tipo_servicio}}_2_{{id_campo}}" class="2 form-control input-sm textpagos" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{level2Por}}"></td>
+                                <td class="text-center" style="width:50px"><input type="checkbox" class="{{tipo_servicio}}checkbox3" id="{{tipo_servicio}}_3_{{id_campo}}" {{checked level3Sel}} > </td>
+                                <td class="color_celda" style="width:100px;text-align: left"><input type="text" id="txt{{tipo_servicio}}_3_{{id_campo}}" class="3 form-control input-sm textpagos" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{level3Por}}"></td>
+                                <td class="text-center" style="width:50px"><input type="checkbox" class="{{tipo_servicio}}checkbox4" id="{{tipo_servicio}}_4_{{id_campo}}" {{checked level4Sel}} > </td>
+                                <td class="color_celda" style="width:100px;text-align: left"><input type="text" id="txt{{tipo_servicio}}_4_{{id_campo}}" class="4 form-control input-sm textpagos" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{level4Por}}"></td>
+                                {{/compare}}
+                                <!-- arreglo cabeceras -->
+                                <td class="color_celda" style="text-align: left;width:30%">{{categoria}}</td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+               <input type="hidden" id="{{idTipoServicio}}hfnivel_grupo" value="{{nivel_grupo}}"> 
+                <div class="pull-right" style="margin-top: 10px;">
+                        <input type="button" class="btn btn-custom" value="Guardar" onclick="javascript:return RegCampos('{{idTipoServicio}}','{{idTipoServicio}}tbCatalogoResultado','{{tipo_operacion}}');"></input>
+                </div>
+               
+            </div>
+            <div class="overlay" id="{{idTipoServicio}}hdoverlayPaises" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+            </div> 
+        </div>        
+    </div>
+</div>
+

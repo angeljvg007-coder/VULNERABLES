@@ -1,0 +1,22 @@
+<div id="container{{id_control}}" style=" height: {{height}}; width:100%"></div>
+    <div style="padding-top: 3px; text-align:center; vertical-align:middle; padding-bottom:3px; border:none; background-color: rgb(39, 38, 38); width:99.75%">
+        <input type="button" id="semanal{{id_control}}" value="Semanal" onclick="javascript:{{metodo_consulta}}(1, {{id_control}});"  class="btn btn-custom btn-sm" style="background-color: #000000; color:#FFFFFF; font-size:10px"/>
+        <input type="button" id="mensual{{id_control}}" value="Mensual" onclick="javascript:{{metodo_consulta}}(0, {{id_control}});" class="btn btn-custom btn-sm" style="background-color:#000000; color:#FFFFFF; font-size:10px" />
+        <input type="button" id="trimestral{{id_control}}" value="Trimestral" onclick="javascript:{{metodo_consulta}}(2, {{id_control}});" class="btn btn-custom btn-sm" style="background-color: #000000; color:#FFFFFF; font-size:10px" />
+        <input type="button" id="semestral{{id_control}}" value="Semestral" onclick="javascript:{{metodo_consulta}}(3, {{id_control}});" class="btn btn-custom btn-sm" style="background-color: #000000; color:#FFFFFF; font-size:10px" />
+        <select id="cbotipografica{{id_control}}" onchange="javascript:verificaCambio({{id_control}});" class="btn btn-custom btn-sm" style="background-color: #000000; color:#FFFFFF; font-size:10px">
+            {{#select tipoInicial}}
+                <option value="column">Columna</option>
+                <option value="line">Linea</option>
+                <option value="area">Área</option>
+                <option value="bar">Barra</option>
+            {{/select}}    
+        </select>
+        <select id="cborender{{id_control}}" onchange="javascript:verificaCambio({{id_control}});" class="btn btn-custom btn-sm" style="background-color: #000000; color:#FFFFFF; font-size:10px">
+            <option value="0">2D</option>
+            <option value="1">3D</option>
+        </select>
+    </div>
+<input type="hidden" id="hdfGrafica{{id_control}}" />
+<input type="hidden" id="hdfnombre_metodo{{id_control}}" value="{{tipo_grafica}}" />
+<input type="hidden" id = "hdfsubtitle{{id_control}}" />

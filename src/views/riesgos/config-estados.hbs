@@ -1,0 +1,55 @@
+{{#compare tipoPersonaMostrar "==" "PM"}}
+    {{> navigation-catalogos estados = true tipoPersona =  "C" }}
+    <br>
+    {{> button-buzon ModuleTitle="Configuración de Niveles - Estados (Persona Moral)"   ShowButton = true ShowBotonBack="true" pagina_back="/riesgos/catalogos/pm"}}
+{{/compare}}
+
+{{#compare tipoPersonaMostrar "==" "PF"}}
+    {{> navigation-catalogos estados = true tipoPersona =  "PF" }}
+    <br>
+    {{> button-buzon ModuleTitle="Configuración de Niveles - Estados (Persona Física)"   ShowButton = true ShowBotonBack="true" pagina_back="/riesgos/catalogos"}}
+{{/compare}}
+
+
+
+<div class="row">
+    <div class="col-sm-7">
+        <div class="general-content">   
+            <div class="box-body">
+                {{#if msgError}}
+                      <div class="callout callout-danger">
+                         <p>{{msgError}}</p>
+                    </div>
+                {{/if}}
+                {{#if errores}}
+                    <ul>
+                    {{#each errores}}
+                        <li>{{text}}</li>
+                    {{/each}}
+                    </ul>
+               {{/if}} 
+               <br>
+                {{#compare tipoPersonaMostrar "==" "PM"}}
+                   {{> detalle-catalogo-ctr filename="data_estados" 
+                   show-cargaCopia = "S"
+                   mensaje_tabla="1- Debes decargar en formato excel la información relacionada a los estados que se despliega en la siguiente tabla, despues deberas asignar la ponderación para cada descripción basada en la plantilla de nivel de riesgos que está asociada a tu Empresa." 
+                   action_carga="/riesgos/catalogos/CargaEstados-pm" action_update = "/riesgos/catalogos/ajx/updEstados-pm"
+                   action_copia="/riesgos/catalogos/CopiaEstados-pm" 
+                   }}
+                {{/compare}}
+                {{#compare tipoPersonaMostrar "==" "PF"}}
+                    {{> detalle-catalogo-ctr filename="data_estados" mensaje_tabla="1- Debes decargar en formato excel la información relacionada a los estados que se despliega en la siguiente tabla, despues deberas asignar la ponderación para cada descripción basada en la plantilla de nivel de riesgos que está asociada a tu Empresa." action_carga="/riesgos/catalogos/CargaEstados" action_update = "/riesgos/catalogos/ajx/updEstados"}}
+                {{/compare}}
+               
+            </div>
+        </div>
+    </div>  
+    <div class="col-sm-5">
+        {{#compare tipoPersonaMostrar "==" "PM"}}
+            {{> upload-ctr descripcionUpload="2 - Selecciona el archivo excel que debiste haber llenado con el nivel de riesgo asociado a cada estado" action="/riesgos/catalogos/estados-pm"}}    
+         {{/compare}}
+         {{#compare tipoPersonaMostrar "==" "PF"}}
+            {{> upload-ctr descripcionUpload="2 - Selecciona el archivo excel que debiste haber llenado con el nivel de riesgo asociado a cada estado" action="/riesgos/catalogos/estados"}}    
+         {{/compare}}
+    </div>
+</div>   

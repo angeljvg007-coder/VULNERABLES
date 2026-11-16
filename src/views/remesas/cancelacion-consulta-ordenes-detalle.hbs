@@ -1,0 +1,98 @@
+
+<script src="/js/FormsValidations/cancelacion-remesa.js"></script>
+{{> button-buzon ModuleTitle="Cancelación de Envío de Remesa - Detalle" ShowButton = true ShowBotonBack="true" pagina_back="/remesas/cancelacionenvio"}}
+ <script language="javascript">
+             $(document).ready(function() {
+                 var importe = $("#spImporte").html();
+                 $("#spImporte").html(formatCurrency("es-MX", "MXN", 2, $("#spImporte").html()));
+                 $("#spComision").html(formatCurrency("es-MX", "MXN", 2, $("#spComision").html()));
+                 $("#spIVA").html(formatCurrency("es-MX", "MXN", 2, $("#spIVA").html()));
+                 $("#spImporteCobrado").html(formatCurrency("es-MX", "MXN", 2, $("#spImporteCobrado").html()));
+                  var text_max_1 = 300; 
+                $('#textarea_feedbackO').html(text_max_1 + ' caracteres disponibles');
+                $('#txtObservaciones').keyup(function() {
+                    var text_length = $('#txtObservaciones').val().length;
+                    var text_remaining = text_max_1 - text_length;
+                    $('#textarea_feedbackO').html(text_remaining + ' caracteres disponibles');
+                });
+             });
+        </script>
+<div class="general-content">
+    <div class="box-body" id="layerMain">
+        {{> ctrl_remesa_detalle_envio  datasource = result_detalle }}
+        <div class="col-sm-12">
+            <label>&nbsp;&nbsp;</label>
+            <div class="form-group">     
+                <input type="button" class="btn btn-custom pull-right" value="Continuar" data-toggle="modal" data-target="#ModalShowReversa" />
+                {{> button-cancelar tituloButton = "Cancelar operación" url="/operaciones/cancelacionOperacion" mensaje = "¿Estás seguro de que deseas cancelar la operación de cancelación de envío?"}}
+            </div>     
+        </div> 
+    </div>
+     <div class="overlay" id="hdoverlayNotificacion" style="display: none;">
+        <i class="fa fa-refresh fa-spin"></i>
+    </div>
+</div>
+
+
+<form action="/remesas/Processcancelacionenvio" method="POST" id="frm_reversa" name="frm_reversa">
+<input type="hidden" id="hfidnva" name="hfidnva" value="{{result_detalle.cve_cobro}}"></input>
+<input type="hidden" id="hftrans" name="hftrans" value="{{result_detalle.cod_transmisor}}"></input>
+<input type="hidden" id="hfcorr" name="hfcorr" value="{{result_detalle.cod_corresponsal}}"></input>
+<input type="hidden" id="hfpfx" name="hfpfx" value="{{result_detalle.prefijo_servicio}}"></input>
+<input type="hidden" id="hfid" name="hfid" value="{{result_detalle.importe_destino}}"></input>
+
+<input type="hidden" id="hfaccion2" name="hfaccion2" value="cancelar"></input>
+    <div class="modal fade" id="ModalShowReversa" data-backdrop="static" data-keyboard="false" >
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style='background-color: #0480be; color:white'>
+                    <button type="button" class="close" style="color:white;" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Cancelación de envío</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                           <div class="form-group">
+                            <label>Número de ticket de Service Desk</label>
+                                <input type="text"  name="txtTicket" id="txtTicket"  class="form-control" placeholder="Número de ticket" maxlength="20" value="{{data.ticket}}"></input>       
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <label>Motivo de cancelación de la remesa </label>
+                            <div class="form-group">
+                                <select id="cboMotivo" name="cboMotivo" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                                    {{#select data.motivo}}
+                                        <option value="">Selecciona un motivo de cancelación</option>
+                                        {{#each result_motivos}}
+                                                <option value="{{id}}"> {{descripcion}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>      
+                            </div>  
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                            <label>Observaciones</label>
+                            <textarea name="txtObservaciones" id="txtObservaciones"   class="form-control" rows="8"   maxlength="300"></textarea>
+                            <div id="textarea_feedbackO" style="color: black;">{{data.obsrevaciones}}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                        <div class="form-group text-center">
+                            <input type="submit" class="btn btn-custom " value="Cancelar envío de remesa"></input>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+            <div class="overlay" id="hdoverlayCancel" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+                </div>
+                <!-- /.modal-content -->
+            </div>
+        </div>
+            <!-- /.modal-dialog -->
+    </div>
+</form>

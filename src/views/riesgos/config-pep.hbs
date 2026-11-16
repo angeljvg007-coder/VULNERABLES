@@ -1,0 +1,43 @@
+{{> navigation-catalogos origen = true tipoPersona =  "PF"}}
+<br>
+{{> button-buzon ModuleTitle="Configuración de Niveles - PEP" ShowBotonBack="true" pagina_back="/riesgos/catalogos" ShowButton = true}}
+<div class="row">
+    <div class="col-sm-12">
+
+        
+            <div class="general-content">           
+                <div class="box-body">
+                    <form action="/riesgos/catalogos/updpep" method="POST" id="frm_addprp" name="frm_addprp" >
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <label>Selecciona el nivel para clientes PEP</label>
+                                <div class="form-group">
+                                        <select id="cboNivel" name="cboNivel" class="form-control select2" style="width: 100%;" aria-placeholder="PEP">
+                                        <option value="">Selecciona un nivel de riesgo</option>
+                                            {{#select data.id_nivel_pep}}
+                                            {{#each plantilla}}    
+                                                    <option value="{{id_nivel}}" color="{{color}}" style="background-color: {{color}};">{{nombre}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>      
+                                </div>
+                        
+                            </div>
+                            <div class="col-sm-3">
+                                <label>&nbsp;</label>
+                                <div class="form-group">
+                                    <input type="submit" class="btn btn-custom" value="Guardar"></input>
+                                </div>
+                            </div>
+
+
+                            
+                        </div>
+                    </form>
+                </div>
+            </div>
+        
+    </div>  
+    <div class="col-sm-5">
+    </div>
+</div>   

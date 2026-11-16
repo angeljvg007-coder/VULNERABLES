@@ -1,0 +1,82 @@
+
+{{> button-buzon ModuleTitle="Nueva Persona"  ShowBotonBack=true  pagina_back="/pld/find-pbloq"}}
+
+
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+ <script src="/js/plugins/select2/select2.min.js"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<link rel="stylesheet" href="/css/tab-skins.css">
+
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="tab" role="tabpanel">
+             <ul class="nav nav-tabs" role="tablist">
+                <li role="presentation" class="active" >
+                    <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone"><i class="fa fa-building"></i> Datos Generales</a>
+                </li>                
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="one">
+                    <form action="/pld/add-person-list/add" method="POST" id="frmAltaRegistro" name="frmAltaRegistro" >
+                    
+                        <div class="container-fluid margin-body-tab">
+                            <div class="row">
+                                <div class="col-sm-12" >
+                                    <h4><b>Fundamento:</b></h4>
+                                    <p style="text-align: justify; font-size:12px">
+                                    Con fundamento en el Articulo 95 Bis de la Ley General de Organizaciones y Actividades Auxiliares del Crédito, 57ª, 58ª fracción I y 61ª fracción I de las
+                                    Disposiciones de Carácter Generala que se refiere el articulo 95 Bis de la Ley General de Organizaciones y Actividades Auxiliares del Crédito, aplicables a los
+                                    Centros Cambiarios a que se refiere el artículo 81-A del Mismo Ordenamiento , 60ª, 61ª fracción I y 64ª fracción, de las Disposiciones de Carácter General a que
+                                    se refiere el artículo 95 Bis de la Ley General de Organizaciones y Actividades Auxiliares del Crédito, aplicables a los Transmisores de Dinero a que se refiere el
+                                    artículo 81-A Bis del mismo ordenamiento, y 61ª, 62ª fracción I, y 65! fracción I de las Disposiciones de Carácter General a que se refieren los artículos 115 de la
+                                    Ley de Instituciones de Crédito en relación con el 87-D de la Ley General de Organizaciones y Actividades Auxiliares del Crédito y 95 Bis de este último
+                                    ordenamiento, aplicables a las Sociedades Financieras de Objeto Múltiple en relación con las Sociedades Financieras de Objeto Múltiple No Reguladas.<br>
+                                    </p>
+                                    <p  style="text-align: justify; font-size:12px">
+                                        De acuerdo con lo anterior, las entidades financieras deberán proceder a :
+                                    </p>
+                                    <p  style="text-align: justify; font-size:12px">
+                                        <ol type="a">
+                                            <li>Identificar al cliente o usuario que se encuentre dentro de dicha lista</li>
+                                            <li>Suspender de forma inmediata la realización de cualquier acto, operación o servicio relacionado con dicho cliente o usuario, incluyendo los casos en que
+                                                la entidad adicionada en la presente lista aparezca como:
+                                                <ol type="1">
+                                                    <li>Titular, cotitular, fideicomitente, representante legal, y/o apoderado , incluso cuando se identifique como beneficiario y/o fideicomiso, el cual
+deberá surtir efectos cuando se pretendan ejercer los beneficios del Fideicomiso.</li>
+<li>Administrador o manejo de recursos de sus clientes o usuarios.</li>
+<li>Propietario de los derechos, recursos o bienes , copropietario o tenga el dominio directo o indirecto, incluyendo cualquier recurso derivado de
+dichos derechos, recursos o bienes.</li>
+                                                </ol>
+                                            </li>
+                                            <li>
+                                                Remitir un Reporte de operación inusual dentro de las 24 horas contadas a partir de que conozca dicha información, en términos de las disposiciones
+aplicables.
+                                            </li>
+                                        </ol>
+                                    </p>
+                                    <p  style="text-align: justify; font-size:12px"><b>Una vez efectuada la suspensión inmediata de los actos, operaciones o servicios, las entidades deberán comunicar por escrito al cliente o usuario de que se
+trate, que fue introducido en la Lista de Personas Bloqueadas y que podrá acudir ante la Unidad de inteligencia Financiera a hacer valer sus derechos,
+dentro de un plazo de diez días hábiles, contados a partir de la fecha en que tenga conocimiento de tal circunstancia.</b></p>                         
+                                    <br>
+                                </div>
+                              
+                             </div>   
+                            <div class="row">
+                                <div class="col-sm-12"><center><input type="submit" class="btn btn-info" value="Continuar"></input></center></div>
+                            </div>   
+                        </div>
+                    </form>
+                </div>
+             </div>    
+        </div>
+    </div>
+</div>
+

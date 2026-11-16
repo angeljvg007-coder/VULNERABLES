@@ -1,0 +1,78 @@
+<script src="/js/notify.min.js" lang="text/javascript"></script>
+<script src="/js/bootbox.min.js" lang="text/javascript"></script>
+<script src="/js/functions-riesgos.js" lang="text/javascript"></script>
+{{> button-buzon ModuleTitle="Configuración de Niveles de Riesgos"  ShowBotonBack="true" pagina_back="/riesgos/catalogos" ShowButton = true}}
+<div class="tab" role="tabpanel">
+    <div class="tab-content tabs">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <div class="alert alert-info alert-dismissible" >
+                        Selecciona la plantilla que usaras para administrar tu empresa, existen 4 plantillas disponibles para que selecciones la adecuada a tus necesidades. 
+                   
+                    </div>
+                  
+                    <input type="hidden" value="{{data.id_plantilla}}" id="hfhvEm">
+                   
+                    {{#each grouped}}
+                        
+                        <div class="col-md-3">
+                            <div class="card" >
+                                <div class="card-header">
+                                   <h4> {{Plantilla}} </h4>
+                                </div>
+                                <div class="card-body">
+                                        <table class="table">
+                                            <thead>
+                                            <tr class="text-center" style="background-color: rgb(216, 209, 209);">
+                                                <th class="th-sm text-center">Ponderación</th>
+                                                <th class="th-sm text-center">Nivel</th>
+                                                <th class="th-sm text-center"></th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                                 {{#each niveles}}
+                                                     <tr>
+                                                        <td>{{IdNivel}}</td>
+                                                        <td>{{nivel}}</td>
+                                                        <td style="background-color:{{ColorNivel}}"></td>
+                                                    </tr>
+                                                 {{/each }}
+                                            </tbody>
+                                        </table>
+                                   
+                                </div>
+                            </div>
+                        </div>
+                     {{/each}}
+                    <h4><label id="Indicador" class="pull-left">Plantilla seleccionada:
+                    </label></h4>
+                 </div>
+                
+            </div>
+            <div class="row">
+                  
+                  <div class="col-md-6 text-left">
+                        <div class="form-group">
+                            <select id="cboRiesgo" name="cboRiesgo" class="form-control select2" style="width: 100%;" aria-placeholder="Riesgo">
+                            <option value="">Selecciona un nivel de riesgo</option>
+                            {{#select data.id_plantilla}}
+                                {{#each plantillasresult}}
+                                        <option value="{{id}}">{{nombre}}</option>
+                                {{/each}}
+                            {{/select}}
+                            </select>      
+                        </div>    
+                  </div>
+                  <div class="col-md-6 text-center">
+                      <label></label>
+                        <div class="form-group pull-left">
+                             <input type="button" class="btn btn-custom" value="Guardar" onclick="javascript: return fn_regNivel();" />
+                        </div>
+                  </div>
+            </div>
+             
+    </div>
+    <div class="overlay" id="hdoverlay" style="display: none;">
+        <i class="fa fa-refresh fa-spin"></i>
+    </div>
+</div>    

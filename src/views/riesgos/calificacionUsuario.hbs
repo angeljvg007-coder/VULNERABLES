@@ -1,0 +1,155 @@
+{{> button-buzon ModuleTitle="Calificación de Riesgos por Cliente"   ShowButton = true}}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+<script src="/js/funciones/funciones_reporteRemesas.js" lang="text/javascript"></script>
+<style>
+td.details-control {
+    background: url('https://cdn.rawgit.com/DataTables/DataTables/6c7ada53ebc228ea9bc28b1b216e793b1825d188/examples/resources/details_open.png') no-repeat center center;
+    cursor: pointer;
+}
+tr.shown td.details-control {
+    background: url('https://cdn.rawgit.com/DataTables/DataTables/6c7ada53ebc228ea9bc28b1b216e793b1825d188/examples/resources/details_close.png') no-repeat center center;
+}
+</style>
+<script>
+$(document).ready(function(){
+    $('.number').each(function(){
+        var number = parseFloat($(this).text());
+        $(this).text("$"+number.toLocaleString('es-MX'));
+        $(this).css('font-weight','bold');
+    });
+});
+</script>
+
+<div class="general-content">
+    <!-- /.box-header -->   
+    <div class="box-body">
+        <form action="/riesgos/calificacion" method="POST">
+            <div class="row">
+                <div class="col-sm-12 text-right">
+                    <label for="et01" class="pull-righ" style="text-transform: uppercase; margin-top:10px">
+                        <span>Calificación de riesgo de todos los clientes de la entidad:&nbsp;&nbsp;</label></span>
+                        <span class="label" style="background-color:{{riesgo.color}}; font-size: 17px" id="lblEstatusCliente">{{riesgo.riesgo}}</span>
+                    </label>   
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="col-sm-2">
+                    <label>Código de Cliente</label>
+                    <div class="form-group">
+                        <input type="text"   name="txtIdCliente" id="txtIdCliente"  class="form-control OnlyNumbers" placeholder="Código" maxlength="10" value="{{parametrosBusqueda.cod_cliente}}"></input>      
+                    </div>     
+                </div>
+                 <div class="col-sm-2">
+                    <label>Código Externo</label>
+                    <div class="form-group">
+                        <input type="text"   name="txtIdClienteExterno" id="txtIdClienteExterno"  class="form-control" placeholder="Código Externo" maxlength="24" value="{{parametrosBusqueda.cod_cliente_externo}}"></input>      
+                    </div>     
+                </div>
+                <div class="col-sm-5">
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <input type="text"  name="txtNombre" id="txtNombre" onkeypress="return filterOnlyLetters(event,this);"  class="form-control" placeholder="Nombre del Cliente" maxlength="150" value="{{parametrosBusqueda.nombre}}"></input>       
+                    </div>
+                </div>  
+                <div class="col-sm-3">
+                        <label style="padding-top: 3px;">Rango de fechas:</label>
+                        {{>ctrl-range-calendar inicializaControl=true}}
+                </div>
+            </div>  
+            <div class="row">
+                 <div class="col-sm-12"><center><input type="submit" class="btn btn-custom" value="Consultar Información"></input></center></div>
+            </div>      
+        </form>
+    </div>
+</div>
+<br>
+<div class="row">
+    <div class="col-sm-12">
+     {{#compare resultReportes.length ">" "0"}}
+     <div class="general-content">
+            <div class="box-header">
+              <h5 >Resultados encontrados</h5>
+            </div>
+            <div class="box-body" style="max-width: 100%; overflow:scroll">
+                <table id="tbResumen" class="table table-responsive table-bordered table-hover table-condensed  table-striped" style="font-size: 10px; ">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">NO. CLIENTE</th>
+                            <th class="th-sm text-center">VALOR RIESGO</th>
+                            <th class="th-sm text-center" >CLIENTE EXTERNO</th>
+                            <th class="th-sm text-center">NOMBRE</th>
+                            <th class="th-sm text-center">CALLE</th>
+                            <th class="th-sm text-center">NO. EXT.</th>
+                            <th class="th-sm text-center">NO. INT.</th>
+                            <th class="th-sm text-center">COLONIA</th>
+                            <th class="th-sm text-center">ALC/MUN</th>
+                            <th class="th-sm text-center">CP</th>
+                            <th class="th-sm text-center">ESTADO</th>
+                            <th class="th-sm text-center">PAIS</th>
+                            <th class="th-sm text-center">FECHA DE NAC.</th>
+                            <th class="th-sm text-center">PAIS DE NAC.</th>
+                            <th class="th-sm text-center">NACIONALIDAD</th>
+                           <th class="th-sm text-center">GÉNERO</th>
+                           <th class="th-sm text-center">LADA</th>
+                            <th class="th-sm text-center">TELEFONO</th>
+                            <th class="th-sm text-center">EDAD</th>
+                            <th class="th-sm text-center">ES PEP</th>
+                            <th class="th-sm text-center">NO. DE REMITENTES</th>
+                            <th class="th-sm text-center">NO. DE BENEFICIARIOS</th>
+                            <th class="th-sm text-center">TOTAL OP. ACUM. ENVIO</th>
+                            <th class="th-sm text-center">TOTAL MONTO ACUM. ENVIO</th>
+                            <th class="th-sm text-center">TOTAL OP. ACUM. PAGO</th>
+                            <th class="th-sm text-center">TOTAL MONTO ACUM. PAGO</th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each resultReportes}}
+                        <tr>
+                            <td class="th-sm  text-center"><a href="/riesgos/cliente/detalle?cod={{cod_cliente}}" title="Detalles"  ><b>{{cod_cliente}}</b></a></td>
+                            <td class="th-sm  text-center"><span class="label" style="background-color:{{color_nivel}}; color:black">{{nivel}}</span></td>
+                            <td class="th-sm  text-center">{{cod_cliente_externo}}</td>
+                            <td class="th-sm  text-center">{{nombre_completo}}</td>
+                            <td class="th-sm  text-center">{{calle}}</td>
+                            <td class="th-sm  text-left">{{no_ext}}</td>
+                            <td class="th-sm  text-left">{{no_int}}</td>
+                            <td class="th-sm  text-left">{{asentamiento}}</td>
+                            <td class="th-sm  text-center">{{municipio}}</td>
+                            <td class="th-sm  text-center">{{cp}}</td>
+                            <td class="th-sm  text-center">{{estado}}</td>
+                            <td class="th-sm  text-right">{{pais_domicilio}}</td>
+                            <td class="th-sm  text-center">{{fecha_nacimiento}}</td>
+                            <td class="th-sm  text-center">{{pais_nacimiento}}</td>
+                            <td class="th-sm  text-center">{{nacionalidad}}</td>
+                            <td class="th-sm  text-center">{{genero}}</td>
+                            <td class="th-sm  text-center">{{lada}}</td>
+                            <td class="th-sm  text-center">{{telefono}}</td>
+                            <td class="th-sm  text-center">{{edad}}</td>
+                            <td class="th-sm  text-center"><span class="label" style="background-color:red; color:white">{{esPepconfirmado}}</span></td>
+                            <td class="th-sm  text-center"><b>{{remitentes_asociados}}</b></td>
+                            <td class="th-sm  text-center"><b>{{beneficiarios_asociados}}</b></td>
+                            <td class="th-sm  text-center"><b>{{total_envio}}</b></td>
+                            <td class="th-sm  text-right"><b>{{#formatCurrency importe_envio}}{{/formatCurrency}}</b></td>
+                            <td class="th-sm  text-center"><b>{{total}}</b></td>
+                            <td class="th-sm  text-right"><b>{{#formatCurrency importe}}{{/formatCurrency}}</b></td>
+                        </tr>
+    
+                    {{/each}}    
+                    </tbody>
+                </table> 
+            </div>  
+     </div>       
+     {{else}}
+         <p class="lead">0 registros encontrados</p>
+     {{/compare}}
+      
+    </div>
+
+</div>

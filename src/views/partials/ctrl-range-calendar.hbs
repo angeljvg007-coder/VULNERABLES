@@ -1,0 +1,28 @@
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<script src="/js/funciones/initCalendar.js?v=1.3"></script>
+<div class="form-group">
+    <div id="reportrange" class="pull-right" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
+        <i class="fa fa-calendar"></i>&nbsp;
+            <span></span> <i class="fa fa-caret-down"></i>
+    </div>
+    <input  type="hidden" id="hfstartDate" name="hfstartDate" value="{{parametrosBusqueda.fechaInicio_st}}">
+    <input  type="hidden" id="hfendDate" name="hfendDate" value="{{parametrosBusqueda.fechaFin_st}}">
+        <script type="text/javascript">
+        {{#if inicializaControl}}
+
+        $(document).ready(function(){
+             initCalendarNull();
+            
+            
+           
+        });
+        
+        {{else}}
+        $(function() {
+            initCalendar();
+        });
+        {{/if}}
+        
+        </script>
+</div>

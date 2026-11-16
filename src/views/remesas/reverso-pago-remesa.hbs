@@ -1,0 +1,27 @@
+<script src="/js/FormsValidations/despago-remesa.js?v=1.0"></script>
+{{> button-buzon ModuleTitle="Reversa de Pago de Remesa (Despago)" ShowButton = true}}
+<form action="/remesas/despago" method="POST" id="frmDespago">
+
+<div class="box box-info color_forma box-padding">
+        <div class="box-body" style="background-color: white;">
+          <div class="row">
+        
+            <div class="col-md-12">
+                <label>Ingresa clave de la remesa </label>
+                <div class="form-group">
+                    
+                    <input type="text" id="txtRemesa" name="txtRemesa" onkeypress="return filterTextNumbers(event,this);" class="form-control pull-right" style="width: 100%;" placeholder="Clave de Remesa" maxlength="25">
+                </div>
+            </div>
+            <div class="col-sm-12">
+                <label>&nbsp;&nbsp;</label>
+                <div class="form-group">     
+                    <input type="submit" class="btn btn-custom pull-right" value="Consultar clave" />
+                    {{> button-cancelar tituloButton = "Cancelar Operación" url="/operaciones/cancelacionOperacion" mensaje = "¿Estas seguro de que deseas cancelar la operación de reverso pago?"}}
+                </div>     
+             </div> 
+          </div>
+        </div>
+</div>
+</form>
+

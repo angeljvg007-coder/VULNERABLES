@@ -1,0 +1,18 @@
+<!-- Modal de advertencia de sesión -->
+<div class="modal fade" id="sessionWarningModal" tabindex="-1" aria-labelledby="sessionWarningLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false" >
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+        <div class="modal-header" style='background-color: #a57a57; color:white'>
+            <h4 class="modal-title">Sesión inactiva</h4>
+        </div>
+      <div class="modal-body">
+        Tu sesión está por cerrarse por inactividad en <span id="countdown">30</span> segundos.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="handleContinue()">Continuar en mi sesión</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+

@@ -1,0 +1,73 @@
+<script src="/js/funciones/funciones-camposRequeridos.js?v=1.2" lang="text/javascript"></script>
+<script lang="javascript">
+
+
+$(document).ready(function(){
+        Selallchkbox('{{idTipoServicio}}','{{idTipoServicio}}tbCatalogoResultado');
+});
+
+</script>
+<div class="row">
+    <div class="col-sm-12" >
+        <div>
+            <div class="box-body " style="font-size:15px">
+                <div class="callout callout-info">
+                     Selecciona los campos que necesitas como campos obligatorios para cada remesa con base al importe a liquidar<br>
+                </div>
+                <h4 class="text-left" style="color:chocolate;">{{titulo-control}}</h4>
+                <div style="overflow-x:scroll;">
+                <table id="{{idTipoServicio}}tbCatalogoResultado"  class="table table-bordered table-hover table-condensed" style="font-size:11px" width="100%">
+                    <thead>
+                        <tr style="text-align: center;">
+                            <th rowspan="2" style="text-align: center; vertical-align:middle" >Clasificación</th>
+                            <th rowspan="2" style="text-align: center; vertical-align:middle" >Descripción</th>
+                            {{#each cabeceras}}
+                                <th class="text-center" id="{{id_nivel}}">{{descripcion}}</th> 
+                            {{/each}}
+                            
+                            
+                        </tr>
+                        <tr style="text-align: center;">
+                            {{#each cabeceras}}
+                                <th style="text-align: center;vertical-align:middle: width:100px"> <input type="checkbox" id="{{../idTipoServicio}}chkSelccionar{{id_nivel}}"> Todos</th> 
+                            {{/each}}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each resultset}}
+                            <tr style="vertical-align: middle;">
+                                <th style="text-align: center;width:10%;text-transform:uppercase">{{clasificacion}}</th>
+                                <td class="color_celda" style="text-align: left;width:20%">{{descripcion_campo}}</td>
+                                {{#compare ../cabeceras.length "==" "4"}}
+                                    <td class="text-center" style="width:100px;vertical-align: middle;"><input type="checkbox" class="{{tipo_servicio}}checkbox1" id="{{tipo_servicio}}_1_{{id_campo}}" {{checked level1}} > </td>
+                                    <td class="text-center" style="width:100px;vertical-align: middle;"><input type="checkbox" class="{{tipo_servicio}}checkbox2" id="{{tipo_servicio}}_2_{{id_campo}}" {{checked level2}} > </td>
+                                    <td class="text-center" style="width:100px;vertical-align: middle;"><input type="checkbox" class="{{tipo_servicio}}checkbox3" id="{{tipo_servicio}}_3_{{id_campo}}" {{checked level3}} > </td>
+                                    <td class="text-center" style="width:100px;vertical-align: middle;"><input type="checkbox" class="{{tipo_servicio}}checkbox4" id="{{tipo_servicio}}_4_{{id_campo}}" {{checked level4}} > </td>
+                                {{/compare}}
+
+                                {{#compare ../cabeceras.length "==" "6"}}
+                                    <td class="text-center" style="width:100px;vertical-align: middle;"><input type="checkbox" class="{{tipo_servicio}}checkbox1" id="{{tipo_servicio}}_1_{{id_campo}}" {{checked level1}} > </td>
+                                    <td class="text-center" style="width:100px;vertical-align: middle;"><input type="checkbox" class="{{tipo_servicio}}checkbox2" id="{{tipo_servicio}}_2_{{id_campo}}" {{checked level2}} > </td>
+                                    <td class="text-center" style="width:100px;vertical-align: middle;"><input type="checkbox" class="{{tipo_servicio}}checkbox3" id="{{tipo_servicio}}_3_{{id_campo}}" {{checked level3}} > </td>
+                                    <td class="text-center" style="width:100px;vertical-align: middle;"><input type="checkbox" class="{{tipo_servicio}}checkbox4" id="{{tipo_servicio}}_4_{{id_campo}}" {{checked level4}} > </td>
+                                    <td class="text-center" style="width:100px;vertical-align: middle;"><input type="checkbox" class="{{tipo_servicio}}checkbox5" id="{{tipo_servicio}}_5_{{id_campo}}" {{checked level5}} > </td>
+                                    <td class="text-center" style="width:100px;vertical-align: middle;"><input type="checkbox" class="{{tipo_servicio}}checkbox6" id="{{tipo_servicio}}_6_{{id_campo}}" {{checked level6}} > </td>
+                                {{/compare}}
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+                </div>
+                <input type="hidden" id="{{idTipoServicio}}hfnivel_grupo" value="{{nivel_grupo}}"> 
+                <div class="pull-right" style="margin-top: 10px;">
+                    <input type="button" class="btn btn-custom" value="Guardar" onclick="javascript:return RegCampos('{{idTipoServicio}}','{{idTipoServicio}}tbCatalogoResultado','{{tipo_operacion}}');"></input>
+                </div>
+               
+            </div>
+            <div class="overlay" id="{{idTipoServicio}}hdoverlayPaises" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+            </div> 
+        </div>        
+    </div>
+</div>
+

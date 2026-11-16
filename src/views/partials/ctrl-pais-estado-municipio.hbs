@@ -1,0 +1,61 @@
+  <script>
+  $(document).ready(function(){
+      setTipoDCTRL({{idControl}});
+      getEdoCTRL({{idControl}});
+      getMpoCTRL({{idControl}});
+  });
+</script>
+<div class="row">
+  <div class="col-md-2">
+    <div class="form-group">
+      <label>Tipo</label>
+      <select id="cboTipoCtrl{{idControl}}" name="cboTipoCtrl{{idControl}}" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo" onchange="javascript:getTipoDCTRL({{idControl}});">
+            {{#select dataCtrl.tipoConstitucion}}
+              <option value="N" >NACIONAL</option>
+              <option value="I">EXTRANJERO</option>
+            {{/select}}
+      </select>
+    </div>              
+  </div>
+  <div class="col-md-3">
+    <label>{{desPais}}</label>
+    <div class="form-group">
+    <select id="cboPaisCtrl{{idControl}}" name="cboPaisCtrl{{idControl}}" class="form-control select2" style="width: 100%;" aria-placeholder="Pais">
+        <option value="MEX" selected>MEXICO</option>
+    </select>
+  </div>
+  </div>     
+  <div class="col-md-3">
+    <label>{{desEstado}}</label>
+    <div class="form-group"> 
+        <div id="dvEstadoCBOCtrl{{idControl}}">
+          <select id="cboEstadoCtrl{{idControl}}" name="cboEstadoCtrl{{idControl}}" class="form-control select2" style="width: 100%;" onchange="javascript:getMpoCTRL({{idControl}});">
+          <option value="">Selecciona el Estado</option>
+          {{#each result_estados}}
+              <option value="{{cod_estado}}">{{estado}}</option>
+          {{/each }}
+          </select>
+        </div>
+        <div id="dvEstadoTXTCtrl{{idControl}}" style="display:none;">
+          <input type="text" id="txtEstadoCtrl{{idControl}}" name="txtEstadoCtrl{{idControl}}" class="form-control" style="width: 100%;" placeholder="Estado" value="{{dataCtrl.txtEstado}}">
+        </div>
+    </div>  
+  </div>
+  <div class="col-md-4">
+    <label>{{desMunicipio}}</label>
+    <div class="form-group">
+      <div id="dvMunicipioCBOCtrl{{idControl}}">
+        <select id="cboMunicipioCtrl{{idControl}}" name="cboMunicipioCtrl{{idControl}}" class="form-control select2" style="width: 100%;">
+        <option value="">Selecciona el Municipio</option>
+        </select>
+      </div>
+        <div id="dvMunicipioTXTCtrl{{idControl}}" style="display:none;">
+          <input type="text" id="txtMunicipioCtrl{{idControl}}" name="txtMunicipioCtrl{{idControl}}" class="form-control" style="width: 100%;" placeholder="Municipio" value="{{dataCtrl.txtMunicipio}}">
+        </div>
+    </div>
+  </div>           
+  <input type="hidden" id="hfPaisCtrl{{idControl}}" name="hfPaisCtrl{{idControl}}" value="{{dataCtrl.pais}}" />
+  <input type="hidden" id="hfEstadoCtrl{{idControl}}" name="hfEstadoCtrl{{idControl}}" value="{{dataCtrl.cboEstado}}" />
+  <input type="hidden" id="hfMunicipioCtrl{{idControl}}" name="hfMunicipioCtrl{{idControl}}" value="{{dataCtrl.cboMunicipio}}" />
+  <input type="hidden" id="hfIdControl{{idControl}}" name="hfIdControl{{idControl}}" value="{{idControl}}" />
+</div>

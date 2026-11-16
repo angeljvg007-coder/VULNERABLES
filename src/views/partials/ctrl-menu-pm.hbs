@@ -1,0 +1,73 @@
+
+<ul class="nav nav-tabs" role="tablist">
+         
+            {{#compare id "==" "1"}}
+                <li role="presentation" class="active" >
+                    <a href="#one" aria-controls="one" role="tab" id="aone"><i class="fa fa-building"></i> Datos Generales</a>
+                </li>    
+            {{else}} 
+                <li role="presentation">
+                    <a href="/mantenimiento/persona-moral/edit" aria-controls="one" role="tab" id="aone"><i class="fa fa-building"></i> Datos generales</a>
+                </li>
+            {{/compare}}
+            {{#compare dt.action "==" "U"}}
+                {{#compare id "==" "2"}}
+                    <li role="presentation" class="active" >
+                        <a href="#two" aria-controls="one" role="tab" id="aone"><i class="fa fa-user"></i> Apoderado Legal</a>
+                    </li>    
+                {{else}} 
+                    <li role="presentation">
+                        <a href="/mantenimiento/persona-moral/apoderado-legal" aria-controls="two" role="tab" id="atwo"><i class="fa fa-user"></i> Apoderado Legal</a>
+                    </li>
+                {{/compare}}
+
+                {{#compare id "==" "3"}}
+                    <li role="presentation" class="active" >
+                        <a href="#three" aria-controls="one" role="tab" id="aone"><i class="fa fa-users"></i> Accionistas</a>
+                    </li>    
+                {{else}} 
+                    <li role="presentation">
+                    <a href="/mantenimiento/persona-moral/accionistas" aria-controls="three" role="tab"  id="athree"><i class="fa fa-users"></i> Accionistas</a>
+                    </li>
+                {{/compare}}
+
+                {{#compare id "==" "4"}}
+                    <li role="presentation" class="active" >
+                        <a href="#four" aria-controls="one" role="tab" id="aone"><i class="fa fa-money"></i> Perfil transaccional</a>
+                    </li>    
+                {{else}} 
+                    <li role="presentation">
+                        <a href="/mantenimiento/persona-moral/perfil-transaccional" aria-controls="four" role="tab" id="afour"><i class="fa fa-money"></i> Perfil transaccional</a>
+                    </li>
+                {{/compare}}
+
+                {{#compare id "==" "5"}}
+                    <li role="presentation" class="active" >
+                        <a href="#five" aria-controls="one" role="tab" id="aone"><i class="fa fa-bank"></i> Datos bancarios</a>
+                    </li>    
+                {{else}} 
+                    <li role="presentation">
+                <a href="/mantenimiento/persona-moral/datos-bancarios" aria-controls="five" role="tab" id="afour"><i class="fa fa-bank"></i> Datos bancarios</a>
+                    </li>
+                {{/compare}}
+
+                {{#compare id "==" "6"}}
+                    <li role="presentation" class="active" >
+                        <a href="#six" aria-controls="one" role="tab" id="aone"><i class="fa fa-file"></i> Datos adicionales</a>
+                    </li>    
+                {{else}} 
+                    <li role="presentation">
+                    <a href="/mantenimiento/persona-moral/datos-adicionales" aria-controls="six" role="tab" id="aSix"><i class="fa fa-file"></i> Datos adicionales</a>
+                    </li>
+                {{/compare}}
+                 {{#compare id "==" "7"}}
+                    <li role="presentation" class="active" >
+                        <a href="#seven" aria-controls="one" role="tab" id="aone"><i class="fa fa-user"></i> Riesgo</a>
+                    </li>    
+                {{else}} 
+                    <li role="presentation">
+                        <a href="/mantenimiento/persona-moral/calificacion" aria-controls="seven" role="tab" id="aSeven"><i class="fa fa-user"></i> Riesgo</a>
+                    </li>
+                {{/compare}}
+            {{/compare}}    
+    </ul>

@@ -1,0 +1,97 @@
+{{> navigation-catalogos productos = true tipoPersona =  "PMPERFIL"}}
+<script src="/js/funciones/funciones-perfil-pm.js?v=2.0" lang="text/javascript"></script>
+<br>
+{{> button-buzon ModuleTitle="Configuración de elementos para perfil transaccional persona moral - Monto y Número"  ShowBotonBack="true" pagina_back="/perfil-pm/configurador" ShowButton = true}}
+<div class="row">
+    <div class="col-sm-6">
+        <div class="general-content">
+            <div class="box-header">
+                <h4>Montos para acumulado por periodo</h4>
+                <div class="row">
+                    <div class="col-sm-6">
+                            <b>Los rangos seran expresados en :</b>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <select id="cboDivisaProducto" name="cboDivisaProducto" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                {{#select divisaRango}}
+                                    <option value="">Selecciona una divisa...</option>
+                                    <option value="USD">DOLARES</option>
+                                    <option value="MXN">PESOS MEXICANOS</option>          
+                                {{/select}}
+                            </select>      
+                </div>
+                    </div>
+                </div>
+                
+                 
+            </div>
+            <div class="box-body">
+                <table id="tblRangos" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                    <thead>
+                        <tr style="text-align: center">
+                            <th style="text-align: center;vertical-align:middle">Rango Inferior</th>
+                            <th style="text-align: center;vertical-align:middle">Rango Superior</th>
+                            <th style="text-align: center;vertical-align:middle">Nivel de Riesgo</th>
+                            <th style="text-align: center;vertical-align:middle">Valor de Riesgo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each plantillaRango}}
+                          <tr style="text-align: center;">
+                            <td><input type="text" id="txtRgoInf_{{id_nivel}}" class="form-control sm-6" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{rango_inferior}}"></td>
+                            <td><input type="text" id="txtRgoSup_{{id_nivel}}" class="form-control sm-6" placeholder="00.00" onkeypress="return filterFloat(event,this);" value="{{rango_superior}}"></td>
+                            <td>{{id_nivel}}</td>
+                            <td style="background-color:{{color}}">{{nombre}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            <div class="overlay" id="hdoverlayRangos" style="display: none;">
+                <i class="fa fa-refresh fa-spin"></i>
+            </div>
+            <div class="box-footer">
+                <center><input type="button" id="cmd1" value="Guardar Rangos" class="btn btn-custom" onclick="fn_1();" ></center>
+            </div>
+        </div>
+         
+    </div>  
+    <div class="col-sm-6">
+        <div class="general-content">
+            <div class="box-header">
+                <h4>Número esperado de operaciones</h4>
+                <b>Captura el número de operaciones esperadas para los clientes por periodo</b><br><br>
+            </div>
+            <div class="box-body">
+                <table id="tblOperaciones" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                    <thead>
+                        <tr style="text-align: center">
+                            <th style="text-align: center;vertical-align:middle">Rango Inferior</th>
+                            <th style="text-align: center;vertical-align:middle">Rango Superior</th>
+                            <th style="text-align: center;vertical-align:middle">Nivel de Riesgo</th>
+                            <th style="text-align: center;vertical-align:middle">Valor de Riesgo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each plantillaOperaciones}}
+                          <tr style="text-align: center;">
+                            <td><input type="text" id="txtMtoInf_{{id_nivel}}" class="form-control OnlyNumbers" placeholder="0" value="{{rango_inferior}}"></td>
+                            <td><input type="text" id="txtMtoSup_{{id_nivel}}" class="form-control OnlyNumbers" placeholder="0" value="{{rango_superior}}"></td>
+                            <td>{{id_nivel}}</td>
+                            <td style="background-color:{{color}}">{{nombre}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+                
+            </div>
+             <div class="overlay" id="hdoverlayOperaciones" style="display: none;">
+                <i class="fa fa-refresh fa-spin"></i>
+            </div>
+            <div class="box-footer">
+                 <center><input type="button" id="cmd2" value="Guardar número de operaciones" class="btn btn-custom" onclick="fn_2();" ></center>
+            </div>
+        </div>
+    </div>
+</div>  

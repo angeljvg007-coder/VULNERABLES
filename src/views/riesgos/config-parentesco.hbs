@@ -1,0 +1,51 @@
+
+{{#compare tipoPersonaMostrar "==" "PM"}}
+    {{> navigation-catalogos paises = true tipoPersona =  "C" }}
+    <br>
+    {{> button-buzon ModuleTitle="Configuración de Niveles - Parentesco (Persona Moral)"  ShowBotonBack="true" pagina_back="/riesgos/catalogos/pm"  ShowButton = true}}
+{{else}}
+    {{> navigation-catalogos parentesco = true tipoPersona =  "PF"}}
+    <br>
+    {{> button-buzon ModuleTitle="Configuración de Niveles - Parentesco"  ShowBotonBack="true" pagina_back="/riesgos/catalogos"  ShowButton = true}}
+{{/compare}}
+
+<br>
+
+<div class="row">
+    <div class="col-sm-7">
+        <div class="general-content">
+           
+            <div class="box-body">
+                {{#if msgError}}
+                      <div class="callout callout-danger">
+                         <p>{{msgError}}</p>
+                    </div>
+                {{/if}}
+                {{#if errores}}
+                    <ul>
+                    {{#each errores}}
+                        <li>{{text}}</li>
+                    {{/each}}
+                    </ul>
+               {{/if}} 
+               <br>
+               {{#compare tipoPersonaMostrar "==" "PM"}}
+                   {{> detalle-catalogo-ctr filename="data_parentesco" 
+                   IsAvaliableforUse = true 
+                   mensaje_tabla="Para asignar el nivel de riesgo a cada descripción de parentesco da clic en el botón Editar de cada registro" 
+                   action_carga="/riesgos/catalogos/CargaParentesco-pm" 
+                   action_update = "/riesgos/catalogos/ajx/updParentesco-pm" 
+                   AllowNewDescription = true 
+                   action_add= "/riesgos/catalogos/ajx/AddParentesco-pm"}}
+                {{else}}
+                    {{> detalle-catalogo-ctr filename="data_parentesco" IsAvaliableforUse = true mensaje_tabla="Para asignar el nivel de riesgo a cada descripción de parentesco da clic en el botón Editar de cada registro" action_carga="/riesgos/catalogos/CargaParentesco" action_update = "/riesgos/catalogos/ajx/updParentesco" AllowNewDescription = true action_add= "/riesgos/catalogos/ajx/AddParentesco"}}
+                {{/compare}}
+         
+         
+            </div>
+        </div>
+    </div>  
+    <div class="col-sm-5">
+    </div>
+</div>   
+

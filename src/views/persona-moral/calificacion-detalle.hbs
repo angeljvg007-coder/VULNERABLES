@@ -1,0 +1,55 @@
+<script src="/js/FormsValidations/PersonaMoralValidation.js" lang="text/javascript"></script>
+<script src="/js/plugins/select2/select2.min.js"></script>
+<script src="/js/ajx-pais-estado-municipio.js" lang="text/javascript"></script>
+<script src="/js/FormsValidations/IdentificacionValidation-gral.js" lang="text/javascript"></script>
+<script src="/js/ajx-domicilio-dos.js" lang="text/javascript"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<link rel="stylesheet" href="/css/tab-skins.css">
+    {{> button-buzon ModuleTitle="Detalle de la Calificación de cliente Persona Moral" ShowBotonBack="true" pagina_back="/mantenimiento/persona-moral"   ShowButton = false}}
+    <script>
+        $(document).ready(function(){
+            if($("#hdActivaPanel").val()=="A"){
+                $('#atwo').attr('class', 'disabled');
+            }
+
+            $(".mytabs a").click(function(e){
+                if ($(this).hasClass("disabled")) {
+                    e.preventDefault();
+                    fn_AlertModal("Opción no válida", "Para habilitar esta pestaña primero debes capturar los datos generales");
+                    return false;
+                }
+            });
+        });
+       
+
+    </script>
+     
+     
+<div class="row">
+    <div class="col-md-12">
+        <div class="tab" role="tabpanel">
+            {{>ctrl-menu-main-pm id="1"}}
+            <div class="tab-content tabs">
+                <div role="tabpanel" class="tab-pane fade in active" id="mtwo">
+                    <div class="tab" role="tabpanel">
+ <div class="tab" role="tabpanel">
+            {{>ctrl-menu-pm id="7"}}
+            <div class="tab-content tabs">
+                    <div role="tabpanel" class="tab-pane fade in active" id="two">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <label class="pull-right">
+                            <span class="label" style="background-color: {{data.color}}; font-size: 17px" id="lblEstatusCliente">{{data.nivel}}</span></label>
+                        </div>
+                    </div>
+                    {{> ctrl-detalle-calificacion-cte-pm pcod_cliente = dt.cod_cliente }}
+                    </div>
+            </div>   
+        </div>  
+                    </div>
+                </div>
+            </div>
+        </div>
+       
+    </div>
+</div> 

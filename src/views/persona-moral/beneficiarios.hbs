@@ -1,0 +1,146 @@
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>
+
+<script lang="javascript">
+    $(document).ready(function () {
+        var table = $('#tbResumen').DataTable({
+                    "lengthMenu": [[25, 50, -1], [25, 50, "Todos"]],
+                    responsive: true,
+                    "buttons": [  
+                            {  
+                                extend: 'copy',  
+                                className: 'btn btn-primary rounded-0',  
+                                text: '<i class="far fa-copy"></i> Copiar'  
+                            },  
+                            
+                            {  
+                                extend: 'print',  
+                                className: 'btn btn-primary rounded-0',  
+                                text: '<i class="fas fa-print"></i> Imprimir'  
+                            }  ,
+                            {  
+                                extend: 'excel',  
+                                className: 'btn btn-primary rounded-0',  
+                                title : null,
+                                text: '<i class="far fa-file-excel"></i> Excel',
+                                filename: "detalle-beneficiario_errores",
+                                exportOptions: {
+                                    columns: [2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13]
+                                }  
+                            }
+                        ]  ,
+                    "language": {
+                        "sProcessing": "Procesando...",
+                        "sLengthMenu": "Mostrar _MENU_ registros",
+                        "sZeroRecords": "No se encontraron resultados",
+                        "sEmptyTable": "Ningún dato disponible en esta tabla",
+                        "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                        "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                        "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                        "sInfoPostFix": "",
+                        "sSearch": "Buscar:",
+                        "sUrl": "",
+                        "sInfoThousands": ",",
+                        "sLoadingRecords": "Cargando...",
+                        "oPaginate": {
+                            "sFirst": "Primero",
+                            "sLast": "Último",
+                            "sNext": "Siguiente",
+                            "sPrevious": "Anterior"
+                        },
+                        "oAria": {
+                            "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                            "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                        },
+                        "buttons": {
+                            "copy": "Copiar",
+                            "colvis": "Visibilidad"
+                        }
+                    }
+                });
+                table.buttons().container().insertBefore('div.dataTables_wrapper');
+
+    
+ });
+</script>
+
+{{> button-buzon ModuleTitle="Carga Masiva de beneficiarios (PF)"   ShowButton = false ShowBotonBack="true" pagina_back="/mantenimiento/persona-moral/beneficiarios-pm"}}
+
+<div class="tab" role="tabpanel">
+            {{>ctrl-menu-main-pm id="2"}}
+            <div class="tab-content tabs">
+                <div role="tabpanel" class="tab-pane fade in active" id="mtwo">
+                    <div class="row">
+    <div class="col-sm-12">
+         {{> upload-ctr-pm descripcionUpload="Carga el archivo excel con la información de los beneficiarios que deberán ser registrados en el sistema" action="/mantenimiento/persona-moral/cargaMasivaprocess" result_clientes = result_clientes }}    
+    </div>
+</div>   
+{{#compare errores.length ">" "0" }}
+<div class="row">
+    <div class="col-sm-12">
+        <div class="general-content">
+            <div class="box-body">
+                
+                    <h5 style="color:red; font-weight:bold">Registros no insertados en sistema: {{errores.length}}</h5>
+                     <table id="tbResumen" class="table table-responsive table-bordered table-hover table-condensed  table-striped" style="font-size: 10px;">
+                    <thead>
+                        <tr>
+                            <th class="th-sm text-center">REGISTRO EXCEL</th>
+                            <th class="th-sm text-center">DESCRIPCION DEL ERROR</th>
+                            <th class="th-sm text-center">ID EMPRESA</th>
+                            <th class="th-sm text-center">CURP</th>
+                            <th class="th-sm text-center">NOMBRE</th>
+                            <th class="th-sm text-center">APELLIDO PATERNO</th>
+                            <th class="th-sm text-center">APELLIDO MATERNO</th>
+                            <th class="th-sm text-center">FECHA DE NAC.</th>
+                            <th class="th-sm text-center">LADA</th>
+                            <th class="th-sm text-center">TELEFONO</th>
+                            <th class="th-sm text-center">TIPO DE ID</th>
+                            <th class="th-sm text-center">NUM ID</th>
+                            <th class="th-sm text-center">FECHA DE EXPEDICION</th>
+                            <th class="th-sm text-center">FECHA DE VIGENCIA</th>
+                            <th class="th-sm text-center">AÑO DE EXPEDICION</th>
+                            <th class="th-sm text-center">AÑO DE VIGENCIA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each errores}}
+                        <tr>
+                            <th class="th-sm  text-center">{{IDregistro}}</th>
+                            <td class="th-sm  text-center" style="color:red;">{{descripcion}}</td>
+                            <td class="th-sm  text-center">{{registro.cod_subempresa}}</td>
+                            <td class="th-sm  text-center">{{registro.curp}}</td>
+                            <td class="th-sm  text-left">{{registro.nombre}}</td>
+                            <td class="th-sm  text-left">{{registro.apellido_paterno}}</td>
+                            <td class="th-sm  text-left">{{registro.apellido_materno}}</td>
+                            <td class="th-sm  text-center">{{registro.fecha_nacimiento}}</td>
+                            <td class="th-sm  text-center">{{registro.lada}}</td>
+                            <td class="th-sm  text-center">{{registro.telefono}}</td>
+                            <td class="th-sm  text-right">{{registro.tipo_id}}</td>
+                            <td class="th-sm  text-center">{{registro.num_id}}</td>
+                            <td class="th-sm  text-center">{{registro.fecha_expedicion}}</td>
+                            <td class="th-sm  text-center">{{registro.fecha_vigencia}}</td>
+                            <td class="th-sm  text-center">{{registro.anio_expedicion}}</td>
+                            <td class="th-sm  text-center">{{registro.anio_vigencia}}</td>
+                        </tr>
+                    {{/each}}    
+                    </tbody>
+                </table> 
+
+               <br>
+            </div>
+        </div>
+    </div>  
+</div>
+{{/compare}} 
+
+                </div>
+            </div>
+</div>
+

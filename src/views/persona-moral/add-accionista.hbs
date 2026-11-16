@@ -1,0 +1,440 @@
+<script src="/js/FormsValidations/PersonaMoralValidation.js?v=2.0" lang="text/javascript"></script>
+<script src="/js/plugins/select2/select2.min.js"></script>
+<script src="/js/ajx-pais-estado-municipio.js" lang="text/javascript"></script>
+<script src="/js/FormsValidations/IdentificacionValidation-gral.js" lang="text/javascript"></script>
+<script src="/js/ajx-domicilio-dos.js?v=1.0" lang="text/javascript"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<link rel="stylesheet" href="/css/tab-skins.css">
+    {{> button-buzon ModuleTitle="Mantenimiento Catálogo Cliente Persona Moral" ShowBotonBack="true" pagina_back="/mantenimiento/persona-moral/accionistas"   ShowButton = false}}
+    <script>
+        $(document).ready(function(){
+            if($("#hdActivaPanel").val()=="A"){
+                $('#atwo').attr('class', 'disabled');
+            }
+
+            $(".mytabs a").click(function(e){
+                if ($(this).hasClass("disabled")) {
+                    e.preventDefault();
+                    fn_AlertModal("Opción no válida", "Para habilitar esta pestaña primero debes capturar los datos generales");
+                    return false;
+                }
+            });
+
+            $("#cboActividad").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona una Actividad...'
+                },
+                allowClear: true 
+            });
+            $("#cboActividadA").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona una Actividad...'
+                },
+                allowClear: true 
+            });
+        });
+    
+    </script>
+     
+  
+<div class="row">
+    <div class="col-md-12">
+        <div class="tab" role="tabpanel">
+            {{>ctrl-menu-main-pm id="1"}}
+            <div class="tab-content tabs">
+                <div role="tabpanel" class="tab-pane fade in active" id="mone">
+                    <div class="tab" role="tabpanel">  
+            {{>ctrl-menu-pm id="3"}} 
+            <div class="tab-content tabs">
+                <div role="tabpanel" class="tab-pane fade in active" id="three">
+                    <div class="container-fluid" style="margin-top: 10px;">
+                        <h4 class="text-left" style="color:chocolate;">{{session.nombre_comercial_pm}}</h4>
+                        {{#compare tipo_persona "==" "PF"}}
+                        <form action="/mantenimiento/persona-moral/addAccionistaPFProcess" method="POST" id="frm_addAccionistaPF" name="frm_addAccionistaPF" >
+                            <div class="row">
+                                <div class="col-sm-9">
+                                    <br>
+                                    <label style="color: rgba(35, 35, 73, 0.733); font-size:20px">{{data.tipo_persona_descripcion}} </label>
+                                    
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Porcentaje de Participación</label>
+                                    <div class="form-group">
+                                    <input type="text"   name="txtPorcentaje" id="txtPorcentaje"  class="form-control" placeholder="0" maxlength="6" value="{{data.porcentaje}}"></input> 
+                                    </div> 
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4">
+                                    <label>Nombre</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtNombre" id="txtNombre"  class="form-control" placeholder="Nombre" maxlength="60" value="{{data.nombre}}"></input>      
+                                        </div> 
+                                </div>
+                                <div class="col-sm-4">
+                                    <label>Apellido paterno</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtApaterno" id="txtApaterno"  class="form-control" placeholder="Apellido Paterno" maxlength="60" value="{{data.apaterno}}"></input>      
+                                        </div> 
+                                </div>
+                                <div class="col-sm-4">
+                                    <label>Apellido Materno</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtAmaterno" id="txtAmaterno"  class="form-control" placeholder="Apellido Materno" maxlength="60" value="{{data.amaterno}}"></input>      
+                                        </div> 
+                                </div>
+                            </div> 
+                            <div class="row">    
+                                <div class="col-sm-3">
+                                    <label>RFC</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtRFCAccinistaPF" id="txtRFCAccinistaPF"  class="form-control" placeholder="RFC" maxlength="13" value="{{data.rfc}}"></input>      
+                                        </div> 
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>CURP</label>
+                                        <div class="form-group">
+                                        <input type="text"   name="txtCURPAccinistaPF" id="txtCURPAccinistaPF"  class="form-control" placeholder="CURP" maxlength="18" minlength="18" value="{{data.curp}}"></input>      
+                                        </div> 
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Teléfono</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" maxlength="13" value="{{data.telefono}}"></input>      
+                                    </div>     
+                                </div>
+                                <div class="col-sm-3">
+                                        <label>Correo Electrónico</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtEmail" id="txtEmail"  class="form-control" style="text-transform:none" placeholder="CORREO ELECTRÓNICO" maxlength="60" value="{{data.email}}"></input>      
+                                        </div>     
+                                </div> 
+                            </div>
+                            <div class="row">
+                                
+                                <div class="col-sm-3">
+                                    <label>Pais de Nacimiento</label>
+                                    <div class="form-group">                                                
+                                        <select id="cboPaisNacimiento" name = "cboPaisNacimiento" class="form-control select2">
+                                            {{#select data.pais_nacimiento}}
+                                                <option value="" >Selecciona ...</option>
+                                                {{#each catalogos.result_pais_nacimiento}}
+                                                    <option value="{{cod_pais}}">{{pais}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>
+                                    </div>     
+                                </div> 
+                                <div class="col-sm-3">
+                                    <label>Nacionalidad</label>
+                                    <div class="form-group">                                                
+                                        <select id="cboNacionalidad" name = "cboNacionalidad" class="form-control select2">
+                                            {{#select data.nacionalidad}}
+                                                <option value="" >Selecciona ...</option>
+                                                {{#each catalogos.result_nacionalidad}}
+                                                    <option value="{{id}}">{{descripcion}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>
+                                    </div>     
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Actividad Mercantil</label>
+                                    <div class="form-group">
+                                        <select id="cboActividad" name = "cboActividad" class="form-control select2">
+                                            {{#select data.cod_actividad}}
+                                                <option value="" >Selecciona una actividad...</option>
+                                                {{#each catalogos.result_actividad}}
+                                                    <option value="{{id}}">{{descripcion}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>
+                                    </div> 
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Fuente de su Patrimonio o ingresos</label>
+                                    <div class="form-group">
+                                        <select id="cboPatrimonio" name = "cboPatrimonio" class="form-control select2">
+                                            {{#select data.cod_patrimonio}}
+                                                <option value="" >Selecciona la fuente de ingresos...</option>
+                                                {{#each catalogos.result_patrimonio}}
+                                                    <option value="{{id}}">{{descripcion}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>
+                                    </div> 
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <label>Estatus</label>
+                                    <div class="form-group">
+                                        <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                        
+                                            {{#select data.status}}
+                                            <option value="1" >ACTIVO</option>
+                                            <option value="0" >INACTIVO</option>
+                                            {{/select}}
+                                        </select>      
+                                    </div> 
+                                </div>   
+                                
+                            </div>   
+                            <hr>
+                                {{> ctrl-identificacion-gral idControl = "1" 
+                                        dataPais = catalogos.result_pais_nacimiento 
+                                        titulo = "Datos de identificación del accionista" 
+                                        dataCtrl = data.datos_identificacion 
+                                }}
+                            <hr>
+                            {{> domicilio_pm 
+                                titulo = "Domicilio del Accionista" 
+                                idControl = "1" 
+                                dataCtrl = data.domicilio 
+                            }}
+                            <hr>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="pull-right">
+                                        <input type="submit" id="btnsecc3" class="btn btn-custom" value="Guardar datos de accionista"></input>
+                                        <input type="hidden" id="hfidsecc2" name = "hfidsecc2" value="{{data.cod_cliente_pm}}" >
+                                        <input type="hidden" id="hfidacc2" name = "hfidacc2" value="{{data.cod_accionista}}" >
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="hidden" id="cboTipoPersona" name="cboTipoPersona" value="{{data.tipoPersona}}">
+                        </form>    
+                        <br><br>
+                         {{#if data.cod_accionista}}
+                            <hr>
+
+                            <div role="tabpanel" class="tab-pane fade in " id="four">
+                                <div class="box box-info">
+                                    <div class="box-body">
+                                        <div class="row">
+                                            <div class="col-sm-12">
+                                                {{> ctrl-upload-document idControl="02" id_modulo = "6" idCliente = data.cod_accionista  tipoCliente = "clientePMACPM" }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>   
+                            {{/if}}
+                        {{/compare}}
+
+                        {{#compare tipo_persona "==" "PM"}}
+                            <form action="/mantenimiento/persona-moral/addAccionistaPMProcess" method="POST" id="frm_addAccionistaPM" name="frm_addAccionistaPM" >
+                            <div class="row">
+                                <div class="col-sm-9">
+                                    <br>
+                                    <label style="color: rgba(35, 35, 73, 0.733); font-size:20px">{{data.tipo_persona_descripcion}} </label>
+                                    
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Porcentaje de Participación</label>
+                                    <div class="form-group">
+                                    <input type="text"   name="txtPorcentaje" id="txtPorcentaje"  class="form-control" placeholder="0" maxlength="6" value="{{data.porcentaje}}"></input> 
+                                    </div> 
+                                </div>
+                            </div>
+                            <div class="row">
+                                        <div class="col-sm-6">
+                                        <label>Nombre Comercial</label>    
+                                        <div class="form-group">
+                                            <input type="text"  name="txtNombreComercial" id="txtNombreComercial"  class="form-control" placeholder="Nombre Comercial" maxlength="100" value="{{data.nombreComercial}}"></input>      
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <label>Teléfono</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" maxlength="13" value="{{data.telefono}}"></input>      
+                                        </div>     
+                                    </div> 
+                                        <div class="col-sm-3">
+                                            <label>Estatus</label>
+                                            <div class="form-group">
+                                                <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                                
+                                                    {{#select data.status}}
+                                                    <option value="1" >ACTIVO</option>
+                                                    <option value="0" >INACTIVO</option>
+                                                    {{/select}}
+                                                </select>      
+                                            </div>
+                                                
+                                    </div>   
+                            </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label>Página Web</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtWeb" id="txtWeb"  class="form-control" style="text-transform:none" placeholder="PÁGINA WEB" maxlength="45" value="{{data.web}}"></input>      
+                                        </div>     
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label>Correo Electrónico</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtEmail" id="txtEmail"  class="form-control" style="text-transform:none" placeholder="CORREO ELECTRÓNICO" maxlength="60" value="{{data.email}}"></input>      
+                                        </div>     
+                                    </div>   
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label>Actividad Mercantil</label>
+                                        <div class="form-group">
+                                            <select id="cboActividad" name = "cboActividad" class="form-control select2">
+                                                {{#select data.cod_actividad}}
+                                                    <option value="" >Selecciona una actividad...</option>
+                                                    {{#each catalogos.result_actividad}}
+                                                        <option value="{{id}}">{{descripcion}}</option>
+                                                    {{/each}}
+                                                {{/select}}
+                                            </select>
+                                        </div> 
+                                    </div>
+                                    <div class="col-sm-3">
+                                        
+                                    </div>       
+                                    <div class="col-sm-3">
+                                        <label>RFC</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtRFC" id="txtRFC"  class="form-control" placeholder="RFC" maxlength="13" value="{{data.rfc}}"></input>      
+                                        </div>     
+                                    </div> 
+                                </div>
+                                <hr>
+                                <h5>Datos Legales</h5>
+                                <div class="row">    
+                                    <div class="col-sm-9">
+                                        <label>Razón Social</label>
+                                        <div class="form-group">
+                                            <input type="text"  name="txtRazonSocial" id="txtRazonSocial"  class="form-control" placeholder="Razón Social" maxlength="100" value="{{data.razonSocial}}"></input>      
+                                        </div>
+                                    </div>  
+                                        <div class="col-sm-3">
+                                        <label>Fecha de Constitución</label>
+                                        <div class="form-group">
+                                                <div class="input-group">
+                                                <div class="input-group-addon">
+                                                    <i class="fa fa-calendar"></i>
+                                                </div>
+                                                <input  id="txtFechaConstitucion" name="txtFechaConstitucion" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecha_constitucion}}" >
+                                            </div>     
+                                        </div>
+                                    </div>  
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-2">
+                                        <label>Nacionalidad</label>
+                                            <div class="form-group">
+                                                <select id="cboNacionalidad" name="cboNacionalidad" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo de Nacionalidad">
+                                                    {{#select data.nacionalidad}}
+                                                        <option value="">Selecciona...</option>   
+                                                        {{#each catalogos.result_nacionalidad}}
+                                                            <option value="{{id}}"> {{descripcion}}</option>
+                                                        {{/each}}     
+                                                    {{/select}}
+                                                </select>      
+                                            </div>     
+                                    </div>
+                                    <div class="col-sm-10">
+
+                                            {{> ctrl-pais-estado-municipio idControl = "1" desPais = "País de Constitución" dataCtrl=data.datos_constitucion desEstado = "Estado de Constitución" desMunicipio = "Municipio de Constitución"  }}
+                                    </div>
+                                </div>
+                                <hr>
+                                {{> domicilio_dos 
+                                titulo = "Domicilio del Accionista" 
+                                idControl = "1" 
+                                dataCtrl = data.domicilio 
+                                }}
+                                <hr>
+                                <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="pull-right">
+                                        <input type="submit" id="btnsecc3" class="btn btn-custom" value="Guardar datos de accionista"></input>
+                                        <input type="hidden" id="hfidsecc2" name = "hfidsecc2" value="{{data.cod_cliente_pm}}" >
+                                        <input type="hidden" id="hfidacc2" name = "hfidacc2" value="{{data.cod_accionista}}" >
+                                    </div>
+                                </div>
+                                </div>
+                                <input type="hidden" id="cboTipoPersona" name="cboTipoPersona" value="{{data.tipoPersona}}">
+                            </form>
+                                <hr>
+                                {{#if data.cod_accionista}}
+                                <div class="pull-left">
+                                    <form action="/mantenimiento/persona-moral/add-propietario" method="POST">
+                                    <input type="submit" class="btn btn-info btn-sm" value="Agregar Propietario Real"></input>
+                                    <input type="hidden" id="hfidacc2" name = "hfidacc2" value="{{data.cod_accionista}}" />
+                                    <input type="hidden" id="hfidpro2" name = "hfidpro2" value="" />
+                                    </form>
+                                </div>    
+                                {{/if}}
+                                <br><br>
+                                    {{#compare result_propietarios.length ">" "0"}}
+                                        <h4>Propietarios registrados:</h4>
+                                    <table id="tbResumenAccionistas" class="table table-responsive table-bordered table-hover" style="font-size: 10px;">
+                                    <thead>
+                                        <tr>
+                                            <th class="th-sm text-center">CODIGO</th>  
+                                            <th class="th-sm text-center">NOMBRE</th>                            
+                                            <th class="th-sm text-center">TELEFONO</th>                            
+                                            <th class="th-sm text-center">CORREO</th>                            
+                                            <th class="th-sm text-center">STATUS</th>
+                                            <th class="th-sm text-center">&nbsp;</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    {{#each result_propietarios}}
+
+                                            <tr>
+                                            <td class="th-sm  text-center">{{cod_propietario}}</td>
+                                            <td class="th-sm  text-center">{{nombre_propietario}}</td>
+                                            <td class="th-sm  text-center">{{telefono}}</td>
+                                            <td class="th-sm  text-center">{{email}}</td>
+                                            <td class="th-sm  text-center">{{status}}</td>
+                                            <th>
+                                                <form action="/mantenimiento/persona-moral/add-propietario" method="POST">
+                                                    <input type="submit" class="btn btn-warning btn-block btn-xs" value="Editar"></input>
+                                                    <input type="hidden" id="hfidacc2" name = "hfidacc2" value="{{cod_accionista}}" >
+                                                    <input type="hidden" id="hfidsecc2" name = "hfidsecc2" value="{{cod_pm}}" >
+                                                    <input type="hidden" id="hfidpro2" name = "hfidpro2" value="{{cod_propietario}}" >
+                                                </form>
+                                            </th>
+                                        </tr>
+                                    {{/each}}    
+                                    </tbody>
+                                    </table>
+                                    {{/compare}}
+                                </div>
+                                {{#if data.cod_accionista}}
+                                <hr>
+
+                                <div role="tabpanel" class="tab-pane fade in " id="four">
+                                    <div class="box box-info">
+                                        <div class="box-body">
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    {{> ctrl-upload-document idControl="02" id_modulo = "7" idCliente = data.cod_accionista  tipoCliente = "clientePMACPF" }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>   
+                                {{/if}}
+
+                                {{/compare}}
+                    </div>
+                </div>
+            </div>   
+                </div>
+            </div>    
+        </div>
+        
+        </div>  
+    </div>
+</div> 
+

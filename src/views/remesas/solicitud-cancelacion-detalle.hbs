@@ -1,0 +1,190 @@
+{{> button-buzon ModuleTitle="Detalle de la Remesa con solicitud de cancelación" ShowButton = true ShowBotonBack="true" pagina_back="/remesas/solicitudes-cancelacion"}}
+ <script src="/js/FormsValidations/pldValidation.js" lang="text/javascript"></script>
+ <script language="javascript">
+             $(document).ready(function() {
+                 var importe = $("#spImporte").html();
+                 $("#spImporte").html(formatCurrency("es-MX", "MXN", 2, importe));
+                  var text_max_1 = 300; 
+                  var text_max_2 = 300;
+                $('#textarea_feedbackO').html(text_max_1 + ' caracteres disponibles');
+                $('#txtObservaciones').keyup(function() {
+                    var text_length = $('#txtObservaciones').val().length;
+                    var text_remaining = text_max_1 - text_length;
+                    $('#textarea_feedbackO').html(text_remaining + ' caracteres disponibles');
+                });
+
+                if($("#hdActivaPanel").val()=="A"){
+                    $('#atwo').attr('class', 'disabled');
+                    $('#athree').attr('class', 'disabled');
+                }
+
+                $('#textarea_feedbackM').html(text_max_2 + ' caracteres disponibles');
+                $('#txtMotivo').keyup(function() {
+                    var text_length = $('#txtMotivo').val().length;
+                    var text_remaining = text_max_2 - text_length;
+                    $('#textarea_feedbackM').html(text_remaining + ' caracteres disponibles');
+                });
+
+             });
+        </script>
+<div class="general-content">
+    <div class="box-body">
+       
+        <div class="row">
+           <div class="col-sm-3">
+               <label>Clave de Cobro</label>
+                    <div class="form-group">
+                        <span style="color: darkblue; font-weight:bold">{{detalleRemesa.cve_cobro}}</span>
+                    </div>
+           </div>
+           <div class="col-sm-3">
+               <label>Fecha de Recepción</label>
+                <div class="form-group">
+                        <span>{{detalleRemesa.fec_registro}}</span>
+                </div>
+           </div>
+           <div class="col-sm-3">
+               <label>País de Origen</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.pais_origen}}</span>
+                    </div>
+           </div>
+          
+           <div class="col-sm-3">
+               <label>Remesador</label>
+                <div class="form-group">
+                        <span>{{detalleRemesa.remesador}}</span>
+                </div>
+           </div>
+        </div>
+        <div class="row">
+            
+           <div class="col-sm-3">
+               <label>Remitente</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.nombre_remitente}}</span>
+                    </div>
+           </div>
+           <div class="col-sm-3">
+               <label>Beneficiario</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.nombre_beneficiario}}</span>
+                    </div>
+           </div>
+           <div class="col-sm-3">
+               <label>Importe de Pago</label>
+                    <div class="form-group">
+                        <span id="spImporte" style="color: darkblue; font-weight:bold">{{detalleRemesa.importe_destino}}</span>
+                    </div>
+           </div>
+           <div class="col-sm-3">
+               <label>Estatus</label>
+                    <div class="form-group">
+                        <span id="spImporte">{{detalleRemesa.status_descripcion}}</span>
+                    </div>
+           </div>
+        </div>
+        <div class="row">
+           <div class="col-sm-3">
+               <label>Producto</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.producto}}</span>
+                    </div>
+           </div>
+            <div class="col-sm-3">
+               <label>Propósito de los fondos</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.proposito}}</span>
+                    </div>
+           </div>
+            <div class="col-sm-3">
+               <label>Número de Operaciones</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.operaciones_esperadas}}</span>
+                    </div>
+           </div>
+            <div class="col-sm-3">
+               <label>Parentesco con el remitente</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.parentesco}}</span>
+                    </div>
+           </div>
+        </div>
+        <div class="row">
+           <div class="col-sm-3">
+               <label>Observaciones</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.observaciones}}</span>
+                    </div>
+           </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                 {{#compare detalleRemesa.status "==" "R"}}
+                <div class="row">
+                    <div class="col-sm-12">
+                    <div class="form-group text-center" id="dvDesbloquear">
+                        <a data-following="false"  href="#" data-toggle="modal" data-target="#ModalShow2"  class="btn btn-danger" >Cancelar Remesa</i></a>                           
+                    </div>
+                </div> 
+            {{/compare}}
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<form action="/remesas/solicitud-cancelacion/detalle" method="POST" id="frm_cancelacion" name="frm_cancelacion">
+<input type="hidden" id="hfidnva" name="hfidnva" value="{{detalleRemesaB.cve_cobro}}"></input>
+<input type="hidden" id="hfidnva" name="hftrans" value="{{detalleRemesa.cod_transmisor}}"></input>
+<input type="hidden" id="hfidnva" name="hfcorr" value="{{detalleRemesa.cod_corresponsal}}"></input>
+<input type="hidden" id="hfidnva" name="hfcvecobro" value="{{detalleRemesa.cve_cobro}}"></input>
+<input type="hidden" id="hfaccion2" name="hfaccion2" value="cancelar"></input>
+    <div class="modal fade" id="ModalShow2" data-backdrop="static" data-keyboard="false" >
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style='background-color: #0480be; color:white'>
+                    <button type="button" class="close" style="color:white;" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Cancelación de Remesa</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                            <label>Motivo de cancelación</label>
+                            <textarea name="txtMotivo" id="txtMotivo"   class="form-control" rows="8"   maxlength="300"></textarea>
+                            <div id="textarea_feedbackM" style="color: black;"></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                            <label>Tipo</label>
+                                            <select id="cboTipoC" name = "cboTipoC" class="form-control select2">
+                                            
+
+                                                    {{#each result_Motivos}}
+                                                        <option value="{{id}}">{{descripcion}}</option>
+                                                    {{/each}}
+                                            
+                                            </select>
+                                        </div>  
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                        <div class="form-group text-center">
+                            <input type="submit" class="btn btn-custom " value="Cancelar Remesa"></input>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+            <div class="overlay" id="hdoverlayTable" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+                </div>
+                <!-- /.modal-content -->
+        </div>
+            <!-- /.modal-dialog -->
+    </div>
+</form>

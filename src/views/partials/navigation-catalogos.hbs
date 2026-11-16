@@ -1,0 +1,228 @@
+<style>
+  .cssnav {    
+    display: block;
+    text-align: center;
+  }
+  .cssnav ul {
+    margin: 0;
+    padding:0;
+    list-style: none;
+  }
+  .navi a {
+    display:block; 
+    text-align: left;
+    background: #111; 
+    color:#fff; 
+    text-decoration: none;
+    padding: .8em 1.8em;
+    text-transform: uppercase;
+    font-size: 80%;letter-spacing: 2px;
+    text-shadow: 0 -1px 0 #000;
+    position: relative;
+  }
+  .navi{  
+    vertical-align: top; 
+    display: inline-block;
+    box-shadow: 1px -1px -1px 1px #000, -1px 1px -1px 1px #fff, 0 0 6px 3px #fff;
+    border-radius:6px;
+  }
+  .navi li{position: relative;}
+  .navi > li { 
+    float:left; 
+    border-bottom: 4px rgba(3, 36, 63, 0.801) solid; 
+    margin-right: 1px; 
+  } 
+  .navi > li > a { 
+    margin-bottom:1px;
+  /*  box-shadow:inset 0 2em .33em -.5em #555; */
+  }
+  .navi > li:hover , .navi > li:hover >a{  border-bottom-color:orange;}
+  .navi li:hover > a { color:orange; }
+  .navi > li:first-child  { border-radius: 4px 0 0 4px;} 
+  .navi > li:first-child>a{border-radius: 4px 0 0 0;}
+  .navi > li:last-child  { 
+    border-radius: 0 0 4px 0; 
+    margin-right: 0;
+  } 
+  .navi > li:last-child >a{border-radius: 0 4px 0 0; }
+  .navi li li a { margin-top:1px}
+  
+  
+  
+    .navi li a:first-child:nth-last-child(2):before { 
+     content:""; 
+     position: absolute; 
+     height:0; 
+     width: 0; 
+     border: 5px solid transparent; 
+     top: 50% ;
+     right:5px;  
+   }
+   /* submenu positioning*/
+.navi ul {
+  position: absolute;
+  white-space: nowrap;
+  border-bottom: 5px solid  orange;
+  z-index: 1;
+  left: -99999em;
+}
+.navi > li:hover > ul {
+  left: auto;
+  padding-top: 5px  ;
+  min-width: 100%;
+}
+.navi > li li ul {  border-left:1px solid #fff;}
+
+
+.navi > li li:hover > ul { 
+ /* margin-left: 1px */
+  left: 100%;
+  top: -1px;
+}
+/* arrow hover styling */
+.navi > li > a:first-child:nth-last-child(2):before { 
+  border-top-color: #aaa; 
+}
+.navi > li:hover > a:first-child:nth-last-child(2):before {
+  border: 5px solid transparent; 
+  border-bottom-color: orange; 
+  margin-top:-5px
+}
+.navi li li > a:first-child:nth-last-child(2):before {  
+  border-left-color: #aaa; 
+  margin-top: -5px
+}
+.navi li li:hover > a:first-child:nth-last-child(2):before {
+  border: 5px solid transparent; 
+  border-right-color: orange;
+  right: 10px; 
+}
+</style>
+<input type="hidden" id="hfredirect" value="{{redireccion}}" >
+{{#compare tipoPersona "==" "PF" }}
+<nav class="cssnav">
+  <ul class="navi">
+    <li><a href="#">GEOGRAFIA</a>
+      <ul>
+        <li><a  id="lnkPaises" href="/riesgos/catalogos/paises"><span class="fa fa-globe"></span> Paises</a></li>
+        <li><a  id="lnkEstados" href="/riesgos/catalogos/estados"><span class="fa fa-city"></span> Estados</a></li>
+        <li><a  id="lnkMunicipios" href="/riesgos/catalogos/municipios"><span class="fa fa-university"></span> Municipios</a></li>
+      </ul>
+    </li>
+     <li><a href="#">CANALES Y TRANSACCIONES</a>
+      <ul>
+        <li> <a  id="lnkAgentes" href="/riesgos/catalogos/agentes"><span class="fa fa-tasks"></span> Agentes</a>  </li>
+        <li> <a  id="lnkRemesadores" href="/riesgos/catalogos/remesadores"><span class="fa fa-building"></span> Remesadores</a></li>
+         <li> <a  id="lnkTransacciones" href="/riesgos/catalogos/transacciones" ><span class="fa fa-th-list"></span> Transacciones</a></li>
+          <li> <a  id="lnkTipoCanal" href="/riesgos/catalogos/vinculacion"><span class="fa fa-link"></span> Canal de Vinculación</a></li>
+      </ul>
+    </li>
+    
+     <li><a href="#">CLIENTES</a>
+      <ul>
+        <li> <a  id="lnkActividad" href="/riesgos/catalogos/actividad"><span class="fa fa-industry"></span> Act. Económica</a></li>
+        <li><a  id="lnkParentesco" href="/riesgos/catalogos/parentesco" ><span class="fa fa-users"></span> Parentesco</a></li>
+        <li> <a  id="lnkIdentificaciones" href="/riesgos/catalogos/identificaciones" ><span class="fa fa-address-card"></span> Identificación</a></li>
+        <li> <a  id="lnkProposito" href="/riesgos/catalogos/propositos"><span class="fa fa-pencil-square"></span> Destino de los Recursos</a></li>
+        <li> <a  id="lnkPep" href="/riesgos/catalogos/pep"><span class="fa fa-user"></span> PEP</a></li>
+        <li> <a  id="lnkOrigen" href="/riesgos/catalogos/origen"><span class="fa fa-money"></span> Origen de los Recursos</a></li>
+        <li> <a  id="lnkEdad" href="/riesgos/catalogos/edades"><span class="fa fa-calendar"></span> Edad</a></li>
+        <li> <a  id="lnkTipoPersona" href="/riesgos/catalogos/tipoPersona"><span class="fa fa-user"></span> Tipo de persona</a></li>
+     
+      </ul>
+    </li>
+    
+     <li><a href="#">PRODUCTOS</a>
+      <ul>
+        <li> <a  id="lnkProductos" href="/riesgos/catalogos/productos" ><span class="fa fa-cubes"></span>Rangos y canal de envío</a>  
+      </li>
+        <li>  <a  id="lnkDivisas" href="/riesgos/catalogos/divisas" ><span class="fa fa-money"></span> Divisas</a></li>
+       
+      </ul>
+    </li>
+    
+    
+  </ul>
+</nav>
+{{/compare}}
+{{#compare tipoPersona "==" "C" }}
+<nav class="cssnav">
+  <ul class="navi">
+    <li><a href="#">GEOGRAFIA</a>
+      <ul>
+        <li><a  id="lnkPaises" href="/riesgos/catalogos/paises-pm"><span class="fa fa-globe"></span> Paises</a></li>
+        <li><a  id="lnkEstados" href="/riesgos/catalogos/estados-pm"><span class="fa fa-city"></span> Estados</a></li>
+        <li><a  id="lnkMunicipios" href="/riesgos/catalogos/municipios-pm"><span class="fa fa-university"></span> Municipios</a></li>
+      </ul>
+    </li>
+     <li><a href="#">CANALES Y TRANSACCIONES</a>
+      <ul>
+        <li> <a  id="lnkAgentes" href="/riesgos/catalogos/agentes-pm"><span class="fa fa-tasks"></span> Agentes</a>  </li>
+        <li> <a  id="lnkRemesadores" href="/riesgos/catalogos/remesadores-pm"><span class="fa fa-building"></span> Remesadores</a></li>
+        <li> <a  id="lnkPerfil" href="/riesgos/catalogos/perfil-pm" ><span class="fa fa-th-list"></span> Cuestionario KYC</a></li>
+         <li> <a  id="lnkTransacciones" href="/riesgos/catalogos/transacciones-pm" ><span class="fa fa-th-list"></span> Transacciones</a></li>
+      </ul>
+    </li>
+    
+     <li><a href="#">CLIENTES</a>
+      <ul>
+        <li> <a  id="lnkActividad" href="/riesgos/catalogos/actividad-pm"><span class="fa fa-industry"></span> Act. Económica</a></li>
+        <li> <a  id="lnkIdentificaciones" href="/riesgos/catalogos/identificaciones-pm" ><span class="fa fa-address-card"></span> Identificación</a></li>
+        <li> <a  id="lnkIdentificaciones" href="/riesgos/catalogos/tipoAccionistas-pm" ><span class="fa fa-user"></span> Tipo de Accionista</a></li>
+        <li><a  id="lnkParentesco" href="/riesgos/catalogos/parentesco-pm" ><span class="fa fa-users"></span> Parentesco /Relación</a></li>
+        <li> <a  id="lnkProposito" href="/riesgos/catalogos/DestinoRecursos-pm"><span class="fa fa-pencil-square"></span> Destino de los Recursos</a></li>
+        <li> <a  id="lnkOrigen" href="/riesgos/catalogos/Origenrecursos-pm"><span class="fa fa-money"></span> Origen de los Recursos</a></li>
+      </ul>
+    </li>
+    <li><a href="#">PRODUCTOS</a>
+      <ul>
+        <li> <a  id="lnkProductos" href="/riesgos/catalogos/productos-pm" ><span class="fa fa-cubes"></span>Rangos y Productos</a>  
+      </li>
+        <li>  <a  id="lnkDivisas" href="/riesgos/catalogos/divisas-pm" ><span class="fa fa-money"></span> Divisas</a>  
+      </li>
+      <li>  <a  id="lnkDivisas" href="/riesgos/catalogos/tipoServicios-pm" ><span class="fa fa-money"></span> Tipo de Servicios</a></li>
+  </ul>
+</nav>
+{{/compare}}
+{{#compare tipoPersona "==" "PFPERFIL" }}
+<nav class="cssnav">
+  <ul class="navi">
+     <li><a href="#">CANALES Y TRANSACCIONES</a>
+      <ul>
+         <li> <a  id="lnkTransacciones" href="/perfil/catalogos/transacciones" ><span class="fa fa-th-list"></span> Transacciones</a></li>
+      </ul>
+    </li>
+     <li><a href="#">PRODUCTOS</a>
+      <ul>
+        <li> <a  id="lnkProductos" href="/perfil/catalogos/productos" ><span class="fa fa-cubes"></span>Tipo de Productos</a>  
+      </li>       
+      </ul>
+    </li>
+    
+    
+  </ul>
+</nav>
+{{/compare}}
+
+{{#compare tipoPersona "==" "PMPERFIL" }}
+<nav class="cssnav">
+  <ul class="navi">
+     <li><a href="#">CANALES Y TRANSACCIONES</a>
+      <ul>
+         <li> <a  id="lnkTransacciones" href="/perfil-pm/catalogos/transacciones" ><span class="fa fa-th-list"></span> Transacciones</a></li>
+      </ul>
+    </li>
+     <li><a href="#">PRODUCTOS</a>
+      <ul>
+        <li> <a  id="lnkProductos" href="/perfil-pm/catalogos/productos" ><span class="fa fa-cubes"></span>Tipo de Productos</a>  
+      </li>       
+      </ul>
+    </li>
+    
+    
+  </ul>
+</nav>
+{{/compare}}
+
+
+

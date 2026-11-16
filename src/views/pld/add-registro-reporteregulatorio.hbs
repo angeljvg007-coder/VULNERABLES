@@ -1,0 +1,1243 @@
+{{#compare accionEjecutar "==" "I"}}
+{{> button-buzon ModuleTitle="Nuevo registro"  ShowBotonBack=true  pagina_back="/pld/reporte-regulatorio/detalle?hfidnva=" param = datos_reporte.cod_reporte}}
+{{/compare}}
+
+{{#compare accionEjecutar "==" "U"}}
+{{> button-buzon ModuleTitle="Edición de registro"  ShowBotonBack=true  pagina_back="/pld/reporte-regulatorio/detalle?hfidnva=" param = datos_reporte.cod_reporte}}
+{{/compare}} 
+
+<script src="/js/plugins/select2/select2.min.js"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<script lang="javascript">
+    $(document).ready(function(){
+        var text_max1 = 4000;
+        var text_max2 = 4000;
+
+         $("#txtPeriodo").inputmask();
+         $("#txtFechaOperacion").inputmask();
+         $("#txtFechaDeteccion").inputmask();
+         $("#txtFechaNacimiento").inputmask();
+
+        
+        $('#textarea_feedback1').html(text_max1 + ' caracteres disponibles');
+        $('#txtDescription1').keyup(function() {
+            var text_length = $('#txtDescription1').val().length;
+            var text_remaining = text_max1 - text_length;
+            $('#textarea_feedback1').html(text_remaining + ' caracteres disponibles');
+        });
+
+        $('#textarea_feedback2').html(text_max2 + ' caracteres disponibles');
+        $('#txtDescription2').keyup(function() {
+            var text_length2 = $('#txtDescription2').val().length;
+            var text_remaining2 = text_max2 - text_length2;
+            $('#textarea_feedback2').html(text_remaining2 + ' caracteres disponibles');
+        });
+         
+      cmdguardarregistro
+
+        /*$("#cmdguardarregistro").click(function() {
+               return valrel();
+        });*/
+        $("#cboSucursal").change(function() {
+                fn_GetLocalidad();
+        });
+        $("#cboEstado").change(function() {
+                getMpo();
+        });
+        $("#cboTipoOperacion").change(function() {
+                AsignaTentativa();
+        });
+
+        $("#cboTipoPersona").change(function() {
+                ValidaTipoPersona();
+        });
+
+        $("#cbocuentaconAgentes").change(function() {
+                ValidaPregunta1();
+        });
+       
+        $("#cboTipoPersonaAgente").change(function() {
+                ValidaTipoPersonaSecc5();
+        });
+        $("#cboRelacionacuentas").change(function() {
+                ValidaPregunta2();
+        });
+
+        var st = $("#hfactividad").val();
+        $("#cboActividad").val(st);
+        
+        $("#cboActividad").select2({
+            placeholder: {
+                id: '', // the value of the option
+                text: 'Selecciona una Actividad...'
+            },
+            allowClear: true 
+        });
+
+        
+        fn_changeTipoReporte();
+        fn_GetLocalidad();
+        getMpo();
+        AsignaTentativa_df();
+        ValidaTipoPersona();
+        ValidaPregunta1();
+        ValidaTipoPersonaSecc5();
+        ValidaPregunta2();
+    
+
+
+        /******************************************************/
+        
+        
+    });
+    
+
+    function fn_changeTipoReporte(){
+        
+        var tipoReporte = $("#hftipoRemporte").val();
+            $('#txtDescription1').prop('disabled', false);
+            $('#txtDescription2').prop('disabled', false);
+        switch(tipoReporte){
+            case "RELEVANTE":
+                $('#txtDescription1').prop('disabled', true);
+                $('#txtDescription2').prop('disabled', true);
+                break;
+        }  
+    }
+    function fn_GetLocalidad(){
+        var cod_sucursal = $("#cboSucursal").val();
+        if(cod_sucursal!=""){
+            $.ajax({
+                type: "POST",
+                url: '/ajx/reportreg-getSucursal',
+                data: {
+                    cod_sucursal: cod_sucursal
+                },
+                success: function(respuesta) {
+                    if(respuesta.length>=1){
+                    var localidad = respuesta[0].municipio
+                    var cp = respuesta[0].cp;
+                    var cnbv = respuesta[0].cod_cnvb;
+                $("#hfcnbv").val(cnbv);
+                $("#hfcp").val(cp);
+                $("#txtLocalidad").val(localidad);
+                }else{
+                    fn_AlertModal("Alerta", "No existe localidad asociada a la sucursal seleccionada");
+                }
+                },
+                error: function() {
+                    fn_AlertModal("Alerta", "No se ha podido obtener la localidad");
+                }
+            });
+        }
+    }
+    function getMpo() {
+    var cbo = $("#cboEstado").val();
+    var hfMunicipio = $("#hfMunicipio").val().trim();
+    if(cbo!=""){
+    $.ajax({
+        type: "POST",
+        url: '/ajx/reportreg-municipios',
+        data: { 
+            id: cbo
+        },
+        success: function(respuesta) {
+           
+            var select = $('#cboMunicipio').empty();
+            select.append( "<option value=''>Selecciona la ciudad o población</option>"); 
+          
+          
+            $.each(respuesta, function(i,item) {
+                  var sel = "";
+                    if(item.cod_municipio == hfMunicipio)
+                    {
+                        sel = "selected";
+                    }
+                select.append( '<option '+ sel +' value="'
+                                     + item.cod_municipio
+                                     + '">'
+                                     + item.municipio
+                                     + '</option>' ); 
+            });
+
+           
+        },
+        error: function() {
+          console.log("No se ha podido obtener la información de la ciudad o población");
+        }
+      });
+    }
+  
+};
+
+  function valrel() {
+    return true;
+    var p1 = $("#hfcodtiprep").val();
+    var p2 = $("#txtcveenvio").val().trim();
+    var p3 = $("#txtMonto").val().trim();
+    if(p1 != ""){
+        if(p1 != 1){return true; }
+        $.ajax({
+            type: "POST",
+            url: '/pld/reporte-regulatorio/valDatosRelevante',
+            data: { 
+                p1: p1,
+                p2: p2,
+                p3: p3
+            },
+            success: function(respuesta) {
+            if(respuesta.code=="00"){
+                    return true;
+            }else{
+                    alert("Valor incorrecto");
+                    return false;
+            }
+
+            },
+            error: function() {
+                alert("Valor incorrecto0");
+                return false;
+                console.log("No se ha podido validar el importe ni la trx para el registro");
+            }
+        });
+    }else{
+            alert("Valor p1 incorrecto");
+            return false;
+    }
+  
+};
+
+    function AsignaTentativa(){
+        var isTentativa = $("#cboTipoOperacion").val();
+        if(isTentativa=="00"){
+            $("#txtcveenvio").val("0");
+            $("#txtcveenvio").prop('readonly', true);
+            $("#cboDivisa").val("0");
+            $('#cboDivisa option:not(:selected)').prop('disabled', true);
+            
+            $("#txtDomicilio").val("SE DESCONOCE (TENTATIVA)");
+            $("#txtDomicilio").prop('readonly', true);
+            $("#cboActividad").val("0000000");
+            $("#cboActividad").select2();
+            $('#cboActividad option:not(:selected)').prop('disabled', 'disabled');
+            $('#cboActividad').trigger('change.select2'); 
+           
+            
+        }else{
+            $("#txtcveenvio").val("");
+            $("#txtcveenvio").prop('readonly', false);
+            $('#cboDivisa option:not(:selected)').prop('disabled', false);
+            $("#cboDivisa").val("");
+            
+            $("#txtDomicilio").val("");
+            $("#txtDomicilio").prop('readonly', false);
+            $('#cboActividad option:not(:selected)').prop('disabled', false);
+            $("#cboActividad").val("");
+            var $disabledResults = $("#cboActividad");
+            $disabledResults.select2();
+        }
+        
+    }
+
+    function AsignaTentativa_df(){
+        var isTentativa = $("#cboTipoOperacion").val();
+        if(isTentativa=="00"){
+            $("#txtcveenvio").prop('readonly', true);
+            $('#cboDivisa option:not(:selected)').prop('disabled', true);
+            //$('#cboTipoNacionalidad option:not(:selected)').prop('disabled', true);
+            $("#txtDomicilio").prop('readonly', true);
+            $("#cboActividad").select2();
+            $('#cboActividad option:not(:selected)').prop('disabled', 'disabled');
+            $('#cboActividad').trigger('change.select2'); 
+           
+            
+        }else{
+            $("#txtcveenvio").prop('readonly', false);
+            $('#cboDivisa option:not(:selected)').prop('disabled', false);
+            //$('#cboTipoNacionalidad option:not(:selected)').prop('disabled', false);
+            $("#txtDomicilio").prop('readonly', false);
+            $('#cboActividad option:not(:selected)').prop('disabled', false);
+            var $disabledResults = $("#cboActividad");
+            $disabledResults.select2();
+        }
+        
+    }
+
+
+    function ValidaTipoPersona(){
+        var tp = $("#cboTipoPersona").val();
+        $('#txtRazonSocial').prop('disabled', true);
+        $('#txtCURP').prop('disabled', true);
+        $('#txtNombre').prop('disabled', true);
+        $('#txtApaterno').prop('disabled', true);
+        $('#txtAmaterno').prop('disabled', true);
+        
+        switch (tp){
+            case "1":
+                $('#txtCURP').prop('disabled', false);
+                $('#txtNombre').prop('disabled', false);
+                $('#txtApaterno').prop('disabled', false);
+                $('#txtAmaterno').prop('disabled', false);
+                $('#txtRazonSocial').val("");
+            break;
+            case "2":
+                $('#txtCURP').val("");
+                $('#txtRazonSocial').prop('disabled', false);
+                $('#txtNombre').val("");
+                $('#txtApaterno').val("");
+                $('#txtAmaterno').val("");
+            break;
+        } 
+    }
+
+    function ValidaTipoPersonaSecc5(){
+          var tp = $("#cboTipoPersonaAgente").val();
+         $('#txtCURPAgente').prop('disabled', true);
+        $('#txtApaternoAgente').prop('disabled', true);
+        $('#txtAmaternoAgente').prop('disabled', true);
+        
+
+        switch (tp){
+            case "1":
+                $('#txtCURPAgente').prop('disabled', false);
+                $('#txtApaternoAgente').prop('disabled', false);
+                $('#txtAmaternoAgente').prop('disabled', false);
+                break;
+            case "2":
+                $('#txtCURPAgente').val("");
+                $('#txtApaternoAgente').val("");
+                $('#txtAmaternoAgente').val("");
+                break;    
+            break;
+        } 
+    }
+
+    function ValidaPregunta1(){
+        var tp = $("#cbocuentaconAgentes").val();        
+        $("#cboTipoPersonaAgente").prop('disabled', true);
+        $("#txtNombreAgente").prop('disabled', true);
+        $("#txtApaternoAgente").prop('disabled', true);
+        $("#txtAmaternoAgente").prop('disabled', true);
+        $("#txtRFCAgente").prop('disabled', true);
+        $("#txtCURPAgente").prop('disabled', true);
+        
+        if(tp=="S"){
+            $('#cboTipoPersonaAgente').prop('disabled', false);
+            $('#txtNombreAgente').prop('disabled', false);
+            $('#txtApaternoAgente').prop('disabled', false);
+            $('#txtAmaternoAgente').prop('disabled', false);
+            $('#txtRFCAgente').prop('disabled', false);
+            $('#txtCURPAgente').prop('disabled', false);
+        }
+    }
+
+    function ValidaPregunta2(){
+        var tp = $("#cboRelacionacuentas").val();
+        $('#txtConsecutivo').prop('disabled', true);
+        $('#txtNumeroEnvios').prop('disabled', true);
+        $('#txtClave2').val("");
+        $('#txtClave2').prop('readonly', false);
+        $('#txtClave2').prop('disabled', true);
+        $('#txtNombreRelacion').prop('disabled', true);
+        $('#txtApaternoRelacion').prop('disabled', true);
+        $('#txtAmaternoRelacion').prop('disabled', true);
+        
+        if(tp=="S"){
+
+            $('#txtConsecutivo').prop('disabled', false);
+            $('#txtNumeroEnvios').prop('disabled',false);
+            $('#txtClave2').prop('disabled', false);
+            $('#txtNombreRelacion').prop('disabled', false);
+            $('#txtApaternoRelacion').prop('disabled', false);
+            $('#txtAmaternoRelacion').prop('disabled', false);
+        }
+    }
+
+
+$(document).ready(function(){
+        $("#frmAltaRegistro").validate({
+             rules: {
+                cboSucursal: {
+                    required: true
+                 },   
+                 txtLocalidad: {
+                    required: true
+                 },   
+                 cboTipoOperacion: {
+                    required: true
+                 },   
+                 cboInstrumento: {
+                    required: true
+                 },
+                 txtcveenvio : {
+                    required: true
+                 },
+                 txtMonto : {
+                    required: true
+                 },
+                 cboDivisa : {
+                    required: true
+                 },
+                 txtFechaOperacion : {
+                    required: true
+                 },
+                 txtFechaDeteccion : {
+                    required: true
+                 },
+                 cboTipoNacionalidad: {
+                    required: true
+                 },
+                 cboTipoPersona : {
+                    required: true
+                 },
+                 txtRazonSocial : {
+                      required: true
+                 
+                 },
+                 txtNombre : {
+                      required: true
+                 
+                 },
+                 txtApaterno : {
+                      required: true
+                 
+                 },
+                 txtAmaterno : {
+                      required: true
+                 
+                 },
+                 
+                 txtRFC :{
+                     required:{
+                        depends: function(element) {
+                            if(  $("#cboTipoOperacion").val()=="00")
+                            {
+                                return false;        
+                            }
+
+                            if ( $("#txtCURP").val()=="" && $("#txtFechaNacimiento").val()=="" ){
+                            return true;}
+                            else{
+                            return false;}
+                        }
+                    }  
+                 },
+                 txtCURP :{
+                     required:{
+                        depends: function(element) {
+                            if(  $("#cboTipoOperacion").val()=="00")
+                            {
+                                return false;        
+                            }
+                            if ( $("#txtRFC").val()=="" && $("#txtFechaNacimiento").val()=="" ){
+                            return true;}
+                            else{
+                            return false;}
+                        }
+                    }  
+                 },
+                 txtFechaNacimiento :{
+                     required:{
+                        depends: function(element) {
+                            if(  $("#cboTipoOperacion").val()=="00")
+                            {
+                                return false;        
+                            }
+                            if ( $("#txtRFC").val()=="" && $("#txtCURP").val()=="" ){
+                            return true;}
+                            else{
+                            return false;}
+                        }
+                    }  
+                 },
+                 
+                 cboEstado : {
+                     required: true   
+                 },
+                 cboMunicipio : {
+                      required: true
+                 },
+                 txtTelefono : {
+                      required: true
+                 },
+                 cboActividad : {
+                      required: true
+                 } ,
+                cboTipoPersonaAgente: {
+                      required: true
+                 } ,
+                txtNombreAgente: {
+                      required: true
+                 } ,
+                txtApaternoAgente: {
+                      required: true
+                 },
+                txtRFCAgente: {
+                      required: true
+                 } ,
+                txtCURPAgente: {
+                      required: true
+                 },
+                txtConsecutivo: {
+                    required:{
+                        depends: function(element) {
+                            if ($("#hfcodtiprep").val()!="1"){
+                            return true;}
+                            else{
+                            return false;}
+                        }
+                    }  
+                },
+                txtNumeroEnvios: {
+                    required:{
+                        depends: function(element) {
+                            if ($("#hfcodtiprep").val()!="1"){
+                            return true;}
+                            else{
+                            return false;}
+                        }
+                    }  
+                },
+                txtClave2: {
+                    required:{
+                        depends: function(element) {
+                            if ($("#hfcodtiprep").val()!="1"){
+                            return true;}
+                            else{
+                            return false;}
+                        }
+                    }  
+                },
+                txtNombreRelacion :{
+                      required: true
+                 },
+                txtApaternoRelacion :{
+                      required: true
+                 },
+                txtAmaternoRelacion :{
+                      required: true
+                 },
+                txtDescription1: {
+                    required:{
+                        depends: function(element) {
+                            if ($("#hfcodtiprep").val()!="1"){
+                            return true;}
+                            else{
+                            return false;}
+                        }
+                    },
+                    maxlength: 4000  
+                },
+                txtDescription2: {
+                    required:{
+                        depends: function(element) {
+                            if ($("#hfcodtiprep").val()!="1"){
+                                
+                            return true;}
+                            else{
+                            return false;}
+                        }
+                    },
+                    maxlength: 4000  
+                }           
+             },
+            messages: {
+                cboSucursal: {
+                    required: "Debes capturar la sucursal"  
+                },
+                txtLocalidad: {
+                    required: "Este es un campo obligatorio"  
+                },
+                cboTipoOperacion: {
+                    required: "Debes indicar el tipo de operación"
+                 },   
+                 cboInstrumento: {
+                    required: "Debes de indicar el Instrumento"
+                 },
+                 txtcveenvio : {
+                    required: "Número obligatorio"
+                 },
+                 txtMonto : {
+                    required: "Importe obligatorio"
+                 },
+                 cboDivisa : {
+                    required: "La moneda es obligatoria"
+                 },
+                 txtFechaOperacion : {
+                    required: "Fecha de Operación obligatoria"
+                 },
+                 txtFechaDeteccion : {
+                    required: "Fecha de Detección obligatoria"
+                 },
+                 cboTipoNacionalidad: {
+                    required: "Tipo de Nacionalidad obligatoria"
+                 },
+                 cboTipoPersona : {
+                    required: "Selecciona el Tipo de persona"
+                 }, 
+                 txtRazonSocial : {
+                      required: "Debes capturar la Razón Social"
+                 
+                 },
+                 txtNombre : {
+                      required: "Debes capturar el nombre"
+                 },
+                 txtApaterno : {
+                      required: "Debes capturar apellido paterno"
+                 
+                 },
+                 txtAmaterno : {
+                    required: "Debes capturar apellido materno"
+                 
+                 },
+                 txtRFC : {
+                    required: "RFC obligatorio"
+                 },
+                 txtCURP : {
+                    required: "CURP obligatorio"
+                 },
+                 txtFechaNacimiento : {
+                    required: "Fecha de Nacimiento obligatoria"
+                 },
+                 cboEstado : {
+                     required: "Debes seleccionar un Estado"   
+                 },
+                 cboMunicipio : {
+                      required: "Debes seleccionar ciudad o población"
+                 },
+                 txtTelefono : {
+                      required: "Teléfono obligatorio"
+                 },
+                 cboActividad : {
+                      required: "Debes seleccionar la Actividad"
+                 }  ,
+                cboTipoPersonaAgente: {
+                      required: "Debes seleccionar el Tipo"
+                 } ,
+                txtNombreAgente: {
+                      required: "Nombre obligatorio"
+                 } ,
+                txtApaternoAgente: {
+                      required: "Apellido Paterno obligatorio"
+                 } ,
+                txtRFCAgente: {
+                      required: "RFC obligatorio"
+                 } ,
+                txtCURPAgente: {
+                      required: "CURP obligatorio"
+                 },
+                 txtConsecutivo: {
+                      required: "valor obligatorio"
+                 },
+                 txtNumeroEnvios: {
+                      required: "Número de envíos obligatorio"
+                 },
+                 txtClave2: {
+                      required: "Clave obligatoria"
+                 },
+                 txtNombreRelacion :{
+                      required: "Nombre obligatorio"
+                 },
+                txtApaternoRelacion :{
+                      required: "Apellido Paterno obligatorio"
+                 },
+                txtAmaternoRelacion :{
+                      required: "Apellido Materno obligatorio"
+                 },
+                 txtDescription1: {
+                     required : "Debes indicar la descripción de la operación",
+                     maxlength: "Máximo 4000 caracteres"
+                 },
+                 txtDescription2: {
+                     required : "Debes indicar la la razón",
+                     maxlength: "Máximo 4000 caracteres"
+                 }                      
+            }, 
+            submitHandler: function(form) {
+                if(valrel() == true){
+                    var msg= "Verifica que los datos proporcionados sean correctos:<br>" ;
+                    var result =  bootbox.confirm({
+                        title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                        message: msg + "<center>¿Deseas continuar?</center>",
+                        buttons: {
+                            confirm: {
+                                label: '<i class="fa fa-check"></i> Aceptar',
+                                className: 'btn-primary'
+                            },
+                            cancel: {
+                                label: '<i class="fa fa-times"></i> Cancelar',
+                                className: 'btn-primary'
+                            }
+                        },
+                        callback: function (result) {
+                            if(result== true){
+                                var to = $("#cboTipoOperacion").val();
+                                var tp = $("#cboTipoPersona").val();
+                                if(to=="00"){
+                                    var rfc = $("#txtRFC").val();
+                                    if((rfc == "AAAA123456")|| (rfc=="AAA123456")){
+                                        $("#txtCURP").val("");
+                                        $("#txtFechaNacimiento").val("");
+                                    }else{
+                                        var curp= $("#txtCURP").val();
+                                        var fec = $("#txtFechaNacimiento").val();
+                                        if(rfc== "" && curp =="" && fec==""){
+                                            if(tp=="1"){
+                                                $("#txtRFC").val("AAAA123456");
+                                            }else{
+                                                $("#txtRFC").val("AAA123456");
+                                            }
+                                        }
+                                    }
+                                }
+                                form.submit();
+                            }
+                        }
+                    });
+                }
+            }    
+        });
+
+}); 
+
+</script>
+<form action="/pld/reporte-regulatorio/newreg/process" method="POST" id="frmAltaRegistro" name="frmAltaRegistro" >
+<div class="box general-content">
+    <div class="box-header with-border">
+        <h3 class="box-title">Sección - Generales</h3>
+        <div class="box-tools pull-right">
+        <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+
+    <div class="box-body">
+       <div class="row">
+          <div class="col-sm-2">
+              <label>1. Tipo  de reporte</label>
+                <input type="hidden"  id="hftipoRemporte" value = {{datos_reporte.tipo_reporte}}>
+                <div class="form-group">
+                    {{datos_reporte.tipo_reporte}}    
+                </div>     
+          </div>
+          <div class="col-sm-2">
+                <label>2. Periodo del Reporte</label>
+                 <div class="form-group">
+                    {{datos_reporte.periodo}}    
+                </div>
+            </div>
+            <div class="col-sm-2">
+              <label>3. Folio</label>
+                <div class="form-group">
+                    {{#compare accionEjecutar "==" "I"}}
+                    No asignado
+                    {{else}}
+                    {{data.folio}}    
+                    {{/compare}}
+                </div>     
+          </div>
+           <div class="col-sm-3">
+              <label>4. Órgano Supervisor</label>
+              <div class="form-group">
+                    {{datos_reporte.organo}}    
+                </div>  
+          </div>
+          <div class="col-sm-3">
+              <label>5. Clave del sujeto Obligado</label>
+                <div class="form-group">
+                    {{datos_reporte.clave_sujeto}}    
+                </div> 
+          </div>
+      </div>
+      <div class="row">
+          <div class="col-sm-3">
+              <label>6 -7. Sucursal</label>
+               <select id="cboSucursal" name="cboSucursal" class="form-control select2" style="width: 100%;" aria-placeholder="Sucursal">
+                                {{#select data.cod_sucursal}}
+                                    <option value="">Selecciona una Sucursal...</option>   
+                                    {{#each result_sucursales}}
+                                        <option value="{{cod_sucursal}}"> {{nombre}}</option>
+                                    {{/each}}     
+                                {{/select}}
+                            </select>   
+          </div>
+          <div class="col-sm-3">
+              <label>6 - 7. Localidad (Sucursal o Agencia de Pago)</label>
+                <div class="form-group">
+                    <input type="text"   name="txtLocalidad" id="txtLocalidad"  class="form-control" placeholder="Localidad" readonly value="{{data.localidad}}"></input>      
+                    <input type="hidden" id="hfcnbv" name="hfcnbv" value="{{data.cnbv}}">
+                    <input type="hidden" id="hfcp" name="hfcp" value="{{data.cp}}">
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label>8. Tipo de Operación</label>
+                 <select id="cboTipoOperacion" name="cboTipoOperacion" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo de operación">
+                                {{#select data.tipo_operacion}}
+                                    <option value="">Selecciona el tipo de operación...</option>   
+                                    {{#each result_tipo_operacion}}
+                                        <option value="{{id}}"> {{descripcion}}</option>
+                                    {{/each}}     
+                                {{/select}}
+                            </select> 
+          </div>
+          <div class="col-sm-3">
+              <label>9. Instrumento Monetario</label>
+                <select id="cboInstrumento" name="cboInstrumento" class="form-control select2" style="width: 100%;" aria-placeholder="Instrumento">
+                                {{#select data.cod_instrumento}}
+                                    <option value="">Selecciona un Instrumento...</option>   
+                                    {{#each result_instrumento}}
+                                        <option value="{{id}}"> {{descripcion}}</option>
+                                    {{/each}}     
+                                {{/select}}
+                            </select>
+          </div>
+      </div>
+    </div>
+</div>
+<br>
+<div class="box general-content">
+     <div class="box-header with-border ">
+        <h3 class="box-title">Sección - Datos de la Operación</h3>
+        <div class="box-tools pull-right">
+        <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body">
+        <div class="row">
+            <div class="col-sm-3">
+                <label>10. Número de Cuenta, Contrato, Operación, Póliza o Número de Seguridad Social</label>
+                <div class="form-group">
+                    <input type="text"   name="txtcveenvio" id="txtcveenvio"  class="form-control" placeholder="Número" maxlength="16" value="{{data.cve_cobro}}"></input>      
+                </div> 
+            </div>
+             <div class="col-sm-2">
+                <label><br>11. Monto</label>
+                <div class="form-group">
+                    <input type="text"   name="txtMonto" id="txtMonto"  class="form-control" placeholder="00.00" onkeypress="return filterFloat(event,this);" maxlength="17" value="{{data.monto}}"></input>      
+                </div> 
+            </div>
+             <div class="col-sm-3">
+                <label><br>12. Moneda</label>
+                <select id="cboDivisa" name="cboDivisa" class="form-control select2" style="width: 100%;" aria-placeholder="Divisa">
+                                {{#select data.cod_divisa}}
+                                    <option value="">Selecciona la Moneda...</option>   
+                                    {{#each result_monedas}}
+                                        <option value="{{id}}"> {{descripcion}}</option>
+                                    {{/each}}     
+                                {{/select}}
+                            </select>
+            </div>
+             <div class="col-sm-2">
+                <label><br>13. Fecha de la operación</label>
+                <div class="input-group">
+                                <div class="input-group-addon">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                                <input  id="txtFechaOperacion" name="txtFechaOperacion" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecha_operacion_formato}}" >
+                              
+                            </div>    
+            </div>
+            <div class="col-sm-2">
+                <label>14. Fecha de detección de la operación</label>
+                <div class="input-group">
+                    {{#compare datos_reporte.cod_tipo_reporte "!=" "1"}}
+                        <div class="input-group-addon">
+                            <i class="fa fa-calendar"></i>
+                        </div>
+                        <input  id="txtFechaDeteccion" name="txtFechaDeteccion" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecha_deteccion_formato}}" >
+                    {{else}}
+                        <div style="text-align: center;">NO APLICA</div>
+                        <input type="hidden" id="txtFechaDeteccion" name="txtFechaDeteccion" value="">
+                    {{/compare}}
+                </div>    
+            </div>
+        </div>
+        
+    </div>
+</div>
+<br>
+<div class="box general-content">
+    <div class="box-header with-border ">
+        <h3 class="box-title">Sección - Datos del Cliente o Usuario</h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body">
+       <div class="row">
+          <div class="col-sm-3">
+              <label>15. Pais de Nacionalidad</label>
+                <div class="form-group">
+                    <select id="cboTipoNacionalidad" name="cboTipoNacionalidad" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo de Nacionalidad">
+                        {{#select data.tipo_nacionalidad}}
+                            <option value="">Selecciona el tipo de Nacionalidad...</option>   
+                            {{#each result_tipo_nacionalidad}}
+                                <option value="{{id}}"> {{descripcion}}</option>
+                            {{/each}}     
+                        {{/select}}
+                    </select>      
+                </div>     
+          </div>
+          <div class="col-sm-3">
+                <label>16. Tipo de Persona</label>
+                <div class="form-group">
+                    <select id="cboTipoPersona" name="cboTipoPersona" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo de Persona">
+                        {{#select data.tipo_persona}}
+                            <option value="">Selecciona un tipo de persona...</option>   
+                            {{#each result_tipo_persona}}
+                                <option value="{{id}}"> {{descripcion}}</option>
+                            {{/each}}     
+                        {{/select}}
+                    </select>      
+                </div>     
+          </div>
+          <div class="col-sm-6">
+              <label>17. Razón Social o Denominación</label>
+                <div class="form-group">
+                    <input type="text"   name="txtRazonSocial" id="txtRazonSocial"  class="form-control" disabled placeholder="Razón Social" maxlength="60" value="{{data.razon_social}}"></input>      
+                </div> 
+          </div>
+        </div>
+      <div class="row">
+          <div class="col-sm-3">
+              <label>18. Nombre</label>
+                <div class="form-group">
+                    <input type="text"   name="txtNombre" id="txtNombre"  class="form-control" placeholder="Nombre" maxlength="60" value="{{data.nombre}}" disabled></input>      
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label>19. Apellido Paterno</label>
+                <div class="form-group">
+                    <input type="text"   name="txtApaterno" id="txtApaterno"  class="form-control" placeholder="Apellido Paterno" maxlength="60" disabled value="{{data.apaterno}}"></input>      
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label>20. Apellido Materno</label>
+                <div class="form-group">
+                    <input type="text"   name="txtAmaterno" id="txtAmaterno"  class="form-control" placeholder="Apellido Materno" disabled maxlength="30" value="{{data.amaterno}}"></input>      
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label>21. RFC</label>
+                <div class="form-group">
+                    <input type="text"   name="txtRFC" id="txtRFC"  class="form-control" placeholder="RFC" maxlength="13" value="{{data.rfc}}"></input>      
+                </div> 
+          </div>
+       </div>
+       <div class="row">
+          <div class="col-sm-3">
+              <label>22. CURP</label>
+                <div class="form-group">
+                   <input type="text"   name="txtCURP" id="txtCURP"  class="form-control" placeholder="CURP" maxlength="18" minlength="18" value="{{data.curp}}"></input>      
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label>23. Fecha de Nacimiento</label>
+                <div class="form-group">
+                            <div class="input-group">
+                            <div class="input-group-addon">
+                                <i class="fa fa-calendar"></i>
+                            </div>
+                            <input  id="txtFechaNacimiento" name="txtFechaNacimiento" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fechaNacimiento_formato}}" >
+                        </div>     
+                    </div>
+          </div>
+          <div class="col-sm-6">
+              <label>24. Domicilio</label>
+                <div class="form-group">
+                    <input type="text"   name="txtDomicilio" id="txtDomicilio"  class="form-control" placeholder="Domicilio" maxlength="60" value="{{data.domicilio}}"></input>      
+                </div> 
+          </div>
+         
+       </div>
+       <div class="row">
+            <div class="col-sm-3">
+              <label>25. Colonia</label>
+                <div class="form-group">
+                    <input type="text"   name="txtColonia" id="txtColonia"  class="form-control" placeholder="Colonia" maxlength="30" value="{{data.colonia}}"></input>      
+                </div> 
+            </div>
+            <div class="col-md-3">
+                <label>26. Estado</label>
+                    <div class="form-group"> 
+                        <div id="dvEstadoCBO">
+                          <select id="cboEstado" name="cboEstado" class="form-control select2 " style="width: 100%;" onchange="javascript:getMpo();">
+                          {{#select data.cod_estado}}
+                                <option value="">Selecciona el Estado</option>
+                                {{#each result_estados}}
+                                    <option value="{{cod_estado}}">{{estado}}</option>
+                                {{/each }}
+                          {{/select }}
+                          </select>
+
+                        </div>
+                    </div>
+                </div>      
+            <div class="col-md-3">
+                <label>26. Ciudad o Población</label>
+                <div class="form-group">
+                        <div id="dvMunicipioCBO">
+                            <select id="cboMunicipio" name="cboMunicipio" class="form-control select2 " style="width: 100%;" onchange="javascript:getCol();">
+                            <option value="">Selecciona la ciudad o Población</option>
+                            </select>
+                        </div>
+                </div>    
+            </div>
+            <div class="col-sm-3">
+                        <label>27. Teléfono</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" maxlength="13" value="{{data.telefono}}"></input>      
+                        </div>     
+                    </div>   
+       </div>
+       <div class="row">
+           <div class="col-md-6">
+            <label>28. Actividad Económica</label>
+       <div class="form-group">
+            
+            <input type="hidden" id="hfactividad" value="{{data.actividad}}"> 
+            <select id="cboActividad" name = "cboActividad" class="form-control select2">
+                {{#select data.actividad}}
+                    <option value="" >Selecciona una actividad...</option>
+                    {{#each result_actividad}}
+                        <option value="{{id}}">{{descripcion}}</option>
+                    {{/each}}
+                {{/select}}
+            </select>
+            </div>     
+        </div>
+    </div>
+</div>
+</div>
+<br>
+<div class="box general-content">
+    <div class="box-header with-border ">
+        <h3 class="box-title">Sección - Agente o Apoderado de Seguros y Fianzas y/o Agente Relacionado</h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body">
+       <div class="row">
+          <div class="col-sm-3">
+              <label>¿Cuenta con agentes, Apoderados de Seguros y Fianzas y/o Agentes Relacionados?</label>
+                <div class="form-group">
+                    <select id="cbocuentaconAgentes" name="cbocuentaconAgentes" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo de Nacionalidad">
+                        {{#select data.cuentaconAgentes}}
+                            <option value="S">SI</option>
+                            <option value="N">NO</option>   
+                        {{/select}}
+                    </select>      
+                </div>     
+          </div>
+          <div class="col-sm-3">
+                <label><br>Tipo de Persona</label>
+                <div class="form-group">
+                    <select id="cboTipoPersonaAgente" name="cboTipoPersonaAgente" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo de Persona">
+                        {{#select data.tipo_personaAgente}}
+                            <option value="">Selecciona un tipo de persona...</option>   
+                            {{#each result_tipo_persona}}
+                                <option value="{{id}}"> {{descripcion}}</option>
+                            {{/each}}     
+                        {{/select}}
+                    </select>      
+                </div>     
+          </div>
+       </div>
+      <div class="row">
+          <div class="col-sm-6">
+              <label>29. Nombre o razón Social</label>
+                <div class="form-group">
+                    <input type="text"   name="txtNombreAgente" id="txtNombreAgente"  class="form-control" placeholder="Nombre" maxlength="60" value="{{data.nombreAgente}}"></input>      
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label>30. Apellido Paterno</label>
+                <div class="form-group">
+                    <input type="text"   name="txtApaternoAgente" id="txtApaternoAgente"  class="form-control" placeholder="Apellido Paterno" maxlength="60" value="{{data.apaternoAgente}}"></input>      
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label>31. Apellido Materno</label>
+                <div class="form-group">
+                    <input type="text"   name="txtAmaternoAgente" id="txtAmaternoAgente"  class="form-control" placeholder="Apellido Materno" maxlength="30" value="{{data.amaternoAgente}}"></input>      
+                </div> 
+          </div>
+      </div>
+      <div class="row">
+          <div class="col-sm-3">
+              <label>32. RFC</label>
+                <div class="form-group">
+                    <input type="text"   name="txtRFCAgente" id="txtRFCAgente"  class="form-control" placeholder="RFC" maxlength="13" value="{{data.rfcAgente}}"></input>      
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label>33.CURP</label>
+                <div class="form-group">
+                   <input type="text"   name="txtCURPAgente" id="txtCURPAgente"  class="form-control" placeholder="CURP" maxlength="18" minlength="18" value="{{data.curpAgente}}"></input>      
+                </div> 
+          </div>
+          
+       </div>
+    </div>
+</div>
+<br>
+<div class="box general-content">
+    <div class="box-header with-border ">
+        <h3 class="box-title">Sección - Cuentas o personas relacionadas de la operación a reportar</h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    {{#compare datos_reporte.cod_tipo_reporte "!=" "1"}}
+    <div class="box-body">
+       <div class="row">
+          <div class="col-sm-3">
+              <label><br>¿Estan relacionadas cuentas o personas?</label>
+                <div class="form-group">
+                    <select id="cboRelacionacuentas" name="cboRelacionacuentas" class="form-control select2" style="width: 100%;" aria-placeholder="relacion cunetas">
+                        {{#select data.relacionacuentas}}
+                            <option value="S">SI</option>
+                            <option value="N">NO</option>   
+                        {{/select}}
+                    </select>      
+                </div>     
+          </div>
+          <div class="col-sm-3">
+              <label>34. Consecutivo de cuentas y/o personas relacionadas</label>
+                <div class="form-group">
+                    <input type="text"   name="txtConsecutivo" id="txtConsecutivo"  class="form-control OnlyNumbers" placeholder="0" maxlength="2" value="{{data.consecutivo}}"></input>      
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label>35. Número de envío(s) o remesa(s) relacionado(s) o Número de Seguridad Social</label>
+                <div class="form-group">
+                    <input type="text"   name="txtNumeroEnvios" id="txtNumeroEnvios"  class="form-control" placeholder="Número" maxlength="16" value="{{data.numeroenvios}}"></input>      
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label><br>36. Clave del sujeto Obligado</label>
+                <div class="form-group">
+                    <input type="text"   name="txtClave2" id="txtClave2"  class="form-control" placeholder="Clave" maxlength="6" value="{{data.clave2}}"></input>      
+                    <input type="hidden" value="{{datos_reporte.clave_sujeto}}" id="hdfClave2" name="hdfClave2" />
+                </div> 
+          </div>
+       </div>
+       <div class="row">
+          <div class="col-sm-3">
+              <label>37. Nombre del Titular de la cuenta o de la Persona Relacionada</label>
+                <div class="form-group">
+                    <input type="text"   name="txtNombreRelacion" id="txtNombreRelacion"  class="form-control" placeholder="Nombre" maxlength="60" value="{{data.nombreRelacion}}"></input>      
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label><br>38. Apellido Paterno</label>
+                <div class="form-group">
+                    <input type="text"   name="txtApaternoRelacion" id="txtApaternoRelacion"  class="form-control" placeholder="Apellido Paterno" maxlength="60" value="{{data.apaternoRelacion}}"></input>      
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label><br>39. Apellido Materno</label>
+                <div class="form-group">
+                    <input type="text"   name="txtAmaternoRelacion" id="txtAmaternoRelacion"  class="form-control" placeholder="Apellido Materno" maxlength="30" value="{{data.amaternoRelacion}}"></input>      
+                </div> 
+          </div>
+      </div>
+    </div>
+    {{else}}
+    <div class="box-body">
+       <div class="row">
+          <div class="col-sm-3">
+              <label><br>¿Estan relacionadas cuentas o personas?</label>
+                <div class="form-group">
+                    No aplica   
+                </div>     
+          </div>
+          <div class="col-sm-3">
+              <label>34. Consecutivo de cuentas y/o personas relacionadas</label>
+                <div class="form-group">
+                    No aplica
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label>35. Número de envío(s) o remesa(s) relacionado(s) o Número de Seguridad Social</label>
+                <div class="form-group">
+               No aplica
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label><br>36. Clave del sujeto Obligado</label>
+                <div class="form-group">
+                    No aplica
+                </div> 
+          </div>
+       </div>
+       <div class="row">
+          <div class="col-sm-3">
+              <label>37. Nombre del Titular de la cuenta o de la Persona Relacionada</label>
+                <div class="form-group">
+                    No aplica
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label><br>38. Apellido Paterno</label>
+                <div class="form-group">
+                    No aplica
+                </div> 
+          </div>
+          <div class="col-sm-3">
+              <label><br>39. Apellido Materno</label>
+                <div class="form-group">
+                    No aplica
+                </div> 
+          </div>
+      </div>
+    </div>
+    {{/compare}}
+</div>
+<br>
+<div class="box general-content">
+    <div class="box-header with-border ">
+        <h3 class="box-title">Sección. Descripción o razones de la Inusualidad</h3>
+        <div class="box-tools pull-right">
+            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+        </div>
+    </div>
+    <div class="box-body">
+       <div class="row">
+           <div class="col-sm-12">
+              <label><br>40. Descripción de la Operación</label>
+                <div class="form-group">
+                    <textarea name="txtDescription1" id="txtDescription1"   class="form-control" rows="8" placeholder="Describe el problema"  maxlength="4000">{{data.descripcion1}}</textarea>
+                    <div id="textarea_feedback1"></div>
+                </div> 
+          </div>
+          <div class="col-sm-12">
+              <label><br>41. Razones por las que el Acto u Operación se considera Inusual o Preocupante</label>
+                <div class="form-group">
+                    <textarea name="txtDescription2" id="txtDescription2"   class="form-control" rows="8" placeholder="Describe el Acto u Operación"  maxlength="4000">{{data.descripcion2}}</textarea>
+                    <div id="textarea_feedback2"></div>
+                </div> 
+          </div>
+       </div>
+    </div>
+    <input type="hidden" name="hfcodrep" id="hfcodrep" value="{{datos_reporte.cod_reporte}}" />
+    <input type="hidden" name="hfMunicipio" id="hfMunicipio" value="{{data.municipio}}" />
+    <input type="hidden" name="hffolio" id="hfMunicipio" value="{{data.folio}}" />
+    <input type="hidden" name="hftiacc" id="hftiacc" value="{{accionEjecutar}}" />
+    <input type="hidden" name="hfcodtiprep" id="hfcodtiprep" value="{{datos_reporte.cod_tipo_reporte}}" />
+    
+</div>
+<div class="row">
+    <div class="col-sm-12">
+        <input type="submit" id ="cmdguardarregistro" name = "cmdguardarregistro"  class="btn btn-custom pull-right" value="Guardar Registro" >
+        {{#compare accionEjecutar "==" "I"}}
+            {{> button-cancelar tituloButton = "Cancelar captura" url="/pld/reporte-regulatorio/detalle?hfidnva=" param = datos_reporte.cod_reporte mensaje = "¿Estas seguro de que deseas cancelar la captura del registro?, la información capturada hasta este momento se borrará "}}                           
+        {{/compare}}
+
+        {{#compare accionEjecutar "==" "U"}}
+            {{> button-cancelar tituloButton = "Cancelar Edición" url="/pld/reporte-regulatorio/detalle?hfidnva=" param = datos_reporte.cod_reporte mensaje = "¿Estas seguro de que deseas cancelar la edición del registro?, la información modificada no se guardará "}}                           
+        {{/compare}}
+        
+    </div>
+</div>
+</form>

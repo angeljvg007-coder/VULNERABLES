@@ -1,0 +1,33 @@
+
+<div class="row">
+    <div class="col-md-11">
+        {{#if ShowBotonBack}}
+        
+            <a href="{{pagina_back}}{{param}}"><img src="/img/Back-32.png" alt="Regresar" title="Regresar a la página anterior"></a>
+        {{/if}}
+        <h4><b>{{ModuleTitle}}</b></h4></div>
+    <div class="col-md-1">
+        {{#if ShowButton}}
+            <button class="btn btn-danger btn-sm" style="border-radius: 20px;" data-toggle="modal" data-target="#ModalBuzon">Buzón</button>
+        {{/if}}
+    </div>
+</div>
+<br>
+{{#if ShowButton}}
+<div class="modal fade" id="ModalBuzon" data-backdrop="static" data-keyboard="false" >
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Buzón - Levanta tu reporte</h4>
+            </div>
+            <div class="modal-body">
+                {{> buzon-ctr ShowCancel = true}}
+            </div>
+        </div>
+            <!-- /.modal-content -->
+    </div>
+          <!-- /.modal-dialog -->
+</div>
+{{/if}}

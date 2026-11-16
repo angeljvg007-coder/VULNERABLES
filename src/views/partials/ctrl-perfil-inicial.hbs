@@ -1,0 +1,177 @@
+
+
+{{#compare tipoPersona "==" "PFPERFIL"}}
+<script lang="text/javascript">
+$(document).ready(function(){
+    CalculaPonderaciones();
+    CargaPerfiles();
+});
+</script>
+
+<div class="row">
+    <div class="col-sm-12" >
+        <div class="box box-info box-padding">
+            <div class="box-body " style="font-size:15px">
+                <div class="text-right"><button class="btn btn-warning btn-sm" onclick="javascript:LimpiaCampos();">Limpiar formulario</button></div>
+                <label>   Asigna a cada elemento los valores correspondientes para crear el perfil transaccional Inicial.</label>
+                
+                <table id="tbCatalogoResultado"  class="table table-bordered table-hover table-condensed" style="font-size:11px">
+                    <thead>
+                        <tr style="text-align: center;background-color:lightgrey;">
+                            <th style="text-align: center;width:10%">No.</th>
+                            <th style="text-align: center;width:20%">Indicador</th>
+                            <th style="text-align: center;width:20%">Detalle</th> 
+                            <th style="text-align: center;width:10%">Categoria</th> 
+                            <th style="text-align: center; width:10%">Peso Específico<br>Importancia</th>
+                            <th style="text-align: center; width:10%">Valor para cada elemento</th>
+                            <th style="text-align: center; width:10%">Valor en %</th>
+                            <th style="text-align: center; width:10%">Suma de valores</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each arregloFinal}}
+                            <tr id="rowP{{id_campo}}">
+                                <th style="text-align: center;width:5%">{{id_campo}}
+                                    <input type="hidden" id="hfIdElemento{{id_campo}}" value="{{id}}" >
+                                </th>
+                                <td  style="text-align: center; width:25%">{{descripcion}}</td>
+                                <td  style="text-align: left; width:18%">
+                                    <select id="cboRiesgo{{id_campo}}" name="cboRiesgo{{id_campo}}" 
+                                            class="form-control select2" 
+                                            style="width: 100%;" 
+                                            aria-placeholder="Riesgo"
+                                            onchange="javascript:CalculaPonderaciones();"
+                                    >
+                                        <option value="0">Selecciona</option>
+                                         {{#select valor_seleccionado}}
+                                            {{#each catalogo}}
+                                                <option value="{{id}}">{{descripcion}}</option>
+                                            {{/each}}
+                                        {{/select}}
+                                    </select>
+                                </td>
+                                <td  style="text-align:center; width:10%">{{categoria}}</td>
+                                <td  style="text-align: left; width:10%">
+                                    <input type="text" id="txtP{{id_campo}}" class="form-control input-sm textpagos" placeholder="00.00" onkeypress="return filterFloat(event,this);" onblur="javascript:CalculaPonderaciones();" value="{{ponderacion}}">
+                                </td>
+                                <td  style="text-align:center; width:10%">{{valor_seleccionado}}</td>
+                                <td  style="text-align:center; width:10%">{{valor_riesgo_porcentaje}}</td>
+                                <td  style="text-align:center; width:10%">{{suma_valores}}</td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="4" class="color_celda" style="text-align:right; font-size:15px">CALCULO DEL FACTOR DE RIESGO</th>
+                            <th class="color_celda" style="text-align:center; width:10%"><span id="spSumaPorcentaje"></span>%</th>
+                            <th class="color_celda" style="text-align:center; width:10%"><span id="spSumaValores"></span></th>
+                            <th class="color_celda" style="text-align:center; width:10%"><span id="spSumaValoresPorcentaje"></span>%</th>
+                            <th class="color_celda" style="text-align:center; width:10%"><span id="spSumafinal"></span></th>
+                        </tr>
+                    </tfoot>
+                </table>
+                
+                <input type="hidden" id="hfNumElements" value="{{ arregloFinal.length }}" />
+                <input type="hidden" id="hfIdPerfil" />
+                <div class="pull-right" style="margin-top: 10px;">
+                    <input type="button" id="btnGuardarPerfiltrx" class="btn btn-custom" value="Guardar perfil inicial" onclick="javascript:RegElementosPerfil();"></input>
+                </div>
+               
+            </div>
+            <div class="overlay" id="hdoverlayPaises" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+            </div> 
+        </div>        
+    </div>
+    
+</div>
+{{/compare}}
+
+
+{{#compare tipoPersona "==" "PMPERFIL"}}
+<script lang="text/javascript">
+$(document).ready(function(){
+    CalculaPonderaciones();
+    CargaPerfiles();
+});
+</script>
+
+<div class="row">
+    <div class="col-sm-12" >
+        <div class="box box-info box-padding">
+            <div class="box-body " style="font-size:15px">
+                <div class="text-right"><button class="btn btn-warning btn-sm" onclick="javascript:LimpiaCampos();">Limpiar formulario</button></div>
+                <label>   Asigna a cada elemento los valores correspondientes para crear el perfil transaccional Inicial.</label>
+                
+                <table id="tbCatalogoResultado"  class="table table-bordered table-hover table-condensed" style="font-size:11px">
+                    <thead>
+                        <tr style="text-align: center;background-color:lightgrey;">
+                            <th style="text-align: center;width:10%">No.</th>
+                            <th style="text-align: center;width:20%">Indicador</th>
+                            <th style="text-align: center;width:20%">Detalle</th> 
+                            <th style="text-align: center;width:10%">Categoria</th> 
+                            <th style="text-align: center; width:10%">Peso Específico<br>Importancia</th>
+                            <th style="text-align: center; width:10%">Valor para cada elemento</th>
+                            <th style="text-align: center; width:10%">Valor en %</th>
+                            <th style="text-align: center; width:10%">Suma de valores</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each arregloFinal}}
+                            <tr id="rowP{{id_campo}}">
+                                <th style="text-align: center;width:5%">{{id_campo}}
+                                    <input type="hidden" id="hfIdElemento{{id_campo}}" value="{{id}}" >
+                                </th>
+                                <td  style="text-align: center; width:25%">{{descripcion}}</td>
+                                <td  style="text-align: left; width:18%">
+                                    <select id="cboRiesgo{{id_campo}}" name="cboRiesgo{{id_campo}}" 
+                                            class="form-control select2" 
+                                            style="width: 100%;" 
+                                            aria-placeholder="Riesgo"
+                                            onchange="javascript:CalculaPonderaciones();"
+                                    >
+                                        <option value="0">Selecciona</option>
+                                         {{#select valor_seleccionado}}
+                                            {{#each catalogo}}
+                                                <option value="{{id}}">{{descripcion}}</option>
+                                            {{/each}}
+                                        {{/select}}
+                                    </select>
+                                </td>
+                                <td  style="text-align:center; width:10%">{{categoria}}</td>
+                                <td  style="text-align: left; width:10%">
+                                    <input type="text" id="txtP{{id_campo}}" class="form-control input-sm textpagos" placeholder="00.00" onkeypress="return filterFloat(event,this);" onblur="javascript:CalculaPonderaciones();" value="{{ponderacion}}">
+                                </td>
+                                <td  style="text-align:center; width:10%">{{valor_seleccionado}}</td>
+                                <td  style="text-align:center; width:10%">{{valor_riesgo_porcentaje}}</td>
+                                <td  style="text-align:center; width:10%">{{suma_valores}}</td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="4" class="color_celda" style="text-align:right; font-size:15px">CALCULO DEL FACTOR DE RIESGO</th>
+                            <th class="color_celda" style="text-align:center; width:10%"><span id="spSumaPorcentaje"></span>%</th>
+                            <th class="color_celda" style="text-align:center; width:10%"><span id="spSumaValores"></span></th>
+                            <th class="color_celda" style="text-align:center; width:10%"><span id="spSumaValoresPorcentaje"></span>%</th>
+                            <th class="color_celda" style="text-align:center; width:10%"><span id="spSumafinal"></span></th>
+                        </tr>
+                    </tfoot>
+                </table>
+                
+                <input type="hidden" id="hfNumElements" value="{{ arregloFinal.length }}" />
+                <input type="hidden" id="hfIdPerfil" />
+                <div class="pull-right" style="margin-top: 10px;">
+                    <input type="button" id="btnGuardarPerfiltrx" class="btn btn-custom" value="Guardar perfil inicial" onclick="javascript:RegElementosPerfil();"></input>
+                </div>
+               
+            </div>
+            <div class="overlay" id="hdoverlayPaises" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+            </div> 
+        </div>        
+    </div>
+    
+</div>
+{{/compare}}
+

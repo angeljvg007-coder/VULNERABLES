@@ -1,0 +1,399 @@
+{{> button-buzon ModuleTitle="Detalle de la Remesa bloqueada (Envios)" ShowButton = true ShowBotonBack="true" pagina_back="/pld/bloqueos"}}
+ <script src="/js/FormsValidations/pldValidation.js" lang="text/javascript"></script>
+ <script src="/js/funciones/pdfjs.js"></script>
+ <script language="javascript">
+ $(document).ready(function() {
+    var importe = $("#spImporte").html();
+    var importeTC = $("#spImporteTC").html();
+    var importeUSD = $("#spImporteUSD").html();
+    $("#spImporte").html(formatCurrency("es-MX", "MXN", 2, importe));
+    $("#spImporteTC").html(formatCurrency("es-MX", "MXN", 4, importeTC));
+    $("#spImporteUSD").html(formatCurrency("es-MX", "MXN", 2, importeUSD));
+    var text_max_1 = 5000; 
+    var text_max_2 = 5000;
+    $('#textarea_feedbackO').html(text_max_1 + ' caracteres disponibles');
+    $('#txtObservaciones').keyup(function() {
+        var text_length = $('#txtObservaciones').val().length;
+        var text_remaining = text_max_1 - text_length;
+        $('#textarea_feedbackO').html(text_remaining + ' caracteres disponibles');
+    });
+    $('#textarea_feedbackM').html(text_max_2 + ' caracteres disponibles');
+    $('#txtMotivo').keyup(function() {
+        var text_length = $('#txtMotivo').val().length;
+        var text_remaining = text_max_2 - text_length;
+        $('#textarea_feedbackM').html(text_remaining + ' caracteres disponibles');
+    });
+
+});
+
+function generatePDF() {
+    var rg = $("#hfrst").val();
+    $.ajax({
+    type: "POST",
+    url: '/pld/bloqueo/CompliancePDF',
+    data: { 
+    hfmovreg : rg
+    },
+    success: function(respuesta) {
+        $("#oculto").html(respuesta);
+        
+        const $elementoParaConvertir = document.body; // <-- Aquí puedes elegir cualquier elemento del DOM
+        html2pdf()
+            .set({
+                margin: 1,
+                filename: 'documento.pdf',
+                image: {
+                    type: 'jpeg',
+                    quality: 0.98
+                },
+                html2canvas: {
+                    scale: 3, // A mayor escala, mejores gráficos, pero más peso
+                    letterRendering: true,
+                },
+                jsPDF: {
+                    unit: "in",
+                    format: "a3",
+                    orientation: 'portrait' // landscape o portrait
+                }
+            })
+            .from($elementoParaConvertir)
+            .save()
+            .catch(err => console.log(err));
+
+    },
+    error: function(err) {
+        $("#hdoverlayIdentificaciones").hide();    
+        $.notify("Error al tratar de guardar la información de la identificación, intenta de nuevo", "error");
+    }
+    }); 
+}
+</script>
+
+<div class="general-content">
+    <div class="box-body">
+        <div class="row">
+           <div class="col-sm-3">
+               <label>Clave de Cobro</label>
+                    <div class="form-group">
+                        <span style="color: darkblue; font-weight:bold">{{detalleRemesa.cve_cobro}}</span>
+                    </div>
+           </div>
+           <div class="col-sm-3">
+               <label>Fecha de Recepción</label>
+                <div class="form-group">
+                        <span>{{detalleRemesa.fec_registro}}</span>
+                </div>
+           </div>
+           <div class="col-sm-3">
+               <label>País de Origen</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.pais_origen}}</span>
+                    </div>
+           </div>
+          
+           <div class="col-sm-3">
+               <label>Remesador</label>
+                <div class="form-group">
+                        <span>{{detalleRemesa.remesador}}</span>
+                </div>
+           </div>
+        </div>
+        <div class="row">
+            
+           <div class="col-sm-3">
+               <label>Remitente</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.nombre_remitente}}</span>
+                    </div>
+           </div>
+           <div class="col-sm-3">
+               <label>Beneficiario</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.nombre_beneficiario}}</span>
+                    </div>
+           </div>
+           <div class="col-sm-3">
+               <label>Importe de Pago</label>
+                    <div class="form-group">
+                        <span id="spImporte" style="color: darkblue; font-weight:bold">{{detalleRemesa.importe_destino}}</span>
+                    </div>
+           </div>
+           <div class="col-sm-3">
+               <label>Estatus</label>
+                    <div class="form-group">
+                        <span id="spImportes">{{detalleRemesa.status_descripcion}}</span>
+                    </div>
+           </div>
+        </div>
+        <div class="row">
+           <div class="col-sm-3">
+               <label>Producto</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.producto}}</span>
+                    </div>
+           </div>
+            <div class="col-sm-3">
+               <label>Propósito de los fondos</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.proposito}}</span>
+                    </div>
+           </div>
+            <div class="col-sm-3">
+               <label>Número de Operaciones</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.operaciones_esperadas}}</span>
+                    </div>
+           </div>
+            <div class="col-sm-3">
+               <label>Parentesco con el beneficiario</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.parentesco}}</span>
+                    </div>
+           </div>
+        </div>
+        <div class="row">
+           <div class="col-sm-3">
+               <label>Sucursal de pago</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesa.sucursal_pago}}</span>
+                    </div>
+           </div>
+           <div class="col-sm-3">
+               <label>Tipo de cambio aplicado DOF </label>
+                    <div class="form-group">
+                        <span id="spImporteTC" style="color: darkblue; font-weight:bold">{{detalleRemesa.tc_aplicado}}</span>
+                    </div>
+           </div>
+           <div class="col-sm-3">
+               <label>Dólares aplicados</label>
+                    <div class="form-group">
+                        <span id="spImporteUSD" style="color: darkblue; font-weight:bold">{{detalleRemesa.importe_dls_aplicado}}</span>
+                    </div>
+           </div>
+        </div>
+        
+        <div class="row">
+           <div class="col-sm-12">
+               <label>Observaciones</label>
+                    <div class="form-group">
+                        <span>{{detalleRemesaB.observaciones}}</span>
+                    </div>
+           </div>
+        </div>
+    </div>
+</div>
+<div class="general-content">
+    <div class="box-body">
+        <label class="pull-right" style="font-size: 17px">ESTATUS: &nbsp; <span class="label" style="background-color:cornflowerblue; color:white; font-size: 17px">{{detalleRemesaB.descripcion_status_pld}}</span></label>
+        <div class="tab" role="tabpanel">  
+        <ul class="nav nav-tabs mytabs" role="tablist"  >
+            <li role="presentation" class="active" >
+                <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone"><b>Regla Aplicada</b></a>
+            </li>
+            {{#compare detalleRemesaB.num_regla "==" "5"}}
+            <li role="presentation" >
+                <a href="#two" aria-controls="two" role="tab" data-toggle="tab" id="atwo"><b>Información Adicional</b></a>
+            </li>
+            {{/compare}}
+            {{#compare detalleRemesaB.num_regla "==" "36"}}
+            <li role="presentation" >
+                <a href="#two" aria-controls="two" role="tab" data-toggle="tab" id="atwo"><b>Información Adicional</b></a>
+            </li>
+            
+            {{/compare}}
+             <li role="presentation">
+                <a href="#three" aria-controls="three" role="tab" data-toggle="tab" id="athree"><b>Documentos</b></a>
+            </li>
+        </ul>  
+       
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane fade in active" id="one">
+                <div class="row" style="padding-top:20px;">
+                    <div class="col-sm-2">
+                        <label>Id de Regla</label>
+                                <div class="form-group">
+                                    <span id="spImporte">{{detalleRemesaB.num_regla}}</span>
+                                </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <label>Descripción</label>
+                                <div class="form-group">
+                                    <span id="spImporte">{{detalleRemesaB.descripcion_regla}}</span>
+                                </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <label>Tipo</label>
+                                <div class="form-group">
+                                    <span id="spImporte">{{detalleReglaA.TipoRegla}}</span>
+                                </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <label>Momento</label>
+                                <div class="form-group">
+                                    <span id="spImporte">{{detalleReglaA.momento}}</span>
+                                </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <label>Fecha de Bloqueo</label>
+                                <div class="form-group">
+                                    <span id="spImporte">{{detalleRemesaB.fec_bloqueo}}</span>
+                                </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <label>Parametro 1 Aplicado</label>
+                        <div class="form-group">
+                            <span id="spImporte">{{detalleRemesaB.parametro_1}}</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <label>Parametro 2 Aplicado</label>
+                        <div class="form-group">
+                            <span id="spImporte">{{detalleRemesaB.parametro_2}}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <a href="/pld/detalleRemitentePF?cod={{detalleRemesaB.cod_cliente}}&mov={{detalleRemesaB.id_movimiento}}" class="btn btn-info pull-right"  ><i class="fa fa-find"></i>Ver Detalle del remitente</a>
+                    </div>
+                </div>
+                <br><br>
+                <form action="/pld/bloqueo/detalle-envios" method="POST" id="frm_revision" name="frm_revision">
+                    <input type="hidden" id="hfidnva" name="hfidnva" value="{{detalleRemesaB.id_movimiento}}"></input>
+                    <input type="hidden" id="hfacccion" name="hfacccion" value="actualiza"></input>
+                        <div class="box box-info">
+                            <div class="box-body">
+                                <h4>Revisión</h4>  
+                                <hr>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label>Observaciones</label>
+                                            <textarea name="txtObservaciones" id="txtObservaciones"   class="form-control" rows="8"   maxlength="5000">{{detalleRemesaB.observaciones}}</textarea>
+                                            <div id="textarea_feedbackO" style="color: black;"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="row">
+                                            <div class="col-sm-12">
+                                                <div class="form-group">
+                                                    <label>Estatus</label>
+                                                        <select id="cboStatusP" name = "cboStatusP" class="form-control select2">
+                                                            {{#select detalleRemesaB.status_pld}}
+                                                                {{#each result_statusPLD}}
+                                                                    <option value="{{id}}">{{descripcion}}</option>
+                                                                {{/each}}
+                                                            {{/select}}
+                                                        </select>
+                                                </div>   
+                                            </div>
+                                            <div class="col-sm-12">
+                                                <div class="form-group">
+                                                    <label>¿El remitente es PEP confirmado?</label>
+                                                        <select id="cboEsPEP" name = "cboEsPEP" class="form-control select2">
+                                                            {{#select esPEPConfirmado}}
+                                                                    <option value="NO">NO</option>
+                                                                    <option value="SI">SI</option>
+                                                            {{/select}}
+                                                        </select>
+                                                </div>   
+                                            </div>
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                                {{#compare detalleRemesaB.status_pld "!=" "09"}}
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <div class="form-group text-center" id="dvDesbloquear">
+                                            <input type="submit" class="btn btn-custom " value="Guardar"></input>
+                                            <a data-following="false"  href="#" data-toggle="modal" data-target="#ModalShow2"  class="btn btn-danger" >Cancelar Remesa</i></a>
+                                        </div>
+                                    </div> 
+                                </div>
+                                {{/compare}}
+                            </div>
+                        </div>
+                 </form>
+            </div>
+            <div role="tabpanel" class="tab-pane fade in" id="two" name="two" style="overflow:scroll;min-height:500px">
+                {{> ctrl-listas-negras 
+                    data = detallelistasNegras 
+                    pid_registro = detalleRemesaB.id_movimiento
+                    muestra_boton_certificado = true
+                    pcod_esquema = cod_esq
+                }}
+            </div>
+             <div role="tabpanel" class="tab-pane fade in" id="three" name="three" style="overflow:scroll;min-height:500px">
+                <div class="box box-info">
+                    <div class="box-body">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                {{> ctrl-upload-document idControl="01" id_modulo = "16" idCliente = detalleRemesaB.id_movimiento tipoCliente = "remesa" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="oculto" name="oculto" ></div>
+        </div>
+        </div>
+    </div>
+</div>
+
+<form action="/pld/bloqueo/detalle" method="POST" id="frm_cancelacion" name="frm_cancelacion">
+<input type="hidden" id="hfidnva" name="hfidnva" value="{{detalleRemesaB.id_movimiento}}"></input>
+<input type="hidden" id="hfidnva" name="hftrans" value="{{detalleRemesa.cod_transmisor}}"></input>
+<input type="hidden" id="hfidnva" name="hfcorr" value="{{detalleRemesa.cod_corresponsal}}"></input>
+<input type="hidden" id="hfidnva" name="hfcvecobro" value="{{detalleRemesa.cve_cobro}}"></input>
+<input type="hidden" id="hfaccion2" name="hfaccion2" value="cancelar"></input>
+    <div class="modal fade" id="ModalShow2" data-backdrop="static" data-keyboard="false" >
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style='background-color: #0480be; color:white'>
+                    <button type="button" class="close" style="color:white;" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Cancelación de Remesa</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                            <label>Motivo de cancelación</label>
+                            <textarea name="txtMotivo" id="txtMotivo"   class="form-control" rows="8"   maxlength="5000"></textarea>
+                            <div id="textarea_feedbackM" style="color: black;"></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                            <label>Tipo</label>
+                                            <select id="cboTipoC" name = "cboTipoC" class="form-control select2">
+                                            
+
+                                                    {{#each result_Motivos}}
+                                                        <option value="{{id}}">{{descripcion}}</option>
+                                                    {{/each}}
+                                            
+                                            </select>
+                                        </div>  
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                        <div class="form-group text-center">
+                            <input type="submit" class="btn btn-custom " value="Cancelar Remesa"></input>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+            <div class="overlay" id="hdoverlayTable" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+                </div>
+                <!-- /.modal-content -->
+        </div>
+            <!-- /.modal-dialog -->
+    </div>
+</form>

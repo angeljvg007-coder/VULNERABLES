@@ -1,0 +1,184 @@
+<script src="/js/FormsValidations/recibosValidation.js?v=1.0" lang="text/javascript"></script>
+<script>
+     $(document).ready(function(){
+            CKEDITOR.replace('editorNuevo');  
+            $("#cboTipoRecibo").change(function() {
+                var id_identif = $("#cboTipoRecibo").val();
+                showCampos(id_identif);
+            });
+      });
+    function showCampos(id_identif){
+        let array = ["#tbP", "#tbE","#tbCP","#tbCE","#tbRP"];
+         array.forEach((elemento, index) => { $(elemento).hide();});
+                switch(id_identif)
+                {
+                    case "P":
+                    case "PM":
+                        $("#tbP").show();
+                        break;
+                    case "E":
+                    case "EM":
+                        $("#tbE").show();
+                        break;
+                    case "CE":
+                        $("#tbCE").show();
+                        break;
+                    case "CP":
+                        $("#tbCP").show();
+                        break;
+                    case "RP":
+                        $("#tbRP").show();
+                        break;    
+                }
+    }
+      
+</script>
+<div>
+ <div class="callout callout-info">
+            Para la carga de datos dinámicos solo debes usar las palabras listadas a tu izquierda y colocarlas entre dobles llaves. Puedes ocupar todas o solo algunas
+        </div>
+<div class="row">
+    <div class="col-sm-4">
+        <label>Agente Relacionado</label>
+        <select id="cboTipoRecibo" name="cboTipoRecibo" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo">
+            <option value="">Selecciona el tipo de plantilla...</option>
+                {{#each tipoRecibo}}
+                    <option value="{{cod_tipo}}">{{nombre}}</option>
+                {{/each}}
+        </select>  
+    </div>
+    <div class="col-sm-8">
+        <div class="form-group">
+            <div clas="fieldContainer">
+            <label>Nombre de la Plantilla
+            </label>
+            <input type="text"   name="txtNombrePlantilla" id="txtNombrePlantilla"  class="form-control" placeholder="Nombre" maxlength="60"></input>      
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-9">
+        <form>
+            <textarea id="editorNuevo" name="editorNuevo" rows="10" cols="80"></textarea>
+            <br>
+            <input type="hidden" id="hfcod_plantilla" />
+            <input type="hidden" id="hfaccion" />
+            <input type="button" class="btn btn-custom pull-right" value="Guardar" onclick="javasrcipt:guardaPlantillaTicket();">
+        </form>
+    </div>
+    <div class="col-sm-3">
+            <div id="tbP" style="display: none;">
+                &#123;&#123;clave_pago&#125;&#125;<br>
+                &#123;&#123;nombre_agencia_creacion&#125;&#125;<br>
+                &#123;&#123;sucursal_pago&#125;&#125;<br>
+                &#123;&#123;nombre_cajero&#125;&#125;<br>
+                &#123;&#123;fecha_pago&#125;&#125;<br>
+                &#123;&#123;folioId_beneficiario&#125;&#125;<br>
+                &#123;&#123;nombre_beneficiario&#125;&#125;<br>
+                &#123;&#123;identificacion_beneficiario&#125;&#125;<br>
+                &#123;&#123;nombre_remitente&#125;&#125;<br>
+                &#123;&#123;importe_recibir_beneficiario&#125;&#125;<br>
+                &#123;&#123;pais_origen&#125;&#125;<br>
+                &#123;&#123;importe_origen&#125;&#125;<br>
+                &#123;&#123;divisa_origen&#125;&#125;<br>
+                &#123;&#123;divisa_destino&#125;&#125;<br>
+                &#123;&#123;importe_recibir_beneficiario_letra&#125;&#125;<br>
+                &#123;&#123;importe_origen_letra&#125;&#125;<br>
+                &#123;&#123;transmisor&#125;&#125;<br>
+            </div>
+            <div id="tbE" style="display: none;">
+                <li>&#123;&#123;clave_envio&#125;&#125;</li>
+                <li>&#123;&#123;nombre_agencia_creacion&#125;&#125;</li>
+                <li>&#123;&#123;sucursal_creacion&#125;&#125;</li>
+                <li>&#123;&#123;nombre_cajero&#125;&#125;</li>
+                <li>&#123;&#123;fecha_operacion&#125;&#125;</li>
+                <li>&#123;&#123;nombre_beneficiario&#125;&#125;</li>
+                <li>&#123;&#123;nombre_remitente&#125;&#125;</li>
+                <li>&#123;&#123;importe_recibir_beneficiario&#125;&#125;</li>
+                <li>&#123;&#123;iva&#125;&#125;</li>
+                <li>&#123;&#123;tipo_cambio&#125;&#125;</li> 
+                <li>&#123;&#123;importe_cobrado_cliente&#125;&#125;</li>
+                <li>&#123;&#123;cuenta_beneficiario&#125;&#125;</li>
+                <li>&#123;&#123;comision_envio&#125;&#125;</li>
+                <li>&#123;&#123;pais_destino&#125;&#125;</li>
+                <li>&#123;&#123;divisa_destino&#125;&#125;</li> 
+                <li>&#123;&#123;agencia_destino&#125;&#125;</li>
+                <li>&#123;&#123;sucursal_destino&#125;&#125;</li>
+                <li>&#123;&#123;importe_recibir_beneficiario_letra&#125;&#125;</li>
+                <li>&#123;&#123;importe_cobrado_cliente_letra&#125;&#125;</li>
+                <li>&#123;&#123;identificacion_remitente&#125;&#125;</li>
+                <li>&#123;&#123;folioId_remitente&#125;&#125;</li>
+                <li>&#123;&#123;pais_origen&#125;&#125;</li>
+                <li>&#123;&#123;divisa_origen&#125;&#125;</li> 
+                <li>&#123;&#123;corresponsal_destino&#125;&#125;</li> 
+            </div> 
+            <div id="tbCP" style="display: none;">
+                &#123;&#123;clave_pago&#125;&#125;<br>
+                &#123;&#123;nombre_agencia_creacion&#125;&#125;<br>
+                &#123;&#123;sucursal_pago&#125;&#125;<br>
+                &#123;&#123;nombre_cajero&#125;&#125;<br>
+                &#123;&#123;fecha_pago&#125;&#125;<br>
+                &#123;&#123;folioId_beneficiario&#125;&#125;<br>
+                &#123;&#123;nombre_beneficiario&#125;&#125;<br>
+                &#123;&#123;identificacion_beneficiario&#125;&#125;<br>
+                &#123;&#123;nombre_remitente&#125;&#125;<br>
+                &#123;&#123;importe_recibir_beneficiario&#125;&#125;<br>
+                &#123;&#123;pais_origen&#125;&#125;<br>
+                &#123;&#123;importe_origen&#125;&#125;<br>
+                &#123;&#123;divisa_origen&#125;&#125;<br>
+                &#123;&#123;divisa_destino&#125;&#125;<br>
+                &#123;&#123;importe_recibir_beneficiario_letra&#125;&#125;<br>
+                &#123;&#123;importe_origen_letra&#125;&#125;<br>
+                &#123;&#123;transmisor&#125;&#125;<br>
+            </div>
+            <div id="tbCE" style="display: none;">
+                <li>&#123;&#123;clave_envio&#125;&#125;</li>
+                <li>&#123;&#123;nombre_agencia_creacion&#125;&#125;</li>
+                <li>&#123;&#123;sucursal_creacion&#125;&#125;</li>
+                <li>&#123;&#123;nombre_cajero&#125;&#125;</li>
+                <li>&#123;&#123;fecha_operacion&#125;&#125;</li>
+                <li>&#123;&#123;nombre_beneficiario&#125;&#125;</li>
+                <li>&#123;&#123;nombre_remitente&#125;&#125;</li>
+                <li>&#123;&#123;importe_recibir_beneficiario&#125;&#125;</li>
+                <li>&#123;&#123;iva&#125;&#125;</li>
+                <li>&#123;&#123;importe_cobrado_cliente&#125;&#125;</li>
+                <li>&#123;&#123;comision_envio&#125;&#125;</li>
+                <li>&#123;&#123;pais_destino&#125;&#125;</li>
+                <li>&#123;&#123;agencia_destino&#125;&#125;</li>
+                <li>&#123;&#123;sucursal_destino&#125;&#125;</li>
+                <li>&#123;&#123;importe_recibir_beneficiario_letra&#125;&#125;</li>
+                <li>&#123;&#123;importe_cobrado_cliente_letra&#125;&#125;</li>
+                <li>&#123;&#123;identificacion_remitente&#125;&#125;</li>
+                <li>&#123;&#123;folioId_remitente&#125;&#125;</li>
+                <li>&#123;&#123;pais_origen&#125;&#125;</li>
+                <li>&#123;&#123;divisa_origen&#125;&#125;</li> 
+                <li>&#123;&#123;corresponsal_destino&#125;&#125;</li> 
+                <li>&#123;&#123;observaciones&#125;&#125;</li> 
+                
+            </div> 
+             <div id="tbRP" style="display: none;">
+                &#123;&#123;clave_pago&#125;&#125;<br>
+                &#123;&#123;nombre_agencia_creacion&#125;&#125;<br>
+                &#123;&#123;sucursal_pago&#125;&#125;<br>
+                &#123;&#123;nombre_cajero&#125;&#125;<br>
+                &#123;&#123;fecha_pago&#125;&#125;<br>
+                &#123;&#123;folioId_beneficiario&#125;&#125;<br>
+                &#123;&#123;nombre_beneficiario&#125;&#125;<br>
+                &#123;&#123;identificacion_beneficiario&#125;&#125;<br>
+                &#123;&#123;nombre_remitente&#125;&#125;<br>
+                &#123;&#123;importe_recibir_beneficiario&#125;&#125;<br>
+                &#123;&#123;pais_origen&#125;&#125;<br>
+                &#123;&#123;importe_origen&#125;&#125;<br>
+                &#123;&#123;divisa_origen&#125;&#125;<br>
+                &#123;&#123;divisa_destino&#125;&#125;<br>
+                &#123;&#123;importe_recibir_beneficiario_letra&#125;&#125;<br>
+                &#123;&#123;importe_origen_letra&#125;&#125;<br>
+                &#123;&#123;transmisor&#125;&#125;<br>
+            </div>
+    </div>
+</div>
+</div>
+ <div class="overlay" id="hdoverlayTable" style="display: none;">
+    <i class="fa fa-refresh fa-spin"></i>
+</div>

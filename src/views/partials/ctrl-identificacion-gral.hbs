@@ -1,0 +1,90 @@
+<script lang="javascript">
+$(document).ready(function(){
+    getIdentificacionesCTRL({{idControl}});
+});
+ </script> 
+<h5>{{titulo}}</h5>
+
+<div class="row">
+    {{#compare distibucion "==" "3X3"}}
+        <div class="col-md-4">
+    {{else}}
+    <div class="col-md-3">
+    {{/compare}}
+    
+        <label>Tipo</label>
+        <div class="form-group">
+            <select id="cboIdentificacion{{idControl}}" name = "cboIdentificacion{{idControl}}" class="form-control select2 " onchange="javascript:fn_setControl({{idControl}})">
+               
+            </select>
+        </div>    
+    </div>
+    {{#compare distibucion "==" "3X3"}}
+        <div class="col-md-4">
+    {{else}}
+        <div class="col-md-3">
+    {{/compare}}
+        <label># de Identificación</label> <label id="lblDescripcionID{{idControl}}"></label>
+        <div class="form-group">
+            
+            <input type="text" id="txtNumeroIdentificacion{{idControl}}" name="txtNumeroIdentificacion{{idControl}}" onkeypress="return filterTextNumbers(event,this);" class="form-control " style="width: 100%;" placeholder="Número/Folio" value="{{dataCtrl.NumeroIdentificacion}}"> 
+        </div>
+    </div>
+    {{#compare distibucion "==" "3X3"}}
+    <div class="col-md-4" id="dvFechaExpedcion" style="display: none;">
+    {{else}}
+    <div class="col-md-3" id="dvFechaExpedcion" style="display: none;">
+    {{/compare}}
+    
+        <div class="form-group">
+            <label id="lblTipoExpedicion{{idControl}}"></label> 
+            <div class="input-group" id="gprFechaExpedicion{{idControl}}">
+                <div class="input-group-addon">
+                    <i class="fa fa-calendar"></i>
+                </div>
+                <input type="text" id="txtFechaExpedicion{{idControl}}" name="txtFechaExpedicion{{idControl}}" class="form-control " style="width: 100%;" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{dataCtrl.fechaExpedicion}}">
+            </div>
+            <input type="text" id="txtAnioExpedicion{{idControl}}" maxlength="4" name="txtAnioExpedicion{{idControl}}" class="form-control  OnlyNumbers" style="width: 100%;  display:none; "  placeholder="Año" value="{{dataCtrl.AnioExpedicion}}"> 
+        </div>
+    </div>
+    {{#compare distibucion "==" "3X3"}}
+    </div>
+    <div class="row">
+    <div class="col-md-4" id="dvFechaVigencia{{idControl}}" style="display: none;">
+    {{else}}
+    <div class="col-md-3" id="dvFechaVigencia{{idControl}}" style="display: none;">
+    {{/compare}}    
+         <label id="lblTipoVigencia{{idControl}}"></label> 
+        <div class="form-group">
+            <div class="input-group" id="gprFechaVigencia{{idControl}}">
+                <div class="input-group-addon">
+                    <i class="fa fa-calendar"></i>
+                </div>
+                <input type="text" id="txtFechaVigencia{{idControl}}" name="txtFechaVigencia{{idControl}}" class="form-control " style="width: 100%;" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{dataCtrl.fechaExpiracion}}">
+            </div>
+            <input type="text" id="txtAnioVigencia{{idControl}}" maxlength="4" name="txtAnioVigencia{{idControl}}" class="form-control  OnlyNumbers" style="width: 100%;  display:none;" placeholder="Año" value="{{dataCtrl.AnioExpiracion}}"> 
+        </div>
+    </div>
+{{#compare distibucion "==" "3X3"}}    
+<div class="row" id="dvEmision{{idControl}}" style="display: none;" >  
+<div class="col-md-4">
+{{else}}
+</div>  
+<div class="row" id="dvEmision{{idControl}}" style="display: none;" >    
+<div class="col-md-3">
+{{/compare}}
+        <label>Pais de Emisión</label>
+        <div class="form-group">
+            
+            <select id="cboEmision{{idControl}}" name = "cboEmision{{idControl}}" class="form-control select2">
+                {{#select dataCtrl.paisEmision}}
+                    <option value="" >Selecciona el pais de Emisión...</option>
+                    {{#each dataPais}}
+                        <option value="{{cod_pais}}">{{pais}}</option>
+                    {{/each}}
+                {{/select}}
+            </select>
+        </div>   
+    </div>
+</div>
+<input type="hidden" id="hfIdf{{idControl}}" value="{{dataCtrl.identificacion}}">   

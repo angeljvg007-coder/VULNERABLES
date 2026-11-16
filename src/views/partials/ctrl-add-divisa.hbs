@@ -1,0 +1,147 @@
+<script lang="javascript">
+    $(document).ready(function(){
+            
+        $('#btnAddDivisa').on('click', function () {
+ 
+            cargarPaises();
+            cargarCorresponsales();
+            cargarDivisas();
+            
+        });
+           
+    });
+    function cargarPaises() {
+        $.post('/ajx/paises_all', function (data) {
+            const $pais = $('#cboAPais');
+            $pais.empty().append('<option value="">Seleccione país</option>');
+
+            $.each(data, function (i, item) {
+                $pais.append(`<option value="${item.cod_pais}">${item.pais}</option>`);
+            });
+        });
+    }
+    function cargarCorresponsales() {
+        $.post('/ajx/corresponsales', function (data) {
+
+            const $cor = $('#cboACorresponsal');
+            $cor.empty().append('<option value="">Seleccione corresponsal</option>');
+
+            $.each(data, function (i, item) {
+                $cor.append(
+                    `<option value="${item.cod_agente}">
+                        ${item.nombre}
+                    </option>`
+                );
+            });
+        });
+    }
+    function cargarDivisas() {
+        $.post('/ajx/divisas', function (data) {
+
+            const $origen  = $('#cboADivisaOrigen');
+            const $destino = $('#cboADivisaDestino');
+
+            $origen.empty().append('<option value="">Divisa origen</option>');
+            $destino.empty().append('<option value="">Divisa destino</option>');
+
+            $.each(data, function (i, item) {
+                $origen.append(`<option value="${item.cod_divisa}">${item.divisa}</option>`);
+                $destino.append(`<option value="${item.cod_divisa}">${item.divisa}</option>`);
+            });
+        });
+    }
+
+
+</script>    
+
+<button type="button"
+        id = "btnAddDivisa"
+        name = "btnAddDivisa"
+        class="btn btn-primary"
+        data-toggle="modal"
+        data-target="#MdlAddDivisa">
+    <i class="fa fa-plus"></i> Nueva divisa
+</button>
+
+
+<div class="modal fade" id="MdlAddDivisa" data-backdrop="static" data-keyboard="false" style="text-align: left;">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color:#0480be; color:white">
+                <button type="button" class="close" style="color:white;" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title">Registrar nueva divisa</h4>
+            </div>
+
+            <div class="modal-body">
+                <form method="POST" action="/divisas/registrar">
+
+                    <!-- País -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label>País</label>
+                            <div class="form-group">
+                                <select id="cboAPais" name="cboAPais"
+                                        class="form-control select2"
+                                        style="width: 100%;">
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Corresponsal -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label>Corresponsal</label>
+                            <div class="form-group">
+                                <select id="cboACorresponsal" name="cboACorresponsal"
+                                        class="form-control select2"
+                                        style="width: 100%;">
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Divisa Origen -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label>Divisa Origen</label>
+                            <div class="form-group">
+                                <select id="cboADivisaOrigen" name="cboADivisaOrigen"
+                                        class="form-control select2"
+                                        style="width: 100%;">
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Divisa Destino -->
+                        <div class="col-md-6">
+                            <label>Divisa Destino</label>
+                            <div class="form-group">
+                                <select id="cboADivisaDestino" name="cboADivisaDestino"
+                                        class="form-control select2"
+                                        style="width: 100%;">
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botón -->
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group text-center">
+                                <input type="submit" class="btn btn-success" value="Agregar">
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="overlay" id="hdoverlayDelDoc" style="display:none;">
+                <i class="fa fa-refresh fa-spin"></i>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,203 @@
+<script type="text/javascript" language="javascript"> 
+$(document).ready(function() {
+        GetPerfilTransaccionalComportamiento(); 
+});
+
+function GetPerfilTransaccionalComportamiento(){
+     var cod_cte = $("#hfidva").val();
+     var anioConsulta = $("#cboAnioBusquedaPerfil").val();
+
+    if(anioConsulta==""){
+          fn_AlertModal("Alerta!","Debes seleccionar el año a consultar");
+          return false;
+    }
+
+     $("#hdoverlaytbl").show();
+     $.ajax({
+        type: "POST",
+        url: "/riesgos/ajx/GetComportamientoTransaccional",
+        data: { 
+            anio: anioConsulta,
+            cod_cliente : cod_cte
+        },
+        success: function(respuesta) {
+            $("#hdoverlaytbl").hide();
+            let html = pintaTabblaDatosOperaciones("Transacciones", respuesta.operaciones);
+            html = html + pintaTabblaDatosMonto("Montos", respuesta.montos);
+            let html2 = pintaTabblaFactor("Factor Comportamiento", respuesta.factor);
+
+            $("#tblPerfil").html(html);
+            $("#tblFactor").html(html2);
+        },
+        error: function() {
+          $("#hdoverlaytbl").hide(); 
+          fn_AlertModal("Alerta!","No se ha podido obtener la información para " + graficas[id].titulo);
+        }
+      });
+     
+     
+}
+
+function pintaTabblaDatosOperaciones(titulo, data){
+
+    var strHtml = '<br><h4>'+ titulo +'</h4><table id="tbCatalogoResultadoOperaciones"  class="table table-bordered table-hover table-condensed" style="font-size:11px">';
+    strHtml = strHtml + '<thead>';
+    strHtml = strHtml + '<tr style="text-align: center;background-color:#F3F6F9;color:black">';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Periodo</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Perfil Declarado</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Total Remesas pagadas</th> ';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Remesas fuera de perfil</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:15%">% var pagadas vs perfil</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:15%">% var pagadas Periodo anterior</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:20%">% var fuera de perfil Periodo anterior</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Perfil Operado</th>';
+    strHtml = strHtml + '</tr>';
+    strHtml = strHtml + '</thead>';
+    strHtml = strHtml + '<tbody>';
+    data.forEach( function(item) {     
+        let desc = "";
+        strHtml = strHtml + '<tr>';
+        strHtml = strHtml + '<td style="text-align: center;"><b>'+ item.descripcion_periodo +'</b></td>';
+        strHtml = strHtml + '<td style="text-align: center;background-color:orange;color:white"><b>'+ item.perfil_declarado +'</b></td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ item.total_operado +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;color:red">'+ item.remesas_fuera_perfil +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span>'+ item.var_pagada_vs_perfil +'</span> %</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span>'+ item.var_pagada_periodo_anterior +'</span> %</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span>'+ item.var_fuera_perfil_periodo_anterior +'</span> %</td>';
+        strHtml = strHtml + '<td style="text-align: center;background-color:#E7691D;color:white"><span><b>'+ item.perfil_operado +'</b></span></td>';
+        strHtml = strHtml + '</tr>';
+       
+    });
+    strHtml = strHtml + '</tbody>';
+    strHtml = strHtml + '</table>';
+    strHtml = strHtml + '<hr />';
+    return strHtml;
+}
+
+function pintaTabblaDatosMonto(titulo, data){
+
+    let USDollar = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+    });
+
+     let MXPesos = new Intl.NumberFormat('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+    });
+
+    var strHtml = '<br><h4>'+ titulo +'</h4><table id="tbCatalogoResultadoOperaciones"  class="table table-bordered table-hover table-condensed" style="font-size:10px; ">';
+    strHtml = strHtml + '<thead>';
+    strHtml = strHtml + '<tr style="text-align: center;background-color:#F3F6F9;color:black">';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Periodo</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Perfil Declarado</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Total Monto<br>Pagado USD</th> ';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Total Monto<br>Pagado MXN</th> ';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Monto fuera de perfil (USD)</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">% var pagadas vs perfil</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:15%">% var pagadas Periodo anterior</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:15%">% var fuera de perfil Periodo anterior</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Perfil Operado</th>';
+    strHtml = strHtml + '</tr>';
+    strHtml = strHtml + '</thead>';
+    strHtml = strHtml + '<tbody>';
+    data.forEach( function(item) {     
+        let desc = "";
+        strHtml = strHtml + '<tr>';
+        strHtml = strHtml + '<td style="text-align: center;"><b>'+ item.descripcion_periodo +'</b></td>';
+        strHtml = strHtml + '<td style="text-align: center;background-color:orange;color:white"><b>'+ item.perfil_declarado +'</b></td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ USDollar.format(item.total_operado) +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;">'+ MXPesos.format(item.total_operado_pesos) +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;color:red">'+ USDollar.format(item.monto_fuera_perfil) +'</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span>'+ item.var_pagada_vs_perfil +'</span> %</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span>'+ item.var_pagada_periodo_anterior +'</span> %</td>';
+        strHtml = strHtml + '<td style="text-align: center;"><span>'+ item.var_fuera_perfil_periodo_anterior +'</span> %</td>';
+        strHtml = strHtml + '<td style="text-align: center;background-color:#E7691D;color:white"><span><b>'+ item.perfil_operado +'</b></span></td>';
+        strHtml = strHtml + '</tr>';
+       
+    });
+    strHtml = strHtml + '</tbody>';
+    strHtml = strHtml + '</table>';
+    strHtml = strHtml + '<hr />';
+    return strHtml;
+}
+
+function pintaTabblaFactor(titulo, data){
+
+    var strHtml = '<br><h4>'+ titulo +'</h4><table id="tbCatalogoResultadoFactor"  class="table table-bordered table-hover table-condensed" style="font-size:11px">';
+    strHtml = strHtml + '<thead>';
+    strHtml = strHtml + '<tr style="text-align: center;background-color:#F3F6F9;color:black">';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Periodo</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Factor Declarado</th>';
+    strHtml = strHtml + '<th style="text-align: center;width:10%">Factor Operado</th>';
+    strHtml = strHtml + '</tr>';
+    strHtml = strHtml + '</thead>';
+    strHtml = strHtml + '<tbody>';
+    data.forEach( function(item) {     
+        let desc = "";
+        strHtml = strHtml + '<tr>';
+        strHtml = strHtml + '<td style="text-align: center;"><b>'+ item.rango_descripcion +'</b></td>';
+        strHtml = strHtml + '<td style="text-align: center;background-color:orange;color:white"><b>'+ item.factor_declarado +'</b></td>';
+        strHtml = strHtml + '<td style="text-align: center;background-color:#E7691D;color:white"><span><b>'+ item.factor_operado +'</b></span></td>';
+        strHtml = strHtml + '</tr>';
+       
+    });
+    strHtml = strHtml + '</tbody>';
+    strHtml = strHtml + '</table>';
+    strHtml = strHtml + '<hr />';
+    return strHtml;
+}
+
+
+</script>
+<div>
+
+    <div class="row">
+        <div class="col-sm-3">
+            <select id="cboAnioBusquedaPerfil" name = "cboAnioBusquedaPerfil" class="form-control select2" onchange="javascript:GetPerfilTransaccionalComportamiento();" >
+                {{#select anioActual}}
+                    <option value="" >Selecciona el año de consulta...</option>
+                    {{#each result_ltAnios}}
+                        <option value="{{id}}">{{value}}</option>
+                    {{/each}}
+                {{/select}}
+            </select>
+        </div>
+    </div>
+    <div class="row" style="padding-top: 10px;">
+        <div class="col-md-12">
+            <!-- TAB PANEL -->
+            <ul class="nav nav-tabs mytabs" >
+                <li role="presentation" class="active" >
+                    <a href="#sone" aria-controls="one" role="tab" data-toggle="tab" id="saone"><b>Comportamiento</b></a>
+                </li>
+                <li role="presentation" >
+                    <a href="#stwo" aria-controls="three" role="tab" data-toggle="tab" id="athree"><b>Factor</b></a>
+                </li>
+            </ul> 
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="sone">
+                    <div id="tblPerfil"></div>
+                </div>
+                <div role="tabpanel" class="tab-pane fade in" id="stwo">
+                    <div class="row">
+                        <div class="col-sm-3"></div>
+                        <div class="col-sm-6"><div id="tblFactor"></div></div>
+                        <div class="col-sm-3"></div>
+                    </div>
+                    
+                </div>
+            </div>
+            <!-- FIN TAB PANEL -->
+
+
+
+
+
+            
+        </div>
+        <div class="overlay" id="hdoverlaytbl" style="display: none;">
+            <i class="fa fa-refresh fa-spin"></i>
+        </div>
+    </div>
+</div>

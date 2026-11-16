@@ -1,0 +1,66 @@
+<div class="row">
+   <div class="col-md-12">
+        <div class="form-group">
+        <label>País del destino</label>
+        <select id="cboPaisONL" name="cboPaisONL" class="form-control select2 " style="width: 100%;" aria-placeholder="pais">
+            {{#select datos.cod_pais}}
+                <option value="" >Selecciona el país...</option>
+                {{#each datasource}}
+                    <option value="{{cod_pais}}">{{pais}}</option>
+                {{/each}}
+            {{/select}}
+            
+        </select>
+        </div>
+    </div>
+ </div>
+ <div class="row">
+    <div class="col-md-6">
+        <div class="form-group">
+        <label>Estado del destino</label>
+        <input type="text" id="txtEstado" name="txtEstado" maxlength="50" class="form-control" style="width: 100%;" placeholder="Estado" value="{{data.estado}}">
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-group">
+        <label>Ciudad</label>
+        <input type="text" id="txtCiudad" name="txtCiudad" maxlength="50" class="form-control" style="width: 100%;" placeholder="Ciudad" value="{{data.ciudad}}">
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-3">
+        <label>Importe a enviar</label>
+        <div class="form-group">
+            <input type="text"   name="txtImporteONL" id="txtImporteONL"  class="form-control " oninput="formatoMoneda_sin_signo(event)" placeholder="0.00"   value="{{data.importe}}" maxlength="13"></input>      
+        </div>  
+    </div>
+    <div class="col-md-3">
+        <label>Comisión remitente</label>
+        <div class="form-group">
+            <input type="text"   name="txtComisionRem" id="txtComisionRem"  class="form-control " oninput="formatoMoneda_sin_signo(event)" placeholder="0.00"   value="{{data.comisionRem}}" maxlength="6"></input>      
+        </div>  
+    </div>
+    <div class="col-md-3">
+        <label>Tipo de comision </Col></label>
+        <div class="form-group">
+            <select id="cboTipoComision" name="cboTipoComision" class="form-control select2 " style="width: 100%;" aria-placeholder="pais">
+            {{#select datos.tipo_comision}}
+                <option value = "P" >POR PORCENTAJE</option>
+                <option value = "F" >FIJA</option>
+            {{/select}}
+            
+        </select>
+        </div>  
+    </div>
+
+</div>   
+<div class="row">
+    <div class="col-sm-12">
+        <label>&nbsp;&nbsp;</label>
+        <div class="form-group">     
+            <input type="button"   name="cmdCotizacion" id="cmdCotizacion"  class="btn btn-custom pull-right"   value="Realizar Cotización" onclick="javascript:Cotiza();"></input>      
+            {{> button-cancelar tituloButton = "Cancelar Operación" url="/operaciones/cancelacionOperacion" mensaje = "¿Estás seguro de que deseas cancelar la operación de envío?, la información capturada hasta este momento se borrará "}}
+        </div>     
+    </div> 
+</div> 

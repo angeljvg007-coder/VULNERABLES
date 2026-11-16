@@ -1,0 +1,76 @@
+
+{{> button-buzon ModuleTitle="Configuración de Catálogos para calificación de Riesgos"   ShowButton = false}}
+
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+<link rel="stylesheet" href="/css/tab-skins.css">
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="tab" role="tabpanel">            
+            <ul class="nav nav-tabs mytabs" role="tablist" >
+                <li role="presentation" >
+                    <a href="/riesgos/catalogos" aria-controls="one" role="tab" id="aone"><i class="fa fa-user"></i> Pagos de remesa PF</a>
+                </li> 
+                <li role="presentation">
+                    <a href="/riesgos/catalogos-envios" aria-controls="one" role="tab" id="aone"><i class="fa fa-user"></i> Envíos de remesa PF</a>
+                </li>
+                
+                <li role="presentation" class="active">
+                    <a href="#one" aria-controls="one" role="tab" id="aone"><i class="fa fa-building"></i> Persona Moral</a>
+                </li>    
+                
+            </ul>
+            
+            <div class="tab-content tabs">
+                <div role="tabpanel" class="tab-pane fade in active" id="ome">
+
+            <div class="tab" role="tabpanel">            
+                {{> navigation-catalogos tipoPersona="C"}}
+            <ul class="nav nav-tabs mytabs" role="tablist" >
+                <li role="presentation" class="active" >
+                    <a href="#oneR" aria-controls="two" role="tab" data-toggle="tab" id="athreeR">Alta de Cliente</a>
+                </li>
+                <li role="presentation" >
+                    <a href="#twoR" aria-controls="two" role="tab" data-toggle="tab" id="atwoR">Envíos</a>
+                </li>
+            </ul>  
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="oneR">
+                    <div class="container-fluid" style="margin-top: 10px;">
+                        {{> ctrl-riesgo-campos tipoPersona="PM" }}
+                    </div>
+                </div>
+                <div role="tabpanel" class="tab-pane fade in" id="twoR">
+                    <div class="container-fluid" style="margin-top: 10px;">
+                         {{> ctrl-riesgo-campos-niveles 
+                                            resultset = reusltEfectivo 
+                                            idTipoServicio="02" 
+                                            tipo_operacion = "ENV"
+                                            nivel_grupo = "1"
+                                            cabeceras = plantilla_niveles
+                                            titulo-control = "Configuración de elementos de riesgo - Envíos PM" }}
+                    </div>
+                </div>
+            </div>
+        </div>        
+
+
+                    
+                </div>
+             </div>
+
+
+
+        </div>
+    </div>
+</div>
+
+
+
+

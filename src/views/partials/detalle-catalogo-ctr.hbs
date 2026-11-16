@@ -1,0 +1,640 @@
+
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+<style>
+    .spacingbutton{
+        padding-bottom:10px
+    }
+</style>
+{{#if AllowNewDescription}}
+<script>
+    function fn_addData(){
+       
+       var txt = $("#txtDescripcionNueva").val().toUpperCase();
+       var cbo = $("#cboPlantillaAdd").val().toUpperCase();
+       var des = $("#cboPlantillaAdd option:selected").text();
+       var color = $("#cboPlantillaAdd option:selected").css( "background-color" );
+       var  pathactAdd = $("#hfpathAdd").val();
+        if(txt.trim() == ""){ fn_AlertModal("Campo Vacio","Debes ingresar una descripción"); return false;}
+        if(txt.trim() == ""){ fn_AlertModal("Campo Vacio","Debes seleccionar un Nivel"); return false;}
+
+         var result =  bootbox.confirm({
+                         title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                         message: "¿Deseas guardar los datos capturados?, Una vez registrados no podrás cambiar la Descripción",
+                         buttons: {
+                             confirm: {
+                                 label: '<i class="fa fa-check"></i> Aceptar',
+                                 className: 'btn-primary'
+                             },
+                             cancel: {
+                                 label: '<i class="fa fa-times"></i> Cancelar',
+                                 className: 'btn-primary'
+                             }
+                         },
+                         callback: function (result) {
+                            if(result== true){
+                              $("#hdoverlayTable2").show();
+                                $.ajax({
+                                type: "POST",
+                                url: pathactAdd,
+                                data: { 
+                                    descripcion: txt,
+                                    idlevel: cbo
+                                },
+                                success: function(respuesta) {
+                                                $("#hdoverlayTable2").hide();
+                                                if(respuesta.codeResult=="OK")
+                                                {
+                                                    let idDevuelto = respuesta.idResult;
+                                                    let status = "ACTIVO";
+                                                    var t = $('#tbCatalogoResultado').DataTable();
+                                                    var edit = '<a data-following="false" class="follow" href="#" data-toggle="modal" data-target="#Modalupd">Editar</a>';
+                                                    var rowNode = t.row.add( [status, idDevuelto, txt, cbo, des, edit]).draw().node();
+                                                    $(rowNode).attr('id', "row" + idDevuelto);
+                                                    $(rowNode).find('td').eq(0).css({"font-weight" : "bold" });
+                                                    $(rowNode).find('td').eq(4).css({"background-color": color  });
+                                                    $(rowNode).css({"text-align": "center" });
+                                                    $("#txtDescripcionNueva").val('');
+                                                    $("#cboPlantillaAdd").val(1);
+                                                    $.notify("Descripción insertada correctamente", "success");
+                                                    $('#ModalAdd').modal('hide');
+                                                    
+                                                }else{
+                                                    $.notify(respuesta, "error");
+                                                }
+                                            },
+                                            error: function() {
+                                                $("#hdoverlayTable2").hide();
+                                                $.notify("Error al tratar de actualizar la información, intenta de nuevo", "error");
+                                            }
+                                });
+                            }
+                         }
+                     });
+
+
+        
+        return false;
+    }
+    function fn_addData_range(){
+       var txt = $("#txtrmin").val().toUpperCase();
+       var txt2 = $("#txtrmax").val().toUpperCase();
+       var cbo = $("#cboPlantillaAdd").val().toUpperCase();
+       var des = $("#cboPlantillaAdd option:selected").text();
+       var color = $("#cboPlantillaAdd option:selected").css( "background-color" );
+       var  pathactAdd = $("#hfpathAdd").val();
+        if(txt.trim() == ""){ fn_AlertModal("Campo Vacio","Debes ingresar el rango mínimo"); return false;}
+        if(txt2.trim() == ""){ fn_AlertModal("Campo Vacio","Debes ingresar el rango máximo"); return false;}
+
+         if(parseInt(txt2.trim()) <= parseInt(txt.trim())){ fn_AlertModal("información Incorrecta","El rango mínimo no puede ser mayor al rango máximo"); return false;}
+        if(cbo.trim() == ""){ fn_AlertModal("Campo Vacio","Debes seleccionar un Nivel"); return false;}
+
+         var result =  bootbox.confirm({
+                         title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                         message: "¿Deseas guardar los datos capturados?",
+                         buttons: {
+                             confirm: {
+                                 label: '<i class="fa fa-check"></i> Aceptar',
+                                 className: 'btn-primary'
+                             },
+                             cancel: {
+                                 label: '<i class="fa fa-times"></i> Cancelar',
+                                 className: 'btn-primary'
+                             }
+                         },
+                         callback: function (result) {
+                            if(result== true){
+                              $("#hdoverlayTable2").show();
+                                $.ajax({
+                                type: "POST",
+                                url: pathactAdd,
+                                data: { 
+                                    rango_minimo: txt,
+                                    rango_maximo: txt2,
+                                    idlevel: cbo
+                                },
+                                success: function(respuesta) {
+                                                $("#hdoverlayTable2").hide();
+                                                if(respuesta.codeResult=="OK")
+                                                {
+                                                    let idDevuelto = respuesta.idResult;
+                                                    let status = "ACTIVO";
+                                                    var t = $('#tbCatalogoResultado').DataTable();
+                                                    var edit = '<a data-following="false" class="follow" href="#" data-toggle="modal" data-target="#Modalupd">Editar</a>';
+                                                    var rowNode = t.row.add( [status, txt, txt2, cbo, des, edit]).draw().node();
+                                                    $(rowNode).attr('id', "row" + idDevuelto);
+                                                    $(rowNode).find('td').eq(0).css({"font-weight" : "bold" });
+                                                    $(rowNode).find('td').eq(4).css({"background-color": color  });
+                                                    $(rowNode).css({"text-align": "center" });
+                                                    $("#txtrmin").val('');
+                                                    $("#txtrmax").val('');
+                                                    $("#cboPlantillaAdd").val(1);
+                                                    $.notify("Rango insertado correctamente", "success");
+                                                    $('#ModalAdd').modal('hide');
+                                                    
+                                                }else{
+                                                    $.notify(respuesta, "error");
+                                                }
+                                            },
+                                            error: function() {
+                                                $("#hdoverlayTable2").hide();
+                                                $.notify("Error al tratar de actualizar la información, intenta de nuevo", "error");
+                                            }
+                                });
+                            }
+                         }
+                     });
+
+
+        
+        return false;
+    }
+    
+</script>
+{{/if}}
+<script>
+    function fn_clone(){
+        bootbox.confirm({
+                  title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                  message: "¿Deseas continuar con la copia del corresponsal?",
+                  buttons: {
+                      confirm: {
+                          label: '<i class="fa fa-check"></i> Aceptar',
+                          className: 'btn-primary'
+                      },
+                      cancel: {
+                          label: '<i class="fa fa-times"></i> Cancelar',
+                          className: 'btn-primary'
+                      }
+                  },
+                  callback: function (result) {
+                     if(result== true){
+                       $('#frm_addCopia').unbind('submit').submit();
+                     }
+                  }
+              });
+    }
+    function fn_actData(){
+        var element = $("#hfIdElement").val();
+        var id = $("#cboPlantilla").val();
+        var des = $("#cboPlantilla option:selected").text();
+        var IsAvaliable =  $("#hfIsAvaliableforUse").val(); 
+        var hfisRange =  $("#hfisRange").val(); 
+        var hfusardesc_dos =  $("#usardesc_dos").val(); 
+        
+        var idstatus = $("#cboStatus").val();
+        var desstatus = $("#cboStatus option:selected").text();
+        var indice = 0;
+       
+        
+        var  pathact = $("#hfpath").val();
+        var color = $("#cboPlantilla option:selected").css( "background-color" );
+        $("#hdoverlayTable").show();
+        $.ajax({
+        type: "POST",
+        url: pathact,
+        data: { 
+            id: element,
+            idlevel: id,
+            idStatus: idstatus
+        },
+        success: function(respuesta) {
+                        $("#hdoverlayTable").hide();
+                        if(respuesta=="OK")
+                        {
+                            if (IsAvaliable=="false" || IsAvaliable==""){
+                                if(hfusardesc_dos == "S"){
+                                    indice = 0;
+                                }else{
+                                    indice = 1;
+                                }
+                            }else{
+                                if(hfusardesc_dos == "S"){
+                                    indice = 1;
+                                }
+                            }
+                            var tr = $("#row" + element);
+                             if(idstatus != undefined){
+                                 $('td', tr ).eq(0).text(desstatus);
+                             };
+                             if(hfisRange=="true"){
+                                $('td', tr ).eq(4).text(des);
+                                $('td', tr ).eq(3).text(id);
+                                $('td', tr ).eq(4).css({"background-color": color});
+                             }else{
+                                $('td', tr ).eq(4-indice).text(des);
+                                $('td', tr ).eq(3-indice).text(id);
+                                $('td', tr ).eq(4-indice).css({"background-color": color});
+                             }
+                            $.notify("actualización realizada correctamente", "success");
+                            $('#Modalupd').modal('hide');
+                            
+                        }else
+                        $.notify(respuesta, "error");
+                    },
+                    error: function() {
+                        $("#hdoverlayTable").hide();
+                        $.notify("Error al tratar de actualizar la información, intenta de nuevo", "error");
+                    }
+      });
+    }
+    $(document).ready(function () {
+    var orden = 0;
+    if($("#hfIsstatus").val()==1){
+        orden = 1;
+    }
+     var table = $('#tbCatalogoResultado').DataTable({
+            "lengthMenu": [[100, 200, -1], [100, 200, "Todos"]],
+            "order": [[ orden, "asc" ]],
+            responsive: true,
+             "buttons": [  
+                    {  
+                        extend: 'copy',  
+                        className: 'btn btn-primary rounded-0',  
+                        text: '<i class="far fa-copy"></i> Copiar'  
+                    },  
+                     
+                    {  
+                        extend: 'print',  
+                        className: 'btn btn-primary rounded-0',  
+                        text: '<i class="fas fa-print"></i> Imprimir'  
+                    }  ,
+                     {  
+                        extend: 'excel',  
+                        className: 'btn btn-primary rounded-0',  
+                        title : null,
+                        text: '<i class="far fa-file-excel"></i> Excel',
+                        filename: function(){
+                            return $("#hfName").val();
+                        },
+                        exportOptions: {
+                            columns: [ 0, 1, 2, 3 ]
+                        }  
+                    }
+                ]  ,
+            "language": {
+                "sProcessing": "Procesando...",
+                "sLengthMenu": "Mostrar _MENU_ registros",
+                "sZeroRecords": "No se encontraron resultados",
+                "sEmptyTable": "Ningún dato disponible en esta tabla",
+                "sInfo": "Registros del _START_ al _END_ de  _TOTAL_ ",
+                "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                "sInfoPostFix": "",
+                "sSearch": "Buscar:",
+                "sUrl": "",
+                "sInfoThousands": ",",
+                "sLoadingRecords": "Cargando...",
+                "oPaginate": {
+                    "sFirst": "Primero",
+                    "sLast": "Último",
+                    "sNext": "Siguiente",
+                    "sPrevious": "Anterior"
+                },
+                "oAria": {
+                    "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                    "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                }
+            }
+        });
+        table.buttons().container().insertBefore('div.dataTables_wrapper');
+        table.on('click', 'a.follow', function(e){
+            $(this).toggleClass('active');
+                var IsAvaliable =  $("#hfIsAvaliableforUse").val(); 
+                var hfisRange  = $("#hfisRange").val(); 
+                var hfusardesc_dos =  $("#usardesc_dos").val(); 
+                var status = $('td', $(this).closest('tr')).eq(0).text();
+                var idsta ="";
+                var indice = 0;
+                var sindice = 0;
+                if(status!=""){
+                    var idsta = status=="ACTIVO"? "1": "0";
+                }
+                            if (IsAvaliable=="false" || IsAvaliable==""){
+                                indice = 1;
+                                if(hfusardesc_dos == "S"){
+                                    sindice = 1;
+                                }else{
+                                    indice = 1;
+                                }
+                            }else{
+                                if(hfusardesc_dos == "S"){
+                                    indice = 1;
+                                }
+                            }
+                
+                var codigo = "";
+                var descript = "";
+                if(hfisRange=="true"){
+                    codigo = $(this).closest('tr').attr('id');
+                    codigo = codigo.substr(3);
+                    descript = "De " + $('td', $(this).closest('tr')).eq(1).text() + " a " +  $('td', $(this).closest('tr')).eq(2).text();
+                }else{
+                    codigo = $('td', $(this).closest('tr')).eq(1-indice).text();
+                    descript = $('td', $(this).closest('tr')).eq(2-indice + sindice).text();
+                }
+                var idlevel = $('td', $(this).closest('tr')).eq(3-indice +  sindice).text();
+                var asignaValor = idlevel == "0"? "1" : idlevel;
+                
+                $("#hfIdElement").val(codigo);
+                $("#cboPlantilla").val(asignaValor);
+                $("#lblDescripcionMod").html(descript);
+                $("#cboStatus").val(idsta);
+                var rowIndex = table.fnGetPosition($(this).closest('tr'));
+                return false;
+        });
+        
+       
+ });
+ </script>
+{{#compare show-cargaCopia "==" "S"}}
+
+            <div class="breadcrumb text-right" style="width: 100%;">
+                    <div class="btn-group">
+                        <a class="btn btn-info dropdown-toggle" style="background-color: black;" data-toggle="dropdown" href="#">
+                            <i class="fa fa-bars"></i>
+                            <span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu pull-right" style="font-weight: bold;">
+                            <li><a data-following="false"  href="#" data-toggle="modal" data-target="#ModalClone">Cargar copia de información de Persona Física</a></li>
+                        </ul>
+                    </div>
+            </div>
+
+{{/compare}}
+
+{{#if manual_upload}}
+    <div class="spacingbutton">
+        <a href="#" class="btn btn-custom pull-right" data-toggle="modal" data-target="#ModalAdd" ><span class="fa fa-plus-square" ></span> Agregar nuevo rango</a>
+    </div>
+    <br><br>
+{{/if}}
+
+{{#if resultadoCatalogo}}
+    <label >
+        {{mensaje_tabla}}
+    </label>
+    {{#if AllowNewDescription}}
+        {{#compare manual_upload "==" undefined}}
+            <div class="spacingbutton">
+                <a href="#" class="btn btn-custom pull-right" data-toggle="modal" data-target="#ModalAdd" ><span class="fa fa-plus-square" ></span> Agregar nueva Descripción</a>
+            </div>
+        {{/compare}}
+    {{/if}}
+    {{#if IsAvaliableforUse}}
+    <input type="hidden" id="hfIsstatus" value="1">
+    {{/if}}
+
+
+    <table id="tbCatalogoResultado" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+        <thead>
+            <tr class="text-center">
+                {{#if IsAvaliableforUse}}
+                    <th>Estatus</th>
+                {{/if}}
+                {{#compare isRange "==" undefined}}
+                    <th>Id</th>
+                {{/compare}}
+                {{#compare usardesc_dos "==" "S"}}
+                    <th>&nbsp;</th>
+                {{/compare}}
+                {{#if isRange}}
+                    <th>Rango Inferior</th>
+                    <th>Rango Superior</th>
+                {{else}}
+                    <th>Descripcion</th>
+                {{/if}}    
+                    <th>Ponderación</th>
+                    <th>Nivel</th>
+                    <th>&nbsp;</th>
+            
+            </tr>
+        </thead>
+        <tbody>
+            {{#each resultadoCatalogo}}
+            <tr class="text-center" id="row{{id}}">
+                {{#if ../IsAvaliableforUse}}
+                    <td style="font-weight:bold;text-align:center">{{descripcion_status}}</td>
+                {{/if}}
+                {{#compare ../isRange "==" undefined}}
+                    <td class="text-center">{{id}}</td>
+                {{/compare}}
+                {{#compare ../usardesc_dos "==" "S"}}
+                    <td>{{descripcion_dos}}</td>
+                {{/compare}}  
+                {{#if ../isRange}}
+                    <td>{{rango_minimo}}</td>  
+                    <td>{{rango_maximo}}</td>  
+                {{else}}
+                    <td>{{descripcion}}</td>  
+                {{/if}}    
+                
+                <td>{{id_nivel}}</td>
+                <td class="text-center" style="background-color:{{color}}">{{descripcion_nivel}}</td>
+                <td><a data-following="false" class="follow" href="#" data-toggle="modal" data-target="#Modalupd">Editar</a></td>
+            
+            </tr> 
+            {{/each}}  
+        </tbody>
+    </table>
+    <input type="hidden" id="hfName" value = "{{filename}}">
+    <input type="hidden" id="hfIsAvaliableforUse" value="{{IsAvaliableforUse}}">
+    <input type="hidden" id="usardesc_dos" value="{{usardesc_dos}}">
+     <input type="hidden" id="hfisRange" value="{{isRange}}">
+{{else}}
+   {{#if isInsert}}
+        <div class="callout callout-danger">
+            <p>No existe información para este catálogo, debes primero cargarlo para después configurarlo</p>
+        </div>
+        <form action="{{action_carga}}" method="POST" id="frmCargaCatalogo">
+            <center> <input type="submit" class="btn btn-custom" value="Cargar Catálogo para configuración" /></center>
+        </form>
+    {{else}}
+        <div class="callout callout-danger">
+            <p>No existe información para este catálogo</p>
+        </div>
+    {{/if}}
+{{/if}}
+
+
+    <div class="modal fade" id="Modalupd" data-backdrop="static" data-keyboard="false" >
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Actualiza el nivel de Riesgo para la descripción seleccionada</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <label id="lblDescripcionMod"></label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <select id="cboPlantilla" name="cboPlantilla" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                {{#each plantilla}}
+                                        <option value="{{id_nivel}}" style="background-color: {{color}};"> {{nombre}}</option>
+                                {{/each}}
+                                </select>      
+                            </div>
+                        </div>
+                        {{#if IsAvaliableforUse}} 
+                            <div class="col-sm-3"> 
+                                <div class="form-group" >
+                                    <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;">
+                                        <option value="1">ACTIVO</option>
+                                        <option value="0">INACTIVO</option>
+                                    </select>
+                                </div>
+                            </div>
+                        {{/if}}
+                        <div class="col-sm-3">
+                            <input type="button" class="btn btn-custom" id="cmdActonlyreg" value="Actualizar" onclick="javascript:fn_actData();">
+                        </div>
+                    </div>     
+                <input type="hidden" id="hfIdElement">
+                <input type="hidden" id="hfpath" value="{{action_update}}">
+                </div>
+            
+            </div>
+            <div class="overlay" id="hdoverlayTable2" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+                </div>
+                <!-- /.modal-content -->
+        </div>
+            <!-- /.modal-dialog -->
+    </div>
+
+
+
+{{#if AllowNewDescription}}
+    {{#if isRange }}
+        <div class="modal fade" id="ModalAdd" data-backdrop="static" data-keyboard="false" >
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span></button>
+                        <h4 class="modal-title">Registra un rango</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                        <input type="text" id="txtrmin" name="txtrmin" maxlength="3" class="form-control OnlyNumbers" placeholder="Rango mínimo" >     
+                                </div>
+                            </div>    
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <input type="text" id="txtrmax" name="txtrmax" maxlength="3" class="form-control OnlyNumbers" placeholder="Rango máximo" >     
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <select id="cboPlantillaAdd" name="cboPlantillaAdd" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                                    {{#each plantilla}}
+                                            <option value="{{id_nivel}}" style="background-color: {{color}};"> {{nombre}}</option>
+                                    {{/each}}
+                                    </select>      
+                                </div>
+                            </div>
+                        <div class="row">
+                            <div class="col-sm-12 text-center">
+                                <input type="button" class="btn btn-custom" id="cmdActonlyreg" value="Agregar rango" onclick="javascript:fn_addData_range();">
+                            </div>
+                        </div>     
+                        <input type="hidden" id="hfpathAdd" value="{{action_add}}">
+                    </div>
+                
+                </div>
+                <div class="overlay" id="hdoverlayTable" style="display: none;">
+                    <i class="fa fa-refresh fa-spin"></i>
+                </div>
+                    <!-- /.modal-content -->
+            </div>
+                <!-- /.modal-dialog -->
+        </div>
+    {{else}}
+        <div class="modal fade" id="ModalAdd" data-backdrop="static" data-keyboard="false" >
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span></button>
+                        <h4 class="modal-title">Registra una nueva descripción</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-sm-12">
+                            <div class="form-group">
+                                    <input type="text" id="txtDescripcionNueva" maxlength="50" class="form-control" placeholder="Ingresa la nueva descripción" >     
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <select id="cboPlantillaAdd" name="cboPlantillaAdd" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                                    {{#each plantilla}}
+                                            <option value="{{id_nivel}}" style="background-color: {{color}};"> {{nombre}}</option>
+                                    {{/each}}
+                                    </select>      
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <input type="button" class="btn btn-custom" id="cmdActonlyreg" value="Agregar" onclick="javascript:fn_addData();">
+                            </div>
+                        </div>     
+                        <input type="hidden" id="hfpathAdd" value="{{action_add}}">
+                    </div>
+                
+                </div>
+                <div class="overlay" id="hdoverlayTable" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+                    </div>
+                    <!-- /.modal-content -->
+            </div>
+                <!-- /.modal-dialog -->
+        </div>
+    {{/if}}
+{{/if}}
+
+
+<div class="modal fade" id="ModalClone" data-backdrop="static" data-keyboard="false" >
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Copia de Información</h4>
+            </div>
+            <div class="modal-body">
+                 <div class="callout callout-info">
+                        Se copiaran las asignaciones de la sección Persona Física para este elemento de riesgo, la información actual será reemplazada<br>
+                </div>
+                    <form action="{{action_copia}}" method="post" id="frm_addCopia" name="frm_addCopia">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <label>&nbsp;</label>
+                                    <center>
+                                    <div class="form-group">
+                                        <input type="submit" class="btn btn-custom" value="Copiar información"></input>
+                                    </div>
+                                    </center>
+                                </div>
+                            </div>                      
+                    </form>
+            </div>
+        </div>
+            <!-- /.modal-content -->
+    </div>
+          <!-- /.modal-dialog -->
+</div>

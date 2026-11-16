@@ -1,0 +1,438 @@
+{{> button-buzon ModuleTitle="Detalle del Beneficiario del cliente persona moral"    ShowBotonBack="true" pagina_back="/mantenimiento/persona-moral/beneficiarios-pm"}}
+<script src="/js/FormsValidations/BeneficiarioPMValidationPM.js?v=1.8" lang="text/javascript"></script>
+<script src="/js/plugins/select2/select2.min.js"></script>
+<link rel="stylesheet" href="/css/tab-skins.css">
+<script src="/js/ajx-pais-estado-municipio.js?v=1.0" lang="text/javascript"></script>
+<script src="/js/ajx-domicilio-dos.js?v=1.1" lang="text/javascript"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+
+    <script>
+        $(document).ready(function(){
+             $("#cboBanco").select2({
+                            placeholder: {
+                                id: '', // the value of the option
+                                text: 'Selecciona el banco...'
+                            },
+                            allowClear: true 
+                        });
+            if($("#hdActivaPanel").val()=="A"){
+                $('#atwo').attr('class', 'disabled');
+            }
+
+            $(".mytabs a").click(function(e){
+                if ($(this).hasClass("disabled")) {
+                    e.preventDefault();
+                    fn_AlertModal("Opción no válida", "Para habilitar esta pestaña primero debes capturar los datos generales");
+                    return false;
+                }
+            });
+            
+             
+            $('#cboPaisOrigenCuenta').change(function(){
+            getBancos();
+            });
+
+             $("#tbResumenAccionistas").on("click", ".btn-editar", function () {
+                let row = $(this).closest("tr");
+                let id = row.data("id");
+                let boton = $(this);
+
+                // Si ya está en modo guardar → actualizar registro
+                
+                if (boton.hasClass("modo-guardar")) {
+                    guardarCambiosCuenta(row, id, boton);
+                    return;
+                }
+
+                // Ejecutar función que activa el modo edición
+                activarEdicion(row, boton);
+            });
+
+          
+        });
+
+        function getBancos(idControl) {
+            disabledControls(true);
+            var cbo = $('#cboPaisOrigenCuenta').val();
+        
+            $.ajax({
+                type: "POST",
+                url: '/ajx/get_bancos_by_pais',
+                data: { 
+                    id: cbo
+                },
+                success: function(respuesta) {
+
+                    var select = $('#cboBanco').empty();
+                    if(respuesta.length>0){                    
+                        select.append( "<option value=''>Selecciona el Banco</option>"); 
+                        $.each(respuesta, function(i,item) {
+                            select.append( '<option value="'
+                                                + item.cod_banco
+                                                + '">'
+                                                + item.banco
+                                                + '</option>' ); 
+                        }); 
+                        disabledControls(false);
+                        
+                    }else{
+                         select.append( "<option value=''>Selecciona el Banco</option>"); 
+                         fn_AlertModal("Error de consulta", "No existen bancos para el país seleccionado");
+                    }
+                },
+                error: function() {
+                console.log("No se ha podido obtener la información");
+                }
+            });
+    
+  
+};
+    function disabledControls(flag){
+        $('#cboBanco').prop('disabled', flag);
+        $('#txtClabeBanco').prop('disabled', flag);
+        $('#cboDivisaCuenta').prop('disabled', flag);
+        $('#btnsecc5').prop('disabled', flag);
+
+        if(flag== true){
+            $('#txtClabeBanco').val('');
+            $('#cboDivisaCuenta').val('');
+            $('#cboDivisaCuenta').val('');
+        }
+    }
+    </script>
+ 
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="tab" role="tabpanel">
+            {{>ctrl-menu-main-pm id="2"}}
+            <div class="tab-content tabs">
+                <div role="tabpanel" class="tab-pane fade in active" id="mtwo">
+                    <div class="tab" role="tabpanel">
+        <ul class="nav nav-tabs" role="tablist">
+    <li role="presentation" class="active" >
+        <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone">Datos Generales - Beneficiario Persona Moral</a>
+    </li>
+     {{#compare data.accion "==" "U"}}
+    <li role="presentation" >
+        <a href="#two" aria-controls="four" role="tab" data-toggle="tab" id="atwo">Datos bancarios</a>
+    </li>
+    <li role="presentation" >
+        <a href="#four" aria-controls="four" role="tab" data-toggle="tab" id="afour">Documentos</a>
+    </li>
+    {{/compare}}
+</ul> 
+<div class="tab-content">
+    <div role="tabpanel" class="tab-pane fade in active" id="one">
+        <form action="/mantenimiento/persona-moral/AddbeneficiarioPMProcess" method="POST" id="frm_addClientePM" name="frm_addClientePM">
+        <input type="hidden" id="hfidva" name="hfidva" value="{{data.cod_cliente}}"></input>
+        <input type="hidden" id="hfidvaST" name="hfidvaST" value="{{data.status}}"></input>
+            <div class="box box-info">
+                <div class="box-body">
+                       <label class="pull-right"><span class="label" style="background-color: blueviolet; font-size: 17px" id="lblEstatusCliente">{{data.status_descripcion}}</span></label>
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <label>Cliente Persona Moral</label>
+                            <div class="form-group">
+                                <select id="cboPM" name = "cboPM" class="form-control select2" disabled="true">
+                                    {{#select data.cod_subempresa}}
+                                        <option value="" >Selecciona un cliente...</option>
+                                        {{#each result_clientes}}
+                                            <option value="{{id}}">{{descripcion}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>
+                            </div>     
+                        </div>   
+                    </div>
+                    <div class="row">
+                                    <div class="col-sm-6">
+                                    <label>Nombre Comercial</label>    
+                                    <div class="form-group">
+                                        <input type="text"  name="txtNombreComercial" id="txtNombreComercial"  class="form-control" placeholder="Nombre Comercial" maxlength="100" value="{{data.nombreComercial}}"></input>      
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Teléfono</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" maxlength="13" value="{{data.telefono}}"></input>      
+                                    </div>     
+                                </div> 
+                                    <div class="col-sm-3">
+                                        <label>Estatus</label>
+                                        <div class="form-group">
+                                            <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                            
+                                                {{#select data.status}}
+                                                <option value="1" >ACTIVO</option>
+                                                <option value="0" >INACTIVO</option>
+                                                {{/select}}
+                                            </select>      
+                                        </div>
+                                            
+                                </div>   
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>Página Web</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtWeb" id="txtWeb"  class="form-control" style="text-transform:none" placeholder="PÁGINA WEB" maxlength="45" value="{{data.web}}"></input>      
+                                    </div>     
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>Correo Electrónico</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtEmail" id="txtEmail"  class="form-control" style="text-transform:none" placeholder="CORREO ELECTRÓNICO" maxlength="60" value="{{data.email}}"></input>      
+                                    </div>     
+                                </div>   
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>Actividad Mercantil</label>
+                                    <div class="form-group">
+                                        <select id="cboActividad" name = "cboActividad" class="form-control select2">
+                                            {{#select data.cod_actividad}}
+                                                <option value="" >Selecciona una actividad...</option>
+                                                {{#each catalogos.result_actividad}}
+                                                    <option value="{{id}}">{{descripcion}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>
+                                    </div> 
+                                </div>
+                                <div class="col-sm-3">
+                                    
+                                </div>       
+                                <div class="col-sm-3">
+                                    <label>RFC</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtRFC" id="txtRFC"  class="form-control" placeholder="RFC" maxlength="20" value="{{data.rfc}}"></input>      
+                                    </div>     
+                                </div> 
+                            </div>
+                            <hr>
+                            <h5>Datos Legales</h5>
+                                                <div class="row">    
+                                <div class="col-sm-6">
+                                    <label>Razón Social</label>
+                                    <div class="form-group">
+                                        <input type="text"  name="txtRazonSocial" id="txtRazonSocial"  class="form-control" placeholder="Razón Social" maxlength="100" value="{{data.razonSocial}}"></input>      
+                                    </div>
+                                </div>  
+                                    <div class="col-sm-3">
+                                    <label>Fecha de Constitución</label>
+                                    <div class="form-group">
+                                            <div class="input-group">
+                                            <div class="input-group-addon">
+                                                <i class="fa fa-calendar"></i>
+                                            </div>
+                                            <input  id="txtFechaConstitucion" name="txtFechaConstitucion" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecha_constitucion}}" >
+                                        </div>     
+                                    </div>
+                                </div> 
+                                <div class="col-sm-3">
+                                    <label>Fecha de inscripción RPP</label>
+                                    <div class="form-group">
+                                            <div class="input-group">
+                                            <div class="input-group-addon">
+                                                <i class="fa fa-calendar"></i>
+                                            </div>
+                                            <input  id="txtFechaInscripcion" name="txtFechaInscripcion" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecha_inscripcion}}" >
+                                        </div>     
+                                    </div>
+                                </div>  
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <label>Nacionalidad</label>
+                                        <div class="form-group">
+                                            <select id="cboNacionalidad" name="cboNacionalidad" class="form-control select2" style="width: 100%;" aria-placeholder="Tipo de Nacionalidad">
+                                                {{#select data.nacionalidad}}
+                                                    <option value="">Selecciona...</option>   
+                                                    {{#each catalogos.result_nacionalidad}}
+                                                        <option value="{{id}}"> {{descripcion}}</option>
+                                                    {{/each}}     
+                                                {{/select}}
+                                            </select>      
+                                        </div>     
+                                </div>
+                                <div class="col-sm-10">
+
+                                        {{> ctrl-pais-estado-municipio idControl = "1" desPais = "País de Constitución" dataCtrl=data.datos_constitucion desEstado = "Estado de Constitución" desMunicipio = "Municipio de Constitución"  }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-3">
+                                        <label># Escritura Constitutiva</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtEscritura" id="txtEscritura"  class="form-control OnlyNumbers" placeholder="Escritura" maxlength="15" value="{{data.no_escritura}}"></input>      
+                                    </div>
+                                </div> 
+                                <div class="col-sm-3">
+                                        <label># Folio Mercantil</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtFolioMercantil" id="txtFolioMercantil"  class="form-control OnlyNumbers" placeholder="Folio Mercantil" maxlength="15" value="{{data.folioMercantil}}"></input>      
+                                    </div>
+                                </div> 
+                                    <div class="col-sm-3">
+                                        <label># de Empleados</label>
+                                        <select id="cboNoEmpleados" name = "cboNoEmpleados" class="form-control select2">
+                                            {{#select data.numero_empleados}}
+                                                <option value="" >Selecciona el número de Empleados...</option>
+                                                {{#each catalogos.result_empleados}}
+                                                    <option value="{{id}}">{{descripcion}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>
+                                </div> 
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <label><br>Objeto Social</label>
+                                        <div class="form-group">
+                                            <textarea name="txtDescription1" id="txtDescription1"   class="form-control" rows="8" placeholder="Describe el objeto social"  maxlength="1500">{{data.descripcion1}}</textarea>
+                                            <div id="textarea_feedback1"></div>
+                                        </div> 
+                                </div>
+                            </div>
+                            <hr>
+                                {{> domicilio_pm titulo = "Datos de Domicilio" idControl = "0" dataCtrl = data.domicilio }}
+                    <hr>
+                    <div class="row">
+                    <div class="col-sm-12">
+                        <div class="pull-right">
+                            <input type="hidden" id="txtAccion" name="txtAccion" value="{{data.accion}}">
+                            <input type="hidden" id="hfidsecc1" name = "hfidsecc1" value="{{data.cod_cliente_pm}}" >
+                            <input type="submit" class="btn btn-custom" value="Guardar datos de Beneficiario"></input>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div> 
+        </form>
+    </div>
+    {{#compare data.accion "==" "U"}}
+    <div role="tabpanel" class="tab-pane fade in" id="two">
+                    <form action="/mantenimiento/persona-moral/addBeneficiariosDatosbancariosProcess" method="POST" id="frm_addDatosBancarios" name="frm_addDatosBancarios" >
+                    
+                    <div class="container-fluid  margin-body-tab">
+                        <h4 class="text-left" style="color:chocolate;">{{session.nombre_comercial_pm}}</h4>
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <label>País origen de la cuenta</label>
+                                    <div class="form-group">
+                                    <select id="cboPaisOrigenCuenta" name = "cboPaisOrigenCuenta" class="form-control select2">
+                                                <option value="" >Selecciona origen...</option>
+                                                {{#each catalogos.result_pais_nacimiento}}
+                                                    <option value="{{cod_pais}}">{{pais}}</option>
+                                                {{/each}}
+                                        </select>
+                                    </div>    
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Banco</label>
+                                    <div class="form-group">
+                                        <select id="cboBanco" name = "cboBanco" class="form-control select2" disabled="true" style="width:100%">
+                                                <option value="" >Selecciona banco...</option>
+                                                    {{#each catalogos.result_bancos}}
+                                                        <option value="{{cod_banco}}">{{banco}}</option>
+                                                    {{/each}}
+                                        </select>
+                                    </div>    
+                                </div>     
+                                <div class="col-sm-3">
+                                    <label># Cuenta</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtClabeBanco" id="txtClabeBanco"  class="form-control OnlyNumbers" placeholder="Cuenta" maxlength="27" disabled="true"></input>      
+                                    </div>     
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Divísa de la cuenta</label>
+                                    <div class="form-group">
+                                    <select id="cboDivisaCuenta" name = "cboDivisaCuenta" class="form-control select2" disabled="true">
+                                                <option value="" >Selecciona divisa...</option>
+                                                {{#each catalogos.result_divisas}}
+                                                    <option value="{{id}}">{{descripcion}}</option>
+                                                {{/each}}
+                                        </select>
+                                    </div>    
+                                </div>   
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="pull-right">
+                                     
+                                        <input type="submit" id="btnsecc5" class="btn btn-custom" value="Guardar datos Bancarios" disabled="true"></input>
+                                        <input type="hidden" id="hfidsecc5" name = "hfidsecc5" value="{{data.cod_cliente_pm}}" >
+                                   
+                                    </div>
+                                </div>
+                            </div>        
+                    </div>
+                    </form>
+                    <hr>
+                    <div class="row">
+                        <div class="col-sm-12">
+                             {{#compare data.result.length ">" "0"}}
+                    <table id="tbResumenAccionistas" class="table table-responsive table-bordered table-hover table-condensed table-striped" style="font-size: 10px;">
+                        <thead>
+                            <tr>
+                                <th class="text-center">ORIGEN</th>
+                                <th class="text-center">BANCO</th>
+                                <th class="text-center">CUENTA</th>
+                                <th class="text-center">DIVISA</th>
+                                <th class="text-center">STATUS</th>
+                                <th class="text-center">ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each data.result}}
+                            <tr data-id="{{num_cuenta}}">
+                                <td class="text-center">{{pais_origen_cuenta}}</td>
+                                <td class="text-center">{{banco}}</td>
+
+                                <!-- Campos editables -->
+                                <td class="text-center campo-num">{{num_cuenta}}</td>
+                                <td class="text-center campo-divisa">{{divisa_cuenta}}</td>
+                                <td class="text-center campo-status">{{status_descripcion}}</td>
+
+                                <td class="text-center">
+                                    <button class="btn btn-primary btn-sm btn-editar">Editar</button>
+                                </td>
+                            </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+
+                    {{else}}
+                        <div class="alert alert-warning">
+                            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                            No existen cuentas registradas
+                        </div>
+                    {{/compare}}
+                        </div>   
+                    </div>
+    </div>
+    <div role="tabpanel" class="tab-pane fade in " id="four">
+        <div class="box box-info">
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-sm-12">
+                         {{> ctrl-upload-document idControl="02" id_modulo = "15" idCliente = data.cod_cliente_pm  tipoCliente = "beneficiarioPM" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>   
+    {{/compare}}
+</div>
+</div>
+                </div>
+            </div>
+        </div>
+
+
+

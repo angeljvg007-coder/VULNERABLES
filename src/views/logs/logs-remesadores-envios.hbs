@@ -1,0 +1,92 @@
+<!-- CSS para el icono de copiar -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<!-- Clipboard.js -->
+<script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.8/dist/clipboard.min.js"></script>
+
+<script src="/js/FormsValidations/logs-remesadores.js"></script>
+<style>
+    .btn-copy {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 10px;
+      
+      align-items: center;
+    }
+
+    .btn-copy i {
+      margin-right: 5px;
+    }
+
+    .btn-copy:hover {
+      background-color: #45a049;
+    }
+  </style>
+
+{{> button-buzon ModuleTitle="Logs corresponsales (Envíos de remesas) " ShowButton = true}}
+<form action="/logs/consulta-remesa-envios" method="POST" id="frmLogs">
+<div class="box box-info color_forma box-padding">
+        <div class="box-body" style="background-color: white;">
+          <div class="row">
+            <div class="col-sm-3">
+                <label> Corresponsal</label>
+                <div class="form-group">
+                    <select id="cboCorresponsal" name="cboCorresponsal" class="form-control select2 " style="width: 100%;" aria-placeholder="Persona">
+                        {{#select data.cod_corresponsal}}
+                            <option value="" >Selecciona al corresponsal...</option>
+                            {{#each result_corresponsales}}
+                                <option value="{{id}}">{{descripcion}}</option>
+                            {{/each}}
+                        {{/select}}
+                    </select>      
+                </div>     
+            </div>
+            <div class="col-md-3">
+                <label>Clave de la remesa</label>
+                <div class="form-group">
+                    <input type="text" id="txtRemesa" name="txtRemesa" onkeypress="return filterTextNumbers(event,this);" class="form-control pull-right" style="width: 100%;" placeholder="Clave de Remesa" value="{{data.cve_cobro}}" maxlength="25">
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <label>&nbsp;&nbsp;</label>
+                <div class="form-group">     
+                    <input type="submit" class="btn btn-custom pull-right" value="Consultar log" />
+                </div>     
+             </div> 
+          </div>
+        </div>
+</div>
+</form>
+
+<div class="row">
+    <div class="col-sm-12">
+    {{#compare resultado.length ">" "0"}}
+    <div class="general-content">
+        <div class="box-header">
+            <h5 >Resultados encontrados</h5>
+        </div>
+        <div class="box-body">
+                {{#each resultado}}
+                    <label style="font-weight: bold;"> {{endpoint}}</label>/ <label> {{tipo}}</label> <br>
+                    <p> <button class="btn-copy" data-clipboard-target="#xml-content-{{id}}" >
+                            <i class="bi bi-clipboard"></i> Copiar
+                        </button>
+                        
+                        <pre style="font-family: monospace; white-space: pre-wrap; background-color: #f4f4f4; padding: 10px;">
+                            <code class="xml" id="xml-content-{{id}}">
+                                {{soapxml}}
+                            </code>
+                        </pre> 
+                       
+                    </p>
+                {{/each}}    
+        </div>  
+    </div>       
+    {{else}}
+        <p class="lead">0 registros encontrados</p>
+    {{/compare}}
+    </div>
+</div>

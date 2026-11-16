@@ -1,0 +1,280 @@
+<script src="/js/FormsValidations/RemesadoresValidation.js?v=1.1" lang="text/javascript"></script>
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+
+{{#compare dt.action "==" 'A'}}
+    {{> button-buzon ModuleTitle="Nuevo Remesador"   ShowButton = true}}
+{{else}}
+    {{> button-buzon ModuleTitle="Edición del Remesador" ShowBotonBack="true" pagina_back="/mantenimiento/remesadores"   ShowButton = true}}
+{{/compare}}
+<script>
+    $(document).ready(function(){
+        oTable =  $('#tbCatalogoResultado').DataTable(
+            {
+            "lengthMenu": [[ -1], [ "Todos"]],
+             responsive: true
+            });
+            var allPages = oTable.cells( ).nodes( );
+            $('#chkSelccionarAll').click(function () {
+                if ($(this).hasClass('allChecked')) {
+                    $(allPages).find('input[class="echeckbox"]').prop('checked', false);
+                } else {
+                    $(allPages).find('input[class="echeckbox"]').prop('checked', true);
+                }
+                $(this).toggleClass('allChecked');
+            })
+
+            $('#chkSelccionarAllP').click(function () {
+                if ($(this).hasClass('allChecked_two')) {
+                    $(allPages).find('input[class="pcheckbox"]').prop('checked', false);
+                } else {
+                    $(allPages).find('input[class="pcheckbox"]').prop('checked', true);
+                }
+                $(this).toggleClass('allChecked_two');
+            })
+
+            if($("#hdActivaPanel").val()=="A"){
+                $('#atwo').attr('class', 'disabled');
+                $('#athree').attr('class', 'disabled');
+                $('#afive').attr('class', 'disabled');
+            }
+            $(".mytabs a").click(function(e){
+                if ($(this).hasClass("disabled")) {
+                    e.preventDefault();
+                    fn_AlertModal("Opción no válida", "Para habilitar esta pestaña primero debes capturar los datos generales");
+                    return false;
+                }
+            });
+    });
+</script>
+
+<div class="tab" role="tabpanel">
+<ul class="nav nav-tabs" role="tablist">
+    <li role="presentation" class="active" >
+        <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone"><i class="fa fa-building"></i> Datos Generales</a>
+    </li>
+     {{#compare dt.action "==" 'C'}}
+    <li role="presentation" >
+                <a href="#two" aria-controls="two" role="tab" data-toggle="tab" id="atwo"><i class="fa fa-check-circle"></i> Paises permitidos para envíos</a>
+    </li>
+    
+            <li role="presentation" >
+                <a href="#four" aria-controls="four" role="tab" data-toggle="tab" id="afour"><i class="fa fa-file"></i> Documentos</a>
+            </li>
+    <li role="presentation" >
+                <a href="#five" aria-controls="four" role="tab" data-toggle="tab" id="afive"><i class="fa fa-file-text"></i> Configuración de recibos</a>
+    </li>
+    {{/compare}}
+</ul>  
+        <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="one">
+                    <form action="/mantenimiento/agentes/addRemesadorProcess" method="POST" id="frm_addRemesador" name="frm_addRemesador"  >
+                         <input type="hidden" id="hdActivaPanel" name="hdActivaPanel" value="{{dt.action}}" ></input>
+                         <input type="hidden" id="hfidnva" name="hfidnva" value="{{dt.id}}" ></input>
+            
+          
+                <h5>Datos del Remesador</h5>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <label>Nombre</label>
+                            <input type="text"  name="txtNombreRemesador" id="txtNombreRemesador"  class="form-control" placeholder="Nombre del Agente" maxlength="100" value="{{data.nombre}}"></input>       
+                        </div>
+                    </div>  
+                     <div class="col-sm-3">
+                        <label>Código remesador Externo</label>
+                        <div class="form-group">
+                                <input type="text" id="txtExterno" name="txtExterno" value="{{data.cod_remesador_externo}}" class="form-control"  maxlength="60">    
+                        </div> 
+                    </div>
+                    <div class="col-sm-3">
+                            <label>Estatus</label>
+                            <div class="form-group">
+                                <select id="cboStatus" name="cboStatus" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                
+                                    {{#select data.status}}
+                                    <option value="1" >ACTIVO</option>
+                                    <option value="0" >INACTIVO</option>
+                                    {{/select}}
+                                </select>      
+                            </div>     
+                    </div>      
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label>Importe Máximo Permitido</label>
+                            <input type="text"   name="txtImporteMax" id="txtImporteMax" onkeypress="return filterFloat(event,this);"  class="form-control" style="text-transform:none" placeholder="00.00" maxlength="10" value="{{data.limite_max}}"></input>      
+                        </div>     
+                    </div>
+                    <div class="col-sm-3">
+                        <label>Divisa</label>
+                        <div class="form-group">
+                            <select id="cboDivisaProducto" name="cboDivisaProducto" class="form-control select2" style="width: 100%;" aria-placeholder="Estado">
+                                {{#select data.divisa_limite_max}}
+                                    <option value="">Selecciona una divisa...</option>
+                                    <option value="USD">DOLARES</option>
+                                    <option value="MXN">PESOS MEXICANOS</option>          
+                                {{/select}}
+                            </select>      
+                        </div>     
+                    </div>  
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label>Comisión (Pago de Remesas)</label>
+                            <input type="text"   name="txtComision" id="txtComision" onkeypress="return filterFloat(event,this);"  class="form-control" style="text-transform:none" placeholder="00.00" maxlength="10" value="{{data.comision}}"></input>      
+                        </div>     
+                    </div>
+                    <div class="col-sm-3">
+                        <label>Divisa de Comisión</label>
+                        <div class="form-group">
+                            <select id="cboDivisaComision" name="cboDivisaComision" class="form-control select2" style="width: 100%;" aria-placeholder="Comsisión">
+                                {{#select data.divisa_comision}}
+                                    <option value="">Selecciona una divisa...</option>
+                                    <option value="USD">DOLARES</option>
+                                    <option value="MXN">PESOS MEXICANOS</option>          
+                                {{/select}}
+                            </select>      
+                        </div>     
+                    </div>      
+                     
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <label>Nivel de Riesgo</label>
+                        <div class="form-group">
+                            <select id="cboPlantillaAdd" name="cboPlantillaAdd" class="form-control select2" style="width: 100%;" aria-placeholder="Nivel">
+                                {{#select data.id_nivel}}
+                                    <option value="">Selecciona un nivel de riesgo...</option>
+                                    {{#each plantilla}}
+                                            <option value="{{id_nivel}}" style="background-color: {{color}};"> {{nombre}}</option>
+                                    {{/each}}
+                                {{/select}}
+                            </select>      
+                        </div>
+                    </div>            
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="pull-right">
+                            <input type="submit" class="btn btn-custom" value="Guardar"></input>
+                                <a class="btn btn-danger" href="/mantenimiento/remesadores">Cancelar</a>
+                        </div>
+                    </div>
+                </div>
+            
+                    </form>
+                </div>
+                <div role="tabpanel" class="tab-pane fade in" id="two">
+                    <div class="row">
+                        <div class="col-sm-6">
+                                    <table id="tbCatalogoResultado" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                                    <thead>
+                                        <tr style="background-color: gray; color:white" class="text-center">
+                                            <th>&nbsp;</th>     
+                                            <th>ENVIOS</th>     
+                                            <th>PAGOS</th>     
+                                        </tr>
+                                        <tr class="text-center">
+                                            <th>Pais</th>
+                                            <th> <input type="checkbox" id="chkSelccionarAll">&nbsp;Todos</th>
+                                            <th> <input type="checkbox" id="chkSelccionarAllP">&nbsp;Todos</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each result}}
+                                        <tr class="text-center" id="row{{cod_pais}}">
+                                            <td class="text-left">{{pais}}</td>
+                                            <td class="text-center">
+                                                <input type="checkbox" class="echeckbox" id="e{{cod_pais}}" {{checked seleccionado_envios}}> 
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="checkbox" class="pcheckbox" id="p{{cod_pais}}" {{checked seleccionado_pagos}}> 
+                                            </td>
+                                        </tr> 
+                                        {{/each}}  
+                                    </tbody>
+                                </table>
+                                <br>
+                                <div class="pull-right">
+                                    <input type="button" class="btn btn-custom" value="Guardar" onclick="javascript:return RegPaises();"></input>
+                                </div>
+                            
+                             <div class="overlay" id="hdoverlayPaises" style="display: none;">
+                                     <i class="fa fa-refresh fa-spin"></i>
+                                </div>
+                        </div>
+                    </div>
+                </div>
+                {{#compare dt.action "==" 'C'}}
+                <div role="tabpanel" class="tab-pane fade in " id="four">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    {{> ctrl-upload-document idControl="01" id_modulo = "14" idCliente = dt.id  tipoCliente = "remesador" }}
+                                </div>
+                            </div>
+                
+                </div>
+                   <div role="tabpanel" class="tab-pane fade in" id="five">
+                <div class="box box-info">
+                    <div class="box-body">
+                        <h5>Asignación de recibos</h5>
+                         <form action="/mantenimiento/remesadores/asignaplantillaProcess" method="POST" id="frm_asignaPlantilla" name="frm_asignaPlantilla"  >       
+                             <input type="hidden" id="hfidnva" name="hfidnva" value="{{dt.id}}" ></input>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <label>Plantillas</label>
+                                <div class="form-group">
+                                    <select id="cboPlantillaRecibo" name = "cboPlantillaRecibo" class="form-control select2">
+                                            <option value="" >Selecciona una plantilla..</option>
+                                            {{#each result_plantillas_recibos}}
+                                                <option value="{{id}}">{{descripcion}}</option>
+                                            {{/each}}
+                                    </select>
+                                </div> 
+                            </div>
+                             <div class="col-sm-3">
+                                 <input type="submit" class="btn btn-custom" value="Asignar plantilla" style="margin-top:30px"></input>
+                             </div>
+                        </div>
+                        </form>
+                        <hr>
+                        <h5>Plantillas asignadas:</h5>
+                        {{#if result_recibos}}
+                            <table id="tbCatalogoResultado" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th class="text-center">Id</th>
+                                        <th class="text-center">Nombre</th>
+                                        <th class="text-center">Tipo</th>
+                                        <th>&nbsp;</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each result_recibos}}
+                                    <tr class="text-center" id="row{{cod_plantilla}}">
+                                        <td class="text-center">{{cod_plantilla}}</td>
+                                        <td>{{nombre_plantilla}}</td>
+                                        <td>{{descripcion_tipo}}</td>
+                                        <td><a  class="follow" href="javascript:delplantillaRemesador('{{cod_plantilla}}','{{../dt.id}}');"  >Eliminar</a></td>
+                                    </tr> 
+                                    {{/each}}  
+                                </tbody>
+                            </table>
+                            {{else}}
+                                <div class="callout callout-danger">
+                                    <p>No existe información de recibos cargados</p>
+                                </div>
+                            {{/if}}
+                    </div>
+                </div>
+             </div>
+                {{/compare}}
+        </div>    
+</div>
+   

@@ -1,0 +1,86 @@
+a:hover,a:focus{
+    text-decoration: none;
+    outline: none;
+}
+.vertical-tab{ display: table; }
+.vertical-tab .nav-tabs{
+    display: table-cell;
+    width: 20px;
+    min-width: 20px;
+    border: none;
+    border-right: 1px solid #1b9ef5;
+    position: relative;
+}
+.vertical-tab .nav-tabs li{
+    float: none;
+    vertical-align: top;
+    margin-right: 25px;
+}
+.vertical-tab .nav-tabs li a{
+    display: block;
+    padding: 10px;
+    margin-bottom: 8px;
+    background: #f5f5f5;
+    font-size: 16px;
+    color: #505050;
+    text-align: center;
+    
+    border-radius: 0;
+    border: 1px solid rgba(0,0,0,0.5);
+    position: relative;
+    transition: all 0.3s ease 0s;
+}
+.vertical-tab .nav-tabs li a:hover,
+.vertical-tab .nav-tabs li.active a{
+    background: #1b9ef5;
+    color: #fff;
+    border-color: transparent;
+}
+.vertical-tab .nav-tabs li a:before,
+.vertical-tab .nav-tabs li a:after{
+    content: "";
+    width: 20px;
+    height: 1px;
+    background: #1b9ef5;
+    position: absolute;
+    top: 50%;
+    right: -48px;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: all 0.3s ease 0s;
+}
+.vertical-tab .nav-tabs li a:after{
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    right: -40px;
+}
+.vertical-tab .nav-tabs li.active a:before,
+.vertical-tab .nav-tabs li a:hover:before{
+    opacity: 1;
+    right: -28px;
+}
+.vertical-tab .nav-tabs li.active a:after,
+.vertical-tab .nav-tabs li a:hover:after{
+    opacity: 1;
+    right: -13px;
+}
+.vertical-tab .tab-content{    
+    padding: 0 0 0 10;
+    color: #505050;
+    background-color: white;
+    vertical-align: top;
+    position: relative;
+    width: 100%;
+    display: table-cell;
+}
+.vertical-tab .tab-content h3{
+    margin: 0 0 0 0;
+}
+.custom-header-tab{
+    background-color: #1b9ef5;color:white;
+}
+.margin-body-tab{
+    margin-top: 10px; 
+    margin-bottom: 10px;
+}

@@ -1,0 +1,228 @@
+<script src="/js/FormsValidations/PersonaMoralValidation.js?v=2.0" lang="text/javascript"></script>
+<script src="/js/plugins/select2/select2.min.js"></script>
+<script src="/js/ajx-pais-estado-municipio.js" lang="text/javascript"></script>
+<script src="/js/FormsValidations/IdentificacionValidation-gral.js" lang="text/javascript"></script>
+<script src="/js/ajx-domicilio-dos.js?v=1-0" lang="text/javascript"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<link rel="stylesheet" href="/css/tab-skins.css">
+    {{> button-buzon ModuleTitle="Mantenimiento Catálogo Cliente Persona Moral" ShowBotonBack="true" pagina_back="/mantenimiento/persona-moral"   ShowButton = false}}
+    <script>
+        $(document).ready(function(){
+            if($("#hdActivaPanel").val()=="A"){
+                $('#atwo').attr('class', 'disabled');
+            }
+
+            $(".mytabs a").click(function(e){
+                if ($(this).hasClass("disabled")) {
+                    e.preventDefault();
+                    fn_AlertModal("Opción no válida", "Para habilitar esta pestaña primero debes capturar los datos generales");
+                    return false;
+                }
+            });
+
+            $("#cboActividad").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona una Actividad...'
+                },
+                allowClear: true 
+            });
+        });
+        $(document).ready(function() {
+           
+
+            $("#cboActividad").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona una Actividad...'
+                },
+                allowClear: true 
+            });
+        });
+
+       
+
+    </script>
+     
+     
+<div class="row">
+<div class="col-md-12">
+<div class="tab" role="tabpanel">
+    {{>ctrl-menu-main-pm id="1"}}
+    <div class="tab-content tabs">
+        <div role="tabpanel" class="tab-pane fade in active" id="mone">
+            
+<div class="tab" role="tabpanel">
+    {{>ctrl-menu-pm id="2"}}
+    <div class="tab-content tabs">
+            <div role="tabpanel" class="tab-pane fade in active" id="two">
+                <form action="/mantenimiento/persona-moral/addapoderadoProcess" method="POST" id="frm_addApoderado" name="frm_addApoderado" >
+                    
+                    <div class="container-fluid margin-body-tab">
+                                <h4 class="text-left" style="color:chocolate;">{{session.nombre_comercial_pm}}</h4>
+                                <div class="row">
+                                <div class="col-sm-4">
+                                    <label>Nombre del Apoderado</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtNombreApoderado" id="txtNombreApoderado"  class="form-control" placeholder="Nombre" maxlength="60" value="{{data.nombreApoderado}}"></input>      
+                                        </div> 
+                                </div>
+                                <div class="col-sm-4">
+                                    <label>Apellido paterno del Apoderado</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtApaternoApoderado" id="txtApaternoApoderado"  class="form-control" placeholder="Apellido Paterno" maxlength="60" value="{{data.apaternoApoderado}}"></input>      
+                                        </div> 
+                                </div>
+                                <div class="col-sm-4">
+                                    <label>Apellido Materno del Apoderado</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtAmaternoApoderado" id="txtAmaternoApoderado"  class="form-control" placeholder="Apellido Materno" maxlength="60" value="{{data.amaternoApoderado}}"></input>      
+                                        </div> 
+                                </div>
+                                </div>
+                                <div class="row">    
+                                <div class="col-sm-3">
+                                    <label>RFC</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtRFCApoderado" id="txtRFCApoderado"  class="form-control" placeholder="RFC" maxlength="13" value="{{data.rfcApoderado}}"></input>      
+                                        </div> 
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>CURP</label>
+                                        <div class="form-group">
+                                        <input type="text"   name="txtCURPApoderado" id="txtCURPApoderado"  class="form-control" placeholder="CURP" maxlength="18" minlength="18" value="{{data.curpApoderado}}"></input>      
+                                        </div> 
+                                </div>
+                                <div class="col-sm-3">
+                                    <label>Fecha de Nacimiento</label>
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-addon">
+                                                <i class="fa fa-calendar"></i>
+                                            </div>
+                                            <input  id="txtFechaNacimientoApoderado" name="txtFechaNacimientoApoderado" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecha_Nacimiento_formato}}" >
+                                        </div>     
+                                    </div>
+                                </div>
+                                    <div class="col-sm-3">
+                                        <label>Nacionalidad</label>
+                                        <div class="form-group">                                                
+                                            <select id="cboNacionalidadApoderado" name = "cboNacionalidadApoderado" class="form-control select2">
+                                                {{#select data.nacionalidad}}
+                                                    <option value="" >Selecciona ...</option>
+                                                    {{#each catalogos.result_nacionalidad}}
+                                                        <option value="{{id}}">{{descripcion}}</option>
+                                                    {{/each}}
+                                                {{/select}}
+                                            </select>
+                                        </div>     
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                    <label>Teléfono</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtTelefonoApoderado" id="txtTelefonoApoderado"  class="form-control OnlyNumbers" placeholder="Teléfono" maxlength="13" value="{{data.telefono}}"></input>      
+                                    </div>     
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label>Correo Electrónico</label>
+                                        <div class="form-group">
+                                            <input type="text"   name="txtCorreoApoderado" id="txtCorreoApoderado" style="text-transform:none"  class="form-control" placeholder="Correo Electrónico" maxlength="50" value="{{data.email}}"></input>      
+                                        </div>     
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label>Origen de los recursos</label>
+                                        <div class="form-group">                                                
+                                            <select id="cboOrigenRecursosApoderado" name = "cboOrigenRecursosApoderado" class="form-control select2">
+                                                {{#select data.origen_recursos}}
+                                                    <option value="" >Selecciona ...</option>
+                                                    {{#each catalogos.result_origen_recursos}}
+                                                        <option value="{{id}}">{{descripcion}}</option>
+                                                    {{/each}}
+                                                {{/select}}
+                                            </select>
+                                        </div>     
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        {{> ctrl-pais-estado-municipio dataCtrl = data.datosnacionalidad idControl = "2" desPais = "País de nacimiento" desEstado = "Estado de nacimiento" desMunicipio = "Municipio de nacimiento"   }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                    <label># Documento en donde le otorgan facultades</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="txtdocumentoFacultades" id="txtdocumentoFacultades"  class="form-control OnlyNumbers" placeholder="Número de Documento" maxlength="15" value="{{data.no_documento_facultades}}"></input>      
+                                    </div>
+                                </div> 
+                                <div class="col-sm-4">
+                                    <label>Fecha del documento</label>
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-addon">
+                                                <i class="fa fa-calendar"></i>
+                                            </div>
+                                            <input  id="txtFechaDocumento" name="txtFechaDocumento" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fechadocumento}}" >
+                                        </div>     
+                                    </div>
+                                </div> 
+                                <div class="col-sm-4">
+                                    <label>Fecha de inscripción RPP</label>
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-addon">
+                                                <i class="fa fa-calendar"></i>
+                                            </div>
+                                            <input  id="txtFechaInscripcionApoderado" name="txtFechaInscripcionApoderado" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecharegistroApoderado}}" >
+                                        </div>     
+                                    </div>
+                                </div>         
+                                </div>
+                                
+                            <hr>
+                                            {{> ctrl-identificacion-gral idControl = "1" 
+                                                  dataPais = catalogos.result_pais_nacimiento 
+                                                  titulo = "Datos de identificación del Apoderado" 
+                                                  dataCtrl = data.datos_identificacion 
+                                            }}
+                            <hr>
+
+                            {{> domicilio_pm titulo = "Domicilio del Apoderado Legal" idControl = "1" dataCtrl = data.domicilio }}
+                            <hr>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="pull-right">
+                                        <input type="submit" id="btnsecc2" class="btn btn-custom" value="Guardar datos de Apoderado"></input>
+                                        <input type="hidden" id="hfidsecc2" name = "hfidsecc2" value="{{data.cod_cliente_pm}}" >
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
+                </form>
+
+                {{#if data.nombreApoderado}}
+                <hr>
+                <div role="tabpanel" class="tab-pane fade in " id="four">
+                    <div class="box box-info">
+                        <div class="box-body">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    {{> ctrl-upload-document idControl="02" id_modulo = "4" idCliente = data.cod_cliente_pm  tipoCliente = "clientePMAL" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>   
+                {{/if}}
+            </div>
+    </div>   
+</div>  
+        </div>
+    </div>    
+</div>
+
+
+        </div>
+</div> 

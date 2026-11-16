@@ -1,0 +1,39 @@
+
+
+<aside class="main-sidebar">
+    {{#compare user.IdEmpresaCliente "!=" user.IdEmpresa }}
+        {{#compare user.IdEmpresaCliente "!=" "--" }}
+            <div style="color:white;">
+                &nbsp;Sesión iniciada como empresa cliente.
+            </div> 
+        {{/compare}}
+    {{/compare}}
+    {{#compare user.IdEmpresaCliente "!=" "--"}}
+    <!-- sidebar: style can be found in sidebar.less -->
+   
+
+    <section class="sidebar">
+         <div class="user-panel">
+        <div class="text-center image">
+            
+          <img src="/ConfigClientes/{{user.IdEmpresaCliente}}/logo.png" class="img-circle" alt="User Image" style="width:100px">
+        </div>
+       
+      </div>
+      <ul id="MenuControl_ulMenu" class="sidebar-menu">
+          <li class="header" style="background-color:white; color:black; width:100%"><center>MENU PRINCIPAL</center></li>
+           {{#each session.Menu}}
+             <li class="treeview">
+                 <a href="#"><i class="{{imagen}}"></i><span>{{nombre}}</span><span class="pull-right-container"><span class="label label-primary pull-right">{{hijos.length}}</span></span></a>    
+                 <ul class="treeview-menu">
+                     {{#each hijos}}
+                     <li><a href="{{pagina}}" onclick="wait();"><i class="{{imagen}}"></i><span>{{nombre}}</span></a></li>
+                     {{/each}}
+                 </ul>
+             </li>
+           {{/each}}
+        </ul>
+    </section>
+    <!-- /.sidebar -->
+      {{/compare}}
+  </aside>

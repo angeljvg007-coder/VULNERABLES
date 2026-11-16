@@ -1,0 +1,500 @@
+{{> button-buzon ModuleTitle="Generar Envío" ShowButton = true}}
+
+<script>
+    let OBJ_PROVEEDOR ;
+    $(document).ready(function(){
+         $('#txtImporte').on('input', function () {
+            $('#cmdContinuarPaso2').hide(); // Oculta el botón
+            clean_fields();
+        });
+
+        $('#frmCotiza').on('keypress', function (e) {
+            if (e.key === 'Enter' || e.which === 13) {
+                e.preventDefault(); // evita submit automático del navegador
+                $('#cmdCotizacion').click(); // simula clic en tu botón
+            }
+        });
+
+          $("#cboTransmisor").change(function(){
+            fn_showCotizador();
+         });
+        $("#cboPaisONL").change(function() {
+          clean_fields();
+        });
+
+        $("#frmCotiza").validate({
+        rules: {
+                cboTransmisor: {
+                    required: true
+                },
+                cboPais : {
+                    required: true
+                },
+                cboEstado: {
+                    required: true
+                },
+                txtEstado: {
+                    required: true
+                },
+                txtCiudad: {
+                    required: true
+                },
+                cboMunicipio: {
+                    required: true
+                },
+                txtMunicipio: {
+                    required: true
+                },
+                txtImporte: {
+                    required: true
+                }
+        },
+            messages: {
+                cboTransmisor: {
+                    required: "Selecciona el Transmisor"
+                },
+                cboPais : {
+                    required: "Selecciona el país destino"
+                },
+                cboEstado: {
+                    required: "Selecciona un Estado"
+                },
+                txtEstado: {
+                    required: "Selecciona un Estado"
+                },
+                txtCiudad: {
+                    required: "Selecciona una Ciudad"
+                },
+                cboMunicipio: {
+                    required: "Selecciona un Municipio"
+                },
+                txtMunicipio: {
+                    required: "Selecciona un Municipio"
+                },
+                txtImporte: {
+                    required: "importe Obligatorio"
+                }
+            },
+            submitHandler: function(form) {
+                    var v = $("#hfImporteTotal").val();
+                    if(v == ""){
+                        fn_AlertModal("Comisiones no capturadas", "No existen comisiones capturadas para calcular el importe del envío, favor de contactar al administrador");
+                        return false;
+                    }
+
+                    var result =  bootbox.confirm({
+                            title: "<h4><i class='fa fa-question-circle-o' aria-hidden='true'></i> <b>Mensaje de Confirmación</h4></b>",
+                            message: "El envío de remesa se realizará con la cotización indicada, ¿Desea continuar?" ,
+                            buttons: {
+                                confirm: {
+                                    label: '<i class="fa fa-check"></i> Aceptar',
+                                    className: 'btn-primary'
+                                },
+                                cancel: {
+                                    label: '<i class="fa fa-times"></i> Cancelar',
+                                    className: 'btn-primary'
+                                }
+                            },
+                            callback: function (result) {
+                                if(result== true){
+                                    wait();
+                                    var T = $('#cboTransmisor option:selected').text() 
+                                    var P = getPais_des();
+                                    var S = $("#cboSucursalDestino option:selected").text();
+                                    $("#hfTransmisor").val(T);
+                                    $("#hfPagador").val("");
+                                    $("#hfPais").val(P);
+                                    $("#hfSucursal").val(S);
+                                    form.submit();
+                                }
+                            }
+                        });
+                }
+        });
+        clean_fields();
+    });
+
+    function fn_showCotizador(){
+        clean_fields();
+        $("#hpvd").val("");
+        var cod_transmisor = $("#cboTransmisor").val();
+        $("#dvcot_lc").hide();
+        $("#dvcot_on").hide();
+
+        if (cod_transmisor==""){
+             fn_AlertModal("Alerta", "Debes seleccionar al transimsor con quien deseas relizar el envío");
+        }else{
+            
+            $.ajax({
+                type: "POST",
+                url: '/ajx/get_cotizador',
+                data: {
+                    tra: cod_transmisor
+                },
+                success: function(respuesta) {
+            
+                    OBJ_PROVEEDOR = respuesta;
+                    $("#hpvd").val(respuesta.cod_proveedor);
+                   
+                    if(respuesta.cod_proveedor.toLowerCase() == ""){
+                        $("#dvcot_lc").show();
+                         getPaises();
+                    }else{
+
+
+                         $("#dvcot_on").show();
+                         
+                         getPaises_onl();
+                        
+
+
+                    }
+                },
+                error: function() {
+            
+                console.log("No se ha podido obtener la información del transmisor");
+                }
+            });
+        }
+    }
+
+    function getPaises_onl() {
+     var id = $('#cboTransmisor').val();
+            if (id !=""){
+                var select = $('#cboPaisONL').empty();
+                select.append( "<option value=''>Selecciona el país</option>");
+                $.ajax({
+                    type: "POST",
+                    url: '/ajx/paises-agente',
+                    data: {
+                        id : id
+                    },
+                    success: function(respuesta) {
+                        var select = $('#cboPaisONL').empty();
+
+                        select.append( "<option value=''>Selecciona el país</option>");
+                        $.each(respuesta, function(i,item) {
+                            var sel ="";
+                            if(item.cod_pais==hfPais){ sel ="selected"; }
+                            select.append( '<option ' + sel + ' value="'
+                                                + item.cod_pais
+                                                + '">'
+                                                + item.pais
+                                                + '</option>' );
+                        });
+                    },
+                    error: function() {
+                        fn_AlertModal("Alerta", "No se ha podido obtener la información de los países");
+                    }
+                });
+            }else{
+                fn_AlertModal("Alerta", "Debes seleccionar a un transmisor para obtener los paises permitidos a los cuales puedes enviar remesas");
+            }
+
+};
+
+    function getSucursal() {
+
+        var  tra = $("#cboTransmisor").val();
+        var  edo = $("#cboEstado").val();
+        var  mpo = $("#cboMunicipio").val();
+        var  pais = $("#cboPais").val();
+        var hfSuc = $('#hfSucursal').val();
+
+        $.ajax({
+            type: "POST",
+            url: '/ajx/sucursales_envios',
+            data: {
+                tra: tra,
+                edo: edo,
+                mpo: mpo,
+                pais: pais
+            },
+            success: function(respuesta) {
+
+                var select = $('#cboSucursalDestino').empty();
+                select.append( "<option value=''>Selecciona una sucursal...</option>");
+                $.each(respuesta, function(i,item) {
+                    var sel;
+                    if(item.cod_sucursal==hfSuc){ sel ="selected"; }
+
+                    select.append( '<option ' + sel + ' value="'
+                                        + item.cod_sucursal
+                                        + '">'
+                                        + item.nombre
+                                        + '</option>' );
+                });
+                $('#hfSucursal').val("");
+            },
+            error: function() {
+            console.log("No se ha podido obtener la información");
+            }
+        });
+    }
+
+    function validaCamposEntrada(OBJ_PROVEEDOR, oValores){
+        if (OBJ_PROVEEDOR.cod_proveedor != "") {
+            if (oValores.importe == "") {
+                fn_AlertModal("Campo Obligatorio", "Debes de indicar el importe a enviar");
+                return false;
+            }
+
+            if (parseFloat(oValores.importe) <= 0) {
+                fn_AlertModal("Alerta", "El importe no puede ir en 0");
+                return false;
+            }
+        }
+        else {
+            if (oValores.sucursal == "") {
+                fn_AlertModal("Campo Obligatorio", "Debes de indicar a que sucursal realizarás el envío");
+                return false;
+            }
+
+            if (oValores.importe == "") {
+                fn_AlertModal("Campo Obligatorio", "Debes de indicar el importe a enviar");
+                return false;
+            }
+
+            if (parseFloat(oValores.importe) <= 0) {
+                fn_AlertModal("Alerta", "El importe no puede ir en 0");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function realizaCotizacion(OBJ_PROVEEDOR, oValores){
+        wait();
+        var fl = $("#hpopid").val();
+        $.ajax({
+            type: "POST",
+            url: '/ajx/comision-envio',
+            data: {
+                importe: oValores.importe,
+                cod_transmisor: oValores.cod_transmisor,
+                proveedor: OBJ_PROVEEDOR.cod_proveedor,
+                pais: oValores.pais,
+                tipoImporte: oValores.tipoImporte,
+                conComision: oValores.conComision,
+                folio : fl
+            },
+
+            success: function (response) {
+                hideWait();
+                if(response.code!="00"){
+                    fn_AlertModal("Error de cotización", response.message);
+                    return false;
+                }
+                let proveedor = response.proveedor;
+                let respuesta = response.order;
+                get_cotizacion_proveedor(respuesta, proveedor);
+            },
+            error: function () {
+                    hideWait();
+                    fn_AlertModal("Alerta", "No se ha podido obtener el porcentaje de comisión que aplica");
+                    $("#cmdContinuarPaso2").hide();
+            }
+        });
+    }
+
+
+    
+
+    function getImporte() {
+        return OBJ_PROVEEDOR.cod_proveedor == '' ? $("#txtImporte").val() : $("#txtImporteONL").val();
+    }
+
+    function getPais(){
+        return OBJ_PROVEEDOR.cod_proveedor == '' ? $('#cboPais option:selected').val() : $('#cboPaisONL option:selected').val();
+    }
+
+    function getPais_des(){
+        return OBJ_PROVEEDOR.cod_proveedor == '' ? $('#cboPais option:selected').text() : $('#cboPaisONL option:selected').text();
+    }
+
+
+
+    function Cotiza() {
+        var valorConFormato = getImporte();
+        var valorNumerico = valorConFormato.replace(/[^0-9.-]/g, '');
+
+        var importe = parseFloat(valorNumerico ==""? 0 : valorNumerico);
+        var cod_transmisor = $("#cboTransmisor").val();
+        var sucursal = $("#cboSucursalDestino").val();
+        var pais = getPais();
+        var conComision = $('#qtn').is(':checked');
+        var tipoImporte = $("#cboTipoONL").val();
+
+    
+        // corre validaciones
+        if ( ! validaCamposEntrada(OBJ_PROVEEDOR,
+        {
+            importe, cod_transmisor, sucursal
+        })){
+            return false;
+        }
+
+        // Corre cotizacion
+        realizaCotizacion(OBJ_PROVEEDOR,
+            {
+                importe, cod_transmisor, sucursal, pais, conComision, tipoImporte
+            });
+    }
+
+    function validaImporte(request, request_pr){
+        $.ajax({
+            type: "POST",
+            url: '/ajx/valida-importe-envio',
+            data: {
+                importe: request.importe_validar
+            },
+            success: function(respuesta) {
+                var resp = respuesta.code
+                var msg = respuesta.msg;
+                if(resp != "00"){
+                    fn_AlertModal("Importe de envío no permitido", msg);
+                    clean_fields();
+                }else{
+                    updateFeeDisplay(request, request_pr);
+                    $("#hfPais").val(getPais());
+                    $("#hfSucursal").val($('#cboSucursalDestino option:selected').text());
+                }
+            },
+            error: function() {
+                fn_AlertModal("Alerta", "No se ha podido validar el importe máximo de envío");
+                $("#cmdContinuarPaso2").hide();
+                return false;
+            }
+        });
+    }
+</script>
+<script src="/js/funciones/funciones-cotizacion.js?v=1.0"></script>
+<form action="/remesas/new-busqueda" method="POST" id="frmCotiza" name="frmCotiza" >
+<div class="row">
+    <div class="col-sm-12">
+        <div style="background-image: url('/img/titles/title1.png');" class="title_modulos"><label>Cotización</label></div>
+        <div style="background-image: url('/img/titles/titleDis2.png');" class="title_modulos_dis"><label>Confirmación</label></div>
+        <div style="background-image: url('/img/titles/titleDis3.png');" class="title_modulos_dis"><label>Recibo de Envío</label></div>
+
+    </div>
+    <div class="col-sm-12">
+
+        <div class="row">
+                <div class="col-sm-8" >
+                    <div class="box box-info box-padding color_forma" >
+                        <div class="box-body" style="background-color: white;min-height:150px">
+                            <div class="row"><div class="col-sm-12" style="text-align: right;">
+                                Folio de operación: <label for="">{{folio_operacion}}</label>
+                            </div></div>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <label> Selecciona al transmisor con quien deseas realizar el envío</label>
+                                    <div class="form-group">
+                                        <select id="cboTransmisor" name="cboTransmisor" class="form-control select2 " style="width: 100%;" aria-placeholder="Persona">
+                                            {{#select data.cod_transmisor}}
+                                                <option value="" >Selecciona el transmisor...</option>
+                                                {{#each result_transmisores}}
+                                                    <option value="{{codigo}}">{{nombre}}</option>
+                                                {{/each}}
+                                            {{/select}}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                </div>
+                            </div>
+                            <div id="dvcot_lc" style="display: none;">
+                                {{> Cotizacion/ctrl-cotizacion-local }}
+                            </div>
+                            <div id="dvcot_on" style="display: none;">
+                                {{> Cotizacion/ctrl-cotizacion-online}}
+                            </div>
+                            <div id="dvcot_on" style="display: none;">
+                                {{> Cotizacion/ctrl-cotizacion-online}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="box box-info box-padding color_forma">
+                        <div class="box-body " style="background-color: white;">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div id="feeOptionsTable" style="display: none; margin-bottom: 15px;">
+                                        <h4>Opciones de Comisión</h4>
+                                        <table class="table table-bordered table-hover table-condensed table-striped" style="font-size:12px">
+                                            <thead>
+                                                <tr>
+                                                    <th>Seleccionar</th>
+                                                    <th>Comisión</th>
+                                                    <th>IVA</th>
+                                                    <th>Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="feeOptionsBody">
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <label for="et" style="color:rgb(20, 84, 20)">DATOS DE LA COTIZACION</label>
+                                    <table class="table table-bordered table-hover table-condensed table-striped" style="font-size:12px">
+                                        <tbody>
+                                            <tr><th style="text-align: right;width:50%">Opción de envío:</th><td class="color_celda"><label id="lblOpcion"></label></td></tr>
+                                            <tr><th style="text-align: right;width:50%" >Importe destino:</th><td class="color_celda"><label id="lblImporteDestino"></label></td></tr>
+                                            <tr><th style="text-align: right;width:50%" >Divisa destino:</th><td class="color_celda"><label id="lblDivisaDestino"></label></td></tr>
+                                            <tr><th style="text-align: right;width:50%" >Tipo de cambio:</th><td class="color_celda"><label id="lblTC"></label></td></tr>
+                                            <tr><th style="text-align: right;width:50%" >Importe a envíar:</th><td class="color_celda"><label id="lblImporteEnviar"></label></td></tr>
+                                            <tr><th style="text-align: right;width:50%" >% de Comisión:</th><td class="color_celda"><label id="lblComision"></label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">I.V.A:</th><td class="color_celda"><label id="lblIva"></label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Importe total (MXN):</th><td class="color_celda_imp"><label id="lblImporteTotal"></label></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <br>
+                             <div class="row">
+                                 <div class="col-sm-12" style="text-align: center; display:none" id="dvContinuar">
+                                    <input type="hidden" id="hfComision" name="hfComision">
+                                    <input type="hidden" id="hfIva" name="hfIva">
+                                    <input type="hidden" id="hfImporteTotal" name="hfImporteTotal">
+                                    <input type="hidden" id="hfImporteEnviar" name="hfImporteEnviar">
+                                    <input type="hidden" id="hfTransmisor" name="hfTransmisor">
+                                    <input type="hidden" id="hfPagador" name="hfPagador">
+                                    <input type="hidden" id="hfFeeSeleccionada" name="hfFeeSeleccionada">
+                                    <input type="hidden" id="hfOptEnvio" name="hfOptEnvio">
+                                    <input type="hidden" id="hfImporteDestino" name="hfImporteDestino">
+                                    <input type="hidden" id="hfDivisaDestino" name="hfDivisaDestino">
+                                    <input type="hidden" id="hfTC" name="hfTC">
+                                    <input type="hidden" id="hpvd" name="hpvd"> 
+                                    <input type="hidden" id="hpopid" name="hpopid" value="{{folio_operacion}}">
+                                    <input type="hidden" id="hfSucursal" name="hfSucursal" value="{{data.cod_sucursal_agente}}">
+                                    <input type="submit" id="cmdContinuarPaso2" class="btn btn-custom" value="Continuar" style="display: none;" />
+                                 </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+</div>
+</form>
+
+
+<div class="modal fade" id="ModalShowCot" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-custom">
+        <div class="modal-content">
+            <div class="modal-header" style='background-color: #0480be; color:white'>
+                <button type="button" class="close" style="color:white;" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Cotizaciones obtenidas</h4>
+            </div>
+            <div class="modal-body">
+                <div id="dvDetalleCotizacion"></div>
+            </div>
+        </div>
+        <div class="overlay" id="hdoverlayTable" style="display: none;">
+            <i class="fa fa-refresh fa-spin"></i>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>

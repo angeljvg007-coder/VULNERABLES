@@ -1,0 +1,145 @@
+<script src="/js/FormsValidations/PersonaMoralValidation.js?v=2.0" lang="text/javascript"></script>
+<script src="/js/plugins/select2/select2.min.js"></script>
+<script src="/js/ajx-pais-estado-municipio.js" lang="text/javascript"></script>
+<script src="/js/FormsValidations/IdentificacionValidation-gral.js" lang="text/javascript"></script>
+<script src="/js/ajx-domicilio-dos.js?v=1-0" lang="text/javascript"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<link rel="stylesheet" href="/css/tab-skins.css">
+    {{> button-buzon ModuleTitle="Mantenimiento Catálogo Cliente Persona Moral" ShowBotonBack="true" pagina_back="/mantenimiento/persona-moral"   ShowButton = false}}
+    <script>
+        $(document).ready(function(){
+            if($("#hdActivaPanel").val()=="A"){
+                $('#atwo').attr('class', 'disabled');
+            }
+
+            $(".mytabs a").click(function(e){
+                if ($(this).hasClass("disabled")) {
+                    e.preventDefault();
+                    fn_AlertModal("Opción no válida", "Para habilitar esta pestaña primero debes capturar los datos generales");
+                    return false;
+                }
+            });
+
+            $("#cboActividad").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona una Actividad...'
+                },
+                allowClear: true 
+            });
+        });
+        $(document).ready(function() {
+            $('#flLogo').change(function(){
+                var t = $(this).val();
+                var labelText =  t
+                $('#imgLogoDes').val(labelText);
+            });
+
+            $("#cboActividad").select2({
+                placeholder: {
+                    id: '', // the value of the option
+                    text: 'Selecciona una Actividad...'
+                },
+                allowClear: true 
+            });
+        });
+
+       
+
+    </script>
+     
+   
+<div class="row">
+<div class="col-md-12">
+    <div class="tab" role="tabpanel">
+        {{>ctrl-menu-main-pm id="1"}}
+        <div class="tab-content tabs">
+            <div role="tabpanel" class="tab-pane fade in active" id="mone">
+                <div class="tab" role="tabpanel">
+    {{>ctrl-menu-pm id="4"}}  
+    <div class="tab-content tabs">
+            <div role="tabpanel" class="tab-pane fade in active" id="four">
+                <form action="/mantenimiento/persona-moral/addperfilProcess" method="POST" id="frm_addperfil" name="frm_addperfil" >
+              
+                 <div class="container-fluid margin-body-tab">
+                     <h4 class="text-left" style="color:chocolate;">{{session.nombre_comercial_pm}}</h4>
+                            <h5>Perfil Transaccional Inicial</h5>
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <label>¿Maneja efectivo en la operacion diaria?</label>
+                                    <div class="form-group">
+                                    <select id="cboManejaEfectivo" name = "cboManejaEfectivo" class="form-control select2">
+                                            {{#select data.maneja_efectivo}}
+                                                    <option value="S">SI</option>
+                                                    <option value="N">NO</option>
+                                            {{/select}}
+                                        </select>
+                                    </div>    
+                                </div> 
+                                <div class="col-sm-3">
+                                    <label>Montos que maneja</label>
+                                    <div class="form-group">
+                                        <input type="text"   name="cboMontosManeja" id="cboMontosManeja" onkeypress="return filterFloat(event,this);"  class="form-control" style="text-transform:none" placeholder="00.00" maxlength="13" value="{{data.montos_que_maneja}}"></input>                                                 
+                                    </div>    
+                                </div> 
+                                <div class="col-sm-3">
+                                    <label>¿Realiza Exportaciones?</label>
+                                    <div class="form-group">
+                                    <select id="cboExportaciones" name = "cboExportaciones" class="form-control select2">
+                                        
+                                            {{#select data.exportaciones}}
+                                                    <option value="">Selecciona...</option>
+                                                    <option value="S">SI</option>
+                                                    <option value="N">NO</option>
+                                            {{/select}}
+                                        </select>
+                                    </div>    
+                                </div> 
+                                <div class="col-sm-3">
+                                    <label>¿Realiza Importaciones?</label>
+                                    <div class="form-group">
+                                    <select id="cboImportaciones" name = "cboImportaciones" class="form-control select2">
+                                            {{#select data.importaciones}}
+                                                    <option value="">Selecciona...</option>
+                                                    <option value="S">SI</option>
+                                                    <option value="N">NO</option>
+                                            {{/select}}
+                                        </select>
+                                    </div>    
+                                </div>  
+                            </div>
+                            <hr>
+                            <h5>Personas políticamente expuestas</h5>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>¿Tiene vínculos patrimoniales con Personas Políticamente expuestas?</label>
+                                    <div class="form-group">
+                                    <select id="cboTienePep" name = "cboTienePep" class="form-control select2">
+                                            {{#select data.tiene_pep}}
+                                                    <option value="S">SI</option>
+                                                    <option value="N">NO</option>
+                                            {{/select}}
+                                        </select>
+                                    </div>    
+                                </div>
+                            </div>  
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="pull-right">
+                                        <input type="submit" id="btnsecc4" class="btn btn-custom" value="Guardar datos de Perfil"></input>
+                                        <input type="hidden" id="hfidsecc4" name = "hfidsecc4" value="{{data.cod_cliente_pm}}" >
+                                    </div>
+                                </div>
+                            </div>        
+                </div>
+                </form>    
+            </div>
+    </div>   
+</div>  
+            </div>
+        </div>    
+    </div>
+
+
+        </div>
+</div> 

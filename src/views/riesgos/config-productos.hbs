@@ -1,0 +1,226 @@
+{{> navigation-catalogos productos = true tipoPersona =  "PF"}}
+<script src="/js/functions-riesgos.js" lang="text/javascript"></script>
+<br>
+{{> button-buzon ModuleTitle="Configuración de Niveles - Rangos y Productos"  ShowBotonBack="true" pagina_back="/riesgos/catalogos" ShowButton = true}}
+ 
+<script>
+    
+    $(document).ready(function() {    
+        fn_getcolor('optPagoNacionalCuenta');
+        fn_getcolor('optPagoNacionalVentanilla');
+        fn_getcolor('optPagoInternacionalCuenta');
+        fn_getcolor('optPagoInternacionalVentanilla');
+        fn_getcolor('optEnvioNacionalCuenta');
+        fn_getcolor('optEnvioNacionalVentanilla');
+        fn_getcolor('optEnviosInternacionalCuenta');
+        fn_getcolor('optEnviosInternacionalVentanilla');
+    });
+
+    function fn_getcolor(obj){
+        var color = $('option:selected', $('#' + obj)).attr('color');
+        var pond = $("#" + obj).val();
+        $("#pnd" + obj).html(pond);
+       // $("#td" + obj).css("background-color", color);
+        $("#" + obj).css("background-color", color);
+        $('option:selected', $('#' + obj)).css("font-weight", "bold");
+    }
+</script>
+<div class="row">
+    <div class="col-sm-6">
+        <div class="general-content">
+            <div class="box-header">
+                <h4>Pagos de Remesas</h4>
+                <b>Si aplicas para pagos de remesas llena los siguientes datos </b>
+            </div>
+            <div class="box-body">
+                <table id="tblpagosN" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                    <thead>
+                        <tr style="text-align: center">
+                            <th style="text-align: center;vertical-align:middle">NACIONAL</th>
+                            <th style="text-align: center;vertical-align:middle">PONDERACION</th>
+                            <th style="text-align: center;vertical-align:middle">NIVEL DE RIESGO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="text-align: center;">
+                            <td>Depósito a Cuenta</td>
+                            <td id="pndoptPagoNacionalCuenta" style="text-align: center;"></td>
+                            <td id="tdoptPagoNacionalCuenta">
+                                <select name="optPagoNacionalCuenta" id="optPagoNacionalCuenta" class="form-control select2" style="width: 100%;" onchange="javascript:fn_getcolor('optPagoNacionalCuenta');">
+                                    <option value="" color="">Selecciona una opción</option>
+                                    {{#select pagos.pnc}}
+                                        {{#each plantilla}}    
+                                            <option value="{{id_nivel}}" color="{{color}}" style="background-color: {{color}};">{{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>
+                            </td>
+                        </tr>
+                        <tr style="text-align: center;">
+                            <td>Pago en Ventanilla</td>
+                            <td id="pndoptPagoNacionalVentanilla" style="text-align: center;"></td>
+                            <td id="tdoptPagoNacionalVentanilla">
+                                <select name="optPagoNacionalVentanilla" id="optPagoNacionalVentanilla" class="form-control select2" style="width: 100%;" onchange="javascript:fn_getcolor('optPagoNacionalVentanilla');">
+                                    <option value="" color="">Selecciona una opción</option>
+                                    {{#select pagos.pnv}}
+                                        {{#each plantilla}}    
+                                            <option value="{{id_nivel}}" color="{{color}}" style="background-color: {{color}};">{{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <br>
+                 <table id="tblPagosI" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                    <thead>
+                        <tr style="text-align: center">
+                            <th style="text-align: center;vertical-align:middle">INTERNACIONAL</th>
+                            <th style="text-align: center;vertical-align:middle">PONDERACION</th>
+                            <th style="text-align: center;vertical-align:middle">NIVEL DE RIESGO</th>
+                           
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="text-align: center;">
+                            <td>Depósito a Cuenta</td>
+                            <td id="pndoptPagoInternacionalCuenta" style="text-align: center;"></td>
+                            <td id="tdoptPagoInternacionalCuenta">
+                                <select name="optPagoInternacionalCuenta" id="optPagoInternacionalCuenta" class="form-control select2" style="width: 100%;" onchange="javascript:fn_getcolor('optPagoInternacionalCuenta');">
+                                    <option value="" color="">Selecciona una opción</option>
+                                    {{#select pagos.pic}}
+                                        {{#each plantilla}}    
+                                            <option value="{{id_nivel}}" color="{{color}}" style="background-color: {{color}};">{{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}    
+                                </select>
+                            </td>
+                        </tr>
+                        <tr style="text-align: center;">
+                            <td>Pago en Ventanilla</td>
+                            <td id="pndoptPagoInternacionalVentanilla" style="text-align: center;"></td>
+                            <td id="tdoptPagoInternacionalVentanilla">
+                                <select name="optPagoInternacionalVentanilla" id="optPagoInternacionalVentanilla" class="form-control select2" style="width: 100%;" onchange="javascript:fn_getcolor('optPagoInternacionalVentanilla');">
+                                    <option value="" color="">Selecciona una opción</option>
+                                    {{#select pagos.piv}}
+                                        {{#each plantilla}}    
+                                            <option value="{{id_nivel}}" color="{{color}}" style="background-color: {{color}};">{{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                   
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+            </div>
+             <div class="overlay" id="hdoverlayPagos" style="display: none;">
+                <i class="fa fa-refresh fa-spin"></i>
+            </div>
+             <div class="box-footer">
+                  <center><input type="button" id="cmd3" value="Guardar información de Pagos" class="btn btn-custom" onclick="fn_3();" ></center>
+             </div>
+        </div>
+    </div>  
+     <div class="col-sm-6">
+        <div class="general-content">
+            <div class="box-header">
+                <h4>Envíos de Remesas</h4>
+                <b>Si aplicas para envíos de remesas llena los siguientes datos </b>
+            </div>
+            <div class="box-body">
+                <table id="tblEnviosN" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                    <thead>
+                        <tr style="text-align: center">
+                            <th style="text-align: center;vertical-align:middle">NACIONAL</th>
+                            <th style="text-align: center;vertical-align:middle">PONDERACION</th>
+                            <th style="text-align: center;vertical-align:middle">NIVEL DE RIESGO</th>
+                           
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="text-align: center;">
+                            <td>Depósito a Cuenta</td>
+                            <td id="pndoptEnvioNacionalCuenta" style="text-align: center;"></td>
+                            <td id="tdoptEnvioNacionalCuenta">
+                                <select name="optEnvioNacionalCuenta" id="optEnvioNacionalCuenta" class="form-control select2" style="width: 100%;" onchange="javascript:fn_getcolor('optEnvioNacionalCuenta');">
+                                    <option value="" color="">Selecciona una opción</option>
+                                    {{#select envios.enc}}
+                                        {{#each plantilla}}    
+                                            <option value="{{id_nivel}}" color="{{color}}" style="background-color: {{color}};">{{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}    
+                                </select>
+                            </td>
+                        </tr>
+                        <tr style="text-align: center;">
+                            <td>Pago en Ventanilla</td>
+                            <td id="pndoptEnvioNacionalVentanilla" style="text-align: center;"></td>
+                            <td id="tdoptEnvioNacionalVentanilla">
+                                <select name="optEnvioNacionalVentanilla" id="optEnvioNacionalVentanilla" class="form-control select2" style="width: 100%;" onchange="javascript:fn_getcolor('optEnvioNacionalVentanilla');">
+                                    <option value="" color="">Selecciona una opción</option>
+                                    {{#select envios.env}}
+                                        {{#each plantilla}}    
+                                            <option value="{{id_nivel}}"  color="{{color}}" style="background-color: {{color}};">{{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <br>
+                 <table id="tblEnviosI" class="table table-bordered table-hover"  style="width:100%;" cellspacing="0">
+                    <thead>
+                        <tr style="text-align: center">
+                            <th style="text-align: center;vertical-align:middle">INTERNACIONAL</th>
+                            <th style="text-align: center;vertical-align:middle">PONDERACION</th>
+                            <th style="text-align: center;vertical-align:middle">NIVEL DE RIESGO</th>
+                           
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="text-align: center;">
+                            <td>Depósito a Cuenta</td>
+                            <td id="pndoptEnviosInternacionalCuenta" style="text-align: center;"></td>
+                            <td id="tdoptEnviosInternacionalCuenta">
+                                <select name="optEnviosInternacionalCuenta" id="optEnviosInternacionalCuenta" class="form-control select2" style="width: 100%;" onchange="javascript:fn_getcolor('optEnviosInternacionalCuenta');">
+                                    <option value="" color="">Selecciona una opción</option>
+                                    {{#select envios.eic}}
+                                        {{#each plantilla}}    
+                                            <option value="{{id_nivel}}" color="{{color}}" style="background-color: {{color}};">{{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}
+                                </select>
+                            </td>
+                        </tr>
+                        <tr style="text-align: center;">
+                            <td>Pago en Ventanilla</td>
+                            <td id="pndoptEnviosInternacionalVentanilla" style="text-align: center;"></td>
+                            <td id="tdoptEnviosInternacionalVentanilla">
+                                <select name="optEnviosInternacionalVentanilla" id="optEnviosInternacionalVentanilla" class="form-control select2" style="width: 100%;" onchange="javascript:fn_getcolor('optEnviosInternacionalVentanilla');">
+                                    <option value="" color="">Selecciona una opción</option>
+                                    {{#select envios.eiv}}
+                                        {{#each plantilla}}    
+                                            <option value="{{id_nivel}}" color="{{color}}" style="background-color: {{color}};">{{nombre}}</option>
+                                        {{/each}}
+                                    {{/select}}    
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                 </div>
+                  <div class="overlay" id="hdoverlayEnvios" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+                    </div>
+            <div class="box-footer">
+                <center><input type="button" id="cmd4" value="Guardar Información de Envíos" class="btn btn-custom" onclick="fn_4();" ></center>
+            
+            </div>
+        </div>
+    </div> 
+</div>  
+

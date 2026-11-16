@@ -1,0 +1,135 @@
+<script src="https://rawgit.com/RobinHerbots/jquery.inputmask/3.x/dist/jquery.inputmask.bundle.js"></script>
+<script src="https://rawgit.com/RobinHerbots/jquery.inputmask/3.x/extra/bindings/inputmask.binding.js"></script>
+<script src="/js/FormsValidations/curp-validation.js?v=1"></script>  
+
+{{> button-buzon ModuleTitle="Consulta de CURP"  ShowButton = true}}
+<script lang="javascript">
+    $(document).ready(function() {
+        $("#txtFechaNacimiento").inputmask();
+    });
+   
+</script>
+
+<div class="row">
+    <div class="col-sm-6">
+        <div class="tab" role="tabpanel">
+            <ul class="nav nav-tabs" role="tablist">
+                <li role="presentation" class="active" >
+                    <a href="#one" aria-controls="one" role="tab" data-toggle="tab" id="aone"><i class="fa fa-user"></i> Por CURP</a>
+                </li>
+                <li role="presentation" >
+                    <a href="#two" aria-controls="two" role="tab" data-toggle="tab" id="atwo"><i class="fa fa-address-card"></i> Por datos personales</a>
+                </li>
+            </ul>  
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="one">
+                    <div  style="min-height: 100px;">
+                        <div class="container-fluid" style="margin-top: 10px;">
+                            <br>
+                            <div class="row">
+                                <div class="col-sm-8">
+                                    <div class="form-group">
+                                        <input type="text"   name="txtCURP" id="txtCURP"  class="form-control" placeholder="CURP" maxlength="18" minlength="18" value="{{data.curp}}"></input>      
+                                    </div>     
+                                </div>
+                                <div class="col-sm-4">
+                                    <button class="btn btn-custom " onclick="javascript:return ConsultaCurp(1);">Validar CURP</button>
+                                </div>
+                            </div>
+                            <br>
+                        </div>
+                        <div class="overlay" id="hdoverlayParametros_one" style="display: none;">
+                        <i class="fa fa-refresh fa-spin"></i>
+                    </div> 
+                    </div>
+                    
+                </div>
+                <div role="tabpanel" class="tab-pane fade in" id="two">
+                    <div>
+                        <div class="container-fluid" style="margin-top: 10px;">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <div class="form-group">
+                                        <label>Nombre(s)</label>
+                                        <input type="text"  name="txtNombre" id="txtNombre" tabindex="1" class="form-control" placeholder="Nombre"></input>      
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>Fecha de Nacimiento</label>
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-addon">
+                                                <i class="fa fa-calendar"></i>
+                                            </div>
+                                            <input  id="txtFechaNacimiento" name="txtFechaNacimiento" tabindex="4" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fechanacimiento}}" >
+                                        </div>     
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <div class="form-group">
+                                        <label>Apellido Paterno</label>
+                                        <input type="text" name="txtApaterno" maxlength="50" tabindex="2"  id="txtApaterno" placeholder="Apellido Paterno" onkeypress="return filterOnlyLetters(event,this);" class="form-control" value="{{data.apaterno}}">
+                                        </div>
+                                </div>
+                                <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label>Género</label>
+                                            <select id="cboGenero" name = "cboGenero" class="form-control select2" tabindex="5">
+                                                <option value="" >Selecciona el Género...</option>
+                                                <option value="H" >HOMBRE</option>
+                                                <option value="M" >MUJER</option>
+                                                <option value="X" >NO BINARIO</option>
+                                            </select>
+                                        </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <div class="form-group">
+                                        <label>Apellido Materno</label>
+                                        <input type="text" name="txtAmaterno" maxlength="50" tabindex="3" id="txtAmaterno" placeholder="Apellido Materno" onkeypress="return filterOnlyLetters(event,this);" class="form-control" value="{{data.amaterno}}">
+                                        </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="form-group">
+                                        <label>Entidad de Nacimiento</label>
+                                        <select id="cboEntidadNacimiento" name = "cboEntidadNacimiento" class="form-control select2" tabindex="6">
+                                                <option value="" >Selecciona la Entidad...</option>
+                                                {{#each resultados_entidades}}
+                                                    <option value="{{id}}">{{descripcion}}</option>
+                                                {{/each}}                                       
+                                        </select>
+                                    </div>     
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6"></div>
+                                <div class="col-sm-6" style="text-align: right;">
+                                    <div class="form-group">
+                                        <button class="btn btn-custom" onclick="javascript:return ConsultaCurp(2);" tabindex="7">Consultar CURP</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="overlay" id="hdoverlayParametros_two" style="display: none;">
+                            <i class="fa fa-refresh fa-spin"></i>
+                        </div> 
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6">
+          <div class="tab" role="tabpanel" style=" margin-top:45px">
+                     <div class="tab-content tabs" style="font-size:12px; min-height:550px">
+                
+                        <h5><b>Resultado obtenido:</b></h5>
+                        <div id="dvreder"></div>
+                    </div>
+
+                </div>
+    </div>
+</div>
+

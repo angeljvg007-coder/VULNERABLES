@@ -1,0 +1,167 @@
+{{> button-buzon ModuleTitle="Envíos Individuales"   ShowButton = false}}
+<script src="/js/FormsValidations/EnvioIndividualValidation.js" lang="text/javascript"></script>
+<script src="/js/plugins/select2/select2.min.js"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+
+<div class="general-content">
+    <!-- /.box-header -->   
+    <div class="box-body">
+        <form id="frm_envio_individual" action="/persona-moral/envioindividualProcess" method="POST">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="pull-left">
+                        <h4>Datos de Origen</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3">
+                    <label>Empresa</label>
+                    <div class="form-group">
+                        <select id="cboPM" name = "cboPM" class="form-control select2">
+                            {{#select data.cod_pm}}
+                                <option value="" >Selecciona un cliente...</option>
+                                {{#each catalogos.result_clientes}}
+                                    <option value="{{id}}">{{descripcion}}</option>
+                                {{/each}}
+                            {{/select}}
+                        </select>
+                    </div>     
+                </div>
+                <div class="col-sm-3">
+                    <label>Cuenta Cargo / Origen</label>
+                    <div class="form-group">
+                        <input type="text"   name="txtCuentaCargo" id="txtCuentaCargo"  class="form-control" readonly placeholder="Cuenta"  value="{{data.cuentaCargo}}"></input>      
+                    </div>
+                </div>    
+                <div class="col-sm-3">
+                    <label>Banco</label>
+                    <div class="form-group">
+                        <input type="text"   name="txtBanco" id="txtBanco"  class="form-control" readonly placeholder="Banco Origen"  value="{{data.banco}}"></input>      
+                    </div>
+                </div>    
+                <div class="col-sm-3">
+                    <label>Saldo</label>
+                    <div class="form-group">
+                        <input type="text"   name="txtSaldo" id="txtSaldo"  class="form-control" readonly placeholder="0.00"  value="{{data.saldo}}"></input>      
+                    </div>
+                </div>    
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="pull-left">
+                        <h4>Datos de Destino</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3">
+                    <label>Tipo</label>
+                    <div class="form-group">
+                        <select id="cboTipoPersona" name = "cboTipoPersona" class="form-control select2">
+                            {{#select data.tipo_persona}}
+                                    <option value="PF">PERSONA FISICA</option>
+                                    <option value="PM">PERSONA MORAL</option>
+                            {{/select}}
+                        </select> 
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <label>Producto</label>
+                    <div class="form-group">
+                        <select id="cboProducto" name = "cboProducto" class="form-control select2">
+                            {{#select data.cod_producto}}
+                                <option value="" >Selecciona un producto...</option>
+                                <option value="02">VENTANILLA</option>
+                                <option value="03">DEPOSITO A CUENTA</option>
+                            {{/select}}
+                        </select>
+                    </div>     
+                </div>
+                <div class="col-sm-3">
+                    <label>Fecha de Aplicación</label>
+                    <div class="form-group">
+                            <div class="input-group">
+                            <div class="input-group-addon">
+                                <i class="fa fa-calendar"></i>
+                            </div>
+                            <input  id="txtFechaAplicacion" name="txtFechaAplicacion" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '2020', 'maxyear': '2100' }" data-val="true" data-val-required="Required"  placeholder="dd/mm/yyyy" value="{{data.fecha_aplicacion}}" >
+                        </div>     
+                    </div>
+                </div> 
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <label>Nombre ó Razón Social</label>
+                    <div class="form-group">
+                        <select id="cboBeneficiario" name = "cboBeneficiario" class="form-control select2">
+                            {{#select data.cod_beneficiario}}
+                                <option value="" >Selecciona un Beneficiario...</option>
+                                {{#each result_beneficiarios}}
+                                    <option value="{{id}}">{{descripcion}}</option>
+                                {{/each}}
+                            {{/select}}
+                        </select>
+                    </div>     
+                </div>
+                 <div class="col-sm-2">
+                    <label id="lblTipo">CURP</label>
+                    <div class="form-group">
+                        <input type="text"   name="txtCURPRFC" id="txtCURPRFC"  class="form-control" readonly placeholder="XXXXXXXXXXX"></input>      
+                    </div>
+                </div> 
+                 <div class="col-sm-3">
+                    <label>Banco Destino</label>
+                    <div class="form-group">
+                        <input type="text"   name="txtBancobenef" id="txtBancobenef"  class="form-control"  placeholder="Nombre del Banco"  value="{{data.banco}}"></input>      
+                    </div>
+                </div>   
+                 <div class="col-sm-3">
+                    <label>Cuenta destino</label>
+                    <div class="form-group">
+                        <input type="text"   name="txtCLABE" id="txtCLABE"  class="form-control"  placeholder="CLABE"  value="{{data.clabe}}"></input>      
+                    </div>
+                </div>   
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                                     <label>Sucursal Destino</label>
+                                    <div class="form-group">
+                                        <select id="cboSucursalDestino"  name="cboSucursalDestino" class="form-control select2" style="width: 100%;" aria-placeholder="Persona">
+                                            <option value="" >Selecciona una sucursal...</option>         
+                                        </select>      
+                                    </div>     
+                                </div>
+                 <div class="col-sm-2">
+                        <label>Importe a Enviar</label>
+                        <div class="form-group">
+                            <input type="text"   name="txtImporte" id="txtImporte"  class="form-control " placeholder="00.00" onkeypress="return filterFloat(event,this);"  value="{{data.importe}}"></input>      
+                        </div>     
+                </div> 
+                <div class="col-md-3">
+                    <label>Propósito de los fondos</label>
+                    <div class="form-group">
+                        
+                        <select id="cboProposito" name = "cboProposito" class="form-control select2 ">
+                            {{#select data.proposito}}
+                                <option value="" >Selecciona el Propósito...</option>
+                                {{#each catalogos.result_propositos}}
+                                    <option value="{{id}}">{{descripcion}}</option>
+                                {{/each}}
+                            {{/select}}
+                        </select>
+                    </div>    
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <input type="submit" id="cmdGenerar" class="btn btn-custom pull-right" value="Generar Envío" >
+                </div>
+            </div>    
+            <input type="hidden" id="hdfBancobenef" >
+            <input type="hidden" id="hdfCLABE" >
+            <input type="hidden" id="hdfRemitente" name ="hdfRemitente" >
+            <input type="hidden" id="hdfBeneficiario" name ="hdfBeneficiario" >
+        </form>
+    </div>
+</div>        

@@ -1,0 +1,72 @@
+
+{{> button-buzon ModuleTitle="Configuración de Catálogos para calificación de Riesgos"   ShowButton = false}}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>  
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>   
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>  
+<script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>  
+<link rel="stylesheet" href="/css/tab-skins.css">
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="tab" role="tabpanel">      
+            <ul class="nav nav-tabs mytabs" role="tablist" >
+                <li role="presentation" >
+                    <a href="/riesgos/catalogos" aria-controls="one" role="tab" id="aone"><i class="fa fa-user"></i> Pagos de remesa PF</a>
+                </li> 
+                <li role="presentation"  class="active">
+                    <a href="#one" aria-controls="one" role="tab" id="aone"><i class="fa fa-money"></i> Envíos de remesa PF</a>
+                </li>
+                 <li role="presentation">
+                    <a href="/riesgos/catalogos/pm" aria-controls="one" role="tab" id="aone"><i class="fa fa-user"></i> Persona Moral</a>
+                </li>                
+                
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="one">
+                    <div class="box-body">
+                        {{> navigation-catalogos tipoPersona="PF" redireccion = "env" }}
+                        
+                        <div class="tab" role="tabpanel">            
+                            <ul class="nav nav-tabs mytabs" role="tablist" >
+                                <li role="presentation" class="active">
+                                    <a href="#oneS" aria-controls="one_s" role="tab" data-toggle="tab" id="aoneS"><i class="fa fa-money"></i> Envío en Efectivo </a>
+                                </li> 
+                                 <li role="presentation" >
+                                    <a href="#twoS" aria-controls="two_s" role="tab" data-toggle="tab" id="atwoS"><i class="fa fa-credit-card"></i> Depósito </a>
+                                </li> 
+                            </ul>   
+                            <div class="tab-content">
+                                
+                                <div role="tabpanel" class="tab-pane fade in active" id="oneS">
+                                    {{> ctrl-riesgo-campos-niveles 
+                                            resultset = reusltEfectivo 
+                                            idTipoServicio="02" 
+                                            tipo_operacion = "PEN"
+                                            nivel_grupo = "1"
+                                            cabeceras = plantilla_niveles
+                                            titulo-control = "Configuración de elementos de riesgo - Envío en Efectivo" }}
+                                </div>    
+                                <div role="tabpanel" class="tab-pane fade in" id="twoS">
+                                    {{> ctrl-riesgo-campos-niveles  
+                                            resultset = reusltDeposito 
+                                            idTipoServicio="03"
+                                            nivel_grupo = "1" 
+                                            cabeceras = plantilla_niveles
+                                            tipo_operacion = "PEN"
+                                            titulo-control = "Configuración de elementos de riesgo - Depósito"}}
+                                </div>    
+                            </div>
+                        </div>    
+                    </div>
+                </div>
+             </div>
+        </div>
+    </div>
+</div>
+
+
+
+
