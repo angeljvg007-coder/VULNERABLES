@@ -3,6 +3,11 @@ const router = express.Router();
 const pool = require("../database");
 const Handlebars = require("handlebars");
 const { isLoggedIn } = require("../lib/auth");
+const configAcceso = require("../lib/config_gral");
+// Bloqueo por perfil: sin la opcion Envio de Remesa (2) en su perfil no se entra aunque se escriba la URL.
+// El comprobante tambien lo usa el envio PM (61) desde views/remesas-pm/new-remesa-recibo.hbs.
+router.use(['/remesas/new', '/remesas/new-busqueda', '/remesas/new-confirmacion', '/remesas/new-recibo'], isLoggedIn, configAcceso.Valida_perfil_modulo(2));
+router.use('/remesas/comprobante-envio', isLoggedIn, configAcceso.Valida_perfil_modulo(2, 61));
 const fn = require("../lib/catalogosFunctions");
 const fn_pld = require("../lib/reglas_pld_in");
 const fnCatalogos = require("../lib/catalogosBD");

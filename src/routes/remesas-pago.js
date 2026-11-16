@@ -3,6 +3,11 @@ const router = express.Router();
 const pool = require("../database");
 const Handlebars = require("handlebars");
 const { isLoggedIn } = require("../lib/auth");
+const configAcceso = require("../lib/config_gral");
+// Bloqueo por perfil: sin la opcion Pago de Remesa (3) en su perfil no se entra aunque se escriba la URL.
+// El comprobante tambien lo usa la recepcion PM (62) desde views/remesas-pm/pago-remesa-recibo.hbs.
+router.use(['/remesas/pago', '/remesas/pago-confirmacion', '/remesas/pago-recibo'], isLoggedIn, configAcceso.Valida_perfil_modulo(3));
+router.use('/remesas/comprobante-pago', isLoggedIn, configAcceso.Valida_perfil_modulo(3, 62));
 const fn = require("../lib/catalogosFunctions");
 const fnBitacora = require("../lib/bitacoras");
 const fn_pld = require("../lib/reglas_pld_in");

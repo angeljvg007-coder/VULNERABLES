@@ -1,6 +1,46 @@
 const pool = require("../database");
 const fn_catalogos = require("../lib/catalogosBD");
+// Opciones del menu lateral (seg_modulos.id_opcion) que ademas requieren acceso por empresa en empresa_modulos_servicios.
+// 74 = Actividades Vulnerables (hija de Operaciones).
+const ID_MODULO_ACTIVIDADES_VULNERABLES = 74;
+const MODULOS_POR_EMPRESA = [ID_MODULO_ACTIVIDADES_VULNERABLES];
+
 module.exports = {
+    ID_MODULO_ACTIVIDADES_VULNERABLES,
+    // Middleware: deja pasar solo si la empresa del usuario tiene acceso al modulo en empresa_modulos_servicios.
+    Valida_acceso_modulo: function(id_modulo){
+        return async (req, res, next) => {
+            const rs = await pool.query("call usp_consulta_acceso_servicios (?)", [[req.user.IdEmpresaCliente, id_modulo]]);
+            if (rs[0][0].acceso != 1) {
+                req.flash("alert_message", "Sin acceso a este módulo, por favor contacta al administrador");
+                return res.redirect('/menu');
+            }
+            next();
+        };
+    },
+    // Middleware: deja pasar solo si el perfil del usuario tiene alguna de las opciones del menu indicadas
+    // (seg_perfil_modulos), con las mismas reglas que Get_menu_sistema: Envio (2) / Pago (3) tambien dependen de
+    // agentes_permisos del agente. Asi una opcion oculta en el menu tampoco se abre escribiendo la URL.
+    Valida_perfil_modulo: function(...ids_modulo){
+        return async (req, res, next) => {
+            const rs = await pool.query(
+                "select a.id_modulo from seg_perfil_modulos a inner join seg_modulos b on (b.id_menu = 1 and b.id_opcion = a.id_modulo)"
+                + " where a.id_perfil = ? and a.status = 1 and b.status = 1 and a.id_modulo in (?)", [req.user.IdPerfil, ids_modulo]);
+            let permitidos = rs.map(r => r.id_modulo);
+            if (permitidos.some(id => id == 2 || id == 3)) {
+                const ap = await pool.query("select PagoRemesa, EnvioRemesa from agentes_permisos where cod_empresa = ? and cod_agente = ?",
+                    [req.user.IdEmpresaCliente, req.user.IdAgenteRelacionado]);
+                if (ap.length > 0) {
+                    permitidos = permitidos.filter(id => !(id == 2 && ap[0].EnvioRemesa == 0) && !(id == 3 && ap[0].PagoRemesa == 0));
+                }
+            }
+            if (permitidos.length == 0) {
+                req.flash("alert_message", "Sin acceso a este módulo, por favor contacta al administrador");
+                return res.redirect('/menu');
+            }
+            next();
+        };
+    },
     Get_menu_sistema: async function(req, IdEmpresa, IdPerfil, IdAgenteRelacionado){        
         let menu = [];
         let submenu = [];
@@ -13,8 +53,13 @@ module.exports = {
         if(ResultPermisos[0].EnvioRemesa == 0){ accesosRestringidos.push(2)};
         if(ResultPermisos[0].PagoRemesa == 0){ accesosRestringidos.push(3)};
         } 
+        // Opciones/secciones que se habilitan por empresa (empresa_modulos_servicios); sin acceso se ocultan (una seccion, con sus hijos).
+        for (const id_modulo of MODULOS_POR_EMPRESA) {
+            const rs = await pool.query("call usp_consulta_acceso_servicios (?)", [[IdEmpresa, id_modulo]]);
+            if (rs[0][0].acceso != 1) { accesosRestringidos.push(id_modulo); }
+        }
         ResultMenu.forEach(element => {
-            if(element.id_padre == 0 && element.id_menu == 1){
+            if(element.id_padre == 0 && element.id_menu == 1 && !accesosRestringidos.includes(element.id_opcion)){
             let hjs = [];
             ResultMenu.forEach(hijos => {
                 if(hijos.id_padre == element.id_opcion && hijos.id_menu == 1){
