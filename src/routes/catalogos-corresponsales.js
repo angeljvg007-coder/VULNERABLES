@@ -26,7 +26,7 @@ router.get('/mantenimiento/corresponsales', isLoggedIn, async (req, res)=>{
         desc_tipo_servicio = "DEPOSITO"
       break;
     default:
-      res.redirect("/mantenimiento/corresponsales");
+      return res.redirect("/mantenimiento/corresponsales");
       break;
   }
   var sql2 = "select a.id_empresa, b.id_nivel, b.nombre, b.color from  plantilla_empresa a inner join plantilla_niveles b on (b.id_plantilla = a.id_plantilla) where a.id_empresa = ?"
@@ -50,7 +50,7 @@ router.get('/mantenimiento/corresponsales', isLoggedIn, async (req, res)=>{
 router.all('/mantenimiento/corresponsales/edit', isLoggedIn,async (req, res)=>
 {
   if(!req.body.hfidnva){
-    res.redirect("/mantenimiento/corresponsales");
+    return res.redirect("/mantenimiento/corresponsales");
   }
   let idEmpresa  = req.user.IdEmpresaCliente;
   let cod_agente = req.body.hfidnva;

@@ -47,7 +47,7 @@ router.get('/riesgos/catalogos', isLoggedIn, async(req, res)=>{
     const rs = await pool.query("Select a.id_plantilla from plantilla_empresa a where a.id_empresa = ?", req.user.IdEmpresaCliente);                   
     if(rs.length==0){
         req.flash("alert_message", "Debes seleccionar una plantilla antes de poder configurar los catálogos correspondientes.<br> Para asociar una plantilla debes ingresar al menú <i>Riesgos - Configuración de Niveles</i>");
-        res.redirect("/menu");
+        return res.redirect("/menu");
     } 
 
     var sql2P = "select id_nivel, descripcion from niveles_monto where nivel_grupo = 1 order by id_nivel";
@@ -121,7 +121,7 @@ router.get('/riesgos/catalogos-envios', isLoggedIn, async(req, res)=>{
     const rs = await pool.query("Select a.id_plantilla from plantilla_empresa a where a.id_empresa = ?", req.user.IdEmpresaCliente);                   
     if(rs.length==0){
         req.flash("alert_message", "Debes seleccionar una plantilla antes de poder configurar los catálogos correspondientes.<br> Para asociar una plantilla debes ingresar al menú <i>Riesgos - Configuración de Niveles</i>");
-        res.redirect("/menu");
+        return res.redirect("/menu");
     } 
 
     var sql2P = "select id_nivel, descripcion from niveles_monto where nivel_grupo = 1 order by id_nivel";
@@ -228,7 +228,7 @@ router.post('/ajx_rgo/reg_nivel',isLoggedIn, async (req, res)=>{
 router.get('/riesgos/catalogos/parentesco', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     const resultadoCatalogo = await pool.query("select * from vw_parentesco_empresa where id_empresa = ?", req.user.IdEmpresaCliente);
    let isInsert = true;
@@ -239,7 +239,7 @@ router.get('/riesgos/catalogos/parentesco', isLoggedIn, async (req, res)=>{
 router.get('/riesgos/catalogos/agentes', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     const resultadoCatalogo = await pool.query("select * from vw_agentes_empresa where id_empresa = ? and status = ?", [req.user.IdEmpresaCliente, "1"]);
    
@@ -250,7 +250,7 @@ router.get('/riesgos/catalogos/agentes', isLoggedIn, async (req, res)=>{
 router.get('/riesgos/catalogos/remesadores', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     const resultadoCatalogo = await pool.query("select * from vw_remesadores_empresa where id_empresa = ? and status = ?", [req.user.IdEmpresaCliente, "1"]);
    
@@ -261,7 +261,7 @@ router.get('/riesgos/catalogos/remesadores', isLoggedIn, async (req, res)=>{
 router.get('/riesgos/catalogos/actividad', isLoggedIn, async (req, res)=>{ 
      if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos");
+        return res.redirect("/riesgos/catalogos");
      }
      const resultadoCatalogo = await pool.query("select * from vw_actividad_empresa where id_empresa = ?", req.user.IdEmpresaCliente);
     let isInsert = true;
@@ -273,7 +273,7 @@ router.get('/riesgos/catalogos/estados', isLoggedIn,  async (req, res)=>{
     let tipoPersonaMostrar = "PF";
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos");
+        return res.redirect("/riesgos/catalogos");
      }
     const resultadoCatalogo = await pool.query("select * from vw_estados_empresa where id_empresa = ?", req.user.IdEmpresaCliente);
     let isInsert = true;
@@ -284,7 +284,7 @@ router.get('/riesgos/catalogos/estados', isLoggedIn,  async (req, res)=>{
 router.get('/riesgos/catalogos/municipios',  async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
    const resultadoCatalogo = await pool.query("select * from vw_municipios_empresa where id_empresa = ?", req.user.IdEmpresaCliente);
    let isInsert = true;
@@ -296,7 +296,7 @@ router.get('/riesgos/catalogos/paises', isLoggedIn,  async (req, res)=>{
     let tipoPersonaMostrar = "PF";
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos");
+        return res.redirect("/riesgos/catalogos");
      }
     const resultadoCatalogo = await pool.query("select * from vw_paises_empresa where id_empresa = ?", req.user.IdEmpresaCliente);
     let isInsert = true;
@@ -307,7 +307,7 @@ router.get('/riesgos/catalogos/paises', isLoggedIn,  async (req, res)=>{
 router.get('/riesgos/catalogos/divisas', isLoggedIn, async  (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     const resultadoCatalogo = await pool.query("select * from vw_divisas_empresa where id_empresa = ?", req.user.IdEmpresaCliente);
    let isInsert = true;
@@ -318,7 +318,7 @@ router.get('/riesgos/catalogos/divisas', isLoggedIn, async  (req, res)=>{
 router.get('/riesgos/catalogos/productos', isLoggedIn, async  (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     const plantilla = req.session.PlantillaSeleccionada;
     
@@ -354,7 +354,7 @@ router.get('/riesgos/catalogos/productos', isLoggedIn, async  (req, res)=>{
 router.get('/riesgos/catalogos/transacciones', isLoggedIn, async  (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     const plantilla = req.session.PlantillaSeleccionada;
     let plantillaRango = [];
@@ -410,7 +410,7 @@ router.get('/riesgos/catalogos/transacciones', isLoggedIn, async  (req, res)=>{
 router.get('/riesgos/catalogos/edades', isLoggedIn, async  (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
         {
-           res.redirect("/riesgos/catalogos");
+           return res.redirect("/riesgos/catalogos");
         }
         const resultadoCatalogo = await pool.query("select * from vw_edades_empresa where id_empresa = ? order by id asc", req.user.IdEmpresaCliente);
         
@@ -421,7 +421,7 @@ router.get('/riesgos/catalogos/edades', isLoggedIn, async  (req, res)=>{
 router.get('/riesgos/catalogos/identificaciones', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     const resultadoCatalogo = await pool.query("select * from vw_identificaciones_empresa where id_empresa = ? order by id asc", req.user.IdEmpresaCliente);
    let isInsert = true;
@@ -432,7 +432,7 @@ router.get('/riesgos/catalogos/identificaciones', isLoggedIn, async (req, res)=>
 router.get('/riesgos/catalogos/propositos', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     const resultadoCatalogo = await pool.query("select * from vw_propositos_empresa where id_empresa = ? order by id asc", req.user.IdEmpresaCliente);
     let isInsert = true;
@@ -444,7 +444,7 @@ router.get('/riesgos/catalogos/propositos', isLoggedIn, async (req, res)=>{
 router.get('/riesgos/catalogos/origen', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     const resultadoCatalogo = await pool.query("select * from vw_origen_recursos_empresa where id_empresa = ? and tipo_producto = 'PE' order by id asc", req.user.IdEmpresaCliente);
     let isInsert = true;
@@ -456,7 +456,7 @@ router.get('/riesgos/catalogos/origen', isLoggedIn, async (req, res)=>{
 router.get('/riesgos/catalogos/perfil', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     const resultadoCatalogo = {};
     let isInsert = true;
@@ -467,7 +467,7 @@ router.get('/riesgos/catalogos/perfil', isLoggedIn, async (req, res)=>{
 router.get('/riesgos/catalogos/vinculacion', isLoggedIn,  async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos");
+        return res.redirect("/riesgos/catalogos");
      }
     const resultadoCatalogo = await pool.query("select * from vw_canal_vinculacion_empresa where id_empresa = ?", req.user.IdEmpresaCliente);
     let isInsert = true;
@@ -478,7 +478,7 @@ router.get('/riesgos/catalogos/vinculacion', isLoggedIn,  async (req, res)=>{
 router.get('/riesgos/catalogos/tipoPersona', isLoggedIn,  async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos");
+        return res.redirect("/riesgos/catalogos");
      }
     const resultadoCatalogo = await pool.query("select * from vw_tipo_persona_empresa where id_empresa = ?", req.user.IdEmpresaCliente);
     let isInsert = true;
@@ -503,7 +503,7 @@ console.log("======================================");
     let tipoPersonaMostrar = "PF";
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos");
+        return res.redirect("/riesgos/catalogos");
      }
      let maximoNivel = req.session.PlantillaSeleccionada[req.session.PlantillaSeleccionada.length -1 ]
     try {
@@ -596,7 +596,7 @@ router.post("/riesgos/catalogos/estados", isLoggedIn, type, async(req, res)=>{
     let error_msg="";
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos");
+        return res.redirect("/riesgos/catalogos");
      }
      let maximoNivel = req.session.PlantillaSeleccionada[req.session.PlantillaSeleccionada.length -1 ]
     try {
@@ -732,7 +732,7 @@ router.post("/riesgos/catalogos/actividad", isLoggedIn, type, async(req, res)=>{
     let error_msg="";
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/actividad");
+        return res.redirect("/riesgos/actividad");
      }
      let maximoNivel = req.session.PlantillaSeleccionada[req.session.PlantillaSeleccionada.length -1 ]
     try {
@@ -821,7 +821,7 @@ router.post("/riesgos/catalogos/municipios", isLoggedIn, type, async(req, res)=>
     let error_msg="";
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos");
+        return res.redirect("/riesgos/catalogos");
      }
      let maximoNivel = req.session.PlantillaSeleccionada[req.session.PlantillaSeleccionada.length -1 ]
     try {
@@ -1451,7 +1451,7 @@ router.all('/riesgos/cliente/detalle', isLoggedIn, async (req, res)=>{
   let resultIdentificaciones = {};
   if(!req.body.cod){
     if(!req.query.cod){
-      res.redirect("/riesgos/calificacion");
+      return res.redirect("/riesgos/calificacion");
     }else{
         cod_cliente = req.query.cod;
     }
@@ -2106,7 +2106,7 @@ router.post('/riesgos/giro/detalleStatusCliente', async (req, res)=>{
   router.get('/riesgos/catalogos/pep', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     str = "select id_nivel from pep_empresa where cod_empresa = ?";
     let result = await pool.query(str, [req.user.IdEmpresaCliente]);
@@ -2126,7 +2126,7 @@ router.post('/riesgos/giro/detalleStatusCliente', async (req, res)=>{
 router.post('/riesgos/catalogos/updpep', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos");
+       return res.redirect("/riesgos/catalogos");
     }
     let idnivel = req.body.cboNivel;
     let Params = [

@@ -1715,7 +1715,7 @@ router.post('/mantenimiento/persona-moral/addBeneficiariosDatosbancariosProcess'
     if(!req.body.hfidnva){
         if(!req.session.cod_pm){
             req.flash("error_msg", "No existe el código de cliente a consultar");
-            res.redirect("/mantenimiento/persona-moral");
+            return res.redirect("/mantenimiento/persona-moral");
         }else{
             cod_pm = req.session.cod_pm;
         }
@@ -1781,7 +1781,7 @@ router.post('/mantenimiento/persona-moral/addBeneficiariosPFDatosbancariosProces
     if(!req.body.hfidnva){
         if(!req.session.cod_pm){
             req.flash("error_msg", "No existe el código de cliente a consultar");
-            res.redirect("/mantenimiento/persona-moral");
+            return res.redirect("/mantenimiento/persona-moral");
         }else{
             cod_pm = req.session.cod_pm;
         }
@@ -2219,8 +2219,7 @@ router.post('/mantenimiento/persona-moral/beneficiarios', isLoggedIn, async (req
         req.session.consultaPMBeneficiarios = parametrosBusqueda;
         if(parametrosBusqueda.cod_pm =="" && parametrosBusqueda.nombre=="" && parametrosBusqueda.tipo_persona==""){
             req.flash("alert_message", "Debes seleccionar un criterio de búsqueda");
-            res.redirect('/mantenimiento/persona-moral/beneficiarios');
-            break main;
+            return res.redirect('/mantenimiento/persona-moral/beneficiarios');
         }
         let sqlf = armaConsultaPerfilCte(parametrosBusqueda,req);
         resultReportes = await pool.query( sqlf);
@@ -2237,8 +2236,7 @@ router.post('/mantenimiento/persona-moral/beneficiarios-pm', isLoggedIn, async (
         if(!req.body.hfidnva){
             if(!req.session.cod_pm){
                 req.flash("error_msg", "No existe el código de cliente a consultar");
-                res.redirect("/mantenimiento/persona-moral");
-                break main;
+                return res.redirect("/mantenimiento/persona-moral");
             }else{
                 cod_pm = req.session.cod_pm;
             }
@@ -2255,8 +2253,7 @@ router.post('/mantenimiento/persona-moral/beneficiarios-pm', isLoggedIn, async (
         req.session.consultaPMBeneficiarios = parametrosBusqueda;
         if(parametrosBusqueda.cod_pm =="" && parametrosBusqueda.nombre=="" && parametrosBusqueda.tipo_persona==""){
             req.flash("alert_message", "Debes seleccionar un criterio de búsqueda");
-            res.redirect('/mantenimiento/persona-moral/beneficiarios');
-            break main;
+            return res.redirect('/mantenimiento/persona-moral/beneficiarios');
         }
         let sqlf = armaConsultaPerfilCte(parametrosBusqueda,req);
         resultReportes = await pool.query( sqlf);
@@ -2430,7 +2427,7 @@ main:{
                             alert_message = fn_pld.msg;
                             console.log("mensaje:" + fn_pld.msg);
                             CtrlBusqueda = true;
-                            res.render("remesas/new-remesa-paso2",{alert_message,data, CtrlBusqueda , result_paisesNac, result_genero});
+                            return res.render("remesas/new-remesa-paso2",{alert_message,data, CtrlBusqueda , result_paisesNac, result_genero});
                         }
                 } catch (error) {
                     console.log(error);
@@ -3018,8 +3015,7 @@ router.post('/persona-moral/envio-masivo', isLoggedIn, async (req, res)=>{
         req.session.consultaPMBeneficiariosP = parametrosBusqueda;
         if(parametrosBusqueda.cod_pm =="" && parametrosBusqueda.nombre==""){
             req.flash("alert_message", "Debes seleccionar un criterio de búsqueda");
-            res.redirect('/persona-moral/envio-masivo');
-            break main;
+            return res.redirect('/persona-moral/envio-masivo');
         }
         let sqlf = armaConsultaPlantillaCarga(parametrosBusqueda,req);
         resultReportes = await pool.query( sqlf);

@@ -24,7 +24,7 @@ router.get('/remesas/pago', isLoggedIn, async (req, res)=>{
     const re = await fnCatalogos.recibo_existe_by_sucursal(req,"P");
     if(re[0].existe == 0){
         req.flash("alert_message", "No hay recibo configurado para esta operación, debes de solicitar se configure el recibo para tu sucursal");
-        res.redirect('/menu');
+        return res.redirect('/menu');
     };
     let MG_object_Params;
     
@@ -41,7 +41,7 @@ router.post('/remesas/pago', isLoggedIn,  async (req, res)=>{
     let cve_cobro = req.body.txtRemesa.toUpperCase();
     if(cve_cobro.trim()==""){
         req.flash("warning_msg", "Debes capturar la clave de cobro");
-        res.redirect("/remesas/pago");
+        return res.redirect("/remesas/pago");
     };
     let paramsGral = {
         IdEmpresaCliente    : req.user.IdEmpresaCliente,
@@ -63,7 +63,7 @@ router.post('/remesas/pago', isLoggedIn,  async (req, res)=>{
     if(remesaPago.code == 404){
           req.flash("error_msg", "Error al consultar la información, intente de nuevo");
           req.session.MG_object_Params = MG_object_Params;
-          res.redirect("/remesas/pago");
+          return res.redirect("/remesas/pago");
     }
     if (remesaPago.code != "00") {
         req.flash("error_msg", remesaPago.message);
@@ -406,7 +406,7 @@ router.post('/remesas/pago-recibo', isLoggedIn, async (req, res)=>{
 
 router.all('/remesas/comprobante-pago', isLoggedIn, async (req, res)=>{
   if (!req.session.remesaPago) {
-    res.redirect("/menu");
+    return res.redirect("/menu");
   }
 
   // Se incluye la bitacora de MG
@@ -467,7 +467,7 @@ if (proveedor == "MG") {
       /* Registramos en bitacora */
 
       delete req.session.remesa;
-      res.redirect("/menu");
+      return res.redirect("/menu");
     }
     var importe_recibir_beneficiario_letra = fn.numeroALetras(
       item[0].importe_recibir_beneficiario,

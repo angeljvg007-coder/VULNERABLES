@@ -20,7 +20,7 @@ router.post('/remesas-pm/reimpresion', isLoggedIn, async (req, res)=>{
     //Devolvemos datos de recibo
     if(tipo=="--")
     {
-        res.redirect("/remesas-pm/reimpresion");  
+        return res.redirect("/remesas-pm/reimpresion");  
     };
     let reciboCte = [];
     let pr = [req.user.IdEmpresaCliente, remesa, true, tipo];
@@ -279,7 +279,7 @@ router.all('/remesas-pm/comprobante-despago', isLoggedIn, async (req, res)=>{
     let tipo_operacion = 'RP';
     if(!req.session.despago)
     {
-        res.redirect("/menu");
+        return res.redirect("/menu");
     };
 
     //Devolvemos datos de recibo

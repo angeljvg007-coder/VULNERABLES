@@ -151,7 +151,7 @@ router.all('/mantenimiento/empleados/edit', isLoggedIn,async (req, res)=>
   let cod_empleado="";
   if(!req.body.hfidnva){
     if(!req.query.hfidnva){
-      res.redirect("/mantenimiento/empleados");
+      return res.redirect("/mantenimiento/empleados");
     }else{
         cod_empleado = req.query.hfidnva;
     }

@@ -66,8 +66,7 @@ router.all('/pld/bloqueo/detalle-cliente-pm', isLoggedIn, async (req, res)=>{
         if(!req.body.hfidnva){
             if(!req.query.hfidnva){
                 req.flash("error_msg", "Debes seleccionar el cliente PM a revisar");
-                res.redirect("/pld/bloqueos-cliente-pm");
-                break main;
+                return res.redirect("/pld/bloqueos-cliente-pm");
             }else{
                 idMov = req.query.hfidnva;
             }
@@ -77,8 +76,7 @@ router.all('/pld/bloqueo/detalle-cliente-pm', isLoggedIn, async (req, res)=>{
     
         if(idMov == ""){
             req.flash("error_msg", "Debes seleccionar el cliente PM a revisar");
-            res.redirect("/pld/bloqueos-cliente-pm");
-            break main;
+            return res.redirect("/pld/bloqueos-cliente-pm");
         }
         let accion = req.body.hfacccion;
         if(accion == undefined){
@@ -237,8 +235,7 @@ router.all('/pld/bloqueo/detalle-pm', isLoggedIn, async (req, res)=>{
         if(!req.body.hfidnva){
             if(!req.query.hfidnva){
                 req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-                res.redirect("/pld/bloqueos-remesas-pm");
-                break main;
+                return res.redirect("/pld/bloqueos-remesas-pm");
             }else{
                 idMov = req.query.hfidnva;
             }
@@ -250,8 +247,7 @@ router.all('/pld/bloqueo/detalle-pm', isLoggedIn, async (req, res)=>{
 
         if(idMov == ""){
             req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-            res.redirect("/pld/bloqueos-remesas-pm");
-            break main;
+            return res.redirect("/pld/bloqueos-remesas-pm");
         }
 
         let accion = req.body.hfacccion;

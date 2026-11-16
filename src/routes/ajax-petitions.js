@@ -54,7 +54,7 @@ router.post('/ajx/paises-agente', async (req, res)=>{
       }
     });
  }catch(error){
-  res.send(error);
+  return res.send(error);
  }
   res.send(result);
 });

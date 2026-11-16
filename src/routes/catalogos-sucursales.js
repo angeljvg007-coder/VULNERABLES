@@ -250,7 +250,7 @@ router.all('/mantenimiento/sucursales/edit', isLoggedIn,async (req, res)=>
   let cod_sucursal="";
   if(!req.body.hfidnva){
     if(!req.query.hfidnva){
-      res.redirect("/mantenimiento/sucursales");
+      return res.redirect("/mantenimiento/sucursales");
     }else{
       cod_sucursal = req.query.hfidnva;
     }

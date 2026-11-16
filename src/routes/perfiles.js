@@ -17,7 +17,7 @@ router.get('/perfil/configurador', isLoggedIn, async(req, res)=>{
     const rs = await pool.query("Select a.id_plantilla from plantilla_empresa a where a.id_empresa = ?", req.user.IdEmpresaCliente);                   
     if(rs.length==0){
         req.flash("alert_message", "Debes seleccionar una plantilla antes de poder configurar los catálogos correspondientes.<br> Para asociar una plantilla debes ingresar al menú <i>Riesgos - Configuración de Niveles</i>");
-        res.redirect("/menu");
+        return res.redirect("/menu");
     } 
     var sql2 = "select a.id_empresa, b.id_nivel, b.nombre, b.color from  plantilla_empresa a inner join plantilla_niveles b on (b.id_plantilla = a.id_plantilla) where a.id_empresa = ?"
     const plantilla = await pool.query(sql2, req.user.IdEmpresaCliente); 
@@ -66,7 +66,7 @@ router.get('/perfil/configurador', isLoggedIn, async(req, res)=>{
 router.get('/perfil/catalogos/transacciones', isLoggedIn, async  (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/perfil/configurador");
+       return res.redirect("/perfil/configurador");
     }
     const plantilla = req.session.PlantillaSeleccionada;
     let plantillaRango = [];
@@ -109,7 +109,7 @@ router.get('/perfil/catalogos/transacciones', isLoggedIn, async  (req, res)=>{
 router.get('/perfil/catalogos/productos', isLoggedIn, async  (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/perfil/configurador");
+       return res.redirect("/perfil/configurador");
     }
     const plantilla = req.session.PlantillaSeleccionada;    
     const resultProductos = await pool.query("Select * from productos_empresa_perfil where cod_empresa = ? and tipo = 'PF'", req.user.IdEmpresaCliente);

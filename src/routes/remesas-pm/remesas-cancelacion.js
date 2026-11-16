@@ -96,7 +96,7 @@ router.all('/remesas-pm/comprobante-cancelacion', isLoggedIn, async (req, res)=>
     let tipo_operacion = 'CE';// Cancelacion de envio
     if(!req.session.cancelacion)
     {
-        res.redirect("/menu");
+        return res.redirect("/menu");
     };
     let dtosBitacora = req.session.cancelacion;
     //Devolvemos datos de recibo
@@ -122,7 +122,7 @@ router.all('/remesas-pm/comprobante-cancelacion', isLoggedIn, async (req, res)=>
             /* Registramos en bitacora */
 
             delete req.session.cancelacion;
-            res.redirect('/menu');
+            return res.redirect('/menu');
         }
           var importe_recibir_beneficiario_letra = fn.numeroALetras(item[0].importe_recibir_beneficiario, {
             plural: 'PESOS',

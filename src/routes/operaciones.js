@@ -59,8 +59,7 @@ router.all('/remesas/solicitud-cancelacion/detalle', isLoggedIn, async (req, res
         if(!req.body.hfidnva){
             if(!req.query.hfidnva){
                 req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-                res.redirect("/remesas/solicitudes-cancelacion");
-                break main;
+                return res.redirect("/remesas/solicitudes-cancelacion");
             }else{
                 idMov = req.query.hfidnva;
             }
@@ -72,8 +71,7 @@ router.all('/remesas/solicitud-cancelacion/detalle', isLoggedIn, async (req, res
 
         if(idMov == ""){
             req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-            res.redirect("/remesas/solicitudes-cancelacion");
-            break main;
+            return res.redirect("/remesas/solicitudes-cancelacion");
         }
 
         let accion = req.body.hfacccion;
@@ -728,8 +726,7 @@ router.all('/remesas/consulta-ordenes/detalle', isLoggedIn, async (req, res)=>{
         if(!req.body.hfidnva){
             if(!req.query.hfidnva){
                 req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-                res.redirect("/remesas/consulta-ordenes");
-                break main;
+                return res.redirect("/remesas/consulta-ordenes");
             }else{
                 idMov = req.query.hfidnva;
             }
@@ -741,8 +738,7 @@ router.all('/remesas/consulta-ordenes/detalle', isLoggedIn, async (req, res)=>{
 
         if(idMov == ""){
             req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-            res.redirect("/remesas/consulta-ordenes");
-            break main;
+            return res.redirect("/remesas/consulta-ordenes");
         }
 
         let accion = req.body.hfacccion;
@@ -817,8 +813,7 @@ router.all('/remesas/consulta-ordenes/detalle-envio', isLoggedIn, async (req, re
         if(!req.body.hfidnva){
             if(!req.query.hfidnva){
                 req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-                res.redirect("/remesas/consulta-ordenes-enviadas");
-                break main;
+                return res.redirect("/remesas/consulta-ordenes-enviadas");
             }else{
                 idMov = req.query.hfidnva;
             }
@@ -830,8 +825,7 @@ router.all('/remesas/consulta-ordenes/detalle-envio', isLoggedIn, async (req, re
 
         if(idMov == ""){
             req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-            res.redirect("/remesas/consulta-ordenes-enviadas");
-            break main;
+            return res.redirect("/remesas/consulta-ordenes-enviadas");
         }
 
         let accion = req.body.hfacccion;
@@ -874,8 +868,7 @@ router.all('/remesas/cancelacion-gral/detalle', isLoggedIn, async (req, res)=>{
         if(!req.body.hfidnva){
             if(!req.query.hfidnva){
                 req.flash("error_msg", "Debes seleccionar la remesa a cancelar");
-                res.redirect("/remesas/consultas-ordenes");
-                break main;
+                return res.redirect("/remesas/consultas-ordenes");
             }else{
                 idMov = req.query.hfidnva;
             }
@@ -887,8 +880,7 @@ router.all('/remesas/cancelacion-gral/detalle', isLoggedIn, async (req, res)=>{
 
         if(idMov == ""){
             req.flash("error_msg", "Debes seleccionar la remesa a cancelar");
-            res.redirect("/remesas/consultas-ordenes");
-            break main;
+            return res.redirect("/remesas/consultas-ordenes");
         }
 
         let accion = req.body.hfacccion;

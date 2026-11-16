@@ -153,7 +153,7 @@ router.all('/remesas-pm/comprobante-pago', isLoggedIn, async (req, res)=>{
       /* Registramos en bitacora */
 
       delete req.session.remesa;
-      res.redirect("/menu");
+      return res.redirect("/menu");
     }
     var importe_recibir_beneficiario_letra = fn.numeroALetras(
       item[0].importe_recibir_beneficiario,

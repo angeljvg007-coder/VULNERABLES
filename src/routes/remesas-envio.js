@@ -28,7 +28,7 @@ router.get('/remesas/new',isLoggedIn, async (req, res)=>{
     const re = await fnCatalogos.recibo_existe_by_sucursal(req,"E");
     if(re[0].existe == 0){
         req.flash("alert_message", "No hay recibo configurado para esta operación, debes de solicitar se configure el recibo para tu sucursal");
-        res.redirect('/menu');
+        return res.redirect('/menu');
     };
     res.render("remesas/new-remesa",{result_transmisores, folio_operacion});
 });
@@ -452,7 +452,7 @@ router.all('/remesas/comprobante-envio', isLoggedIn, async (req, res)=>{
 
     if(!req.session.remesa)
     {
-        res.redirect("/menu");
+        return res.redirect("/menu");
     };
 
     delete req.session.EnvioCotizacion;
@@ -474,7 +474,7 @@ router.all('/remesas/comprobante-envio', isLoggedIn, async (req, res)=>{
         if (item[0].code =="00"){
             req.flash("alert_message", "Se ha superado el límite de impresiones del recibo");
             delete req.session.remesa;
-            res.redirect('/menu');
+            return res.redirect('/menu');
         }
 
         var htmlRecibo;

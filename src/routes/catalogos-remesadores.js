@@ -32,7 +32,7 @@ router.all('/mantenimiento/remesadores/edit', isLoggedIn,async (req, res)=>
   let cod_remesador="";
   if(!req.body.hfidnva){
     if(!req.query.hfidnva){
-      res.redirect("/mantenimiento/remesadores");
+      return res.redirect("/mantenimiento/remesadores");
     }else{
       cod_remesador = req.query.hfidnva;
     }

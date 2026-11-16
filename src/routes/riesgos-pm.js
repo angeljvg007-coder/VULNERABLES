@@ -28,7 +28,7 @@ router.get('/riesgos/catalogos/pm', isLoggedIn, async(req, res)=>{
     const rs = await pool.query("Select a.id_plantilla from plantilla_empresa a where a.id_empresa = ?", req.user.IdEmpresaCliente);                   
     if(rs.length==0){
         req.flash("alert_message", "Debes seleccionar una plantilla antes de poder configurar los catálogos correspondientes.<br> Para asociar una plantilla debes ingresar al menú <i>Riesgos - Configuración de Niveles</i>");
-        res.redirect("/menu");
+        return res.redirect("/menu");
     } 
     var sql2 = "select a.id_empresa, b.id_nivel, b.nombre, b.color from  plantilla_empresa a inner join plantilla_niveles b on (b.id_plantilla = a.id_plantilla) where a.id_empresa = ?"
     const plantilla = await pool.query(sql2, req.user.IdEmpresaCliente); 
@@ -112,7 +112,7 @@ if(campos!=""){
     
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos/pm");
+        return res.redirect("/riesgos/catalogos/pm");
      }
     const resultadoCatalogo = await pool.query("select * from vw_riegos_cat_estados_empresa where id_empresa = ? and tipo_servicio = 'PM'", req.user.IdEmpresaCliente);
     let isInsert = true;
@@ -123,7 +123,7 @@ if(campos!=""){
 router.get('/riesgos/catalogos/municipios-pm',  async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos/pm");
+       return res.redirect("/riesgos/catalogos/pm");
     }
    const resultadoCatalogo = await pool.query("select * from vw_riesgo_cat_municipios_empresa where id_empresa = ? and tipo_servicio = 'PM'", req.user.IdEmpresaCliente);
    let isInsert = true;
@@ -134,7 +134,7 @@ router.get('/riesgos/catalogos/municipios-pm',  async (req, res)=>{
 router.get('/riesgos/catalogos/paises-pm', isLoggedIn,  async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-        res.redirect("/riesgos/catalogos/pm");
+        return res.redirect("/riesgos/catalogos/pm");
     }
     
     const resultadoCatalogo = await pool.query("select * from vw_riegos_cat_paises_empresa where id_empresa = ? and tipo_servicio = 'PM'", req.user.IdEmpresaCliente);
@@ -149,7 +149,7 @@ router.post("/riesgos/catalogos/paises-pm", isLoggedIn, type, async(req, res)=>{
     let error_msg="";
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos/pm");
+        return res.redirect("/riesgos/catalogos/pm");
      }
      let maximoNivel = req.session.PlantillaSeleccionada[req.session.PlantillaSeleccionada.length -1 ]
     try {
@@ -247,7 +247,7 @@ router.get('/riesgos/catalogos/estados-pm', isLoggedIn,  async (req, res)=>{
     
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos/pm");
+        return res.redirect("/riesgos/catalogos/pm");
      }
     
     const resultadoCatalogo = await pool.query("select * from vw_riegos_cat_estados_empresa where id_empresa = ? and tipo_servicio = 'PM'", req.user.IdEmpresaCliente);
@@ -262,7 +262,7 @@ router.post("/riesgos/catalogos/estados-pm", isLoggedIn, type, async(req, res)=>
     let error_msg="";
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos/pm");
+        return res.redirect("/riesgos/catalogos/pm");
      }
      let maximoNivel = req.session.PlantillaSeleccionada[req.session.PlantillaSeleccionada.length -1 ]
     try {
@@ -361,7 +361,7 @@ router.post("/riesgos/catalogos/municipios-pm", isLoggedIn, type, async(req, res
     let error_msg="";
     if(!req.session.PlantillaSeleccionada)
      {
-        res.redirect("/riesgos/catalogos/pm");
+        return res.redirect("/riesgos/catalogos/pm");
      }
      let maximoNivel = req.session.PlantillaSeleccionada[req.session.PlantillaSeleccionada.length -1 ]
     try {
@@ -456,7 +456,7 @@ router.post('/riesgos/catalogos/ajx/updMunicipios-pm',isLoggedIn,  async (req, r
 router.get('/riesgos/catalogos/actividad-pm', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos/pm");
+       return res.redirect("/riesgos/catalogos/pm");
     }
     const resultadoCatalogo = await pool.query("select * from vw_riesgos_cat_actividad_empresa where id_empresa = ? and tipo_servicio = ?", [req.user.IdEmpresaCliente, tipoPersonaMostrar]);
    let isInsert = true;
@@ -502,7 +502,7 @@ router.post('/riesgos/catalogos/CopiaActividades-pm', isLoggedIn,  async (req, r
 router.get('/riesgos/catalogos/identificaciones-pm', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos/pm");
+       return res.redirect("/riesgos/catalogos/pm");
     }
     const resultadoCatalogo = await pool.query("select * from vw_riesgos_cat_identificaciones_empresa where id_empresa = ? and tipo_servicio = ? order by id asc", [req.user.IdEmpresaCliente, tipoPersonaMostrar]);
    let isInsert = true;
@@ -536,7 +536,7 @@ router.post('/riesgos/catalogos/CopiaIdentificaciones-pm', isLoggedIn,  async (r
 router.get('/riesgos/catalogos/tipoAccionistas-pm', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos/pm");
+       return res.redirect("/riesgos/catalogos/pm");
     }
     const resultadoCatalogo = await pool.query("select * from vw_riesgos_cat_tipo_accionista_empresa where id_empresa = ? and tipo_servicio = ? order by id asc", [req.user.IdEmpresaCliente, tipoPersonaMostrar]);
    let isInsert = true;
@@ -568,7 +568,7 @@ router.post('/riesgos/catalogos/ajx/updTipoAccionistas-pm',isLoggedIn,  async (r
 router.get('/riesgos/catalogos/OrigenRecursos-pm', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos/pm");
+       return res.redirect("/riesgos/catalogos/pm");
     }
     const resultadoCatalogo = await pool.query("select * from vw_riesgos_cat_origen_recursos_empresa where id_empresa = ? and tipo_servicio = ? order by id asc", [req.user.IdEmpresaCliente, tipoPersonaMostrar]);
    let isInsert = true;
@@ -599,7 +599,7 @@ router.post('/riesgos/catalogos/ajx/updOrigenRecursos-pm',isLoggedIn,  async (re
 router.get('/riesgos/catalogos/DestinoRecursos-pm', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos/pm");
+       return res.redirect("/riesgos/catalogos/pm");
     }
     const resultadoCatalogo = await pool.query("select * from vw_riesgos_cat_destino_recursos_empresa where id_empresa = ? and tipo_servicio = ? order by id asc", [req.user.IdEmpresaCliente, tipoPersonaMostrar]);
    let isInsert = true;
@@ -631,7 +631,7 @@ router.post('/riesgos/catalogos/ajx/updDestinoRecursos-pm',isLoggedIn,  async (r
 router.get('/riesgos/catalogos/perfil-pm', isLoggedIn, async (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos/pm");
+       return res.redirect("/riesgos/catalogos/pm");
     }
     const resultadoCatalogo = await pool.query("select * from vw_riesgos_cat_respuestas_preguntas_empresa where id_empresa = ? and tipo_servicio = ? order by id asc", [req.user.IdEmpresaCliente, tipoPersonaMostrar]);
    let isInsert = true;
@@ -663,7 +663,7 @@ router.post('/riesgos/catalogos/ajx/updPerfil-pm',isLoggedIn,  async (req, res)=
 router.get('/riesgos/catalogos/transacciones-pm', isLoggedIn, async  (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos/pm");
+       return res.redirect("/riesgos/catalogos/pm");
     }
     const plantilla = req.session.PlantillaSeleccionada;
     let plantillaRango = [];
@@ -847,7 +847,7 @@ parsedData.forEach( async function(item){
 router.get('/riesgos/catalogos/divisas-pm', isLoggedIn, async  (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos/pm");
+       return res.redirect("/riesgos/catalogos/pm");
     }
     const resultadoCatalogo = await pool.query("select * from vw_riesgos_cat_divisas_empresa where id_empresa = ?", req.user.IdEmpresaCliente);
    let isInsert = true;
@@ -891,7 +891,7 @@ router.post('/riesgos/catalogos/CopiaDivisas-pm', isLoggedIn,  async (req, res)=
 router.get('/riesgos/catalogos/productos-pm', isLoggedIn, async  (req, res)=>{ 
     if(!req.session.PlantillaSeleccionada)
     {
-       res.redirect("/riesgos/catalogos/pm");
+       return res.redirect("/riesgos/catalogos/pm");
     }
     const plantilla = req.session.PlantillaSeleccionada;
     
@@ -1044,7 +1044,7 @@ router.post('/riesgos/catalogos/ajx/updPagos-pm',isLoggedIn,  async (req, res)=>
     router.get('/riesgos/catalogos/parentesco-pm', isLoggedIn, async (req, res)=>{ 
         if(!req.session.PlantillaSeleccionada)
         {
-           res.redirect("/riesgos/catalogos/pm");
+           return res.redirect("/riesgos/catalogos/pm");
         }
         const resultadoCatalogo = await pool.query("select * from vw_riesgos_cat_parentesco_empresa where id_empresa = ?", req.user.IdEmpresaCliente);
        let isInsert = true;
@@ -1094,7 +1094,7 @@ router.post('/riesgos/catalogos/ajx/updPagos-pm',isLoggedIn,  async (req, res)=>
     router.get('/riesgos/catalogos/agentes-pm', isLoggedIn, async (req, res)=>{ 
         if(!req.session.PlantillaSeleccionada)
         {
-           res.redirect("/riesgos/catalogos");
+           return res.redirect("/riesgos/catalogos");
         }
         const resultadoCatalogo = await pool.query("select * from vw_agentes_empresa where id_empresa = ? and status = ?", [req.user.IdEmpresaCliente, "1"]);
        
@@ -1114,7 +1114,7 @@ router.post('/riesgos/catalogos/ajx/updPagos-pm',isLoggedIn,  async (req, res)=>
     router.get('/riesgos/catalogos/remesadores-pm', isLoggedIn, async (req, res)=>{ 
         if(!req.session.PlantillaSeleccionada)
         {
-           res.redirect("/riesgos/catalogos");
+           return res.redirect("/riesgos/catalogos");
         }
         const resultadoCatalogo = await pool.query("select * from vw_remesadores_empresa where id_empresa = ? and status = ?", [req.user.IdEmpresaCliente, "1"]);
        
@@ -1136,7 +1136,7 @@ router.post('/riesgos/catalogos/ajx/updPagos-pm',isLoggedIn,  async (req, res)=>
     router.get('/riesgos/catalogos/tipoServicios-pm', isLoggedIn, async (req, res)=>{ 
         if(!req.session.PlantillaSeleccionada)
         {
-           res.redirect("/riesgos/catalogos/pm");
+           return res.redirect("/riesgos/catalogos/pm");
         }
         const resultadoCatalogo = await pool.query("select * from vw_riesgos_cat_tipo_servicios where id_empresa = ? and tipo_servicio = ? order by id asc", [req.user.IdEmpresaCliente, tipoPersonaMostrar]);
        let isInsert = true;
@@ -1418,8 +1418,7 @@ router.all('/pld/persona-moral/beneficiarios-pm', isLoggedIn, async (req, res)=>
             if(!req.session.cod_pm_pld){
             
                 req.flash("error_msg", "No existe el código de cliente a consultar");
-                res.redirect("/pld/bloqueo/detalle-pm?hfidnva=" + mov);
-                break main;
+                return res.redirect("/pld/bloqueo/detalle-pm?hfidnva=" + mov);
             }else{
                 cod_pm = req.session.cod_pm_pld;
             }

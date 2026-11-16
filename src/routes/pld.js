@@ -236,8 +236,7 @@ router.all('/pld/bloqueo/detalle', isLoggedIn, async (req, res)=>{
         if(!req.body.hfidnva){
             if(!req.query.hfidnva){
                 req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-                res.redirect("/pld/bloqueos");
-                break main;
+                return res.redirect("/pld/bloqueos");
             }else{
                 idMov = req.query.hfidnva;
             }
@@ -249,8 +248,7 @@ router.all('/pld/bloqueo/detalle', isLoggedIn, async (req, res)=>{
 
         if(idMov == ""){
             req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-            res.redirect("/pld/bloqueos");
-            break main;
+            return res.redirect("/pld/bloqueos");
         }
 
         let accion = req.body.hfacccion;
@@ -368,8 +366,7 @@ router.all('/pld/bloqueo/detalle-envios', isLoggedIn, async (req, res)=>{
         if(!req.body.hfidnva){
             if(!req.query.hfidnva){
                 req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-                res.redirect("/pld/bloqueos-envios");
-                break main;
+                return res.redirect("/pld/bloqueos-envios");
             }else{
                 idMov = req.query.hfidnva;
             }
@@ -381,8 +378,7 @@ router.all('/pld/bloqueo/detalle-envios', isLoggedIn, async (req, res)=>{
 
         if(idMov == ""){
             req.flash("error_msg", "Debes seleccionar la remesa a revisar");
-            res.redirect("/pld/bloqueos-envios");
-            break main;
+            return res.redirect("/pld/bloqueos-envios");
         }
 
         let accion = req.body.hfacccion;
@@ -499,8 +495,7 @@ router.all('/pld/bloqueo/detalle-cliente', isLoggedIn, async (req, res)=>{
         if(!req.body.hfidnva){
             if(!req.query.hfidnva){
                 req.flash("error_msg", "Debes seleccionar el cliente a revisar");
-                res.redirect("/pld/bloqueos-cliente");
-                break main;
+                return res.redirect("/pld/bloqueos-cliente");
             }else{
                 idMov = req.query.hfidnva;
             }
@@ -511,8 +506,7 @@ router.all('/pld/bloqueo/detalle-cliente', isLoggedIn, async (req, res)=>{
 
         if(idMov == ""){
             req.flash("error_msg", "Debes seleccionar el cliente a revisar");
-            res.redirect("/pld/bloqueos-cliente");
-            break main;
+            return res.redirect("/pld/bloqueos-cliente");
         }
 
         let accion = req.body.hfacccion;
@@ -612,7 +606,7 @@ router.all('/pld/detalleRemitente', isLoggedIn, async (req, res)=>{
     let pagina_back ="detalle-cliente";
     if(!req.body.cod){
       if(!req.query.cod){
-        res.redirect("/pld/bloqueo/detalle-cliente?hfidnva=" + req.query.mov);
+        return res.redirect("/pld/bloqueo/detalle-cliente?hfidnva=" + req.query.mov);
         mov = req.query.mov;
       }else{
           cod_cliente = req.query.cod;
@@ -775,7 +769,7 @@ router.all('/pld/detalleRemitente', isLoggedIn, async (req, res)=>{
     let pagina_back ="detalle-envios";
     if(!req.body.cod){
       if(!req.query.cod){
-        res.redirect("/pld/bloqueo/detalle-envios?hfidnva=" + req.query.mov);
+        return res.redirect("/pld/bloqueo/detalle-envios?hfidnva=" + req.query.mov);
         mov = req.query.mov;
       }else{
           cod_cliente = req.query.cod;
@@ -938,7 +932,7 @@ router.all('/pld/detalleRemitente', isLoggedIn, async (req, res)=>{
     let pagina_back ="detalle";
     if(!req.body.cod){
       if(!req.query.cod){
-        res.redirect("/pld/bloqueo/detalle?hfidnva=" + req.query.mov);
+        return res.redirect("/pld/bloqueo/detalle?hfidnva=" + req.query.mov);
         mov = req.query.mov;
       }else{
           cod_cliente = req.query.cod;
@@ -1423,8 +1417,7 @@ router.post('/pld/consulta-manual', isLoggedIn, async (req, res)=>{
         if(parametrosBusqueda.rfc.length!=""){
             if(parametrosBusqueda.rfc.length<10){
                 error_msg = "El RFC debe ser mayor a 10 dígitos";
-                res.render("pld/consulta-manual",{error_msg});
-                break main;
+                return res.render("pld/consulta-manual",{error_msg});
             } 
            /* if(RFCcal!= parametrosBusqueda.rfc.substr(0,10)){
                 error_msg = "El RFC captutado no coincide con la fecha de Nacimiento";
@@ -1491,8 +1484,7 @@ router.get('/pld/reporte-regulatorio/detalle', isLoggedIn, async (req, res)=>{
         });
         if(cod_status == ""){
             req.flash("alert_message", "No existe el reporte seleccionado");
-            res.redirect("/pld/reporte-regulatorio");
-            break main;
+            return res.redirect("/pld/reporte-regulatorio");
         };
 
     };
@@ -1737,8 +1729,7 @@ let accionEjecutar = "I";
         });
         if(cod_status != "C"){
             req.flash("alert_message", "No existe el reporte seleccionado ó el reporte ya está generado");
-            res.redirect("/pld/reporte-regulatorio");
-            break main;
+            return res.redirect("/pld/reporte-regulatorio");
         };
     
         let data = {};
@@ -1799,8 +1790,7 @@ let catalogos = {}
         });
         if(cod_status != "C"){
             req.flash("alert_message", "No existe el reporte seleccionado ó el reporte ya está generado");
-            res.redirect("/pld/reporte-regulatorio");
-            break main;
+            return res.redirect("/pld/reporte-regulatorio");
         };
 
 
@@ -1864,8 +1854,7 @@ router.post('/pld/reporte-regulatorio/newreg/process', isLoggedIn, async (req, r
                 tipomensaje = "success_msg";
                 mensajeSalida = r[0].msg;
                 req.flash(tipomensaje, mensajeSalida);
-                res.redirect("/pld/reporte-regulatorio/detalle?hfidnva=" + data.cod_reporte);
-                break main;
+                return res.redirect("/pld/reporte-regulatorio/detalle?hfidnva=" + data.cod_reporte);
             }else{
                 tipomensaje = "error_msg";
                 mensajeSalida = r[0].msg;
@@ -2102,8 +2091,7 @@ router.get("/pld/reporte-regulatorio/file",  isLoggedIn, async (req, res)=>{
         
         if(cod_status == ""){
             req.flash("alert_message", "No existe el reporte seleccionado");
-            res.redirect("/pld/reporte-regulatorio");
-            break main;
+            return res.redirect("/pld/reporte-regulatorio");
         };
 
     };

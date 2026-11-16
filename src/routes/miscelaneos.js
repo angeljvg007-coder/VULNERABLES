@@ -72,7 +72,7 @@ router.get('/misc/consulta-curp', isLoggedIn, async(req, res)=>{
     console.log("acceso:"+ acceso);
     if(acceso!=1){
         req.flash("alert_message", "Sin acceso a este módulo, por favor contacta al administrador");
-        res.redirect('/menu');
+        return res.redirect('/menu');
     }
 
 
@@ -86,7 +86,7 @@ router.get('/misc/consulta-ine', isLoggedIn, async(req, res)=>{
     let acceso = await configAcceso.Get_acceso_servicios(req , 43);
     if(acceso!=1){
         req.flash("alert_message", "Sin acceso a este módulo, por favor contacta al administrador");
-        res.redirect('/menu');
+        return res.redirect('/menu');
     }
 
 
