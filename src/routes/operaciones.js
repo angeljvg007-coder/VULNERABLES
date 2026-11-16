@@ -14,7 +14,7 @@ const consultasGenericas = require("../lib/consultasGenericas");  //se agrega pa
 const {
   createCSVFile,
   createCSVFileStream //se agrega para la nueva funcionalidad
-} = require("../lib/csvfile");
+} = require("../lib/csvFile");
 
 router.get('/remesas/solicitudes-cancelacion', isLoggedIn, async (req, res)=>{ 
    
