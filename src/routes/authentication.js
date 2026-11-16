@@ -14,9 +14,11 @@ router.get('/login',isNotLoggedIn, function(req, res) {
     res.render('login', { layout: 'aftermain.hbs'});
 }); 
 
-router.get('/logout', function(req, res) {
-        req.logout();
-        req.session.destroy((err) => res.redirect('/login'));
+router.get('/logout', function(req, res, next) {
+        req.logout(function(err) {
+            if (err) return next(err);
+            req.session.destroy(() => res.redirect('/login'));
+        });
 }); 
 
 router.post('/principal', function(req, res, next) {

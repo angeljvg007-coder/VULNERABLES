@@ -14,7 +14,6 @@ const fn_pld = require("../lib/reglas_pld_in");
 const pdfreport =require("../lib/reportesPDF_Remesas");
 const restNotificacion =require("../lib/Apis/api_notificaciones");
 const { response } = require("express");
-const { reset } = require("nodemon");
 const readXlsxFile = require("read-excel-file/node");
 const upload = require("../lib/upload-excel");
 const { uploadFile_xls,  processExcelFile } = require("../lib/upload-excel_dos");
@@ -214,8 +213,8 @@ router.all('/pld/bloqueo/CompliancePDF',isLoggedIn, async (req, res)=>{
     }else{
         detallelistasNegras = await CatalogosBD.Get_RegistroListasNegras(req, hfmovreg, hfmov);
     } 
-    let html = pdfreport.Get_templateListasNegras(detallelistasNegras, req);
-    pdfreport.GeneraPDF_ListasNegras(html, res);
+    let documento = pdfreport.Get_templateListasNegras(detallelistasNegras, req);
+    pdfreport.GeneraPDF_ListasNegras(documento, res);
 
 });
 

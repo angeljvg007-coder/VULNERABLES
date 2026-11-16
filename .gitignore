@@ -3,6 +3,8 @@ node_modules
 src/public/temp/
 .env
 src/public/ConfigClientes/
+# Fuentes de Microsoft para los PDF (licencia propietaria; no van al repositorio)
+src/lib/fonts/*.ttf
 # Archivos locales de trabajo (no van al repositorio)
 .vscode/
 CLAUDE.md

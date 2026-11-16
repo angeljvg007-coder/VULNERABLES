@@ -13,7 +13,6 @@ const fn_pld = require("../lib/reglas_pld_in");
 const pdfreport =require("../lib/reportesPDF_Remesas");
 const restNotificacion =require("../lib/Apis/api_notificaciones");
 const { response } = require("express");
-const { reset } = require("nodemon");
 const readXlsxFile = require("read-excel-file/node");
 const upload = require("../lib/upload-excel");
 const fn_provedores_listas_negras = require("../lib/Apis/Listas");

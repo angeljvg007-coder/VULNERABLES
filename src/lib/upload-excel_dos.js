@@ -31,7 +31,7 @@ var storage = multer.diskStorage({
   },
 });
 
-var uploadFile_xls = multer({ storage: storage, fileFilter: excelFilterTypes });
+var uploadFile_xls = multer({ storage: storage, fileFilter: excelFilterTypes, defParamCharset: 'utf8' });
 
 /**
  * Método para leer un Excel, extraer columnas A, B y J y luego eliminar el archivo

@@ -7,7 +7,7 @@ const catalogosBD = require('../lib/catalogosBD');
 const path = require('path');
 
 const uploadRouter = express.Router();
-const upload = multer();
+const upload = multer({ defParamCharset: 'utf8' });
 
 uploadRouter.post('/upload-document', isLoggedIn, upload.single('filedocument'), async (req, res,next) => {
     try {

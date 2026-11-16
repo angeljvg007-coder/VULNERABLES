@@ -2,15 +2,13 @@ const path = require("path");
 const dotenv = require("dotenv");
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 const express = require("express");
-const bodyparser = require("body-parser");
 const morgan = require("morgan");
-const handlebars = require("express-handlebars");
+const { engine: handlebars } = require("express-handlebars");
 const {allowInsecurePrototypeAccess} = require('@handlebars/allow-prototype-access');
 const Handlebars = require('handlebars');
 const hbsHelpers = require('./helpers/helperExtended');
 const flash = require("connect-flash");
 const session = require("express-session");
-const MySqlStore = require("express-mysql-session");
 const passport = require("passport");
 const { env } = require("process");
 const sftpRouter = require('./routes/sftp');
@@ -24,6 +22,8 @@ require("./lib/passport");
 var port = process.env.PORT || 4002;
 
 app.set("port", port);
+// Express 5 usa el parser "simple" por defecto; se conserva el de Express 4 (a[b]=1, a[]=1)
+app.set("query parser", "extended");
 app.set("views", path.join(__dirname,"views"));
 
 app.engine(".hbs", handlebars({
@@ -54,8 +54,8 @@ app.locals.sessionTimeoutMs = sessionTimeoutMs;
 
 app.use(express.urlencoded({extended:false}));
 app.use(express.json());
-app.use(bodyparser.json());
-app.use(bodyparser.urlencoded({extended:false}));
+// Express 5 (body-parser 2) deja req.body en undefined si la petición no trae cuerpo; se conserva el {} de Express 4
+app.use((req, res, next) => { if (req.body === undefined) req.body = {}; next(); });
 app.use(flash());
 app.use(passport.initialize());
 app.use(passport.session());
@@ -119,9 +119,23 @@ app.use(express.static(path.join(__dirname,"public")));
 app.use(function(req, res){
     res.status(404).render("not-found.hbs", { title: "Página no encontrada" });
 });
+
+// Express 5 entrega aquí los errores de los handlers async (antes tumbaban el proceso).
+// El detalle se queda en el log; al cliente no se le envían SQL, rutas ni stack.
+app.use(function(err, req, res, next){
+    console.error("ERROR %s %s:", req.method, req.originalUrl, err);
+    if (res.headersSent) return next(err);
+    const status = err.status || err.statusCode || 500;
+    const mensaje = status < 500 ? "Solicitud inválida" : "Ocurrió un error al procesar la solicitud";
+    res.status(status);
+    if (req.xhr || req.is("json") || !req.accepts("html")) return res.json({ error: mensaje });
+    res.type("text").send(mensaje);
+});
 //Starting Server
 
-app.listen(port, "0.0.0.0", function() {
+app.listen(port, "0.0.0.0", function(err) {
+// Express 5 pasa al callback el error de listen (p. ej. EADDRINUSE)
+if (err) throw err;
 console.log(`Servidor escuchando en el puerto ${app.get("port")}`);
 });
 

@@ -1,5 +1,6 @@
 const stream = require('stream');
-const {google} = require('googleapis');
+const { drive, auth } = require('@googleapis/drive');
+const google = { drive, auth };
 
 module.exports = {
 

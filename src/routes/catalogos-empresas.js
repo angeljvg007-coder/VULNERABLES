@@ -9,7 +9,6 @@ const { isLoggedIn } = require("../lib/auth");
 const fn = require("../lib/catalogosFunctions");
 const fn_catalogos = require("../lib/catalogosBD");
 const configuracion = require("../lib/config_gral");
-const { reset } = require("nodemon");
 const catalogosBD = require("../lib/catalogosBD");
 
 
@@ -25,7 +24,7 @@ const storage = multer.diskStorage({
     }
 });
 
-const upload = multer({ storage: storage,
+const upload = multer({ storage: storage, defParamCharset: 'utf8',
   fileFilter: function (req, file, cb) {
  
     if (!file.originalname.match(/\.(png|jpeg|jpg)$/)) {

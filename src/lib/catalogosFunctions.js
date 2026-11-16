@@ -1,5 +1,5 @@
 const rfcfacil = require("rfc-facil");
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4, randomInt } = require('crypto');
 
 module.exports = {
     errores: [],

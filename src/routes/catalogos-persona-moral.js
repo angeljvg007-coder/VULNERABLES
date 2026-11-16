@@ -18,7 +18,7 @@ const upload = require("../lib/upload-excel");
 const readXlsxFile = require("read-excel-file/node");
 const fn_pld = require("../lib/reglas_pld_in");
 const correoPlantilla = require("../lib/plantillas-correo");
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 
 async function  GetCatalogosGenerales(req, seccion)
 {

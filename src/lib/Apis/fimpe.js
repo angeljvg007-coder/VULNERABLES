@@ -1,7 +1,6 @@
 const axios = require('axios');
 const { urlencoded } = require('express');
 const { param } = require('../../routes/perfiles');
-const { containeranalysis_v1alpha1 } = require('googleapis');
 class HandlerFimpe {
     constructor (cod_empresa) {
         this.__cod_empresa = cod_empresa

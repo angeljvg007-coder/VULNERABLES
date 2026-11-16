@@ -191,7 +191,7 @@ const storageBuzon = multer.diskStorage({
   }
 });
 
-const uploadDocument = multer({ storage: storageBuzon,
+const uploadDocument = multer({ storage: storageBuzon, defParamCharset: 'utf8',
 fileFilter: function (req, file, cb) {
 
   if (!file.originalname.match(/\.(png|jpeg|jpg|pdf|doc|docx)$/)) {

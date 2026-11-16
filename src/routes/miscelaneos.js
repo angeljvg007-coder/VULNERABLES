@@ -119,7 +119,6 @@ router.post('/misc/ajx/validaIne', isLoggedIn, async(req, res)=>{
 
 
 router.all('/misc/curp/exportPDF',isLoggedIn, async (req, res)=>{ 
-    var str = "";
     if(req.session.resultadosConsultaCurp!=null){
     
         let consulta = req.session.resultadosConsultaCurp;
@@ -131,19 +130,7 @@ router.all('/misc/curp/exportPDF',isLoggedIn, async (req, res)=>{
         datos.anioReg, datos.numActa, datos.foja, datos.tomo, datos.libro, datos.statusCurp, datos.numEntidadReg, datos.cveMunicipioReg
         ];
         
-        str = str + "<div style='text-align:center; width:100%'><div style='background-color:#0480be; height:50px; color:white; font-family:verdana;font-size:25px;'>&nbsp;&nbsp; Clave Única de Registro de Población</div><br><br><br><br><br><br><center><table style='font-size:17px; font-family:Arial; cellpadding:10px' width='80%'>";
-        for (let i = 0; i < headers.length; i++) {
-        var width = "";
-        var background = "";    
-        if(i==0){width = ";width='50%'"; background = ";background-color: #eee;"}
-        if(i % 2 === 0 ){background = ";background-color: #eee;"}
-        str = str + "<tr style='"+ background +"'><td style='text-align:right;"+  width  + "' >"+ headers[i] +"&nbsp;&nbsp;&nbsp;</td><th style='cellpadding:10px;text-align:left' "+  width +">"+ items[i] +"</th></tr>";    
-        }
-        str = str + "</table></center>";
-        let html = str;
-        console.log(html);
-
-        pdfreport.GeneraPDF_ListasNegras(html, res);
+        pdfreport.GeneraPDF_ListasNegras(pdfreport.Get_templateConsulta("Clave Única de Registro de Población", headers, items), res);
 
     }
 
@@ -151,7 +138,6 @@ router.all('/misc/curp/exportPDF',isLoggedIn, async (req, res)=>{
 
 
 router.all('/misc/ine/exportPDF',isLoggedIn, async (req, res)=>{ 
-    var str = "";
     if(req.session.resultadosConsultaIne!=null){
     
         let consulta = req.session.resultadosConsultaIne;
@@ -160,19 +146,7 @@ router.all('/misc/ine/exportPDF',isLoggedIn, async (req, res)=>{
         let headers = ["Detalle","Clave de Elector","OCR","CIC","Número de Emisión","Año de Registro", "Año de Emisión", "Vigencia", "Distrito Federal"];
         let items = [ datos.mensaje, datos.claveElector, datos.ocr,datos.cic,datos.numeroEmision,datos.anioRegistro, datos.anioEmision, datos.vigencia, datos.distritoFederal];
         
-        str = str + "<div style='text-align:center; width:100%'><div style='background-color:#0480be; height:50px; color:white; font-family:verdana;font-size:25px;'>&nbsp;&nbsp; Validación de INE</div><br><br><br><br><br><br><center><table style='font-size:17px; font-family:Arial; cellpadding:10px' width='80%'>";
-        for (let i = 0; i < headers.length; i++) {
-        var width = "";
-        var background = "";    
-        if(i==0){width = ";width='50%'"; background = ";background-color: #eee;"}
-        if(i % 2 === 0 ){background = ";background-color: #eee;"}
-        str = str + "<tr style='"+ background +"'><td style='text-align:right;"+  width  + "' >"+ headers[i] +"&nbsp;&nbsp;&nbsp;</td><th style='cellpadding:10px;text-align:left' "+  width +">"+ items[i] +"</th></tr>";    
-        }
-        str = str + "</table></center>";
-        let html = str;
-        console.log(html);
-
-        pdfreport.GeneraPDF_ListasNegras(html, res);
+        pdfreport.GeneraPDF_ListasNegras(pdfreport.Get_templateConsulta("Validación de INE", headers, items), res);
 
     }
 

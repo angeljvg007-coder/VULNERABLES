@@ -92,7 +92,8 @@ const storage = multer.diskStorage({
 // ==========================================
 const uploadFile = multer({
     storage: storage,
-    fileFilter: excelFilter
+    fileFilter: excelFilter,
+    defParamCharset: 'utf8'
 });
 
 
