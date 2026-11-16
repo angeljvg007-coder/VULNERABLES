@@ -1,0 +1,264 @@
+<script src="/js/funciones/funciones-calculadora.js"></script>
+<script src="/js/FormsValidations/EnvioValidation.js?v=2.1"></script>
+{{> button-buzon ModuleTitle="Generar Envío" ShowButton = true}}
+<style>
+    hr.new1 {
+  border-top: 1px solid white;
+}
+</style>
+<script>
+     $(document).ready(function(){
+        $("#cboPaisNacimiento").change(function(){
+             var sel =  $("#cboPaisNacimiento").val();
+             $("#cboNacionalidad").val(sel);
+         });
+        $("#lblImporteEnviar").text(formatCurrency("es-MX", "MXN", 2, $("#lblImporteEnviar").text()));
+        $("#lblComision").text(formatCurrency("es-MX", "MXN", 2, $("#lblComision").text()));
+        $("#lblIva").text(formatCurrency("es-MX", "MXN", 2, $("#lblIva").text()));
+        $("#lblImporteTotal").text(formatCurrency("es-MX", "MXN", 2,  $("#lblImporteTotal").text()));
+         
+     });
+
+</script>
+
+
+
+<div class="row">
+    <div class="col-sm-12">
+        <div style="background-image: url('/img/titles/titleDis1.png');" class="title_modulos_dis"><label>Cotización</label></div>
+        <div style="background-image: url('/img/titles/title2.png');" class="title_modulos"><label>Confirmación</label></div>
+        <div style="background-image: url('/img/titles/titleDis3.png');" class="title_modulos_dis"><label>Recibo de Envío</label></div>
+    </div>
+    <div class="col-sm-12">
+         <div class="row">
+                <div class="col-sm-4">
+                     
+                    <div class="box box-info color_forma box-padding">
+                        <div class="box-body" style="background-color: white;">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <label for="et" style="color:rgb(20, 84, 20)">DATOS DE LA COTIZACION</label>
+                                    <table class="table table-bordered table-hover table-condensed  table-striped" style="font-size:12px">
+                                        <tbody>
+                                            <tr><th style="text-align: right;width:50%">Transmisor:</th><td class="color_celda"><label id="lblTransmisor">{{session.EnvioCotizacion.Transmisor}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Opción de envío:</th><td class="color_celda"><label id="lblPais">{{session.EnvioCotizacion.descripcion_opcion_envio}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">País destino:</th><td class="color_celda"><label id="lblPais">{{session.EnvioCotizacion.Pais}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Sucursal destino:</th><td class="color_celda"><label id="lblSucursl">{{session.EnvioCotizacion.Sucursal}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Importe destino:</th><td class="color_celda"><label id="lblImporteDestino">{{session.EnvioCotizacion.importe_destino}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Divisa destino:</th><td class="color_celda"><label id="lblDivisaDestino">{{session.EnvioCotizacion.descripcion_divisa_destino}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Tipo de cambio:</th><td class="color_celda"><label id="lbltc">{{session.EnvioCotizacion.tc}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Importe a Enviar:</th><td class="color_celda"><label id="lblImporteEnviar">{{session.EnvioCotizacion.ImporteEnviar}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%" >% de Comisión:</th><td class="color_celda"><label id="lblComision">{{session.EnvioCotizacion.comision}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">I.V.A:</th><td class="color_celda"><label id="lblIva">{{session.EnvioCotizacion.Iva}}</label></td></tr>
+                                            <tr><th style="text-align: right;width:50%">Importe total (MXN):</th><td class="color_celda_imp"><label id="lblImporteTotal">{{session.EnvioCotizacion.ImporteCobrado}}</label></td></tr>
+                                        </tbody>
+                                    </table>         
+                                </div>     
+                            </div>
+                            <br>
+                             <div class="row">
+                                 <div class="col-sm-12" style="text-align: center; display:none" id="dvContinuar">
+                                     <input type="hidden" id="hfComision" name="hfComision">
+                                     <input type="hidden" id="hfIva" name="hfIva">
+                                      <input type="hidden" id="hfImporteTotal" name="hfImporteTotal">
+                                     <input type="submit" id="cmdContinuarPaso2" class="btn btn-custom" value="Continuar" />
+                                 </div>
+                             </div>
+                        </div>
+                    </div>
+                   
+                </div>
+                <div class="col-sm-8">
+                    <div class="box box-info color_forma box-padding">
+                        <div class="box-body " style="background-color: white;">
+                            <div class="row"><div class="col-sm-12" style="text-align: right;">
+                                Folio de operación: <label for="">{{folio_operacion}}</label>
+                            </div></div>
+                            {{#if CtrlBusqueda}}
+                            <h5>Datos de Identificación</h5>
+                            {{> identificacionCte-ctr tipoPersona="Remitente" urlforma = "/actividades-vulnerables/new-confirmacion"}}
+                            {{/if}}
+                            {{#if CtrlConfirmaion}}
+                            <div id="frmDatos">
+                                <div class="row">
+                                    <div class="col-sm-3 text-right">
+                                        Remitente:
+                                    </div>
+                                    <div class="col-sm-9">
+                       
+                                        <label id="lblNombrecliente">{{data.nombrecompleto }}</label>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3 text-right">
+                                        Fecha de Nacimiento:
+                                    </div>
+                                    <div class="col-sm-9">
+                                        <label id="lblNombrecliente">{{data.fechaNacimiento}}</label>
+                                    </div>
+                                </div>
+                                <form action="/actividades-vulnerables/new-recibo" method="POST" id="frmDatosEnvio" name="frmDatosEnvio">
+                                    <hr style="background-color: gray;">
+                                    <div class="row">
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label>País de nacimiento</label>
+                                                <select id="cboPaisNacimiento" name = "cboPaisNacimiento" class="form-control select2">
+                                                    {{#select data.paisNacimiento}}
+                                                        <option value="" >Selecciona el país de nacimiento...</option>
+                                                        {{#each result_paisesNac}}
+                                                            <option value="{{cod_pais}}">{{pais}}</option>
+                                                        {{/each}}
+                                                    {{/select}}
+                                                </select>
+                                            </div>     
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label>Nacionalidad</label>
+                                                <select id="cboNacionalidad" name = "cboNacionalidad" class="form-control select2">
+                                                    {{#select data.nacionalidad}}
+                                                        <option value="" >Selecciona la nacionalidad...</option>
+                                                        {{#each result_paisesNac}}
+                                                            <option value="{{cod_pais}}">{{nacionalidad}}</option>
+                                                        {{/each}}
+                                                    {{/select}}
+                                                </select>
+                                            </div>     
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <label>Género</label>
+                                            <div class="form-group">
+                                                <select id="cboGenero" name = "cboGenero" class="form-control select2">
+                                                    {{#select data.genero}}
+                                                        <option value="" >Selecciona el Género...</option>
+                                                        {{#each result_genero}}
+                                                            <option value="{{id}}">{{descripcion}}</option>
+                                                        {{/each}}
+                                                    {{/select}}
+                                                </select>
+                                            </div>     
+                                        </div>
+                                    </div>
+                                    {{> domicilio}}  
+                                    <hr style="background-color: gray;">
+                                    <h5>Datos de Contacto</h5>
+                                    <label>
+                                        Para CDMX, Guadalajara y Monterrey la lada es de 2 dígitos.
+                                    </label>
+                                    <div class="row">
+                                        <div class="col-sm-2">
+                                            <label>Lada</label>
+                                            <div class="form-group">
+                                                <input type="text"   name="txtLada" id="txtLada"  class="form-control OnlyNumbers" placeholder="00" minlength="3" maxlength="3" value="{{data.lada}}"></input>      
+                                            </div>     
+                                        </div>  
+                                        <div class="col-sm-4">
+                                            <label>Teléfono</label>
+                                            <div class="form-group">
+                                                <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" minlength="7" maxlength="8" value="{{data.telefono}}"></input>      
+                                            </div>     
+                                        </div>   
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                            <label>Email</label>
+                                            <input type="text" name="txtEmail" maxlength="50"  id="txtEmail" placeholder="Email"  class="form-control" style="text-transform: none;" value="{{data.email}}">
+                                            </div>
+                                        </div>            
+                                    </div>
+                                    <hr>
+                                    <h5>Datos de Destinatario</h5>
+                                    
+                                    <div class="row" id="dvPF">
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label>Nombre(s)</label>
+                                                <input type="text"  name="txtBeneficiario" id="txtBeneficiario" onkeypress="return filterOnlyLettersWithenes(event,this);" class="form-control" placeholder="Nombre" maxlength="50" value="{{data.beneficiario}}"></input>       
+                                            </div>
+                                        </div> 
+                                         <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label>Apellido Paterno</label>
+                                                <input type="text"  name="txtApaternoBeneficiario" id="txtApaternoBeneficiario" onkeypress="return filterOnlyLettersWithenes(event,this);" class="form-control" placeholder="Apellido Paterno" maxlength="50" value="{{data.beneficiario_ap1}}"></input>       
+                                            </div>
+                                        </div> 
+                                         <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label>Apellido Materno</label>
+                                                <input type="text"  name="txtAmaternoBeneficiario" id="txtAmaternoBeneficiario" onkeypress="return filterOnlyLettersWithenes(event,this);" class="form-control" placeholder="Apellido Materno" maxlength="50" value="{{data.beneficiario_ap2}}"></input>       
+                                            </div>
+                                        </div> 
+                                    </div> 
+                                    {{> ctrl_campos_adicionales_envio resultFields = campos_adicionales}}
+                                    <hr style="background-color: gray;">
+                                    <h5>Datos de Seguridad</h5>
+                                    {{> datos-adicionales-ctr tipoPersona = "beneficiario" tipo_operacion = "E"}}
+                                     {{#compare aplicaCaja "==" "1"}}
+                                        {{> ctrl_calculadora id = "mdlCalculadora"}}
+                                     {{/compare}}
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <input type="submit" class="btn btn-custom pull-right" value="Continuar" >
+                                            {{> button-cancelar tituloButton = "Cancelar Operación" url="/operaciones/cancelacionOperacion" mensaje = "¿Estas seguro de que deseas cancelar la operación de envío?, la información capturada hasta este momento se borrará "}}
+                                                                       
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="hfcodCte" name="hfcodCte" value="{{data.idCliente}}">
+
+                                    
+                                </form>
+                            </div>
+                            {{/if}}
+                        </div>
+                    </div>
+                </div>
+            </div>  
+    </div>
+</div>   
+
+{{#if ShowSeleccion}}
+
+<script>
+    $(document).ready(function(){
+        $("#modalSeleccionCte").modal({
+        show: 'false'
+        });
+    });
+</script>
+
+<div class="modal fade" id="modalSeleccionCte" data-backdrop="static" data-keyboard="false" >
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Clientes con similitud en nombre.</h4>
+            </div>
+            <div class="modal-body">
+                <label>Existen clientes que coinciden con el nombre proporcionado, verifica si alguno de ellos coincide con el cliente que estas tratando de registrar</label>
+                
+                <table class="table table-bordered table-hover table-condensed  table-striped" style="font-size:12px">
+                <thead>
+                    <tr>
+                        <th>Nombre</th><th>Fecha de Nacimiento</th><th>&nbsp;</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        {{#each  r }}
+                            <td>{{nombre_cliente}}</td><td>{{fecha_nacimiento}}</td><td>&nbsp;</td>
+                        {{/each}}
+                    </tr>
+                </tbody>    
+                </table>
+
+            </div>
+        </div>
+            <!-- /.modal-content -->
+    </div>
+          <!-- /.modal-dialog -->
+</div>
+{{/if}}
+
+
+

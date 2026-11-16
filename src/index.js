@@ -83,6 +83,7 @@ app.use(require('./routes/remesas'));
 app.use(require('./routes/remesas-pago'));
 app.use(require('./routes/remesas-envio'));
 app.use(require('./routes/remesas-cancelacion'));
+app.use(require('./routes/actividades-vulnerables-envio'));
 app.use(require('./routes/pld'));
 app.use(require('./routes/pld-pm'));
 app.use(require('./routes/riesgos'));

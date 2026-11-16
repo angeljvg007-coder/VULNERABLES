@@ -53,6 +53,29 @@ module.exports = {
             .padStart(4, '0');
         return prefijo + timestamp + random;
     },
+    /*
+     * Folio de operación de Actividades Vulnerables: <prefijo><AAMMDD><6 aleatorios>
+     * Ej.: 901261111K7Q4MX (15 caracteres; remesas_out.cve_cobro es varchar(25)).
+     * - La parte aleatoria usa crypto.randomInt (no Math.random) para que no sea predecible.
+     * - Alfabeto sin caracteres que se confunden (sin 0/O, 1/I/L): 31^6 ≈ 887 millones por día.
+     * - La fecha es la de la Ciudad de México, no la del servidor.
+     * - No garantiza unicidad por sí solo: usp_genera_preoperacion_app (DB-0001) rechaza un folio
+     *   que ya pertenece a otra operación.
+     * - Pendiente (fase futura): firma HMAC, ver docs/folio-operacion-av-hmac.md.
+     * Autor: Osiris Quiroz <oquiroz@compliance-itech.com> - 2026-11-11
+     */
+    generarFolio_operacion_av: function(prefijo = "901") {
+        const ALFABETO = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+        const partes = {};
+        new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Mexico_City", year: "2-digit", month: "2-digit", day: "2-digit"
+        }).formatToParts(new Date()).forEach(p => { partes[p.type] = p.value; });
+        let aleatorio = "";
+        for (let i = 0; i < 6; i++) {
+            aleatorio += ALFABETO[randomInt(ALFABETO.length)];
+        }
+        return prefijo + partes.year + partes.month + partes.day + aleatorio;
+    },
     ConvierteFechaFormato_yyyyMMdd: function (Fecha){
         var valorFecha = Fecha.split("/");
         return valorFecha[2]  + valorFecha[1]  + valorFecha[0];

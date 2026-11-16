@@ -1,0 +1,69 @@
+# DB — control de cambios a la base de datos
+
+Todo cambio de estructura o lógica de la BD (tablas, columnas, índices, SPs, vistas, funciones, triggers, catálogos que van a todos los ambientes) se entrega aquí como script numerado, con su rollback.
+Los datos de prueba solo locales siguen en `docker/seed/`.
+
+## Archivos
+
+```
+DB/
+  NNNN_descripcion_corta.sql            ← aplica el cambio
+  NNNN_descripcion_corta.rollback.sql   ← lo revierte y deja la BD como estaba
+```
+
+- `NNNN` es un número de 4 dígitos consecutivo (`0001`, `0002`, …). Nunca se reutiliza ni se renumera.
+- Un script ya aplicado no se edita: una corrección lleva un número nuevo.
+- Si se modifica un SP, una vista o una función existente, el rollback incluye la **definición anterior completa**.
+
+## Cabecera estándar
+
+```sql
+-- DB-NNNN | <descripción breve del cambio>
+-- Autor: Osiris Quiroz <oquiroz@compliance-itech.com>
+-- Fecha: AAAA-MM-DD
+-- Rollback: NNNN_descripcion_corta.rollback.sql
+-- Verificar: <consulta que indica si el cambio está aplicado>
+```
+
+## Huella (cómo saber si una BD tiene el cambio)
+
+No hay tabla de control: la huella va en comentarios dentro de los objetos.
+
+- **SPs, vistas, funciones y triggers**: llevan `-- DB-NNNN` dentro del cuerpo. Consulta:
+  ```sql
+  SELECT ROUTINE_NAME FROM information_schema.ROUTINES
+   WHERE ROUTINE_SCHEMA = DATABASE() AND ROUTINE_DEFINITION LIKE '%DB-0001%';
+  SELECT TABLE_NAME FROM information_schema.VIEWS
+   WHERE TABLE_SCHEMA = DATABASE() AND VIEW_DEFINITION LIKE '%DB-0001%';
+  ```
+  Nota: MySQL quita los comentarios de las vistas al guardarlas. Para una vista, la consulta `Verificar:` debe revisar su contenido (por ejemplo, una columna nueva).
+- **Tablas y columnas**: llevan `COMMENT 'DB-NNNN ...'`. Consulta en `information_schema.TABLES.TABLE_COMMENT` o `COLUMNS.COLUMN_COMMENT`.
+- **Datos de catálogo**: la consulta `Verificar:` de la cabecera revisa que existan los registros.
+
+## Historial en objetos existentes
+
+Al modificar un SP o una vista que ya existe, se conserva su cabecera y se agrega una línea:
+
+```sql
+-- 2026-11-11 Osiris Quiroz: DB-0003 agrega validación de bloqueo PM
+```
+
+## Dónde se aplica
+
+Los scripts se prueban solo en la BD local (Docker `compliancedb`, puerto 3307). En producción los aplica el responsable, a mano.
+
+## Scripts
+
+| # | Script | Descripción | Autor | Fecha |
+|---|--------|-------------|-------|-------|
+| 0001 | `0001_preoperacion_folio_sin_sobrescribir.sql` | `usp_genera_preoperacion_app`: el folio de operación ya no borra operaciones existentes; solo reemplaza la preoperación propia (status F) | Osiris Quiroz | 2026-11-11 |
+
+## Aplicar con el cliente `mysql`
+
+El cliente `mysql` **quita los comentarios** de los SPs por defecto, y con ellos la huella `-- DB-NNNN`. Para conservarlos hay que usar `--comments`:
+
+```bash
+mysql --comments -h <host> -P <puerto> -u <usuario> -p <base> < DB/NNNN_descripcion_corta.sql
+```
+
+MySQL Workbench y DBeaver conservan los comentarios sin opciones adicionales.
