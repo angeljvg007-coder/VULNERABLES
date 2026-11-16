@@ -122,7 +122,7 @@ class HandlerSiprelad {
 
     return {
       result: result.filter(row => !evaluateRowResult(row, this.__errorMessages.concat(['No se encontraron coincidencias.']))),
-      error: (error ? result['a:LogError'] : null)
+      error: (error ? error['a:LogError'] : null)
     }
   }
   async ConsultaListasExacta (params) {
@@ -133,7 +133,7 @@ class HandlerSiprelad {
       .replace('{{name}}', [params.firstName, params.secondName].filter(r => r).join(' '))
       .replace('{{firstSurname}}', params.firstSurname || '')
       .replace('{{secondSurname}}', params.secondSurname || '')
-      .replace('{{businessName}}', '')
+      .replace('{{businessName}}', params.businessName || '')
       .replace('{{rfc}}', params.rfc || '')
       .replace('{{curp}}', params.curp || '')
       .replace('{{birthDate}}', params.birthDate || '')
@@ -149,7 +149,7 @@ class HandlerSiprelad {
 
     return {
       result: result.filter(row => !evaluateRowResult(row, this.__errorMessages.concat(['No se encontraron coincidencias.']))),
-      error: (error ? result['a:LogError'] : null)
+      error: (error ? error['a:LogError'] : null)
     }
   }
   async consultaListasFecha (params) {

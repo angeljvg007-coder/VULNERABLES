@@ -86,6 +86,11 @@ module.exports = {
                                         }
                                         resultadoPLD.push(lisN);
 
+                                    }else{
+                                        // Error en la consulta (99 u otro código): no se continúa sin validar listas
+                                        this.code = "99";
+                                        this.accion = 1;
+                                        this.msg = "No fue posible validar al cliente en listas negras: " + this.msg;
                                     }
                                 }else {
                                     this.code = "01";
@@ -115,7 +120,7 @@ module.exports = {
                             break;
                     }
                   
-                    if(this.code == "01"){
+                    if(this.code == "01" || this.code == "99"){
                         break;    
                     } 
                 };  
@@ -123,7 +128,7 @@ module.exports = {
             this.code = "00"
             this.msg = ""
         }
-       if (this.code == "00" || this.code == "99"){
+       if (this.code == "00"){
             let parametros = [
                 req.user.IdEmpresaCliente, 
                 IdMomentoValidacion,
@@ -254,6 +259,11 @@ module.exports = {
                                         }
                                         resultadoPLD.push(lisN);
 
+                                    }else{
+                                        // Error en la consulta (99 u otro código): no se continúa sin validar listas
+                                        this.code = "99";
+                                        this.accion = 1;
+                                        this.msg = "No fue posible validar al cliente en listas negras: " + this.msg;
                                     }
                                 }else {
                                     this.code = "01";
@@ -283,7 +293,7 @@ module.exports = {
                             break;
                     }
                   
-                    if(this.code == "01"){
+                    if(this.code == "01" || this.code == "99"){
                         break;    
                     } 
                 };  
@@ -291,7 +301,7 @@ module.exports = {
             this.code = "00"
             this.msg = ""
         }
-       if (this.code == "00" || this.code == "99"){
+       if (this.code == "00"){
             let parametros = [
                 req.user.IdEmpresaCliente, 
                 IdMomentoValidacion,
@@ -459,14 +469,17 @@ module.exports = {
                                             aplicaBloqueo: reglas[i].aplica_bloqueo,
                                             descripcion: "COINCIDENCIA LISTAS NEGRAS",
                                             notifica_correo: reglas[i].notifica_correo,
-                                            nombre_beneficario : parametrosBusqueda.nombre + " " + parametrosBusqueda.apaterno + " " + parametrosBusqueda.amaterno
+                                            nombre_beneficario : parametrosBusqueda.nombrePM || (parametrosBusqueda.nombre + " " + parametrosBusqueda.apaterno + " " + parametrosBusqueda.amaterno).trim()
                                         }
                                         resultadoPLD.push(lisN);
                                     }else{
                                         fnBit.id_usuario = req.user.IdUser;
                                         fnBit.cod_empresa_usuario = req.user.IdEmpresa;
                                         fnBit.cod_empresa = req.user.IdEmpresaCliente;
-                                        this.msg = resplt.msg;
+                                        // Error en la consulta (99 u otro código): no se continúa sin validar listas
+                                        this.code = "99";
+                                        this.accion = 1;
+                                        this.msg = "No fue posible validar al cliente en listas negras: " + resplt.msg;
                                     }
                                 }else {
                                     this.code = "01";
@@ -480,7 +493,7 @@ module.exports = {
                         default:
                             break;
                     }
-                    if(this.code == "01"){
+                    if(this.code == "01" || this.code == "99"){
                         break;    
                     } 
                 };  
@@ -488,7 +501,7 @@ module.exports = {
             this.code = "00"
             this.msg = ""
         }
-       if (this.code == "00" || this.code == "99"){
+       if (this.code == "00"){
             console.log("usp_validacion_reglasPLD_OUT PARAMETROS COTIZACION", req.session.EnvioCotizacion);
             let parametros = [
                 req.user.IdEmpresaCliente, 
@@ -591,14 +604,15 @@ module.exports = {
                             case '02': // Cliente debe validarse en listas negras.
                                 if(cve_cliente!="0"){
                                     console.log("if 4");
-                                    let rfc = "";  /*CAMBIAR PARA BUSQUEDA PARA PM */
-                                    var cliente = await pool.query("select apaterno_cliente, ifnull(amaterno_cliente,'') as amaterno_cliente, nombre_cliente as nombre, date_format(fecha_nacimiento,'%Y%m%d') as fecha_nacimiento, ifnull(rfc,'') as rfc from clientes where cod_empresa = ? and cod_cliente = ?", [req.user.IdEmpresaCliente, cve_cliente]);
+                                    // Persona moral: razón social y RFC desde pm_datos_generales (cve_cliente = cod_pm)
+                                    var clientePM = await pool.query("select ifnull(nullif(razon_social,''), nombre_comercial) as razon_social, ifnull(rfc,'') as rfc, date_format(fecha_constitucion,'%Y%m%d') as fecha_constitucion from pm_datos_generales where cod_empresa = ? and cod_pm = ?", [req.user.IdEmpresaCliente, cve_cliente]);
                                     
-                                    rfc = cliente[0]?.rfc || "";
-                                    apaterno = cliente[0]?.apaterno_cliente || "";
-                                    amaterno = cliente[0]?.amaterno_cliente || "";
-                                    nombre = cliente[0]?.nombre || "";
-                                    fechaNacimiento = cliente[0]?.fecha_nacimiento || "";
+                                    let rfc = clientePM[0]?.rfc || "";
+                                    let razonSocialPM = (clientePM[0]?.razon_social || "").toUpperCase();
+                                    apaterno = "";
+                                    amaterno = "";
+                                    nombre = "";
+                                    fechaNacimiento = clientePM[0]?.fecha_constitucion || "";
 
                                     /*
                                     if(rfc ==""){    
@@ -616,13 +630,15 @@ module.exports = {
                                         fechanacimiento : req.body.txtFechaNacimiento,
                                         rfc : rfc,
                                         curp : "",
-                                        rfcPM : "",
-                                        nombrePM : ""
+                                        rfcPM : rfc,
+                                        nombrePM : razonSocialPM
                                       };
                             
 
                                     //let resplt = await this.listas_negras(req, apaterno + " " + amaterno, nombre , rfc);
-                                    let resplt = await fn_provedores_listas_negras.validaListasNegras(parametrosBusqueda, req.user.IdEmpresaCliente,0);
+                                    let resplt = razonSocialPM == ""
+                                        ? { code: "99", msg: "No se encontró la razón social de la persona moral " + cve_cliente, data: { num_registros: 0, datos: [] } }
+                                        : await fn_provedores_listas_negras.validaListasNegras(parametrosBusqueda, req.user.IdEmpresaCliente,0);
                                     this.code = resplt.code
                                     
                                     if(this.code == "00")
@@ -656,14 +672,17 @@ module.exports = {
                                             aplicaBloqueo: reglas[i].aplica_bloqueo,
                                             descripcion: "COINCIDENCIA LISTAS NEGRAS",
                                             notifica_correo: reglas[i].notifica_correo,
-                                            nombre_beneficario : parametrosBusqueda.nombre + " " + parametrosBusqueda.apaterno + " " + parametrosBusqueda.amaterno
+                                            nombre_beneficario : parametrosBusqueda.nombrePM || (parametrosBusqueda.nombre + " " + parametrosBusqueda.apaterno + " " + parametrosBusqueda.amaterno).trim()
                                         }
                                         resultadoPLD.push(lisN);
                                     }else{
                                         fnBit.id_usuario = req.user.IdUser;
                                         fnBit.cod_empresa_usuario = req.user.IdEmpresa;
                                         fnBit.cod_empresa = req.user.IdEmpresaCliente;
-                                        this.msg = resplt.msg;
+                                        // Error en la consulta (99 u otro código): no se continúa sin validar listas
+                                        this.code = "99";
+                                        this.accion = 1;
+                                        this.msg = "No fue posible validar al cliente en listas negras: " + resplt.msg;
                                     }
                                 }else {
                                     this.code = "01";
@@ -677,7 +696,7 @@ module.exports = {
                         default:
                             break;
                     }
-                    if(this.code == "01"){
+                    if(this.code == "01" || this.code == "99"){
                         break;    
                     } 
                 };  
@@ -686,7 +705,7 @@ module.exports = {
             this.msg = ""
         }
         console.log("ENTRO A REGLAS INTERNAS");
-       if (this.code == "00" || this.code == "99"){
+       if (this.code == "00"){
             let parametros = [
                 req.user.IdEmpresaCliente, 
                 IdMomentoValidacion,

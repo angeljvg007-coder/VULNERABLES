@@ -106,6 +106,15 @@ module.exports = {
                 resultadoObtenido = this.buscarTDMQeQ_V2(oPersona, userLN, pwdLN);    
                 break;        
             default:
+                // Proveedor configurado sin integración: no se puede afirmar que no hay coincidencias
+                resultadoObtenido = {
+                    code: "99",
+                    msg: "Proveedor de listas negras no soportado (cod_proveedor " + proveedor[0][0].proveedor + "). No se realizó la validación.",
+                    data: {
+                        num_registros: 0,
+                        datos: []
+                    }
+                };
                 break;
         }
         
@@ -633,7 +642,7 @@ module.exports = {
                     };    
                     let bodySearch={
                         Remittance: "5345345345",
-                        Name: persona.nombre, 
+                        Name: persona.tipo_persona == "PM" ? persona.nombrePM : persona.nombre, 
                         LastName: persona.apaterno, 
                         LastName2: persona.amaterno,
                         SenderDOB: persona.fechanacimientoyyyyMMdd
@@ -935,6 +944,7 @@ module.exports = {
             firstName: nombreCliente, 
             firstSurname: paternoCliente, 
             secondSurname: maternoCliente,
+            businessName: oPersona.tipo_persona == "PM" ? (oPersona.nombrePM || "") : "",
             rfc : rfc,
             curp: curp,
             birthDate: fechaNacimiento
