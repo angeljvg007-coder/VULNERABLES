@@ -2,9 +2,14 @@ const express = require("express");
 const router = express.Router();
 const {  isNotLoggedIn, isLoggedIn } = require("../lib/auth");
 const funciones = require("../lib/catalogosFunctions");
+const seo = require("../lib/seo");
 
 router.get('/',isNotLoggedIn, (req, res)=>{
-    res.render("login", {layout: 'aftermain' });
+    res.render("login", {
+        layout: 'aftermain',
+        seo: seo.seoPagina("/", "Ingresar | " + seo.SITE_NAME + " - Sistema PLD y Blacklist"),
+        landing: seo.LANDING_PATH
+    });
 });
 
 router.get('/keep-alive', (req, res) => {

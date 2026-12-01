@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{seo.title}}</title>
+    <meta name="description" content="{{seo.description}}">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{seo.canonical}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_MX">
+    <meta property="og:site_name" content="{{seo.siteName}}">
+    <meta property="og:title" content="{{seo.title}}">
+    <meta property="og:description" content="{{seo.description}}">
+    <meta property="og:url" content="{{seo.canonical}}">
+    <meta property="og:image" content="{{seo.image}}">
+    <meta name="twitter:card" content="summary">
+
+    {{#if jsonLd}}<script type="application/ld+json">{{{jsonLd}}}</script>{{/if}}
+
+    <style>
+        :root {
+            --azul: #101644;
+            --azul-claro: #2f91f5;
+            --texto: #1f2937;
+            --suave: #5b6475;
+            --fondo: #ffffff;
+            --fondo-alt: #f3f6fb;
+            --borde: #dfe5ef;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            color: var(--texto);
+            background: var(--fondo);
+            line-height: 1.6;
+        }
+        a { color: var(--azul-claro); }
+        .contenedor { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+        header.barra { background: var(--azul); color: #fff; }
+        header.barra .contenedor {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 16px; padding-top: 14px; padding-bottom: 14px;
+        }
+        .marca { color: #fff; text-decoration: none; font-weight: 700; font-size: 1.1rem; }
+        .boton {
+            display: inline-block; padding: 10px 20px; border-radius: 6px;
+            background: var(--azul-claro); color: #fff; text-decoration: none; font-weight: 600;
+        }
+        .boton:hover { filter: brightness(1.08); }
+        .boton.secundario { background: transparent; border: 1px solid #fff; }
+        .hero { background: var(--azul); color: #fff; padding: 56px 0 64px; }
+        .hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; margin: 0 0 16px; }
+        .hero p { font-size: 1.1rem; max-width: 720px; color: #d7def0; margin: 0 0 28px; }
+        .hero .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+        section { padding: 56px 0; }
+        section.alt { background: var(--fondo-alt); }
+        h2 { font-size: 1.6rem; margin: 0 0 12px; color: var(--azul); }
+        .intro { color: var(--suave); max-width: 760px; margin: 0 0 28px; }
+        .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+        .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 22px; }
+        .tarjeta h3 { margin: 0 0 8px; font-size: 1.1rem; color: var(--azul); }
+        .tarjeta p { margin: 0; color: var(--suave); }
+        .giros { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; margin: 0; }
+        .giros li { background: #fff; border: 1px solid var(--borde); border-radius: 999px; padding: 6px 14px; font-size: .95rem; }
+        details { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 16px 20px; margin-bottom: 12px; }
+        summary { cursor: pointer; font-weight: 600; color: var(--azul); }
+        details p { margin: 10px 0 0; color: var(--suave); }
+        footer.pie { background: var(--azul); color: #c9d2e8; padding: 28px 0; font-size: .9rem; }
+        footer.pie a { color: #fff; }
+        @media (max-width: 480px) {
+            .hero { padding: 40px 0 48px; }
+            section { padding: 40px 0; }
+            .boton { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    {{{body}}}
+</body>
+</html>

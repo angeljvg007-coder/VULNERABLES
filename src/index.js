@@ -76,7 +76,11 @@ app.use((req, res, next)=>{
     next();
 });
 
+// SEO: solo el login "/" y la página pública se indexan; el resto lleva X-Robots-Tag: noindex
+app.use(require("./lib/seo").cabeceraRobots);
+
 //Routes,
+app.use(require("./routes/publico"));
 app.use(require("./routes"));
 app.use(require("./routes/authentication"));
 app.use(require('./routes/remesas'));

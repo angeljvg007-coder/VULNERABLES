@@ -1,0 +1,130 @@
+<header class="barra">
+    <div class="contenedor">
+        <a class="marca" href="/sistema-pld-actividades-vulnerables">{{seo.siteName}}</a>
+        <a class="boton secundario" href="/">Ingresar</a>
+    </div>
+</header>
+
+<main>
+    <div class="hero">
+        <div class="contenedor">
+            <h1>Sistema PLD para Actividades Vulnerables con validación en Blacklist</h1>
+            <p>Cumple con la LFPIORPI desde un solo sistema web: integra el expediente de tus clientes,
+               valídalos en listas negras, PEPs y personas bloqueadas, calcula su nivel de riesgo y
+               da seguimiento a las alertas de prevención de lavado de dinero (PLD).</p>
+            <div class="acciones">
+                <a class="boton" href="/">Ingresar al sistema</a>
+                <a class="boton secundario" href="#preguntas">Preguntas frecuentes</a>
+            </div>
+        </div>
+    </div>
+
+    <section>
+        <div class="contenedor">
+            <h2>Actividades Vulnerables bajo control</h2>
+            <p class="intro">Si tu empresa realiza alguna de las actividades vulnerables del artículo 17 de la LFPIORPI,
+               debes identificar a tus clientes, conservar su información y vigilar sus operaciones.
+               El sistema concentra ese trabajo y deja registro de cada consulta.</p>
+            <div class="rejilla">
+                <article class="tarjeta">
+                    <h3>Expediente del cliente</h3>
+                    <p>Alta de personas físicas y morales con sus datos de identificación, documentos,
+                       listos para una revisión o visita de verificación.</p>
+                </article>
+                <article class="tarjeta">
+                    <h3>Folio de operación</h3>
+                    <p>Cada operación de actividad vulnerable queda registrada con un folio único
+                       para su trazabilidad y consulta posterior.</p>
+                </article>
+                <article class="tarjeta">
+                    <h3>Reportes y bitácoras</h3>
+                    <p>Reportes en Excel y PDF de clientes, operaciones y alertas, y bitácora de
+                       las consultas realizadas.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="alt">
+        <div class="contenedor">
+            <h2>Validación en Blacklist y listas negras</h2>
+            <p class="intro">Antes de operar, el sistema consulta automáticamente a la persona en listas negras
+               (Blacklist) y bloquea o envía a revisión las coincidencias.</p>
+            <div class="rejilla">
+                <article class="tarjeta">
+                    <h3>Listas de sanciones</h3>
+                    <p>Búsqueda en listas negras nacionales e internacionales por nombre y RFC,
+                       para personas físicas y morales.</p>
+                </article>
+                <article class="tarjeta">
+                    <h3>PEPs</h3>
+                    <p>Identificación de Personas Políticamente Expuestas y de sus coincidencias,
+                       con confirmación por parte del oficial de cumplimiento.</p>
+                </article>
+                <article class="tarjeta">
+                    <h3>Personas bloqueadas</h3>
+                    <p>Bloqueo de clientes que aparecen en listas y lista propia de clientes
+                       bloqueados por la empresa.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="contenedor">
+            <h2>Prevención de Lavado de Dinero (PLD)</h2>
+            <p class="intro">Herramientas para que el oficial de cumplimiento aplique la política PLD de la empresa.</p>
+            <div class="rejilla">
+                <article class="tarjeta">
+                    <h3>Matriz de riesgo</h3>
+                    <p>Calificación del riesgo de cada cliente con base en sus datos, su perfil
+                       transaccional y su resultado en listas.</p>
+                </article>
+                <article class="tarjeta">
+                    <h3>Reglas y alertas PLD</h3>
+                    <p>Reglas configurables por empresa que se evalúan en cada operación y generan
+                       alertas de operaciones inusuales para su análisis.</p>
+                </article>
+                <article class="tarjeta">
+                    <h3>Multiempresa</h3>
+                    <p>Cada empresa con sus propios usuarios, perfiles, sucursales y configuración PLD.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="alt">
+        <div class="contenedor">
+            <h2>¿Para quién es?</h2>
+            <p class="intro">Para empresas y profesionistas que realizan actividades vulnerables, por ejemplo:</p>
+            <ul class="giros">
+                <li>Inmobiliarias y desarrolladoras</li>
+                <li>Agencias de autos</li>
+                <li>Joyerías y metales preciosos</li>
+                <li>Obras de arte</li>
+                <li>Blindaje</li>
+                <li>Préstamos y créditos</li>
+                <li>Donativos</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="preguntas">
+        <div class="contenedor">
+            <h2>Preguntas frecuentes</h2>
+            {{#each preguntas}}
+            <details>
+                <summary>{{q}}</summary>
+                <p>{{a}}</p>
+            </details>
+            {{/each}}
+        </div>
+    </section>
+</main>
+
+<footer class="pie">
+    <div class="contenedor">
+        © {{anio}} {{seo.siteName}} · Sistema PLD para Actividades Vulnerables ·
+        <a href="/">Ingresar al sistema</a>
+    </div>
+</footer>
