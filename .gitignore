@@ -10,3 +10,7 @@ src/lib/fonts/*.ttf
 CLAUDE.md
 Context.md
 OQ/
+
+# Configuración local de Claude y estado del editor Obsidian
+.claude/
+docs/.obsidian/workspace.json

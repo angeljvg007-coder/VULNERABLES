@@ -122,6 +122,9 @@ default-character-set = utf8mb4
 PORT=4002
 SESSION_TIMEOUT_MINUTES=10
 JWT_SECRET_KEY=<openssl rand -hex 32>
+SESSION_SECRET=<openssl rand -hex 32>      # obligatorio: sin él express-session no arranca
+FIMPE_API_KEY=<de tu .env local>
+ARCGIS_API_KEY=<de tu .env local>
 
 DB_HOST=127.0.0.1
 DB_PORT=3306
@@ -227,7 +230,7 @@ Margen amplio al inicio. Activa en DO **Monitoring → alerta de disco > 80 %** 
    documento 4, fase 1.
 2. **Credenciales de Google** `src/public/ConfigClientes/EM003|EM006|EM007/*_ServiceAccount.json`: Nginx las bloquea,
    pero conviene rotarlas.
-3. **Secreto de sesión fijo** en `src/index.js` y **sesiones en memoria** (cada deploy cierra las sesiones).
+3. **Sesiones en memoria** (el secreto ya viene de `SESSION_SECRET` en `.env`) (cada deploy cierra las sesiones).
 4. **Passwords de usuario en texto plano** en la BD.
 5. **1 GB de RAM:** si MySQL se queda sin memoria, el kernel puede matar procesos (OOM killer). Mitigado con los
    ajustes de arriba, swap, `Restart=` de systemd/PM2 y alertas. La solución real es la opción B.
