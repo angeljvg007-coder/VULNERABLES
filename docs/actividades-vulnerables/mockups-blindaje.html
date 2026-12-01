@@ -1,0 +1,670 @@
+<title>Mockups Blindaje AV</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  /* Layout: encabezado de revisión + pestañas (PF, PM, Catálogos); cada mockup va dentro de un "marco de app"
+     con menú lateral, stepper y panel de cotización. Tema claro deliberado: imita la app real, que es clara. */
+  :root{
+    color-scheme: light;
+    --page:#e9edf1; --frame:#f4f6f8; --surface:#ffffff; --ink:#1f2a33; --muted:#5f6c78; --line:#d9dfe5;
+    --side-pf:#1f5a47; --side-pf-ink:#e6f1ec; --side-pm:#1d2f7a; --side-pm-ink:#e5e9fb;
+    --step:#c9d0d7; --step-on:#e8892d; --step-done:#9fb4c4;
+    --btn:#1f5a47; --btn-pm:#1d2f7a; --danger:#c8463b; --accent:#2f6f95; --accent-soft:#e2edf4;
+    --ok:#1f7a4d; --ok-bg:#e3f3ea; --warn:#9a5c00; --warn-bg:#fcf0d9; --new:#6b4fa0; --new-bg:#eee8f7;
+    --total:#e39a3a;
+    --f-display:"Archivo","Segoe UI",Arial,sans-serif;
+    --f-body:"Source Sans 3","Source Sans Pro","Segoe UI",Roboto,Arial,sans-serif;
+    --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 var(--f-body)}
+  .page{max-width:1240px;margin:0 auto;padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+  h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.2;text-wrap:balance}
+  h1{font-size:clamp(22px,3vw,30px)} h2{font-size:19px} h3{font-size:15px}
+  p{margin:0;max-width:72ch}
+  .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .mono{font-family:var(--f-mono);font-size:.92em}
+  .intro{display:grid;gap:8px}
+  .intro .meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:13px}
+  .chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+  .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.new{background:var(--new-bg);color:var(--new)} .chip.info{background:var(--accent-soft);color:var(--accent)}
+  /* Pestañas */
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--line)}
+  .tabs a{padding:8px 14px;text-decoration:none;color:var(--muted);font-weight:700;border-radius:6px 6px 0 0;margin-bottom:-2px;border:2px solid transparent}
+  .tabs a[aria-current="page"]{color:var(--ink);background:var(--surface);border-color:var(--line);border-bottom-color:var(--surface)}
+  .tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* Marco de app */
+  .app{display:grid;grid-template-columns:190px minmax(0,1fr);border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--frame);min-height:560px}
+  .side{background:var(--side-pf);color:var(--side-pf-ink);padding:14px 0;display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+  .side.pm{background:var(--side-pm);color:var(--side-pm-ink)}
+  .side .brand{font-family:var(--f-display);font-weight:700;padding:0 16px 12px;font-size:14px;opacity:.95}
+  .side .item{padding:7px 16px;opacity:.85}
+  .side .item.on{background:rgba(255,255,255,.14);opacity:1;font-weight:700}
+  .side .sub{padding:5px 16px 5px 28px;font-size:13px;opacity:.85}
+  .side .sub.on{opacity:1;font-weight:700;background:rgba(255,255,255,.08)}
+  .main{display:grid;gap:12px;padding:14px 16px 18px;min-width:0;align-content:start}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .top h2{font-size:17px}
+  .stepper{display:flex;gap:6px;flex-wrap:wrap}
+  .stepper span{display:inline-flex;align-items:center;gap:6px;background:var(--step);color:#3b4650;padding:6px 14px 6px 8px;border-radius:999px;font-weight:700;font-size:13.5px}
+  .stepper span b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--ink);font-size:12px}
+  .stepper span.done{background:var(--step-done);color:#22313d}
+  .stepper span.on{background:var(--step-on);color:#fff}
+  .work{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}
+  .work.left{grid-template-columns:270px minmax(0,1fr)}
+  .card{background:var(--surface);border-top:3px solid var(--accent);border-radius:4px;padding:14px 16px;display:grid;gap:12px;min-width:0}
+  .card.pm{border-top-color:var(--side-pm)}
+  .card h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+  .sec{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px}
+  .folio{font-size:13.5px;color:var(--muted)} .folio strong{color:var(--ink);font-family:var(--f-mono)}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+  .grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .f{display:grid;gap:3px;min-width:0}
+  .f label{font-size:13px;font-weight:700}
+  .f small{font-size:12px;color:var(--muted)}
+  input,select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid #c3ccd4;border-radius:4px;padding:6px 8px;width:100%;min-width:0}
+  input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .new-field{box-shadow:inset 3px 0 0 var(--new)}
+  .hint{font-size:12.5px;color:var(--muted)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);align-items:center}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #c3ccd4;box-shadow:inset 3px 0 0 var(--new);vertical-align:-2px;margin-right:4px}
+  .acts{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+  .btn{font:700 14px var(--f-body);border:0;border-radius:4px;padding:8px 16px;cursor:pointer;color:#fff;background:var(--btn)}
+  .btn.pm{background:var(--btn-pm)}
+  .btn.danger{background:var(--danger)}
+  .btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  .btn.link{background:none;color:var(--accent);padding:2px 4px;font-size:13px;text-decoration:underline}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .msg{font-size:13.5px;padding:8px 10px;border-radius:4px}
+  .msg.ok{background:var(--ok-bg);color:var(--ok)} .msg.warn{background:var(--warn-bg);color:var(--warn)}
+  /* Panel de cotización */
+  .quote{background:var(--surface);border-top:3px solid var(--accent);border-radius:4px;padding:12px 14px;display:grid;gap:0;font-size:13.5px}
+  .quote h3{margin-bottom:8px}
+  .quote div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+  .quote div span:first-child{color:var(--muted)}
+  .quote div span:last-child{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+  .quote div.tot{border:0;margin-top:6px;background:var(--total);color:#fff;padding:8px 10px;border-radius:3px}
+  .quote div.tot span{color:#fff!important}
+  .quote .note{font-size:12px;color:var(--muted);padding-top:6px;border:0;display:block}
+  /* Bloques plegables */
+  details.bc{border:1px solid var(--line);border-radius:4px;background:var(--frame)}
+  details.bc>summary{cursor:pointer;padding:8px 10px;font-weight:700;font-size:14px;color:var(--accent)}
+  details.bc>div{padding:4px 12px 12px;display:grid;gap:10px}
+  /* Confirmación v2 */
+  .kp{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:8px}
+  .kp div{background:var(--frame);border-radius:4px;padding:8px 10px;min-width:0}
+  .kp small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .kp strong{font-size:14px;overflow-wrap:anywhere}
+  .kp .big strong{font-family:var(--f-display);font-size:22px;color:var(--accent)}
+  .val{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px}
+  .val span{padding:6px 9px;border-radius:4px;font-size:13px}
+  .val .g{background:var(--ok-bg);color:var(--ok)} .val .a{background:var(--warn-bg);color:var(--warn)}
+  .sum{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sum .box{border:1px solid var(--line);border-radius:4px;padding:10px 12px;display:grid;gap:6px;min-width:0}
+  .sum .box.wide{grid-column:1/-1}
+  .sum h4{margin:0;font-family:var(--f-display);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:13.5px}
+  dl.c3{grid-template-columns:repeat(3,auto minmax(0,1fr))}
+  dt{color:var(--muted)} dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+  .decl{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}
+  .decl input{width:auto;margin-top:3px}
+  /* Modal dentro del mockup */
+  .overlay{position:fixed;inset:0;background:rgba(20,28,36,.5);display:grid;place-items:center;padding:16px;z-index:20}
+  .modal{background:var(--surface);border-radius:6px;max-width:760px;width:100%;display:grid;gap:0;max-height:90vh;overflow:auto}
+  .modal header{padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--f-display);font-weight:700;display:flex;justify-content:space-between;gap:8px}
+  .modal .mb{padding:14px 16px;display:grid;gap:10px}
+  .modal footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+  .modal.sm{max-width:440px}
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+  th{background:var(--side-pf);color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+  .pm-t th{background:var(--side-pm)}
+  tr:last-child td{border-bottom:0}
+  td.dim{color:var(--muted);font-style:italic}
+  /* Notas de revisión (fuera del mockup) */
+  .notes{background:var(--surface);border:1px dashed #b9a46a;border-radius:6px;padding:12px 16px;display:grid;gap:6px;font-size:13.5px}
+  .notes ul{margin:0;padding-left:18px;display:grid;gap:4px}
+  .notes b.t{font-family:var(--f-display)}
+  /* Catálogos */
+  .cat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .rule{background:var(--surface);border-radius:6px;padding:14px 16px;display:grid;gap:8px;border-left:4px solid var(--accent)}
+  .timeline{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-size:13.5px}
+  .timeline .p{background:var(--frame);border-radius:4px;padding:8px 10px;text-align:center}
+  .timeline .x{font-family:var(--f-display);font-weight:700;color:var(--accent)}
+  @media (max-width:980px){.work,.work.left{grid-template-columns:1fr}.kp{grid-template-columns:1fr 1fr}.kp .big{grid-column:1/-1}.grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:760px){.app{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap;padding:8px}.side .brand{padding:6px 10px}.side .item,.side .sub{padding:6px 10px}.grid,.grid.g2,.grid.g4,.sum,.cat-grid{grid-template-columns:1fr}dl.c3{grid-template-columns:auto 1fr}.timeline{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="page">
+  <header class="intro">
+    <div class="eyebrow">Actividades Vulnerables · Fracción IX · Mockups para revisión</div>
+    <h1>Registro de operaciones de Servicios de Blindaje</h1>
+    <p>Cómo se verían las pantallas para blindaje de vehículos e inmuebles, en Persona Física y Persona Moral, según el documento del 25/11/2026 y las decisiones tomadas después. Puedes llenar los campos y avanzar entre pasos. Los datos son ficticios.</p>
+    <div class="meta"><span>Elaboró: Osiris Quiroz</span><span>Versión: 27/11/2026</span><span>Estado: propuesta</span></div>
+    <div class="legend"><span><i></i>Campo nuevo respecto a remesas</span><span><span class="chip new">Propuesta</span> Diferencia con el documento, propuesta para revisar</span></div>
+  </header>
+
+  <nav class="tabs" aria-label="Mockups">
+    <a href="#pf" id="tab-pf">Persona Física</a>
+    <a href="#pm" id="tab-pm">Persona Moral</a>
+    <a href="#catalogos" id="tab-catalogos">Catálogos con vigencia</a>
+  </nav>
+
+  <!-- ============================ PERSONA FÍSICA ============================ -->
+  <section id="view-pf" aria-label="Mockup Persona Física">
+    <div class="app">
+      <aside class="side">
+        <div class="brand">Sistema PLD</div>
+        <div class="item on">Operaciones</div>
+        <div class="sub">Envío de remesa</div>
+        <div class="sub">Pago de remesa</div>
+        <div class="sub on">Actividades Vulnerables</div>
+        <div class="item">PLD</div>
+        <div class="item">Riesgos</div>
+        <div class="item">Misceláneos</div>
+      </aside>
+      <div class="main">
+        <div class="top">
+          <h2>Registrar actividad vulnerable</h2>
+          <div class="stepper" id="pf-stepper">
+            <span data-s="1"><b>1</b>Actividad</span><span data-s="2"><b>2</b>Cliente</span><span data-s="3"><b>3</b>Cliente y transacción</span><span data-s="4"><b>4</b>Confirmación</span>
+          </div>
+        </div>
+
+        <!-- PF Paso 1 -->
+        <div class="work" id="pf-s1">
+          <div class="card">
+            <h3>Actividad <span class="folio">Folio de la operación: <strong class="js-folio">901261127A7K3Q9</strong></span></h3>
+            <div class="grid g2">
+              <div class="f"><label for="pf-act">Actividad vulnerable</label>
+                <select id="pf-act" class="new-field js-act"></select></div>
+              <div class="f"><label for="pf-tipo">Tipo de operación</label>
+                <select id="pf-tipo" class="new-field js-tipo"><option value="901">901 · Prestación de servicios de blindaje de vehículos terrestres</option><option value="902">902 · Prestación de servicios de blindaje de bienes inmuebles</option></select></div>
+            </div>
+            <div class="sec">Datos de liquidación</div>
+            <div class="grid">
+              <div class="f"><label for="pf-ins">Instrumento monetario</label><select id="pf-ins" class="new-field js-ins"></select></div>
+              <div class="f"><label for="pf-div">Divisa de la operación</label><select id="pf-div" class="js-div"></select><small>Catálogo completo, MXN preseleccionado</small></div>
+              <div class="f"><label for="pf-monto">Monto de la operación</label><input id="pf-monto" class="js-monto" inputmode="decimal" value="1,250,000.00"></div>
+              <div class="f"><label for="pf-fp">Forma de pago</label><select id="pf-fp" class="new-field js-fp"></select></div>
+              <div class="f"><label for="pf-ter">¿El pago lo realizó un tercero?</label><select id="pf-ter" class="new-field js-ter"><option>No</option><option>Sí</option></select></div>
+            </div>
+            <div class="acts"><button class="btn danger" type="button" data-cancel="pf">Cancelar operación</button><button class="btn" type="button" data-go="pf:2">Continuar</button></div>
+          </div>
+          <aside class="quote js-quote" data-flow="pf"></aside>
+        </div>
+
+        <!-- PF Paso 2 -->
+        <div class="work left" id="pf-s2" hidden>
+          <aside class="quote js-quote" data-flow="pf"></aside>
+          <div class="card">
+            <h3>Cliente <span class="folio">Folio de la operación: <strong class="js-folio">901261127A7K3Q9</strong></span></h3>
+            <div class="sec">Datos de identificación</div>
+            <div class="grid">
+              <div class="f"><label for="pf-idt">Tipo</label><select id="pf-idt"><option>CREDENCIAL PARA VOTAR</option><option>PASAPORTE</option><option>CÉDULA PROFESIONAL</option></select></div>
+              <div class="f"><label for="pf-idn">Número de identificación</label><input id="pf-idn" value="8723467823647"><small>De 10 hasta 13 posiciones</small></div>
+              <div class="f"><label for="pf-idv">Año de vencimiento</label><input id="pf-idv" value="2035"></div>
+            </div>
+            <div class="sec">Cliente</div>
+            <div class="grid g4">
+              <div class="f"><label for="pf-nom">Nombre(s)</label><input id="pf-nom" value="JUAN"></div>
+              <div class="f"><label for="pf-ap">Apellido paterno</label><input id="pf-ap" value="ARENAS"></div>
+              <div class="f"><label for="pf-am">Apellido materno</label><input id="pf-am" value="PONCE"></div>
+              <div class="f"><label for="pf-fn">Fecha de nacimiento</label><input id="pf-fn" value="09/09/2001"></div>
+            </div>
+            <div class="msg ok" id="pf-busq" hidden>Cliente encontrado. Validado en listas negras: <b>sin coincidencias</b>.</div>
+            <div class="acts"><button class="btn ghost" type="button" data-go="pf:1">Regresar</button><button class="btn danger" type="button" data-cancel="pf">Cancelar operación</button><button class="btn" type="button" id="pf-buscar">Buscar cliente</button></div>
+          </div>
+        </div>
+
+        <!-- PF Paso 3 -->
+        <div class="work left" id="pf-s3" hidden>
+          <aside class="quote js-quote" data-flow="pf"></aside>
+          <div class="card">
+            <h3>Cliente y transacción <span class="folio">Folio de la operación: <strong class="js-folio">901261127A7K3Q9</strong></span></h3>
+            <dl><dt>Cliente</dt><dd>JUAN ARENAS PONCE</dd><dt>Fecha de nacimiento</dt><dd>09/09/2001</dd></dl>
+            <div class="sec">Datos adicionales</div>
+            <div class="grid">
+              <div class="f"><label for="pf-pn">País de nacimiento</label><select id="pf-pn"><option>MÉXICO</option></select></div>
+              <div class="f"><label for="pf-nac">Nacionalidad</label><select id="pf-nac"><option>MEXICANA</option></select></div>
+              <div class="f"><label for="pf-gen">Género</label><select id="pf-gen"><option>MASCULINO</option><option>FEMENINO</option></select></div>
+              <div class="f"><label for="pf-rfc">RFC</label><input id="pf-rfc" class="new-field" value="AEPJ010909AB1"><small>Obligatorio, 13 posiciones</small></div>
+              <div class="f"><label for="pf-curp">CURP</label><input id="pf-curp" class="new-field" value="AEPJ010909HDFRNN09"><small>Obligatorio, 18 posiciones</small></div>
+            </div>
+            <div class="sec">Domicilio</div>
+            <div class="grid">
+              <div class="f"><label for="pf-cp">CP</label><input id="pf-cp" value="03100"></div>
+              <div class="f"><label for="pf-edo">Estado</label><select id="pf-edo"><option>CIUDAD DE MÉXICO</option></select></div>
+              <div class="f"><label for="pf-mun">Municipio</label><select id="pf-mun"><option>BENITO JUÁREZ</option></select></div>
+              <div class="f"><label for="pf-col">Colonia</label><select id="pf-col"><option>DEL VALLE CENTRO</option></select></div>
+              <div class="f"><label for="pf-calle">Calle</label><input id="pf-calle" value="AV. INSURGENTES SUR"></div>
+              <div class="f"><label for="pf-num">Número ext. / int.</label><input id="pf-num" value="1234 / 5"></div>
+            </div>
+            <div class="sec">Datos de contacto</div>
+            <div class="grid">
+              <div class="f"><label for="pf-lada">Lada</label><input id="pf-lada" value="55"><small>CDMX, GDL y MTY: 2 dígitos</small></div>
+              <div class="f"><label for="pf-tel">Teléfono</label><input id="pf-tel" value="12345678"><small>Lada + teléfono = 10 dígitos</small></div>
+              <div class="f"><label for="pf-mail">Email</label><input id="pf-mail" value="juan.arenas@correo.mx"></div>
+            </div>
+            <div class="sec">Datos de seguridad</div>
+            <div class="grid g2">
+              <div class="f"><label for="pf-aec">Actividad económica</label><select id="pf-aec"><option>COMERCIO AL POR MENOR</option></select></div>
+              <div class="f"><label for="pf-orig">Origen de los recursos</label><select id="pf-orig"><option>NEGOCIO PROPIO</option><option>SALARIO</option></select></div>
+            </div>
+            <p class="hint">Parentesco y propósito ya no se piden.</p>
+            <div class="grid g2">
+              <div class="f"><label for="pf-bcq">¿Existe otro beneficiario controlador diferente al cliente?</label><select id="pf-bcq" class="new-field js-bcq"><option>Sí</option><option>No</option></select></div>
+            </div>
+            <details class="bc js-bc" open>
+              <summary>+ Beneficiario controlador (Persona Física)</summary>
+              <div>
+                <div class="grid">
+                  <div class="f"><label for="pf-bc-idt">Tipo de identificación</label><select id="pf-bc-idt"><option>PASAPORTE</option></select></div>
+                  <div class="f"><label for="pf-bc-idn">Número</label><input id="pf-bc-idn" value="G12345678"></div>
+                  <div class="f"><label for="pf-bc-idv">Año de vencimiento</label><input id="pf-bc-idv" value="2031"></div>
+                  <div class="f"><label for="pf-bc-nom">Nombre completo</label><input id="pf-bc-nom" value="MARÍA PONCE LÓPEZ"></div>
+                  <div class="f"><label for="pf-bc-fn">Fecha de nacimiento</label><input id="pf-bc-fn" value="14/02/1975"></div>
+                  <div class="f"><label for="pf-bc-rfc">RFC / CURP</label><input id="pf-bc-rfc" class="new-field" value="POLM750214XY2 / POLM750214MDFNPR04"></div>
+                  <div class="f"><label for="pf-bc-dom">Domicilio</label><input id="pf-bc-dom" value="CALLE PINO 45, COL. JARDINES, ZAPOPAN, JAL., CP 45110"></div>
+                  <div class="f"><label for="pf-bc-tel">Lada + teléfono</label><input id="pf-bc-tel" value="33 9876 5432"></div>
+                  <div class="f"><label for="pf-bc-mail">Email</label><input id="pf-bc-mail" value="maria.ponce@correo.mx"></div>
+                </div>
+                <div class="msg ok">Beneficiario controlador validado en listas negras: <b>sin coincidencias</b>.</div>
+              </div>
+            </details>
+            <div class="js-bien-veh">
+              <div class="sec">Datos de la operación · vehículo</div>
+              <div class="grid g4">
+                <div class="f"><label for="pf-v-mar">Marca / fabricante</label><input id="pf-v-mar" class="new-field" value="TOYOTA"><small>Texto libre por ahora</small></div>
+                <div class="f"><label for="pf-v-mod">Modelo</label><input id="pf-v-mod" class="new-field" value="LAND CRUISER"></div>
+                <div class="f"><label for="pf-v-ano">Año</label><input id="pf-v-ano" class="new-field" value="2026"></div>
+                <div class="f"><label for="pf-v-vin">VIN</label><input id="pf-v-vin" class="new-field mono" value="JTMHV05J604123456"><small>17 caracteres, sin I, O ni Q</small></div>
+                <div class="f"><label for="pf-v-rep">N.º inscripción REPUVE</label><input id="pf-v-rep" class="new-field" value="ABC1234X"></div>
+                <div class="f"><label for="pf-v-pla">Placas</label><input id="pf-v-pla" class="new-field" value="NXY-123-A"></div>
+                <div class="f"><label for="pf-v-edo">Estado del vehículo</label><select id="pf-v-edo" class="new-field js-edoveh"></select></div>
+                <div class="f"><label for="pf-v-niv">Nivel de blindaje</label><select id="pf-v-niv" class="new-field js-nivel"></select></div>
+              </div>
+            </div>
+            <div class="js-bien-inm" hidden>
+              <div class="sec">Datos de la operación · inmueble</div>
+              <div class="grid g4">
+                <div class="f"><label for="pf-i-tip">Tipo de inmueble</label><select id="pf-i-tip" class="new-field js-tinm"></select></div>
+                <div class="f"><label for="pf-i-cp">CP del inmueble</label><input id="pf-i-cp" class="new-field" value="66220"><small>SEPOMEX</small></div>
+                <div class="f"><label for="pf-i-par">Parte del inmueble objeto del servicio</label><select id="pf-i-par" class="new-field js-pinm"></select></div>
+                <div class="f"><label for="pf-i-niv">Nivel de blindaje</label><select id="pf-i-niv" class="new-field js-nivel"></select></div>
+              </div>
+            </div>
+            <div class="acts"><button class="btn ghost" type="button" data-go="pf:2">Regresar</button><button class="btn danger" type="button" data-cancel="pf">Cancelar operación</button><button class="btn" type="button" data-go="pf:4">Continuar</button></div>
+          </div>
+        </div>
+
+        <!-- PF Paso 4: confirmación v2 -->
+        <div id="pf-s4" hidden>
+          <div class="card js-confirm" data-flow="pf"></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <b class="t">Notas de esta pantalla</b>
+      <ul>
+        <li><b>Paso 1:</b> al elegir la actividad aparecen el tipo de operación, los datos de liquidación y el panel "Datos de la operación". El tipo de operación decide si en el paso 3 se piden datos de <b>vehículo</b> o de <b>inmueble</b>; cámbialo para verlo.</li>
+        <li><b>Panel de cotización:</b> sin comisión. El IVA es el 16 % del sistema; el importe total aquí es monto + IVA, <b>por confirmar</b>. El panel pasa a la izquierda en los pasos 2 y 3, como en el documento.</li>
+        <li><b>Folio:</b> se mantiene el aleatorio ya implementado (prefijo 901), no el consecutivo del documento. <span class="chip new">Propuesta</span></li>
+        <li><b>Paso 4:</b> el documento conserva el mensaje actual de 4 datos; aquí va la pantalla de resumen. <span class="chip new">Propuesta</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================ PERSONA MORAL ============================ -->
+  <section id="view-pm" aria-label="Mockup Persona Moral" hidden>
+    <div class="app">
+      <aside class="side pm">
+        <div class="brand">Portal PM</div>
+        <div class="item on">Operaciones PM</div>
+        <div class="sub on">Actividades Vulnerables</div>
+      </aside>
+      <div class="main">
+        <div class="top">
+          <h2>Generar operación</h2>
+          <div class="stepper" id="pm-stepper">
+            <span data-s="1"><b>1</b>Cotización</span><span data-s="2"><b>2</b>Confirmación</span><span data-s="3"><b>3</b>Comprobante</span>
+          </div>
+        </div>
+
+        <!-- PM Paso 1 -->
+        <div class="work" id="pm-s1">
+          <div class="card pm">
+            <h3>Cotización <span class="folio">Folio de la operación: <strong class="js-folio">901261127A7K3Q9</strong></span></h3>
+            <div class="grid">
+              <div class="f"><label for="pm-act">Actividad vulnerable</label><select id="pm-act" class="new-field js-act"></select></div>
+              <div class="f"><label for="pm-tipo">Tipo de operación</label><select id="pm-tipo" class="new-field js-tipo"><option value="901">901 · Blindaje de vehículos</option><option value="902">902 · Blindaje de inmuebles</option></select></div>
+            </div>
+            <div class="sec">Datos de liquidación</div>
+            <div class="grid">
+              <div class="f"><label for="pm-ins">Instrumento monetario</label><select id="pm-ins" class="new-field js-ins"></select></div>
+              <div class="f"><label for="pm-div">Divisa de la operación</label><select id="pm-div" class="js-div"></select></div>
+              <div class="f"><label for="pm-monto">Monto de la operación</label><input id="pm-monto" class="js-monto" inputmode="decimal" value="2,400,000.00"></div>
+              <div class="f"><label for="pm-fp">Forma de pago</label><select id="pm-fp" class="new-field js-fp"></select></div>
+              <div class="f"><label for="pm-ter">¿El pago lo realizó un tercero?</label><select id="pm-ter" class="new-field js-ter"><option>No</option><option>Sí</option></select></div>
+            </div>
+            <p class="hint">En el documento, divisa y monto aparecen dos veces (arriba y en Datos de liquidación). Aquí se capturan una sola vez. <span class="chip new">Propuesta</span></p>
+            <div class="acts"><button class="btn danger" type="button" data-cancel="pm">Cancelar operación</button><button class="btn pm" type="button" id="pm-cotizar">Realizar cotización</button></div>
+          </div>
+          <aside class="quote js-quote" data-flow="pm"></aside>
+        </div>
+
+        <!-- PM Paso 2 -->
+        <div class="work left" id="pm-s2" hidden>
+          <aside class="quote js-quote" data-flow="pm"></aside>
+          <div class="card pm">
+            <h3>Confirmación <span class="folio">Folio de la operación: <strong class="js-folio">901261127A7K3Q9</strong></span></h3>
+            <div class="grid g2">
+              <div class="f"><label for="pm-cli">Cliente (persona moral)</label><select id="pm-cli"><option>BLINDAJES Y SEGURIDAD DEL NORTE SA DE CV</option><option>CORPORATIVO LOGÍSTICO DEL BAJÍO SA DE CV</option></select><small>Mismo funcionamiento actual: se elige de la lista de clientes PM</small></div>
+            </div>
+            <div class="sec">Cuenta origen</div>
+            <div class="tbl pm-t"><table>
+              <thead><tr><th>Seleccionar</th><th>País de la cuenta</th><th>Número de cuenta</th><th>Banco</th><th>Divisa</th></tr></thead>
+              <tbody><tr><td><input type="radio" id="pm-cta1" name="pm-cta" checked aria-label="Seleccionar cuenta 00290873"></td><td>MÉXICO</td><td class="mono">00290873</td><td>BANCO EJEMPLO</td><td>PESO MEXICANO</td></tr></tbody>
+            </table></div>
+            <div class="grid g2">
+              <div class="f"><label for="pm-bcq">¿Existe otro beneficiario controlador diferente al cliente?</label><select id="pm-bcq" class="new-field js-bcq"><option>Sí</option><option>No</option></select></div>
+            </div>
+            <details class="bc js-bc">
+              <summary>+ Ver detalle del beneficiario controlador (Persona Física)</summary>
+              <div>
+                <dl class="c3"><dt>Nombre</dt><dd>ROBERTO GARZA TREVIÑO</dd><dt>Identificación</dt><dd>INE · <span class="mono">4412983377102</span></dd><dt>Vence</dt><dd>2033</dd><dt>RFC</dt><dd class="mono">GATR800312QW4</dd><dt>CURP</dt><dd class="mono">GATR800312HNLRRB07</dd><dt>Teléfono</dt><dd class="mono">81 5555 0101</dd></dl>
+                <div class="msg ok">Validado en listas negras: <b>sin coincidencias</b>.</div>
+              </div>
+            </details>
+            <div class="js-bien-veh">
+              <div class="sec">Datos de la operación · vehículo</div>
+              <div class="grid g4">
+                <div class="f"><label for="pm-v-mar">Marca / fabricante</label><input id="pm-v-mar" class="new-field" value="CHEVROLET"></div>
+                <div class="f"><label for="pm-v-mod">Modelo</label><input id="pm-v-mod" class="new-field" value="SUBURBAN"></div>
+                <div class="f"><label for="pm-v-ano">Año</label><input id="pm-v-ano" class="new-field" value="2025"></div>
+                <div class="f"><label for="pm-v-vin">VIN</label><input id="pm-v-vin" class="new-field mono" value="1GNSKHKD5RR123456"></div>
+                <div class="f"><label for="pm-v-rep">N.º inscripción REPUVE</label><input id="pm-v-rep" class="new-field" value="QWE9876Z"></div>
+                <div class="f"><label for="pm-v-pla">Placas</label><input id="pm-v-pla" class="new-field" value="SMN-45-87"></div>
+                <div class="f"><label for="pm-v-edo">Estado del vehículo</label><select id="pm-v-edo" class="new-field js-edoveh"></select></div>
+                <div class="f"><label for="pm-v-niv">Nivel de blindaje</label><select id="pm-v-niv" class="new-field js-nivel"></select></div>
+              </div>
+            </div>
+            <div class="js-bien-inm" hidden>
+              <div class="sec">Datos de la operación · inmueble</div>
+              <div class="grid g4">
+                <div class="f"><label for="pm-i-tip">Tipo de inmueble</label><select id="pm-i-tip" class="new-field js-tinm"></select></div>
+                <div class="f"><label for="pm-i-cp">CP del inmueble</label><input id="pm-i-cp" class="new-field" value="64000"></div>
+                <div class="f"><label for="pm-i-par">Parte del inmueble objeto del servicio</label><select id="pm-i-par" class="new-field js-pinm"></select></div>
+                <div class="f"><label for="pm-i-niv">Nivel de blindaje</label><select id="pm-i-niv" class="new-field js-nivel"></select></div>
+              </div>
+            </div>
+            <div class="acts"><button class="btn ghost" type="button" data-go="pm:1">Regresar</button><button class="btn danger" type="button" data-cancel="pm">Cancelar operación</button><button class="btn pm" type="button" data-go="pm:2r">Continuar</button></div>
+          </div>
+        </div>
+
+        <!-- PM Paso 2, resumen -->
+        <div id="pm-s2r" hidden>
+          <div class="card pm js-confirm" data-flow="pm"></div>
+        </div>
+
+        <!-- PM Paso 3 -->
+        <div id="pm-s3" hidden>
+          <div class="card pm">
+            <h3>Comprobante</h3>
+            <div class="msg ok">Operación registrada con el folio <b class="js-folio mono">901261127A7K3Q9</b>.</div>
+            <p class="hint">El contenido del comprobante está por definir con Negocio.</p>
+            <div class="acts"><button class="btn pm" type="button" data-go="pm:1">Nueva operación</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <b class="t">Notas de esta pantalla</b>
+      <ul>
+        <li>Persona Moral se queda en su portal y en sus 3 pasos actuales (Cotización, Confirmación, Comprobante), como pide el documento.</li>
+        <li><b>"Realizar cotización"</b> abre la ventana "Cotizaciones obtenidas" con las columnas reacomodadas según la pág. 81: pagador = la empresa, sin cargo, sin tipo de cambio ni tipo de entrega.</li>
+        <li>El cliente PM se elige de la lista, como hoy. Después se pregunta por el beneficiario controlador y se capturan los datos del bien.</li>
+        <li>Antes de registrar se muestra la misma pantalla de resumen que en PF. <span class="chip new">Propuesta</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================ CATÁLOGOS CON VIGENCIA ============================ -->
+  <section id="view-catalogos" aria-label="Catálogos con vigencia" hidden>
+    <div style="display:grid;gap:12px">
+      <div class="rule">
+        <h2>Regla: manda la fecha de registro</h2>
+        <p>Cada catálogo guarda desde y hasta cuándo es válido cada valor. Los combos muestran solo lo vigente en la <b>fecha en que se registra la operación</b>. El catálogo nuevo se carga con anticipación y entra solo al llegar la fecha; ese día nadie tiene que hacer nada.</p>
+        <div class="timeline" aria-label="Ejemplo de cambio">
+          <div class="p">Registrada el <b>31/05/2027</b><br>usa el catálogo <b>vigente al 31/05/2027</b></div>
+          <div class="x">→</div>
+          <div class="p">Registrada el <b>01/06/2027</b><br>usa el catálogo <b>vigente desde 01/06/2027</b></div>
+        </div>
+      </div>
+
+      <div class="cat-grid">
+        <div class="card">
+          <h3>Así cambian los combos según la fecha</h3>
+          <div class="grid g2">
+            <div class="f"><label for="cv-fecha">Fecha de registro (simulada)</label><input id="cv-fecha" type="date" value="2027-05-31"></div>
+            <div class="f"><label for="cv-cat">Catálogo</label>
+              <select id="cv-cat"><option value="TO8">Tipo de operación · Vehículos (fr. VIII)</option><option value="TO9">Tipo de operación · Blindaje (fr. IX)</option><option value="FP">Forma de pago</option><option value="NB">Nivel de blindaje</option></select></div>
+          </div>
+          <div class="f"><label for="cv-combo">Lo que ve el usuario en el combo</label><select id="cv-combo"></select></div>
+          <div class="msg warn" id="cv-msg" hidden></div>
+          <p class="hint">Cambia la fecha a 01/06/2027 con "Vehículos": aparece la clave 804, sin tocar las que ya existían. La operación guarda el registro exacto que se usó, no solo la clave.</p>
+        </div>
+
+        <div class="card">
+          <h3>Administración del catálogo <span class="chip info">Vista para el oficial de cumplimiento</span></h3>
+          <div class="tbl"><table>
+            <thead><tr><th>Clave</th><th>Descripción</th><th>Vigente desde</th><th>Vigente hasta</th><th>Estado en la fecha</th></tr></thead>
+            <tbody id="cv-admin"></tbody>
+          </table></div>
+          <p class="hint">Un valor que ya usan operaciones no se edita ni se borra: se cierra con "Vigente hasta" y se crea uno nuevo.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Qué catálogos de blindaje cambian el 01/06/2027</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Catálogo</th><th>¿Cambia?</th><th>Qué pasa</th></tr></thead>
+          <tbody>
+            <tr><td>Actividad vulnerable</td><td><span class="chip warn">Sí</span></td><td>Entra la fracción XII-D; el Anexo 14 pasa a informe en ceros</td></tr>
+            <tr><td>Tipo de operación</td><td><span class="chip warn">Sí</span></td><td>Blindaje (901, 902) no cambia; otras fracciones sí</td></tr>
+            <tr><td>Forma de pago</td><td><span class="chip warn">Simulado</span></td><td>Hasta el 31/05/2027 se usan 3 valores simulados (Contado, Parcialidades, Crédito); desde el 01/06/2027, los 5 del documento</td></tr>
+            <tr><td>Instrumento monetario, estado del vehículo, nivel de blindaje, tipo y parte del inmueble</td><td><span class="chip ok">No</span></td><td>Mismos valores; se cargan una vez, sin fecha de fin</td></tr>
+            <tr><td>Valor de la UMA y umbrales de identificación / aviso</td><td><span class="chip info">Cada año</span></td><td>No vienen en el documento; se proponen con la misma regla</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal PM: cotizaciones obtenidas -->
+<div class="overlay" id="mdl-cot" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdl-cot-t">
+    <header><span id="mdl-cot-t">Cotizaciones obtenidas</span></header>
+    <div class="mb">
+      <div class="tbl pm-t"><table>
+        <thead><tr><th>Seleccionar</th><th>Pagador</th><th>Moneda</th><th>Cantidad</th><th>Cargo</th><th>Total a cobrar</th><th>Moneda destino</th><th>Tipo de cambio</th><th>Tipo de entrega</th><th>Canal</th></tr></thead>
+        <tbody><tr><td><input type="radio" id="cot1" name="cot" checked aria-label="Seleccionar cotización"></td><td>LA EMPRESA</td><td>PESO MEXICANO</td><td id="cot-cant">$2,400,000.00</td><td class="dim">—</td><td id="cot-tot">$2,784,000.00</td><td>PESO MEXICANO</td><td class="dim">No aplica</td><td class="dim">No aplica</td><td>OFICINA MATRIZ</td></tr></tbody>
+      </table></div>
+    </div>
+    <footer><button class="btn danger" type="button" id="cot-no">Cancelar</button><button class="btn pm" type="button" id="cot-si">Aceptar</button></footer>
+  </div>
+</div>
+
+<!-- Modal final de confirmación -->
+<div class="overlay" id="mdl-fin" hidden>
+  <div class="modal sm" role="dialog" aria-modal="true" aria-labelledby="mdl-fin-t">
+    <header><span id="mdl-fin-t">Mensaje de confirmación</span></header>
+    <div class="mb">
+      <dl id="mdl-fin-dl"></dl>
+      <p>Una vez registrada, la operación no podrá modificarse. ¿Deseas continuar?</p>
+    </div>
+    <footer><button class="btn ghost" type="button" id="fin-no">Cancelar</button><button class="btn" type="button" id="fin-si">Aceptar</button></footer>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ACT=["I. Juegos con apuesta, concursos o sorteos","II. Tarjetas de servicios y prepagadas","III. Cheques de viajero","IV. Mutuo o garantía por sujetos distintos a entidades financieras","V. Servicios de construcción o desarrollo de bienes","V Bis. Recepción de recursos para desarrollo inmobiliario","VI. Metales y piedras preciosas, joyas y relojes","VII. Subasta o venta de obras de arte","VIII. Vehículos aéreos, marítimos o terrestres","IX. Servicios de blindaje de autos o inmuebles","X. Traslado de valores","XI. Servicios profesionales a nombre de un cliente","XII. Servicios de fe pública","XIII. Recepción de donativos","XIV. Servicios de comercio exterior","XV. Derechos personales de uso o goce de inmuebles","XVI. Proveedores de activos virtuales"];
+  var INS=["Efectivo","Tarjeta de crédito","Tarjeta de débito","Tarjeta de prepago","Cheque nominativo","Cheque de caja","Cheques de viajero","Transferencia interbancaria","Transferencia misma institución","Transferencia internacional","Orden de pago","Giro","Oro o platino amonedados","Plata amonedada","Metales preciosos","Activos virtuales"];
+  var DIV=[["MXN","Peso mexicano"],["USD","Dólar estadounidense"],["EUR","Euro"],["CAD","Dólar canadiense"],["GBP","Libra esterlina"],["JPY","Yen japonés"],["CHF","Franco suizo"],["AED","Dirham de los Emiratos Árabes Unidos"]];
+  var FP=["Contado","Diferido o en parcialidades","Dación en pago","Préstamo o crédito","Permuta"];
+  /* SIMULADO: el documento no trae valores "vigente al 31/05/2027"; pendiente de Negocio */
+  var FP_HOY=["Contado","Parcialidades","Crédito"];
+  var EDO=["Nuevo","Usado"];
+  var NIV=["Nivel A","Nivel B","Nivel B Plus","Nivel C","Nivel C Plus","Nivel D","Nivel E"];
+  var TINM=[["1","Casa / casa en condominio"],["2","Departamento"],["3","Edificio habitacional"],["4","Edificio comercial"],["5","Edificio oficinas"],["6","Local comercial independiente"],["7","Local en centro comercial"],["8","Oficina"],["9","Bodega comercial"],["10","Bodega industrial"],["11","Nave industrial"],["17","Rancho / hacienda / quinta"],["99","Otro"]];
+  var PINM=[["1","Ventanas"],["2","Puertas"],["3","Cuarto expuesto"],["4","Cuarto oculto"],["5","Bodegas"],["6","Bóveda"],["7","Bardas o paredes exteriores"],["9","Otros"]];
+
+  function fill(sel, items, pick){ document.querySelectorAll(sel).forEach(function(s){ s.innerHTML=items.map(function(it,i){ var v=Array.isArray(it)?it[0]:String(i+1); var t=Array.isArray(it)?(it[0]+" · "+it[1]):((i+1)+" · "+it); return '<option value="'+v+'"'+(pick&&pick(it,i)?' selected':'')+'>'+t+'</option>'; }).join(''); }); }
+  fill('.js-act', ACT, function(it,i){return i===9;});
+  fill('.js-ins', INS, function(it,i){return i===7;});
+  fill('.js-div', DIV, function(it){return it[0]==='MXN';});
+  fill('.js-fp', FP_HOY);
+  fill('.js-edoveh', EDO);
+  fill('.js-nivel', NIV, function(it,i){return i===4;});
+  fill('.js-tinm', TINM);
+  fill('.js-pinm', PINM);
+
+  var IVA=0.16;
+  function num(v){ var n=parseFloat(String(v).replace(/[^0-9.]/g,'')); return isNaN(n)?0:n; }
+  function money(n){ return '$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function txt(sel){ return sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:''; }
+  function flowEl(flow,cls){ return document.querySelector('#view-'+flow+' '+cls); }
+  function data(flow){
+    var m=num(flowEl(flow,'.js-monto').value);
+    var tipo=flowEl(flow,'.js-tipo');
+    return { tipo:txt(tipo), tipoVal:tipo.value, div:flowEl(flow,'.js-div').value, monto:m, iva:m*IVA, total:m*(1+IVA),
+      fp:txt(flowEl(flow,'.js-fp')).replace(/^\d+ · /,''), ins:txt(flowEl(flow,'.js-ins')).replace(/^\d+ · /,''), ter:flowEl(flow,'.js-ter').value,
+      bc:flowEl(flow,'.js-bcq').value };
+  }
+  function renderQuote(flow){
+    var d=data(flow);
+    document.querySelectorAll('#view-'+flow+' .js-quote').forEach(function(q){
+      q.innerHTML='<h3>Datos de la operación</h3>'+
+        '<div><span>Tipo de operación</span><span>'+d.tipo.replace(/^(\d+) · .*?(vehículos|inmuebles).*$/i,'$1 · Blindaje de $2')+'</span></div>'+
+        '<div><span>Divisa de la operación</span><span>'+d.div+'</span></div>'+
+        '<div><span>Monto de la operación</span><span>'+money(d.monto)+'</span></div>'+
+        '<div><span>Forma de pago</span><span>'+d.fp+'</span></div>'+
+        '<div><span>Instrumento monetario</span><span>'+d.ins+'</span></div>'+
+        '<div><span>I.V.A. (16 %)</span><span>'+money(d.iva)+'</span></div>'+
+        '<div class="tot"><span>Importe total (MXN)</span><span>'+money(d.total)+'</span></div>'+
+        '<span class="note">Sin comisión. Importe total = monto + IVA (por confirmar).</span>';
+    });
+  }
+  function bien(flow){
+    var veh=flowEl(flow,'.js-tipo').value==='901';
+    flowEl(flow,'.js-bien-veh').hidden=!veh; flowEl(flow,'.js-bien-inm').hidden=veh;
+    var bcYes=flowEl(flow,'.js-bcq').value==='Sí';
+    flowEl(flow,'.js-bc').hidden=!bcYes;
+  }
+  function v(id){ var el=document.getElementById(id); return el?(el.tagName==='SELECT'?txt(el).replace(/^\d+ · /,''):el.value):''; }
+  function renderConfirm(flow){
+    var d=data(flow), veh=d.tipoVal==='901', p=flow, isPF=flow==='pf';
+    var cliente=isPF?'JUAN ARENAS PONCE':v('pm-cli');
+    var bienTxt=veh?(v(p+'-v-mar')+' '+v(p+'-v-mod')+' '+v(p+'-v-ano')):(v(p+'-i-tip')+', CP '+v(p+'-i-cp'));
+    var bienDl=veh?
+      '<dt>Marca</dt><dd>'+v(p+'-v-mar')+'</dd><dt>Modelo</dt><dd>'+v(p+'-v-mod')+'</dd><dt>Año</dt><dd>'+v(p+'-v-ano')+'</dd><dt>VIN</dt><dd class="mono">'+v(p+'-v-vin')+'</dd><dt>REPUVE</dt><dd class="mono">'+v(p+'-v-rep')+'</dd><dt>Placas</dt><dd class="mono">'+v(p+'-v-pla')+'</dd><dt>Estado</dt><dd>'+v(p+'-v-edo')+'</dd><dt>Nivel</dt><dd>'+v(p+'-v-niv')+'</dd>':
+      '<dt>Tipo</dt><dd>'+v(p+'-i-tip')+'</dd><dt>CP</dt><dd>'+v(p+'-i-cp')+'</dd><dt>Parte</dt><dd>'+v(p+'-i-par')+'</dd><dt>Nivel</dt><dd>'+v(p+'-i-niv')+'</dd>';
+    var cliBox=isPF?
+      '<div class="box"><h4>Cliente <button class="btn link" type="button" data-go="pf:2">Editar</button></h4><dl><dt>Nombre</dt><dd>JUAN ARENAS PONCE</dd><dt>Nacimiento</dt><dd>09/09/2001</dd><dt>Identificación</dt><dd>'+v('pf-idt')+' · <span class="mono">'+v('pf-idn')+'</span> · '+v('pf-idv')+'</dd><dt>RFC / CURP</dt><dd class="mono">'+v('pf-rfc')+' · '+v('pf-curp')+'</dd><dt>Domicilio</dt><dd>'+v('pf-calle')+' '+v('pf-num')+', '+v('pf-col')+', CP '+v('pf-cp')+'</dd><dt>Contacto</dt><dd>'+v('pf-lada')+' '+v('pf-tel')+' · '+v('pf-mail')+'</dd><dt>Seguridad</dt><dd>'+v('pf-aec')+' · '+v('pf-orig')+'</dd></dl></div>':
+      '<div class="box"><h4>Cliente (persona moral) <button class="btn link" type="button" data-go="pm:2">Editar</button></h4><dl><dt>Razón social</dt><dd>'+cliente+'</dd><dt>Cuenta origen</dt><dd class="mono">00290873 · BANCO EJEMPLO</dd></dl></div>';
+    var bcBox='<div class="box"><h4>Beneficiario controlador <button class="btn link" type="button" data-go="'+p+':'+(isPF?'3':'2')+'">Editar</button></h4>'+
+      (d.bc==='Sí'?(isPF?'<dl><dt>Nombre</dt><dd>'+v('pf-bc-nom')+'</dd><dt>Identificación</dt><dd>'+v('pf-bc-idt')+' · <span class="mono">'+v('pf-bc-idn')+'</span></dd><dt>RFC / CURP</dt><dd class="mono">'+v('pf-bc-rfc')+'</dd><dt>Domicilio</dt><dd>'+v('pf-bc-dom')+'</dd><dt>Contacto</dt><dd>'+v('pf-bc-tel')+' · '+v('pf-bc-mail')+'</dd></dl>':'<dl><dt>Nombre</dt><dd>ROBERTO GARZA TREVIÑO</dd><dt>RFC</dt><dd class="mono">GATR800312QW4</dd></dl>'):'<p class="hint">No existe otro beneficiario controlador.</p>')+'</div>';
+    var el=document.querySelector('#view-'+flow+' .js-confirm');
+    el.innerHTML='<h3>Confirmación de la operación <span class="folio">Folio de la operación: <strong>901261127A7K3Q9</strong> <span class="chip warn">Pendiente de confirmar</span></span></h3>'+
+      '<div class="kp"><div class="big"><small>Monto de la operación</small><strong>'+money(d.monto)+' '+d.div+'</strong></div><div><small>Importe total con IVA</small><strong>'+money(d.total)+'</strong></div><div><small>Instrumento</small><strong>'+d.ins+'</strong></div><div><small>Forma de pago</small><strong>'+d.fp+'</strong></div><div><small>Bien</small><strong>'+(veh?'Vehículo':'Inmueble')+'</strong></div></div>'+
+      '<div class="val"><span class="g">✔ Cliente sin coincidencias en listas</span>'+(d.bc==='Sí'?'<span class="g">✔ Beneficiario controlador sin coincidencias</span>':'')+'<span class="a">⚠ El monto supera el umbral de aviso (regla por definir)</span><span class="'+(d.ter==='Sí'?'a">⚠ Pagó un tercero':'g">✔ Pago por tercero: No')+'</span></div>'+
+      '<div class="sum">'+cliBox+bcBox+
+      '<div class="box wide"><h4>Bien blindado: '+(veh?'vehículo':'inmueble')+' <button class="btn link" type="button" data-go="'+p+':'+(isPF?'3':'2')+'">Editar</button></h4><dl class="c3">'+bienDl+'</dl></div>'+
+      '<div class="box wide"><h4>Datos de la operación <button class="btn link" type="button" data-go="'+p+':1">Editar</button></h4><dl class="c3"><dt>Actividad</dt><dd>IX. Servicios de blindaje</dd><dt>Tipo de operación</dt><dd>'+d.tipo+'</dd><dt>¿Pagó un tercero?</dt><dd>'+d.ter+'</dd></dl></div></div>'+
+      '<label class="decl" for="'+p+'-decl"><input type="checkbox" id="'+p+'-decl"> Confirmo que revisé los datos contra la documentación original del cliente'+(d.bc==='Sí'?' y del beneficiario controlador':'')+'.</label>'+
+      '<div class="acts"><button class="btn ghost" type="button" data-go="'+p+':'+(isPF?'3':'2')+'">Regresar</button><button class="btn danger" type="button" data-cancel="'+p+'">Cancelar operación</button><button class="btn'+(isPF?'':' pm')+'" type="button" id="'+p+'-confirmar" disabled>Confirmar y registrar</button></div>'+
+      '<div class="msg ok" id="'+p+'-done" hidden>Operación registrada. En el sistema real aquí se muestra el comprobante.</div>';
+    var chk=document.getElementById(p+'-decl'), btn=document.getElementById(p+'-confirmar');
+    chk.addEventListener('change',function(){ btn.disabled=!chk.checked; });
+    btn.addEventListener('click',function(){
+      document.getElementById('mdl-fin-dl').innerHTML='<dt>Folio</dt><dd class="mono">901261127A7K3Q9</dd><dt>Cliente</dt><dd>'+cliente+'</dd><dt>Bien</dt><dd>'+bienTxt+'</dd><dt>Monto</dt><dd>'+money(d.monto)+' '+d.div+'</dd>';
+      openModal('mdl-fin', flow);
+    });
+  }
+
+  var steps={pf:['1','2','3','4'], pm:['1','2','2r','3']};
+  function go(flow, s){
+    steps[flow].forEach(function(k){ var el=document.getElementById(flow+'-s'+k); if(el) el.hidden=(k!==s); });
+    var n=flow==='pm'?(s==='2r'?2:parseInt(s,10)):parseInt(s,10);
+    document.querySelectorAll('#'+flow+'-stepper span').forEach(function(sp){ var k=parseInt(sp.dataset.s,10); sp.className=k<n?'done':(k===n?'on':''); });
+    if((flow==='pf'&&s==='4')||(flow==='pm'&&s==='2r')) renderConfirm(flow);
+    renderQuote(flow); bien(flow);
+    var top=document.getElementById('view-'+flow); if(top&&top.scrollIntoView) top.scrollIntoView({block:'start'});
+  }
+  document.addEventListener('click',function(e){
+    var g=e.target.closest('[data-go]'); if(g){ var parts=g.dataset.go.split(':'); go(parts[0],parts[1]); return; }
+    var c=e.target.closest('[data-cancel]'); if(c){ go(c.dataset.cancel,'1'); }
+  });
+  ['pf','pm'].forEach(function(flow){
+    document.getElementById('view-'+flow).addEventListener('input',function(){ renderQuote(flow); bien(flow); });
+    document.getElementById('view-'+flow).addEventListener('change',function(){ renderQuote(flow); bien(flow); });
+  });
+  document.getElementById('pf-buscar').addEventListener('click',function(){
+    var m=document.getElementById('pf-busq');
+    if(m.hidden){ m.hidden=false; this.textContent='Continuar'; } else { go('pf','3'); }
+  });
+
+  var modalFlow=null;
+  function openModal(id, flow){ modalFlow=flow; document.getElementById(id).hidden=false; }
+  function closeModal(id){ document.getElementById(id).hidden=true; }
+  document.getElementById('pm-cotizar').addEventListener('click',function(){
+    var d=data('pm'); document.getElementById('cot-cant').textContent=money(d.monto); document.getElementById('cot-tot').textContent=money(d.total);
+    openModal('mdl-cot','pm');
+  });
+  document.getElementById('cot-no').addEventListener('click',function(){ closeModal('mdl-cot'); });
+  document.getElementById('cot-si').addEventListener('click',function(){ closeModal('mdl-cot'); go('pm','2'); });
+  document.getElementById('fin-no').addEventListener('click',function(){ closeModal('mdl-fin'); });
+  document.getElementById('fin-si').addEventListener('click',function(){ closeModal('mdl-fin'); if(modalFlow==='pm'){ go('pm','3'); } else { var d=document.getElementById('pf-done'); if(d) d.hidden=false; } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closeModal('mdl-cot'); closeModal('mdl-fin'); } });
+
+  /* Catálogos con vigencia */
+  var CV={
+    TO8:[["801","Venta de vehículos nuevos","2020-01-01",null],["802","Venta de vehículos usados","2020-01-01",null],["803","Intercambio o permuta de vehículos","2020-01-01",null],["804","Comercialización o distribución de vehículos blindados","2027-06-01",null]],
+    TO9:[["901","Prestación de servicios de blindaje de vehículos terrestres","2020-01-01",null],["902","Prestación de servicios de blindaje de bienes inmuebles","2020-01-01",null]],
+    FP:FP_HOY.map(function(t,i){return [String(i+1),t+" (simulado)","2020-01-01","2027-05-31"];}).concat(FP.map(function(t,i){return [String(i+1),t,"2027-06-01",null];})),
+    NB:NIV.map(function(t,i){return [String(i+1),t,"2020-01-01",null];})
+  };
+  function fmt(d){ if(!d) return '<span class="dim">Sin fin</span>'; var p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+  function vig(r,f){ return r[2]<=f && (!r[3]||r[3]>=f); }
+  function renderCV(){
+    var f=document.getElementById('cv-fecha').value||'2027-05-31', k=document.getElementById('cv-cat').value, rows=CV[k];
+    var vis=rows.filter(function(r){return vig(r,f);});
+    var combo=document.getElementById('cv-combo');
+    combo.innerHTML=vis.length?vis.map(function(r){return '<option>'+r[0]+' · '+r[1]+'</option>';}).join(''):'<option>(sin valores vigentes en esta fecha)</option>';
+    var msg=document.getElementById('cv-msg');
+    if(k==='FP'&&f<='2027-05-31'){ msg.hidden=false; msg.textContent='Valores simulados: el documento no trae la forma de pago vigente al 31/05/2027. Negocio debe confirmar la lista real.'; } else { msg.hidden=true; }
+    document.getElementById('cv-admin').innerHTML=rows.map(function(r){
+      var st=vig(r,f)?'<span class="chip ok">Vigente</span>':(r[2]>f?'<span class="chip info">Entra '+fmt(r[2])+'</span>':'<span class="chip warn">Venció</span>');
+      return '<tr><td class="mono">'+r[0]+'</td><td>'+r[1]+'</td><td>'+fmt(r[2])+'</td><td>'+fmt(r[3])+'</td><td>'+st+'</td></tr>';
+    }).join('');
+  }
+  document.getElementById('cv-fecha').addEventListener('input',renderCV);
+  document.getElementById('cv-cat').addEventListener('change',renderCV);
+
+  /* Pestañas por hash */
+  var views=['pf','pm','catalogos'];
+  function route(){
+    var h=(location.hash||'#pf').slice(1); if(views.indexOf(h)<0) h='pf';
+    views.forEach(function(v){ document.getElementById('view-'+v).hidden=(v!==h); var t=document.getElementById('tab-'+v); if(v===h) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
+  }
+  window.addEventListener('hashchange',route);
+
+  go('pf','1'); go('pm','1'); renderCV(); route(); window.scrollTo(0,0);
+})();
+</script>

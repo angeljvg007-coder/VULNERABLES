@@ -1,0 +1,416 @@
+<title>Alcance AV Blindaje</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  /* Layout: documento de revisión en una columna; franja de fases como índice; tablas de campos por fase. */
+  :root{
+    --bg:#f3f5f8; --surface:#ffffff; --fg:#1d2733; --muted:#5d6b7a; --line:#dde3ea;
+    --accent:#2f6f95; --accent-soft:#e3eef5;
+    --ok:#1f7a4d; --ok-bg:#e4f3eb; --new:#8a5a00; --new-bg:#fbf0d9; --tbd:#6b4fa0; --tbd-bg:#eee8f7;
+    --warn:#a35f00; --warn-bg:#fdf1de;
+    --f-display:"Archivo","Segoe UI",Arial,sans-serif;
+    --f-body:"Source Sans 3","Segoe UI",Roboto,Arial,sans-serif;
+    --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#121820; --surface:#1a222c; --fg:#e4e9ef; --muted:#9aa7b5; --line:#2c3743;
+    --accent:#7db7da; --accent-soft:#1f3242;
+    --ok:#6fd3a0; --ok-bg:#163126; --new:#f0c36a; --new-bg:#33280f; --tbd:#c3a8f0; --tbd-bg:#2a2140;
+    --warn:#f0b35e; --warn-bg:#33260f; color-scheme:dark }}
+  :root[data-theme="dark"]{
+    --bg:#121820; --surface:#1a222c; --fg:#e4e9ef; --muted:#9aa7b5; --line:#2c3743;
+    --accent:#7db7da; --accent-soft:#1f3242;
+    --ok:#6fd3a0; --ok-bg:#163126; --new:#f0c36a; --new-bg:#33280f; --tbd:#c3a8f0; --tbd-bg:#2a2140;
+    --warn:#f0b35e; --warn-bg:#33260f; color-scheme:dark }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--f-body)}
+  .page{max-width:1040px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+  h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+  h1{font-size:clamp(26px,4vw,36px)} h2{font-size:22px} h3{font-size:17px}
+  p{margin:0;max-width:68ch}
+  .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .mono{font-family:var(--f-mono);font-size:.92em}
+  header.top{display:grid;gap:10px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:14px}
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .sum{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:2px}
+  .sum b{font-family:var(--f-display);font-size:24px;font-variant-numeric:tabular-nums}
+  .sum span{color:var(--muted);font-size:14px}
+  section{display:grid;gap:14px}
+  .flow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;counter-reset:f}
+  .flow a{display:grid;gap:2px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 8px;font-size:13px;line-height:1.25;min-width:0}
+  .flow a:hover,.flow a:focus-visible{border-color:var(--accent);outline:none;background:var(--accent-soft)}
+  .flow a .n{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:15px}
+  .flow a.cond{border-style:dashed}
+  .flow a.tbd{opacity:.75}
+  .flow-note{font-size:13px;color:var(--muted)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted);align-items:center}
+  .chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+  .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.new{background:var(--new-bg);color:var(--new)} .chip.tbd{background:var(--tbd-bg);color:var(--tbd)}
+  .phase{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 18px 16px;display:grid;gap:12px;scroll-margin-top:16px}
+  .phase-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+  .phase-head .num{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:15px}
+  .phase-head .when{font-size:13px;color:var(--muted)}
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}
+  th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+  tr:last-child td{border-bottom:0}
+  td:first-child{font-weight:600}
+  .grp td{background:var(--accent-soft);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);font-weight:700;padding:5px 12px}
+  .callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 6px 6px 0;font-size:14.5px}
+  .callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+  details{border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+  summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:14px}
+  summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  details ol{margin:0;padding:0 16px 10px 40px;columns:2;column-gap:32px;font-size:14px}
+  details ol li{break-inside:avoid}
+  .pld{display:grid;gap:0}
+  .pld-row{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .pld-row:last-child{border-bottom:0}
+  .pld-row .k{font-family:var(--f-display);font-weight:600;color:var(--accent)}
+  /* Vista previa de la confirmación */
+  .mock{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:14px;display:grid;gap:10px;font-size:14px}
+  .mock .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;background:var(--surface);border-top:3px solid var(--accent);border-radius:4px;padding:10px 12px}
+  .mock .bar .f{text-align:right}
+  .mock .kp{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:8px}
+  .mock .kp div{background:var(--surface);border-radius:4px;padding:8px 10px;min-width:0}
+  .mock .kp small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .mock .kp strong{font-size:14px}
+  .mock .kp .big strong{font-family:var(--f-display);font-size:22px;color:var(--accent)}
+  .mock .val{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;background:var(--surface);border-radius:4px;padding:10px}
+  .mock .val span{padding:5px 8px;border-radius:4px;font-size:13px}
+  .mock .val .g{background:var(--ok-bg);color:var(--ok)} .mock .val .a{background:var(--warn-bg);color:var(--warn)}
+  .mock .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mock .card{background:var(--surface);border-radius:4px;padding:10px 12px;display:grid;gap:6px;min-width:0}
+  .mock .card.wide{grid-column:1/-1}
+  .mock .card h4{margin:0;font-family:var(--f-display);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+  .mock .card h4 em{font-style:normal;font-weight:600;font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 6px}
+  .mock dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13px}
+  .mock dl.c3{grid-template-columns:repeat(3,auto 1fr)}
+  .mock dt{color:var(--muted)} .mock dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+  .mock .act{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:var(--surface);border-radius:4px;padding:10px 12px}
+  .mock .act label{display:flex;gap:8px;align-items:flex-start;font-size:13px;max-width:60ch}
+  .btn{font:600 14px var(--f-body);border-radius:4px;padding:7px 14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+  .btn.pri:disabled{opacity:.45;cursor:not-allowed}
+  .btn.dan{color:#c0392b;border-color:#c0392b}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .modal{border:1px solid var(--accent);background:var(--surface);border-radius:6px;padding:12px 14px;display:grid;gap:8px;max-width:440px;justify-self:center;width:100%}
+  .modal .mb{display:flex;justify-content:flex-end;gap:8px}
+  .mock-note{font-size:13px;color:var(--muted)}
+  .q{display:grid;gap:10px}
+  .qg{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:8px}
+  .qg ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+  .qg .tag{font-size:12px;color:var(--muted);font-weight:600}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:8px}
+  .box ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
+  footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+  @media (max-width:900px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.mock .kp{grid-template-columns:1fr 1fr}.mock .kp .big{grid-column:1/-1}}
+  @media (max-width:700px){.two,.mock .cards{grid-template-columns:1fr}.mock dl.c3{grid-template-columns:auto 1fr}.pld-row{grid-template-columns:1fr;gap:4px}details ol{columns:1}}
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  html{scroll-behavior:smooth}
+</style>
+
+<div class="page">
+
+  <header class="top">
+    <div class="eyebrow">Actividades Vulnerables · Documento de alcance para revisión</div>
+    <h1>Registro de operaciones de Servicios de Blindaje</h1>
+    <p>Propuesta del flujo de captura, los datos que se piden en cada paso y las validaciones de Prevención de Lavado de Dinero (PLD). Sirve para validarlo con el Área de Negocio antes de construirlo. Las preguntas pendientes están al final.</p>
+    <div class="meta"><span>Elaboró: Osiris Quiroz</span><span>Versión: 20 nov 2026</span><span>Estado: en definición</span></div>
+  </header>
+
+  <div class="summary">
+    <div class="sum"><b>1</b><span>Actividad: Servicios de blindaje (Art. 17 LFPIORPI)</span></div>
+    <div class="sum"><b>8 de 9</b><span>Fases del flujo definidas</span></div>
+    <div class="sum"><b>PF y PM</b><span>Clientes nacionales; cada empresa opera una sola actividad</span></div>
+    <div class="sum"><b>15</b><span>Preguntas abiertas para Negocio o Cumplimiento</span></div>
+  </div>
+
+  <section>
+    <h2>Alcance de esta fase</h2>
+    <div class="two">
+      <div class="box">
+        <h3>Incluye</h3>
+        <ul>
+          <li>Registro de operaciones de <b>blindaje de vehículos</b>, de principio a fin.</li>
+          <li>Clientes Persona Física y Persona Moral, nacionales.</li>
+          <li>Beneficiario controlador (uno por operación).</li>
+          <li>Validación contra listas negras del cliente y del beneficiario controlador, conforme se captura.</li>
+          <li>Pantalla de confirmación con el resumen de la operación.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>No incluye (por ahora)</h3>
+        <ul>
+          <li>Compraventa o desarrollo de inmuebles como actividad.</li>
+          <li>Clientes extranjeros.</li>
+          <li>Empresas con más de una actividad vulnerable.</li>
+          <li>Registro de parcialidades o pagos posteriores.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><b>Perfiles:</b> el <b>vendedor</b> registra la operación, el <b>oficial de cumplimiento</b> revisa alertas y administra la configuración PLD, y el <b>administrador de reportes</b> consulta y genera reportes.</div>
+  </section>
+
+  <section>
+    <h2>Flujo de captura</h2>
+    <nav class="flow" aria-label="Fases del flujo">
+      <a href="#f1"><span class="n">1</span>Datos generales</a>
+      <a href="#f2"><span class="n">2</span>Datos de la operación</a>
+      <a href="#f3"><span class="n">3</span>Cliente</a>
+      <a href="#f4"><span class="n">4</span>Datos adicionales y domicilio</a>
+      <a href="#f5"><span class="n">5</span>Contacto y seguridad</a>
+      <a href="#f6" class="cond"><span class="n">6</span>Beneficiario controlador</a>
+      <a href="#f7"><span class="n">7</span>Vehículo blindado</a>
+      <a href="#f8"><span class="n">8</span>Confirmación</a>
+      <a href="#f9" class="tbd"><span class="n">9</span>Comprobante</a>
+    </nav>
+    <p class="flow-note">Borde punteado: la fase solo aparece según una respuesta anterior. Aún faltan por definir los datos del <b>tercero que pagó</b> y del <b>inmueble blindado</b>.</p>
+    <div class="legend">
+      <span><span class="chip ok">Existe</span> ya está en el sistema y se reutiliza</span>
+      <span><span class="chip new">Nuevo</span> hay que crearlo</span>
+      <span><span class="chip tbd">Por definir</span> pendiente de confirmar</span>
+    </div>
+  </section>
+
+  <!-- FASE 1 -->
+  <article class="phase" id="f1">
+    <div class="phase-head"><span class="num">Fase 1</span><h3>Datos generales</h3></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Campo</th><th>Captura</th><th>Reglas</th><th>Catálogo</th></tr></thead>
+      <tbody>
+        <tr><td>Folio de la operación</td><td>Automático</td><td>Lo genera el sistema; no se puede alterar.</td><td><span class="chip ok">Existe</span></td></tr>
+        <tr><td>Actividad vulnerable</td><td>Lista</td><td>Se puede seleccionar.</td><td><span class="chip new">Nuevo</span> 17 actividades</td></tr>
+        <tr><td>Tipo de persona</td><td>Lista</td><td>Persona Física / Persona Moral.</td><td><span class="chip ok">Existe</span></td></tr>
+        <tr><td>Tipo de bien blindado</td><td>Lista</td><td>Vehículos / Inmuebles.</td><td><span class="chip new">Nuevo</span></td></tr>
+      </tbody>
+    </table></div>
+    <details><summary>Catálogo de actividades vulnerables (17)</summary>
+      <ol>
+        <li>Juegos con apuesta, concursos o sorteos</li><li>Tarjetas de servicios y prepagadas</li><li>Cheques de viajero</li>
+        <li>Mutuo o garantía por sujetos distintos a entidades financieras</li><li>Servicios de construcción o desarrollo de bienes</li>
+        <li>Recepción de recursos para desarrollo inmobiliario</li><li>Metales y piedras preciosas, joyas y relojes</li>
+        <li>Subasta o venta de obras de arte</li><li>Vehículos aéreos, marítimos o terrestres</li><li><b>Servicios de blindaje de autos o inmuebles</b></li>
+        <li>Traslado de valores</li><li>Servicios profesionales a nombre de un cliente</li><li>Servicios de fe pública</li><li>Recepción de donativos</li>
+        <li>Servicios de comercio exterior</li><li>Derechos personales de uso o goce de inmuebles</li><li>Proveedores de activos virtuales</li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- FASE 2 -->
+  <article class="phase" id="f2">
+    <div class="phase-head"><span class="num">Fase 2</span><h3>Datos de la operación</h3></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Campo</th><th>Captura</th><th>Reglas</th><th>Catálogo</th></tr></thead>
+      <tbody>
+        <tr><td>Instrumento monetario</td><td>Lista</td><td>Obligatorio.</td><td><span class="chip new">Nuevo</span> 16 opciones</td></tr>
+        <tr><td>Divisa de la operación</td><td>Lista</td><td>Obligatorio.</td><td><span class="chip ok">Existe</span></td></tr>
+        <tr><td>Monto de la operación</td><td>Número</td><td>Obligatorio, mayor a cero.</td><td>—</td></tr>
+        <tr><td>Forma de pago</td><td>Lista</td><td>Solo se registra la opción elegida; no se capturan parcialidades.</td><td><span class="chip new">Nuevo</span> 5 opciones</td></tr>
+        <tr><td>¿El pago lo realizó un tercero?</td><td>Sí / No</td><td>Si es "Sí", los datos del tercero se piden en una fase posterior.</td><td><span class="chip tbd">Por definir</span> datos del tercero</td></tr>
+      </tbody>
+    </table></div>
+    <details><summary>Catálogo de instrumento monetario (16)</summary>
+      <ol><li>Efectivo</li><li>Tarjeta de crédito</li><li>Tarjeta de débito</li><li>Tarjeta de prepago</li><li>Cheque nominativo</li><li>Cheque de caja</li><li>Cheques de viajero</li><li>Transferencia interbancaria</li><li>Transferencia misma institución</li><li>Transferencia internacional</li><li>Orden de pago</li><li>Giro</li><li>Oro o platino amonedados</li><li>Plata amonedada</li><li>Metales preciosos</li><li>Activos virtuales</li></ol>
+    </details>
+    <details><summary>Catálogo de forma de pago (5)</summary>
+      <ol><li>Contado</li><li>Diferido o en parcialidades</li><li>Dación en pago</li><li>Préstamo o crédito</li><li>Permuta</li></ol>
+    </details>
+  </article>
+
+  <!-- FASE 3 -->
+  <article class="phase" id="f3">
+    <div class="phase-head"><span class="num">Fase 3</span><h3>Información del cliente</h3><span class="when">Al terminar esta fase se valida al cliente en listas negras.</span></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Campo</th><th>Captura</th><th>Reglas</th><th>Catálogo</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="4">Datos de la identificación</td></tr>
+        <tr><td>Tipo de identificación</td><td>Lista</td><td>Obligatorio.</td><td><span class="chip ok">Existe</span></td></tr>
+        <tr><td>Número de identificación</td><td>Texto</td><td>De 10 a 13 posiciones.</td><td>—</td></tr>
+        <tr><td>Año de vencimiento</td><td>Número</td><td>4 dígitos.</td><td>—</td></tr>
+        <tr class="grp"><td colspan="4">Datos del cliente</td></tr>
+        <tr><td>Nombre(s)</td><td>Texto</td><td>Obligatorio.</td><td>—</td></tr>
+        <tr><td>Apellido paterno</td><td>Texto</td><td>Obligatorio.</td><td>—</td></tr>
+        <tr><td>Apellido materno</td><td>Texto</td><td></td><td>—</td></tr>
+        <tr><td>Fecha de nacimiento</td><td>Fecha</td><td>dd/mm/aaaa.</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warn">Falta definir qué datos se piden cuando el cliente es <b>Persona Moral</b>.</div>
+  </article>
+
+  <!-- FASE 4 -->
+  <article class="phase" id="f4">
+    <div class="phase-head"><span class="num">Fase 4</span><h3>Datos adicionales y domicilio del cliente</h3></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Campo</th><th>Captura</th><th>Reglas</th><th>Catálogo</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="4">Datos adicionales</td></tr>
+        <tr><td>País de nacimiento</td><td>Lista</td><td></td><td><span class="chip ok">Existe</span></td></tr>
+        <tr><td>Nacionalidad</td><td>Lista</td><td></td><td><span class="chip ok">Existe</span></td></tr>
+        <tr><td>Género</td><td>Lista</td><td></td><td><span class="chip ok">Existe</span></td></tr>
+        <tr><td>RFC</td><td>Texto</td><td>Obligatorio. Se valida el formato (13 posiciones en Persona Física).</td><td>—</td></tr>
+        <tr><td>CURP</td><td>Texto</td><td>Obligatorio. Se valida el formato (18 posiciones).</td><td>—</td></tr>
+        <tr class="grp"><td colspan="4">Domicilio</td></tr>
+        <tr><td>Tipo de domicilio</td><td>Nacional / Extranjero</td><td>Si es nacional, estado, municipio y colonia se llenan a partir del código postal.</td><td><span class="chip ok">Existe</span></td></tr>
+        <tr><td>CP, país, estado, municipio, colonia</td><td>Texto y listas</td><td></td><td><span class="chip ok">Existe</span></td></tr>
+        <tr><td>Ciudad, calle, número exterior, número interior</td><td>Texto</td><td></td><td>—</td></tr>
+      </tbody>
+    </table></div>
+  </article>
+
+  <!-- FASE 5 -->
+  <article class="phase" id="f5">
+    <div class="phase-head"><span class="num">Fase 5</span><h3>Contacto y datos de seguridad</h3></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Campo</th><th>Captura</th><th>Reglas</th><th>Catálogo</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="4">Datos de contacto</td></tr>
+        <tr><td>Lada y teléfono</td><td>Números</td><td>Obligatorios. Lada de 2 o 3 dígitos; lada + teléfono deben sumar 10 dígitos.</td><td>—</td></tr>
+        <tr><td>Email</td><td>Texto</td><td>Obligatorio. Se valida el formato.</td><td>—</td></tr>
+        <tr class="grp"><td colspan="4">Datos de seguridad</td></tr>
+        <tr><td>Actividad económica</td><td>Lista con búsqueda</td><td></td><td><span class="chip ok">Existe</span></td></tr>
+        <tr><td>Origen de los recursos</td><td>Lista</td><td>Por ahora usa las mismas opciones que el envío de remesas.</td><td><span class="chip tbd">Por confirmar</span></td></tr>
+        <tr><td>¿Existe otro beneficiario controlador diferente al cliente?</td><td>Sí / No</td><td>Si es "Sí", se abre la fase 6.</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+  </article>
+
+  <!-- FASE 6 -->
+  <article class="phase" id="f6">
+    <div class="phase-head"><span class="num">Fase 6</span><h3>Beneficiario controlador</h3><span class="when">Solo si en la fase 5 se respondió "Sí". Al terminar esta fase se valida al beneficiario en listas negras.</span></div>
+    <p>Es una Persona Física y se le piden <b>los mismos datos que al cliente</b>, con las mismas reglas: identificación y datos personales (fase 3), datos adicionales y domicilio (fase 4) y contacto (fase 5). <b>No</b> se le piden datos de seguridad. Por ahora se registra un solo beneficiario controlador por operación.</p>
+  </article>
+
+  <!-- FASE 7 -->
+  <article class="phase" id="f7">
+    <div class="phase-head"><span class="num">Fase 7</span><h3>Vehículo blindado</h3><span class="when">Cuando en la fase 1 el tipo de bien es "Vehículos".</span></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Campo</th><th>Captura</th><th>Reglas</th><th>Catálogo</th></tr></thead>
+      <tbody>
+        <tr><td>Marca / fabricante</td><td>Texto libre</td><td>Se está revisando si puede salir de una API de vehículos.</td><td><span class="chip tbd">Por definir</span></td></tr>
+        <tr><td>Modelo</td><td>Texto libre</td><td>Igual que la marca.</td><td><span class="chip tbd">Por definir</span></td></tr>
+        <tr><td>Año</td><td>Número</td><td>4 dígitos.</td><td>—</td></tr>
+        <tr><td>Número de identificación vehicular (VIN)</td><td>Alfanumérico</td><td>Se valida el formato: 17 caracteres, sin las letras I, O ni Q.</td><td>—</td></tr>
+        <tr><td>N.º de inscripción en el Registro Público Vehicular</td><td>Alfanumérico</td><td></td><td>—</td></tr>
+        <tr><td>Placas</td><td>Alfanumérico</td><td></td><td>—</td></tr>
+        <tr><td>Estado del vehículo que se blinda</td><td>Lista</td><td>Nuevo / Usado.</td><td><span class="chip new">Nuevo</span></td></tr>
+        <tr><td>Nivel de blindaje</td><td>Lista</td><td>A, B, B Plus, C, C Plus, D, E.</td><td><span class="chip new">Nuevo</span> 7 niveles</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warn">Por confirmar si todos estos campos son siempre obligatorios, en especial el número de REPUVE y las placas cuando el vehículo es nuevo. Los datos del <b>inmueble blindado</b> se definen aparte.</div>
+  </article>
+
+  <!-- PLD -->
+  <section id="pld">
+    <h2>Validaciones PLD durante la captura</h2>
+    <p>Igual que en el envío de remesas, la validación se hace <b>conforme se capturan los datos</b>, no solo al final. Así el vendedor sabe de inmediato si debe detenerse.</p>
+    <div class="box pld">
+      <div class="pld-row"><div class="k">Fase 2</div><div>Reglas sobre la operación (monto, instrumento).</div></div>
+      <div class="pld-row"><div class="k">Fase 3 · Cliente</div><div>Si el cliente ya está bloqueado, la operación se detiene. Si no, se consulta en listas negras.</div></div>
+      <div class="pld-row"><div class="k">Fase 6 · Beneficiario</div><div>Consulta del beneficiario controlador en listas negras. <span class="chip new">Nuevo</span> En remesas solo se valida al cliente.</div></div>
+      <div class="pld-row"><div class="k">Fase 8 · Al confirmar</div><div>Reglas finales: umbrales de identificación y de aviso, y montos acumulados.</div></div>
+    </div>
+    <div class="callout"><b>Si hay coincidencia en listas:</b> la persona queda bloqueada, la operación se detiene y aparece el mensaje "Favor de comunicarse al área de cumplimiento". El oficial de cumplimiento revisa el caso y decide si la libera.</div>
+  </section>
+
+  <!-- FASE 8 -->
+  <article class="phase" id="f8">
+    <div class="phase-head"><span class="num">Fase 8</span><h3>Confirmación de la operación</h3><span class="when">Propuesta para revisión</span></div>
+    <p>El mensaje actual de remesas solo muestra 4 datos del cliente. Para esta actividad se propone una <b>pantalla de resumen</b>: lo esencial arriba, el resultado de las validaciones y una tarjeta por persona y por bien, cada una con <b>"Editar"</b> para regresar a corregir. Vista previa con datos ficticios:</p>
+
+    <div class="mock" aria-label="Vista previa de la pantalla de confirmación">
+      <div class="bar">
+        <div><strong style="font-family:var(--f-display)">Confirmación de la operación</strong><br><span class="mock-note">Servicios de blindaje · Persona Física · Capturó VENDEDOR01 · Sucursal CENTRO</span></div>
+        <div class="f"><span class="mock-note">Folio de operación</span><br><strong class="mono">901261120A7K3Q9</strong><br><span class="chip new">Pendiente de confirmar</span></div>
+      </div>
+      <div class="kp">
+        <div class="big"><small>Monto de la operación</small><strong>$1,250,000.00 MXN</strong></div>
+        <div><small>Instrumento</small><strong>Transferencia interbancaria</strong></div>
+        <div><small>Forma de pago</small><strong>Contado</strong></div>
+        <div><small>Bien</small><strong>Vehículo</strong></div>
+        <div><small>Nivel</small><strong>C Plus</strong></div>
+      </div>
+      <div class="val">
+        <span class="g">✔ Cliente sin coincidencias en listas</span>
+        <span class="g">✔ Beneficiario controlador sin coincidencias</span>
+        <span class="a">⚠ El monto genera aviso (regla por definir)</span>
+        <span class="g">✔ Pago por tercero: No</span>
+      </div>
+      <div class="cards">
+        <div class="card"><h4>Cliente <em>Editar</em></h4>
+          <dl><dt>Nombre</dt><dd>JUAN ARENAS PONCE</dd><dt>Nacimiento</dt><dd>09/09/2001 (25 años)</dd><dt>Identificación</dt><dd>INE · <span class="mono">8723467823647</span> · 2035</dd><dt>RFC / CURP</dt><dd class="mono">AEPJ010909AB1 · AEPJ010909HDFRNN09</dd><dt>Domicilio</dt><dd>AV. INSURGENTES SUR 1234, COL. DEL VALLE, CDMX, CP 03100</dd><dt>Contacto</dt><dd>55 1234 5678 · juan.arenas@correo.mx</dd><dt>Seguridad</dt><dd>COMERCIO AL POR MENOR · NEGOCIO PROPIO</dd></dl>
+        </div>
+        <div class="card"><h4>Beneficiario controlador <em>Editar</em></h4>
+          <dl><dt>Nombre</dt><dd>MARÍA PONCE LÓPEZ</dd><dt>Nacimiento</dt><dd>14/02/1975</dd><dt>Identificación</dt><dd>PASAPORTE · <span class="mono">G12345678</span> · 2031</dd><dt>RFC / CURP</dt><dd class="mono">POLM750214XY2 · POLM750214MDFNPR04</dd><dt>Domicilio</dt><dd>CALLE PINO 45, COL. JARDINES, ZAPOPAN, JAL., CP 45110</dd><dt>Contacto</dt><dd>33 9876 5432 · maria.ponce@correo.mx</dd></dl>
+        </div>
+        <div class="card wide"><h4>Vehículo blindado <em>Editar</em></h4>
+          <dl class="c3"><dt>Marca</dt><dd>TOYOTA</dd><dt>Modelo</dt><dd>LAND CRUISER</dd><dt>Año</dt><dd>2026</dd><dt>VIN</dt><dd class="mono">JTMHV05J604123456</dd><dt>REPUVE</dt><dd class="mono">ABC1234X</dd><dt>Placas</dt><dd class="mono">NXY-123-A</dd><dt>Estado</dt><dd>NUEVO</dd><dt>Nivel</dt><dd>C PLUS</dd><dt></dt><dd></dd></dl>
+        </div>
+      </div>
+      <div class="act">
+        <label for="chkDecl"><input type="checkbox" id="chkDecl"> Confirmo que revisé los datos contra la identificación original del cliente y del beneficiario controlador.</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn dan" type="button" id="btnCancelar">Cancelar operación</button>
+          <button class="btn pri" type="button" id="btnConfirmar" disabled>Confirmar y registrar</button>
+        </div>
+      </div>
+      <div class="modal" id="mdl" hidden>
+        <strong style="font-family:var(--f-display)">Mensaje de confirmación</strong>
+        <dl><dt>Folio</dt><dd class="mono">901261120A7K3Q9</dd><dt>Cliente</dt><dd>JUAN ARENAS PONCE</dd><dt>Bien</dt><dd>TOYOTA LAND CRUISER 2026</dd><dt>Monto</dt><dd>$1,250,000.00 MXN</dd></dl>
+        <span>Una vez registrada, la operación no podrá modificarse. ¿Deseas continuar?</span>
+        <div class="mb"><button class="btn" type="button" id="btnNo">Cancelar</button><button class="btn pri" type="button" id="btnSi">Aceptar</button></div>
+      </div>
+      <p class="mock-note" id="mockMsg">Marca la casilla para habilitar "Confirmar y registrar".</p>
+    </div>
+  </article>
+
+  <!-- FASE 9 -->
+  <article class="phase" id="f9">
+    <div class="phase-head"><span class="num">Fase 9</span><h3>Comprobante</h3><span class="chip tbd">Por definir</span></div>
+    <p>Qué recibe el cliente al terminar y qué queda en el expediente. También faltan por definir las salidas: aviso al SAT, reportes y bitácora.</p>
+  </article>
+
+  <!-- PREGUNTAS -->
+  <section class="q" id="preguntas">
+    <h2>Preguntas para el Área de Negocio y Cumplimiento</h2>
+    <div class="qg"><span class="tag">GENERAL</span><ul>
+      <li>Confirmar la fracción de la ley y los umbrales vigentes (en UMA) para identificación y aviso en blindaje.</li>
+      <li>¿El oficial de cumplimiento administra toda la configuración PLD (reglas, umbrales, listas, revisión de alertas)?</li>
+      <li>¿Las reglas PLD de esta actividad se configuran por separado de las de remesas, o se comparten?</li>
+    </ul></div>
+    <div class="qg"><span class="tag">FASES 1 Y 2</span><ul>
+      <li>¿La lista de actividades muestra las 17 o solo la que tiene asignada la empresa?</li>
+      <li>¿La divisa por defecto es pesos (MXN)? Para evaluar umbrales, ¿el monto se convierte a pesos o a UMA?</li>
+      <li>¿Qué datos se piden del <b>tercero que pagó</b>?</li>
+    </ul></div>
+    <div class="qg"><span class="tag">FASES 3 A 6 · PERSONAS</span><ul>
+      <li>¿Qué datos se piden cuando el cliente es <b>Persona Moral</b>?</li>
+      <li>Si el cliente o el beneficiario ya existen en el sistema, ¿se buscan y se precargan sus datos?</li>
+      <li>¿Se piden la fecha de expedición, el país de emisión de la identificación y las declaraciones que hoy pide remesas?</li>
+      <li>¿El origen de los recursos usa las mismas opciones que remesas o tiene un catálogo propio?</li>
+      <li>Si el beneficiario controlador aparece en listas negras, ¿qué se bloquea: la operación, el cliente o ambos?</li>
+    </ul></div>
+    <div class="qg"><span class="tag">FASES 7 A 9 · BIEN Y CIERRE</span><ul>
+      <li>¿Todos los datos del vehículo son siempre obligatorios? En especial el número de REPUVE y las placas cuando el vehículo es nuevo.</li>
+      <li>¿Qué datos se piden cuando el bien blindado es un <b>inmueble</b>?</li>
+      <li>¿Aprueban la propuesta de la pantalla de confirmación? ¿Qué quitarían o agregarían?</li>
+      <li>¿Qué debe contener el comprobante?</li>
+    </ul></div>
+  </section>
+
+  <footer>Documento de trabajo. Los datos de la vista previa son ficticios. Fuente: alcance de Actividades Vulnerables del proyecto, versión del 20 de noviembre de 2026.</footer>
+</div>
+
+<script>
+  (function(){
+    var chk=document.getElementById('chkDecl'), btn=document.getElementById('btnConfirmar'), mdl=document.getElementById('mdl'), msg=document.getElementById('mockMsg');
+    chk.addEventListener('change',function(){ btn.disabled=!chk.checked; msg.textContent=chk.checked?'Listo para confirmar.':'Marca la casilla para habilitar "Confirmar y registrar".'; });
+    btn.addEventListener('click',function(){ mdl.hidden=false; });
+    document.getElementById('btnNo').addEventListener('click',function(){ mdl.hidden=true; msg.textContent='Se canceló la confirmación; puedes seguir revisando.'; });
+    document.getElementById('btnSi').addEventListener('click',function(){ mdl.hidden=true; msg.textContent='En el sistema real, aquí se registra la operación y se pasa al comprobante (fase 9).'; });
+    document.getElementById('btnCancelar').addEventListener('click',function(){ msg.textContent='En el sistema real, esto pide confirmación y borra lo capturado.'; });
+  })();
+</script>
