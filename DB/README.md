@@ -19,7 +19,7 @@ DB/
 
 ```sql
 -- DB-NNNN | <descripción breve del cambio>
--- Autor: Osiris Quiroz <oquiroz@compliance-itech.com>
+-- Autor: Osiris Quiroz <osiris.quirozgo@gmail.com>
 -- Fecha: AAAA-MM-DD
 -- Rollback: NNNN_descripcion_corta.rollback.sql
 -- Verificar: <consulta que indica si el cambio está aplicado>
@@ -57,6 +57,9 @@ Los scripts se prueban solo en la BD local (Docker `compliancedb`, puerto 3307).
 | # | Script | Descripción | Autor | Fecha |
 |---|--------|-------------|-------|-------|
 | 0001 | `0001_preoperacion_folio_sin_sobrescribir.sql` | `usp_genera_preoperacion_app`: el folio de operación ya no borra operaciones existentes; solo reemplaza la preoperación propia (status F) | Osiris Quiroz | 2026-11-11 |
+| 0002 | `0002_av_catalogos_vigencia.sql` | Actividades Vulnerables: tablas `cat_av_catalogo`, `cat_av_catalogo_item`, `cat_av_uma`, `cat_av_umbral` con `vigente_desde`/`vigente_hasta`; agrega `fraccion` y vigencia a `cat_actividades_vulnerables` | Osiris Quiroz | 2026-11-27 |
+| 0003 | `0003_av_carga_catalogos_blindaje.sql` | Carga las 18 actividades (XII-D desde 01/06/2027) y los catálogos de Blindaje (tipo de operación IX, instrumento, forma de pago —simulada hasta 31/05/2027—, estado del vehículo, nivel de blindaje, tipo y parte del inmueble). Requiere 0002; su rollback va antes que el de 0002 | Osiris Quiroz | 2026-11-27 |
+| 0004 | `0004_av_operacion.sql` | Actividades Vulnerables: tabla `av_operacion` con los datos propios de cada operación (actividad, valores de catálogo por id, montos, vehículo/inmueble, beneficiario controlador); la operación también va en `remesas_out` (decisión D1). Requiere 0002 y 0003 | Osiris Quiroz | 2026-11-29 |
 
 ## Aplicar con el cliente `mysql`
 
