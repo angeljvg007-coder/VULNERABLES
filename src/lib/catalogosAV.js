@@ -1,0 +1,115 @@
+/*
+ * Catálogos de Actividades Vulnerables con vigencia (DB-0002 / DB-0003).
+ *
+ * Regla: el valor que aplica a una operación lo decide su FECHA DE REGISTRO (el día en que se genera el
+ * folio, guardado en req.session.fecha_registro_av). Un valor está vigente en la fecha F si
+ *   vigente_desde <= F AND (vigente_hasta IS NULL OR vigente_hasta >= F)
+ * La operación guarda el id del valor (cat_av_catalogo_item.id), no la clave, porque una clave puede
+ * cambiar de significado entre versiones.
+ *
+ * Los catálogos son pequeños y solo cambian en fechas conocidas: se guardan en memoria por
+ * (catálogo, fecha, fracción) y la caché se vacía al cambiar el día o con limpiarCache() cuando
+ * se edite un catálogo. No hay vistas, SPs ni funciones en la BD.
+ *
+ * Diseño: docs/actividades-vulnerables/plan-vigencias-catalogos.md
+ * Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-11-27
+ */
+const pool = require("../database");
+
+const CATALOGOS = Object.freeze({
+    TIPO_OPERACION: "TIPO_OPERACION",
+    INSTRUMENTO: "INSTRUMENTO",
+    FORMA_PAGO: "FORMA_PAGO",
+    ESTADO_VEHICULO: "ESTADO_VEHICULO",
+    NIVEL_BLINDAJE: "NIVEL_BLINDAJE",
+    TIPO_INMUEBLE: "TIPO_INMUEBLE",
+    PARTE_INMUEBLE: "PARTE_INMUEBLE",
+});
+
+const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+
+let cache = new Map();
+let diaCache = "";
+
+// Fecha de hoy en la Ciudad de México (igual que el folio), formato AAAA-MM-DD.
+function hoy() {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+}
+
+function validaFecha(fecha) {
+    if (!RE_FECHA.test(fecha || "")) {
+        throw new Error("catalogosAV: fecha inválida, se espera AAAA-MM-DD: " + fecha);
+    }
+}
+
+async function enCache(llave, consulta) {
+    const dia = hoy();
+    if (dia !== diaCache) {
+        cache = new Map();
+        diaCache = dia;
+    }
+    if (!cache.has(llave)) {
+        // Se guarda la promesa para que dos peticiones simultáneas hagan una sola consulta.
+        const p = consulta().catch(err => { cache.delete(llave); throw err; });
+        cache.set(llave, p);
+    }
+    return cache.get(llave);
+}
+
+module.exports = {
+    CATALOGOS,
+    hoy,
+
+    // Fecha de registro de la operación en curso (la fija GET /actividades-vulnerables/new).
+    fechaRegistro: function (req) {
+        return (req.session && req.session.fecha_registro_av) || hoy();
+    },
+
+    /*
+     * Valores vigentes de un catálogo en una fecha.
+     * fraccion: 'IX', 'VIII'... Devuelve los valores de esa fracción más los que aplican a todas
+     * (clave_padre = ''). Sin fracción, solo los que aplican a todas.
+     * Regresa [{ id, clave, descripcion, nombre_corto }] en el orden del catálogo.
+     */
+    vigentes: async function (catalogo, fecha, fraccion = "") {
+        if (!CATALOGOS[catalogo]) throw new Error("catalogosAV: catálogo desconocido: " + catalogo);
+        validaFecha(fecha);
+        return enCache([catalogo, fecha, fraccion].join("|"), () => pool.query(
+            "select id, clave, descripcion, nombre_corto from cat_av_catalogo_item " +
+            "where catalogo = ? and status = 1 and clave_padre in ('', ?) " +
+            "and vigente_desde <= ? and (vigente_hasta is null or vigente_hasta >= ?) " +
+            "order by orden, id",
+            [catalogo, fraccion, fecha, fecha]));
+    },
+
+    // Actividades vulnerables vigentes en una fecha: [{ id, fraccion, descripcion }].
+    actividadesVigentes: async function (fecha) {
+        validaFecha(fecha);
+        return enCache(["ACTIVIDADES", fecha].join("|"), () => pool.query(
+            "select id_actividades_vulnerable as id, fraccion, descripcion from cat_actividades_vulnerables " +
+            "where status = '1' and vigente_desde <= ? and (vigente_hasta is null or vigente_hasta >= ?) " +
+            "order by id_actividades_vulnerable",
+            [fecha, fecha]));
+    },
+
+    /*
+     * Validación al guardar: regresa el valor si el id existe y está vigente en la fecha (y fracción);
+     * si no, regresa null. Evita que se mande desde el navegador un valor vencido o de otro catálogo.
+     */
+    valorVigente: async function (catalogo, id, fecha, fraccion = "") {
+        const lista = await module.exports.vigentes(catalogo, fecha, fraccion);
+        return lista.find(v => String(v.id) === String(id)) || null;
+    },
+
+    actividadVigente: async function (id, fecha) {
+        const lista = await module.exports.actividadesVigentes(fecha);
+        return lista.find(a => String(a.id) === String(id)) || null;
+    },
+
+    // Llamar cuando la pantalla de administración agregue o cierre un valor de catálogo.
+    limpiarCache: function () {
+        cache = new Map();
+    },
+};

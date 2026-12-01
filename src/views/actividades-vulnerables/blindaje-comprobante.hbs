@@ -1,0 +1,67 @@
+{{> button-buzon ModuleTitle="Comprobante de operación · Blindaje" ShowButton = false}}
+<style>
+  .av-comp{max-width:780px;margin:0 auto;background:#fff;border:1px solid #dfe3e7;border-radius:6px;padding:22px 26px;font-size:13px}
+  .av-comp h3{margin:0 0 2px}
+  .av-comp .av-cab{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #2c6e49;padding-bottom:10px;margin-bottom:12px}
+  .av-comp .av-folio{font-family:monospace;font-size:16px;font-weight:700}
+  .av-comp h5{margin:14px 0 6px;color:#2c6e49;text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+  .av-comp dl{margin:0;display:grid;grid-template-columns:minmax(150px,35%) 1fr;gap:3px 10px}
+  .av-comp dt{color:#6b7785;font-weight:normal}
+  .av-comp dd{margin:0}
+  .av-comp .av-firmas{display:flex;gap:60px;margin-top:110px;page-break-inside:avoid}
+  .av-comp .av-firmas div{flex:1;border-top:1px solid #333;text-align:center;padding-top:4px;font-size:12px}
+  @media print { .no-print, .main-header, .main-sidebar, .main-footer { display:none !important } .content-wrapper{margin:0 !important} .av-comp{border:none} }
+</style>
+<div class="no-print" style="margin-bottom:10px">
+  <button type="button" class="btn btn-custom" onclick="window.print()"><i class="fa fa-print"></i> Imprimir</button>
+  <a class="btn btn-default" href="/actividades-vulnerables/new">Nueva operación</a>
+  <a class="btn btn-default" href="/actividades-vulnerables/consulta">Consulta de operaciones</a>
+</div>
+<div class="av-comp">
+  <div class="av-cab">
+    <div>
+      <h3>{{operacion.empresa}}</h3>
+      <div>{{operacion.actividad}}</div>
+      <div style="color:#6b7785">Sucursal: {{operacion.sucursal}} · Usuario: {{operacion.usuario}}</div>
+    </div>
+    <div class="text-right">
+      <div>Folio de operación</div>
+      <div class="av-folio">{{operacion.folio}}</div>
+      <div>Registro: {{operacion.fecha_registro}}</div>
+      <div>Confirmación: {{operacion.fecha_confirmacion}}</div>
+      {{#compare operacion.status "==" "C"}}<span class="label label-danger">CANCELADA</span>{{/compare}}
+    </div>
+  </div>
+
+  <h5>Cliente</h5>
+  <dl>
+    <dt>Nombre</dt><dd>{{operacion.cliente}}</dd>
+    <dt>RFC / CURP</dt><dd>{{operacion.rfc}} / {{operacion.curp}}</dd>
+    {{#compare operacion.tiene_bc "==" 1}}<dt>Beneficiario controlador</dt><dd>{{operacion.bc_nombre}} {{operacion.bc_apaterno}} {{operacion.bc_amaterno}} · {{operacion.bc_rfc}}</dd>{{/compare}}
+  </dl>
+
+  <h5>Operación</h5>
+  <dl>
+    <dt>Tipo de operación</dt><dd>{{operacion.tipo_operacion_clave}} · {{operacion.tipo_operacion}}</dd>
+    <dt>Instrumento monetario</dt><dd>{{operacion.instrumento}}</dd>
+    <dt>Forma de pago</dt><dd>{{operacion.forma_pago}}</dd>
+    <dt>Monto</dt><dd>{{formatNumber operacion.monto}} {{operacion.divisa}}{{#compare operacion.divisa "!=" "MXN"}} (TC {{operacion.tc}}){{/compare}}</dd>
+    <dt>IVA</dt><dd>{{formatNumber operacion.iva}} MXN</dd>
+    <dt>Importe total</dt><dd><b>{{formatNumber operacion.importe_total}} MXN</b></dd>
+    <dt>¿Pagó un tercero?</dt><dd>{{#compare operacion.pago_tercero "==" 1}}Sí{{else}}No{{/compare}}</dd>
+  </dl>
+
+  <h5>Vehículo blindado</h5>
+  <dl>
+    <dt>Marca / modelo / año</dt><dd>{{operacion.veh_marca}} {{operacion.veh_modelo}} {{operacion.veh_anio}}</dd>
+    <dt>VIN</dt><dd style="font-family:monospace">{{operacion.veh_vin}}</dd>
+    <dt>REPUVE / placas</dt><dd>{{#if operacion.veh_repuve}}{{operacion.veh_repuve}} / {{operacion.veh_placas}}{{else}}No aplica{{/if}}</dd>
+    <dt>Estado</dt><dd>{{operacion.estado_vehiculo}}</dd>
+    <dt>Nivel de blindaje</dt><dd>{{operacion.nivel_blindaje}}</dd>
+  </dl>
+
+  <div class="av-firmas">
+    <div>Firma del cliente</div>
+    <div>Firma de quien atendió</div>
+  </div>
+</div>

@@ -1,0 +1,220 @@
+{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}
+{{> av-pasos paso=3}}
+<script src="/js/FormsValidations/BlindajeValidation.js?v=1.3"></script>
+<div class="row">
+  <div class="col-sm-4">
+    {{> av-cotizacion op=op}}
+  </div>
+  <div class="col-sm-8">
+    <div class="box box-info color_forma box-padding">
+      <div class="box-body" style="background-color:white;">
+        <div class="row">
+          <div class="col-sm-3 text-right">Cliente:</div>
+          <div class="col-sm-9"><label>{{data.nombrecompleto}}</label></div>
+        </div>
+        <div class="row">
+          <div class="col-sm-3 text-right">Fecha de nacimiento:</div>
+          <div class="col-sm-9"><label>{{data.fechaNacimiento}}</label></div>
+        </div>
+        <form action="/actividades-vulnerables/new-datos" method="POST" id="frmAVPaso3" autocomplete="off">
+          <hr>
+          <h5>Datos adicionales</h5>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboPaisNacimiento">País de nacimiento</label>
+              <select id="cboPaisNacimiento" name="cboPaisNacimiento" class="form-control select2" required>
+                {{#select data.paisNacimiento}}<option value="">Selecciona...</option>{{#each result_paisesNac}}<option value="{{cod_pais}}">{{pais}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboNacionalidad">Nacionalidad</label>
+              <select id="cboNacionalidad" name="cboNacionalidad" class="form-control select2" required>
+                {{#select data.nacionalidad}}<option value="">Selecciona...</option>{{#each result_paisesNac}}<option value="{{cod_pais}}">{{nacionalidad}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboGenero">Género</label>
+              <select id="cboGenero" name="cboGenero" class="form-control" required>
+                {{#select data.genero}}<option value="">Selecciona...</option>{{#each result_genero}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtRFC">RFC</label>
+              <input type="text" id="txtRFC" name="txtRFC" class="form-control av-mayus" maxlength="13" minlength="13" value="{{data.rfc}}" placeholder="13 posiciones" required>
+            </div></div>
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtCURP">CURP</label>
+              <input type="text" id="txtCURP" name="txtCURP" class="form-control av-mayus" maxlength="18" minlength="18" value="{{data.curp}}" placeholder="18 posiciones" required>
+            </div></div>
+          </div>
+
+          {{> domicilio}}
+
+          <hr>
+          <h5>Datos de contacto</h5>
+          <small class="text-muted">Para CDMX, Guadalajara y Monterrey la lada es de 2 dígitos. Lada + teléfono = 10 dígitos.</small>
+          <div class="row">
+            <div class="col-sm-2"><div class="form-group">
+              <label for="txtLada">Lada</label>
+              <input type="text" id="txtLada" name="txtLada" class="form-control OnlyNumbers" maxlength="3" value="{{data.lada}}" required>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtTelefono">Teléfono</label>
+              <input type="text" id="txtTelefono" name="txtTelefono" class="form-control OnlyNumbers" maxlength="8" value="{{data.telefono}}" required>
+            </div></div>
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtEmail">Email</label>
+              <input type="email" id="txtEmail" name="txtEmail" class="form-control" maxlength="100" style="text-transform:none" value="{{data.email}}" required>
+            </div></div>
+          </div>
+
+          <hr>
+          <h5>Datos de seguridad</h5>
+          <div class="row">
+            <div class="col-sm-6"><div class="form-group">
+              <label for="cboActividad">Actividad económica</label>
+              <select id="cboActividad" name="cboActividad" class="form-control select2" required>
+                {{#select data.actividad}}<option value="">Selecciona...</option>{{#each result_actividad}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+            <div class="col-sm-6"><div class="form-group">
+              <label for="cboOrigen">Origen de los recursos</label>
+              <select id="cboOrigen" name="cboOrigen" class="form-control" required>
+                {{#select data.origen}}<option value="">Selecciona...</option>{{#each result_origen}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+          </div>
+          <div class="form-group">
+            <label>¿Existe otro beneficiario controlador diferente al cliente?</label><br>
+            <label class="radio-inline"><input type="radio" name="optBC" value="0" {{#compare data.optBC "==" "0"}}checked{{/compare}}> No</label>
+            <label class="radio-inline"><input type="radio" name="optBC" value="1" {{#compare data.optBC "==" "1"}}checked{{/compare}}> Sí</label>
+          </div>
+
+          <div id="dvBC" style="display:none; border-left:3px solid #2c6e49; padding-left:12px">
+            <h5>Beneficiario controlador (persona física)</h5>
+            <div class="row">
+              <div class="col-sm-4"><div class="form-group">
+                <label for="cboBCIdentificacion">Tipo de identificación</label>
+                <select id="cboBCIdentificacion" name="cboBCIdentificacion" class="form-control av-bc">
+                  {{#select data.bc.ident}}<option value="">Selecciona...</option>{{#each result_identificaciones}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+                </select>
+              </div></div>
+              <div class="col-sm-4"><div class="form-group">
+                <label for="txtBCNumId">Número de identificación</label>
+                <input type="text" id="txtBCNumId" name="txtBCNumId" class="form-control av-bc av-mayus" maxlength="45" value="{{data.bc.numId}}">
+              </div></div>
+              <div class="col-sm-4"><div class="form-group">
+                <label for="txtBCAnioVenc">Año de vencimiento</label>
+                <input type="text" id="txtBCAnioVenc" name="txtBCAnioVenc" class="form-control av-bc OnlyNumbers" maxlength="4" value="{{data.bc.anioVenc}}">
+              </div></div>
+            </div>
+            <div class="row">
+              <div class="col-sm-4"><div class="form-group">
+                <label for="txtBCNombre">Nombre(s)</label>
+                <input type="text" id="txtBCNombre" name="txtBCNombre" class="form-control av-bc av-mayus" maxlength="50" value="{{data.bc.nombre}}">
+              </div></div>
+              <div class="col-sm-4"><div class="form-group">
+                <label for="txtBCApaterno">Apellido paterno</label>
+                <input type="text" id="txtBCApaterno" name="txtBCApaterno" class="form-control av-bc av-mayus" maxlength="50" value="{{data.bc.apaterno}}">
+              </div></div>
+              <div class="col-sm-4"><div class="form-group">
+                <label for="txtBCAmaterno">Apellido materno</label>
+                <input type="text" id="txtBCAmaterno" name="txtBCAmaterno" class="form-control av-mayus" maxlength="50" value="{{data.bc.amaterno}}">
+              </div></div>
+            </div>
+            <div class="row">
+              <div class="col-sm-4"><div class="form-group">
+                <label for="txtBCFechaNac">Fecha de nacimiento</label>
+                <input type="text" id="txtBCFechaNac" name="txtBCFechaNac" class="form-control av-bc" maxlength="10" placeholder="dd/mm/aaaa" value="{{data.bc.fechaNac}}">
+              </div></div>
+              <div class="col-sm-4"><div class="form-group">
+                <label for="txtBCRFC">RFC</label>
+                <input type="text" id="txtBCRFC" name="txtBCRFC" class="form-control av-bc av-mayus" maxlength="13" value="{{data.bc.rfc}}">
+              </div></div>
+              <div class="col-sm-4"><div class="form-group">
+                <label for="txtBCCURP">CURP</label>
+                <input type="text" id="txtBCCURP" name="txtBCCURP" class="form-control av-bc av-mayus" maxlength="18" value="{{data.bc.curp}}">
+              </div></div>
+            </div>
+            <div class="form-group">
+              <label for="txtBCDomicilio">Domicilio</label>
+              <input type="text" id="txtBCDomicilio" name="txtBCDomicilio" class="form-control av-bc av-mayus" maxlength="300" value="{{data.bc.domicilio}}">
+            </div>
+            <div class="row">
+              <div class="col-sm-2"><div class="form-group">
+                <label for="txtBCLada">Lada</label>
+                <input type="text" id="txtBCLada" name="txtBCLada" class="form-control av-bc OnlyNumbers" maxlength="3" value="{{data.bc.lada}}">
+              </div></div>
+              <div class="col-sm-4"><div class="form-group">
+                <label for="txtBCTelefono">Teléfono</label>
+                <input type="text" id="txtBCTelefono" name="txtBCTelefono" class="form-control av-bc OnlyNumbers" maxlength="8" value="{{data.bc.telefono}}">
+              </div></div>
+              <div class="col-sm-6"><div class="form-group">
+                <label for="txtBCEmail">Email</label>
+                <input type="email" id="txtBCEmail" name="txtBCEmail" class="form-control av-bc" maxlength="100" style="text-transform:none" value="{{data.bc.email}}">
+              </div></div>
+            </div>
+            <small class="text-muted">El beneficiario controlador se valida en listas negras al continuar.</small>
+          </div>
+
+          <hr>
+          <h5>Datos de la operación · vehículo</h5>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtMarca">Marca / fabricante</label>
+              <input type="text" id="txtMarca" name="txtMarca" class="form-control av-mayus" maxlength="60" value="{{data.veh.marca}}" required>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtModelo">Modelo</label>
+              <input type="text" id="txtModelo" name="txtModelo" class="form-control av-mayus" maxlength="60" value="{{data.veh.modelo}}" required>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtAnio">Año</label>
+              <input type="text" id="txtAnio" name="txtAnio" class="form-control OnlyNumbers" maxlength="4" value="{{data.veh.anio}}" required>
+            </div></div>
+          </div>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtVIN">VIN (número de serie)</label>
+              <input type="text" id="txtVIN" name="txtVIN" class="form-control" value="{{data.veh.vin}}" spellcheck="false" style="font-family:monospace" required>
+              <small class="text-muted" id="lblVIN">17 caracteres, sin I, O ni Q.</small>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboEstadoVehiculo">Estado del vehículo</label>
+              <select id="cboEstadoVehiculo" name="cboEstadoVehiculo" class="form-control" required>
+                {{#select data.veh.estado}}<option value="">Selecciona...</option>{{#each estadosVehiculo}}<option value="{{id}}" data-clave="{{clave}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboNivelBlindaje">Nivel de blindaje</label>
+              <select id="cboNivelBlindaje" name="cboNivelBlindaje" class="form-control" required>
+                {{#select data.veh.nivel}}<option value="">Selecciona...</option>{{#each nivelesBlindaje}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtRepuve">N.º de inscripción REPUVE</label>
+              <input type="text" id="txtRepuve" name="txtRepuve" class="form-control av-mayus av-usado" maxlength="20" value="{{data.veh.repuve}}">
+            </div></div>
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtPlacas">Placas</label>
+              <input type="text" id="txtPlacas" name="txtPlacas" class="form-control av-mayus av-usado" maxlength="15" value="{{data.veh.placas}}">
+            </div></div>
+          </div>
+          <small class="text-muted">REPUVE y placas son obligatorios para vehículos usados.</small>
+
+          <div id="dvErroresAV" class="alert alert-danger" style="display:none;margin-top:12px"></div>
+          <div class="row" style="margin-top:12px">
+            <div class="col-md-12">
+              <input type="submit" class="btn btn-custom pull-right" value="Continuar">
+              {{> button-cancelar tituloButton = "Cancelar operación" url="/actividades-vulnerables/cancelar" mensaje = "¿Estás seguro de que deseas cancelar la operación? La información capturada se borrará."}}
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,167 @@
+{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}
+{{> av-pasos paso=4}}
+<style>
+  .av-franja{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+  .av-franja div{flex:1 1 150px;background:#f4f7f5;border:1px solid #dfe7e2;border-radius:6px;padding:8px 10px}
+  .av-franja small{display:block;color:#6b7785;font-size:11px;text-transform:uppercase}
+  .av-franja strong{font-size:14px}
+  .av-franja .av-grande strong{font-size:20px;color:#2c6e49}
+  .av-encabezado{border:1px solid #dfe7e2;border-left:4px solid #2c6e49;border-radius:6px;background:#f4f7f5;padding:12px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .av-encabezado h4{margin:0 0 8px;font-size:17px}
+  .av-encabezado .av-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 18px}
+  .av-encabezado small{display:block;color:#6b7785;font-size:11px;text-transform:uppercase}
+  .av-encabezado .av-datos b{font-size:14px}
+  .av-estado{font-size:15px;padding:7px 14px;border-radius:4px;display:inline-block}
+  .av-declaracion{display:flex;gap:12px;align-items:center;border:2px dashed #f0ad4e;background:#fff8ec;border-radius:6px;padding:12px 14px;margin:6px 0 14px;cursor:pointer;font-weight:normal;width:100%}
+  .av-declaracion input{width:22px;height:22px;margin:0;flex:none;cursor:pointer}
+  .av-declaracion b{display:block;font-size:14px}
+  .av-declaracion small{color:#8a6d3b}
+  .av-declaracion.av-ok{border:2px solid #5cb85c;background:#eef8ee}
+  .av-declaracion.av-ok small{color:#3c763d}
+  .av-declaracion.av-aviso{animation:avParpadeo .4s 3}
+  @keyframes avParpadeo{50%{background:#fde3b5}}
+  .av-tarjeta{border:1px solid #e3e6ea;border-radius:6px;padding:10px 12px;margin-bottom:12px}
+  .av-tarjeta h5{margin:0 0 8px;display:flex;justify-content:space-between}
+  .av-tarjeta h5 a{font-size:12px;font-weight:normal}
+  .av-tarjeta dl{margin:0;display:grid;grid-template-columns:minmax(140px,35%) 1fr;gap:3px 10px;font-size:13px}
+  .av-tarjeta dt{color:#6b7785;font-weight:normal}
+  .av-tarjeta dd{margin:0}
+</style>
+<div class="box box-info color_forma box-padding">
+  <div class="box-body" style="background-color:white;">
+    <div class="av-encabezado">
+      <div style="flex:1 1 420px">
+        <h4>Confirmación de la operación</h4>
+        <div class="av-datos">
+          <div><small>Actividad</small><b>{{op.actividad.descripcion}}</b></div>
+          <div><small>Tipo de cliente</small><b>Persona física</b></div>
+          <div><small>Fecha de registro</small><b>{{op.fecha_registro_dmy}}</b></div>
+          <div><small>Capturó</small><b>{{usuario.Nombre}}</b></div>
+          <div><small>Sucursal</small><b>{{usuario.sucursal}}</b></div>
+        </div>
+      </div>
+      <div><span class="label label-warning av-estado"><i class="fa fa-clock-o"></i> Pendiente de confirmar</span></div>
+    </div>
+
+    <div class="av-franja">
+      <div class="av-grande"><small>Monto de la operación</small><strong>{{formatNumber op.monto}} {{op.divisa}}</strong></div>
+      <div class="av-grande"><small>Importe total con IVA</small><strong>{{formatNumber op.importe_total}} MXN</strong></div>
+      <div><small>Instrumento</small><strong>{{op.instrumento.descripcion}}</strong></div>
+      <div><small>Forma de pago</small><strong>{{op.forma_pago.descripcion}}</strong></div>
+      <div><small>Bien</small><strong>Vehículo · {{datos.vehiculo.nivel.descripcion}}</strong></div>
+    </div>
+
+    <div class="av-tarjeta" style="background:#f6fbf7">
+      <h5>Validaciones de cumplimiento</h5>
+      <dl>
+        <dt>Cliente en listas negras</dt><dd>Validado según las reglas de la empresa</dd>
+        <dt>Beneficiario controlador</dt><dd>{{#if datos.tiene_bc}}{{datos.bc.resultado_listas}}{{else}}No aplica (no hay otro beneficiario controlador){{/if}}</dd>
+        <dt>Reglas PLD</dt><dd>Se vuelven a aplicar al confirmar</dd>
+      </dl>
+    </div>
+
+    <div class="row">
+      <div class="col-sm-6">
+        <div class="av-tarjeta">
+          <h5>Cliente <a href="/actividades-vulnerables/datos">Editar</a></h5>
+          <dl>
+            <dt>Nombre</dt><dd>{{cte.nombre_cliente}} {{cte.apaterno_cliente}} {{cte.amaterno_cliente}}</dd>
+            <dt>Fecha de nacimiento</dt><dd>{{ident.FechaNacimiento}}</dd>
+            <dt>Identificación</dt><dd>{{ident.NumeroIdentificacion}}</dd>
+            <dt>RFC / CURP</dt><dd>{{datos.cliente.rfc}} / {{datos.cliente.curp}}</dd>
+            <dt>Domicilio</dt><dd>{{datos.cliente.calle}} {{datos.cliente.no_ext}} {{datos.cliente.no_int}}, {{datos.cliente.asentamiento}} {{datos.cliente.ciudad}}, CP {{datos.cliente.cp}}</dd>
+            <dt>Contacto</dt><dd>({{datos.cliente.lada}}) {{datos.cliente.telefono}} · {{datos.cliente.email}}</dd>
+            <dt>Actividad económica</dt><dd>{{datos.cliente.actividad_economica_desc}}</dd>
+            <dt>Origen de los recursos</dt><dd>{{datos.cliente.origen_recursos_desc}}</dd>
+          </dl>
+        </div>
+        {{#if datos.tiene_bc}}
+        <div class="av-tarjeta">
+          <h5>Beneficiario controlador <a href="/actividades-vulnerables/datos">Editar</a></h5>
+          <dl>
+            <dt>Nombre</dt><dd>{{datos.bc.nombre}} {{datos.bc.apaterno}} {{datos.bc.amaterno}}</dd>
+            <dt>Fecha de nacimiento</dt><dd>{{datos.bc.fec_nacimiento_dmy}}</dd>
+            <dt>Identificación</dt><dd>{{datos.bc.tipo_identificacion_desc}} {{datos.bc.num_identificacion}}</dd>
+            <dt>RFC / CURP</dt><dd>{{datos.bc.rfc}} / {{datos.bc.curp}}</dd>
+            <dt>Contacto</dt><dd>({{datos.bc.lada}}) {{datos.bc.telefono}} · {{datos.bc.email}}</dd>
+          </dl>
+        </div>
+        {{/if}}
+      </div>
+      <div class="col-sm-6">
+        <div class="av-tarjeta">
+          <h5>Bien blindado: vehículo <a href="/actividades-vulnerables/datos">Editar</a></h5>
+          <dl>
+            <dt>Marca / modelo / año</dt><dd>{{datos.vehiculo.marca}} {{datos.vehiculo.modelo}} {{datos.vehiculo.anio}}</dd>
+            <dt>VIN</dt><dd style="font-family:monospace">{{datos.vehiculo.vin}}</dd>
+            <dt>REPUVE</dt><dd>{{#if datos.vehiculo.repuve}}{{datos.vehiculo.repuve}}{{else}}No aplica{{/if}}</dd>
+            <dt>Placas</dt><dd>{{#if datos.vehiculo.placas}}{{datos.vehiculo.placas}}{{else}}No aplica{{/if}}</dd>
+            <dt>Estado</dt><dd>{{datos.vehiculo.estado.descripcion}}</dd>
+            <dt>Nivel de blindaje</dt><dd>{{datos.vehiculo.nivel.descripcion}}</dd>
+          </dl>
+        </div>
+        <div class="av-tarjeta">
+          <h5>Datos de la operación <a href="/actividades-vulnerables/new">Volver a empezar</a></h5>
+          <dl>
+            <dt>Tipo de operación</dt><dd>{{op.tipo_operacion.clave}} · {{op.tipo_operacion.descripcion}}</dd>
+            <dt>Monto</dt><dd>{{formatNumber op.monto}} {{op.divisa}}{{#compare op.divisa "!=" "MXN"}} (TC {{op.tc}} = {{formatNumber op.monto_mxn}} MXN){{/compare}}</dd>
+            <dt>IVA ({{op.pct_iva}} %)</dt><dd>{{formatNumber op.iva}} MXN</dd>
+            <dt>Importe total</dt><dd><b>{{formatNumber op.importe_total}} MXN</b></dd>
+            <dt>¿Pagó un tercero?</dt><dd>{{#compare op.pago_tercero "==" 1}}Sí{{else}}No{{/compare}}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <form action="/actividades-vulnerables/new-confirmar" method="POST" id="frmAVConfirmar">
+      <label class="av-declaracion" for="chkDeclaracion" id="lblDeclaracion">
+        <input type="checkbox" name="chkDeclaracion" id="chkDeclaracion" value="1">
+        <span>
+          <b>Revisé los datos con el cliente y son correctos.</b>
+          <small id="txtDeclaracion">Marca esta casilla para habilitar el botón <b style="display:inline;font-size:inherit">Confirmar operación</b>.</small>
+        </span>
+      </label>
+      <div class="row">
+        <div class="col-md-12">
+          <span class="pull-right" id="spConfirmar" title="Primero marca la casilla de revisión"><button type="button" class="btn btn-success" id="cmdConfirmar" disabled style="pointer-events:none"><i class="fa fa-check"></i> Confirmar operación</button></span>
+          {{> button-cancelar tituloButton = "Cancelar operación" url="/actividades-vulnerables/cancelar" mensaje = "¿Estás seguro de que deseas cancelar la operación? La información capturada se borrará."}}
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="mdlConfirmar" data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header"><h4 class="modal-title">¿Registrar la operación?</h4></div>
+      <div class="modal-body">
+        <p>Folio <b style="font-family:monospace">{{folio_operacion}}</b></p>
+        <p>{{cte.nombre_cliente}} {{cte.apaterno_cliente}} · {{formatNumber op.importe_total}} MXN</p>
+        <p class="text-muted" style="font-size:12px">Después de registrarla no se puede modificar.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Revisar otra vez</button>
+        <button type="button" class="btn btn-success" id="cmdConfirmarSi">Sí, registrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  $("#chkDeclaracion").on("change", function () {
+    var ok = this.checked;
+    $("#cmdConfirmar").prop("disabled", !ok).css("pointer-events", ok ? "" : "none");
+    $("#spConfirmar").attr("title", ok ? "" : "Primero marca la casilla de revisión");
+    $("#lblDeclaracion").toggleClass("av-ok", ok);
+    $("#txtDeclaracion").text(ok ? "Listo, ya puedes confirmar la operación." : "Marca esta casilla para habilitar el botón Confirmar operación.");
+  });
+  // Si intentan pulsar el botón deshabilitado, se resalta la casilla que falta.
+  $("#spConfirmar").on("click", function () {
+    if (!$("#chkDeclaracion").prop("checked")) {
+      var $l = $("#lblDeclaracion").removeClass("av-aviso");
+      void $l[0].offsetWidth; $l.addClass("av-aviso");
+    }
+  });
+  $("#cmdConfirmar").on("click", function () { $("#mdlConfirmar").modal("show"); });
+  $("#cmdConfirmarSi").on("click", function () { $(this).prop("disabled", true).text("Registrando..."); $("#frmAVConfirmar").submit(); });
+</script>

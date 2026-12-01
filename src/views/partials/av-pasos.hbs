@@ -1,0 +1,20 @@
+{{!-- Encabezado de los pasos de Actividades Vulnerables (Blindaje). Parámetro: paso = 1..4 --}}
+<style>
+  .av-pasos{display:flex;gap:6px;margin:0 0 12px 0;padding:0;list-style:none;flex-wrap:wrap}
+  .av-pasos li{flex:1 1 140px;padding:8px 10px;border-radius:4px;background:#eef1f4;color:#6b7785;font-size:13px}
+  .av-pasos li b{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:#c9d1d9;color:#fff;margin-right:6px}
+  .av-pasos li.activo{background:#2c6e49;color:#fff}
+  .av-pasos li.activo b{background:#fff;color:#2c6e49}
+  .av-pasos li.hecho b{background:#2c6e49}
+  .av-folio{text-align:right;font-size:13px;color:#555}
+  .av-folio b{font-family:monospace;font-size:14px;color:#222}
+  .av-panel th{text-align:right;width:50%;font-weight:600}
+  .av-total{font-size:16px;font-weight:700;color:#2c6e49}
+</style>
+<ul class="av-pasos">
+  <li class="{{#compare paso "==" 1}}activo{{/compare}}{{#compare paso ">" 1}}hecho{{/compare}}"><b>1</b>Actividad</li>
+  <li class="{{#compare paso "==" 2}}activo{{/compare}}{{#compare paso ">" 2}}hecho{{/compare}}"><b>2</b>Cliente</li>
+  <li class="{{#compare paso "==" 3}}activo{{/compare}}{{#compare paso ">" 3}}hecho{{/compare}}"><b>3</b>Cliente y transacción</li>
+  <li class="{{#compare paso "==" 4}}activo{{/compare}}"><b>4</b>Confirmación</li>
+</ul>
+<div class="av-folio">Folio de la operación: <b>{{folio_operacion}}</b></div>

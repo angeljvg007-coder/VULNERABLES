@@ -1,0 +1,20 @@
+{{!-- Panel de cotización de la operación AV ya validada (pasos 2 a 4). Parámetro: op = req.session.avOp --}}
+<div class="box box-info color_forma box-padding">
+  <div class="box-body" style="background-color:white;">
+    <label style="color:rgb(20,84,20)">DATOS DE LA OPERACIÓN</label>
+    <table class="table table-bordered table-condensed table-striped av-panel" style="font-size:12px">
+      <tbody>
+        <tr><th>Tipo de operación:</th><td>{{op.tipo_operacion.clave}} · {{op.tipo_operacion.descripcion}}</td></tr>
+        <tr><th>Instrumento monetario:</th><td>{{op.instrumento.descripcion}}</td></tr>
+        <tr><th>Forma de pago:</th><td>{{op.forma_pago.descripcion}}</td></tr>
+        <tr><th>Divisa:</th><td>{{op.divisa}}</td></tr>
+        <tr><th>Monto de la operación:</th><td>{{formatNumber op.monto}} {{op.divisa}}</td></tr>
+        {{#compare op.divisa "!=" "MXN"}}<tr><th>Tipo de cambio:</th><td>{{op.tc}}</td></tr>
+        <tr><th>Monto en pesos:</th><td>{{formatNumber op.monto_mxn}} MXN</td></tr>{{/compare}}
+        <tr><th>IVA ({{op.pct_iva}} %):</th><td>{{formatNumber op.iva}} MXN</td></tr>
+        <tr><th>Importe total:</th><td class="av-total">{{formatNumber op.importe_total}} MXN</td></tr>
+        <tr><th>¿Pagó un tercero?:</th><td>{{#compare op.pago_tercero "==" 1}}Sí{{else}}No{{/compare}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>

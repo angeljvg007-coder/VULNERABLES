@@ -1,0 +1,137 @@
+{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}
+{{> av-pasos paso=1}}
+<form action="/actividades-vulnerables/new-operacion" method="POST" id="frmAVPaso1" autocomplete="off">
+<div class="row">
+  <div class="col-sm-8">
+    <div class="box box-info color_forma box-padding">
+      <div class="box-body" style="background-color:white;">
+        <h5>Actividad</h5>
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label for="cboActividad">Actividad vulnerable</label>
+              <select id="cboActividad" name="cboActividad" class="form-control" required>
+                {{#select data.cboActividad}}
+                  <option value="">Selecciona la actividad...</option>
+                  {{#each actividades}}<option value="{{id}}">{{descripcion}}</option>{{/each}}
+                {{/select}}
+              </select>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label for="cboTipoOperacion">Tipo de operación</label>
+              <select id="cboTipoOperacion" name="cboTipoOperacion" class="form-control" required>
+                {{#select data.cboTipoOperacion}}
+                  <option value="">Selecciona el tipo de operación...</option>
+                  {{#each tiposOperacion}}<option value="{{id}}" {{#compare clave "!=" "901"}}disabled{{/compare}}>{{clave}} · {{descripcion}}{{#compare clave "!=" "901"}} (próximamente){{/compare}}</option>{{/each}}
+                {{/select}}
+              </select>
+            </div>
+          </div>
+        </div>
+        <hr>
+        <h5>Datos de liquidación</h5>
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label for="cboInstrumento">Instrumento monetario</label>
+              <select id="cboInstrumento" name="cboInstrumento" class="form-control" required>
+                {{#select data.cboInstrumento}}
+                  <option value="">Selecciona el instrumento...</option>
+                  {{#each instrumentos}}<option value="{{id}}">{{clave}} · {{descripcion}}</option>{{/each}}
+                {{/select}}
+              </select>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label for="cboDivisa">Divisa de la operación</label>
+              <select id="cboDivisa" name="cboDivisa" class="form-control" required>
+                {{#select data.cboDivisa}}
+                  {{#each divisas}}<option value="{{id}}">{{id}} · {{descripcion}}</option>{{/each}}
+                {{/select}}
+              </select>
+              <small class="text-muted">Por ahora solo se aceptan MXN y USD.</small>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label for="txtMonto">Monto de la operación</label>
+              <input type="text" id="txtMonto" name="txtMonto" class="form-control" inputmode="decimal" maxlength="15" placeholder="0.00" value="{{data.txtMonto}}" required>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label for="cboFormaPago">Forma de pago</label>
+              <select id="cboFormaPago" name="cboFormaPago" class="form-control" required>
+                {{#select data.cboFormaPago}}
+                  <option value="">Selecciona la forma de pago...</option>
+                  {{#each formasPago}}<option value="{{id}}">{{clave}} · {{descripcion}}</option>{{/each}}
+                {{/select}}
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>¿El pago lo realizó un tercero?</label><br>
+          <label class="radio-inline"><input type="radio" name="optTercero" value="0" {{#compare data.optTercero "==" "0"}}checked{{/compare}}> No</label>
+          <label class="radio-inline"><input type="radio" name="optTercero" value="1" {{#compare data.optTercero "==" "1"}}checked{{/compare}}> Sí</label>
+        </div>
+        <div class="row">
+          <div class="col-md-12">
+            <input type="submit" class="btn btn-custom pull-right" value="Continuar">
+            {{> button-cancelar tituloButton = "Cancelar operación" url="/actividades-vulnerables/cancelar" mensaje = "¿Estás seguro de que deseas cancelar la operación? La información capturada se borrará."}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="box box-info color_forma box-padding">
+      <div class="box-body" style="background-color:white;">
+        <label style="color:rgb(20,84,20)">COTIZACIÓN</label>
+        <table class="table table-bordered table-condensed table-striped av-panel" style="font-size:12px">
+          <tbody>
+            <tr><th>Monto:</th><td id="cotMonto">—</td></tr>
+            <tr id="filaTC" style="display:none"><th>Tipo de cambio:</th><td id="cotTC">{{tc_usd}}</td></tr>
+            <tr><th>IVA ({{pct_iva}} %):</th><td id="cotIva">—</td></tr>
+            <tr><th>Importe total:</th><td id="cotTotal" class="av-total">—</td></tr>
+          </tbody>
+        </table>
+        <small class="text-muted">Sin comisión. Importe total = monto + IVA (por confirmar con Negocio).</small>
+      </div>
+    </div>
+  </div>
+</div>
+</form>
+<script>
+  (function () {
+    var IVA = Number("{{pct_iva}}") || 0, TC = Number("{{tc_usd}}") || 0;
+    var fmt = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function mxn(v) { return fmt.format(v) + " MXN"; }
+    function monto() { return Number(String($("#txtMonto").val()).replace(/[^0-9.]/g, "")) || 0; }
+    function cotiza() {
+      var m = monto(), div = $("#cboDivisa").val(), tc = div === "USD" ? TC : 1;
+      $("#filaTC").toggle(div === "USD");
+      if (!m) { $("#cotMonto,#cotIva,#cotTotal").text("—"); return; }
+      var mxn_ = Math.round(m * tc * 100) / 100, iva = Math.round(mxn_ * IVA) / 100;
+      $("#cotMonto").text(fmt.format(m) + " " + div);
+      $("#cotIva").text(mxn(iva));
+      $("#cotTotal").text(mxn(mxn_ + iva));
+    }
+    $("#txtMonto").on("input", function () { this.value = this.value.replace(/[^0-9.]/g, ""); cotiza(); });
+    $("#cboDivisa").on("change", cotiza);
+    $("#frmAVPaso1").on("submit", function (e) {
+      if (!(monto() > 0)) {
+        // stopPropagation: el <body> del layout abre el modal de espera (wait) en cada submit.
+        e.preventDefault(); e.stopPropagation();
+        $("#txtMonto").closest(".form-group").addClass("has-error");
+        fn_AlertModal("Revisa la información", "Captura un monto de la operación mayor a cero.", function () { $("#txtMonto").focus(); });
+      }
+    });
+    cotiza();
+  })();
+</script>

@@ -1,0 +1,42 @@
+{{> button-buzon ModuleTitle="Consulta de operaciones · Actividades Vulnerables" ShowButton = false}}
+<div class="box box-info color_forma box-padding">
+  <div class="box-body" style="background-color:white;">
+    <form method="GET" action="/actividades-vulnerables/consulta" class="row" autocomplete="off">
+      <div class="col-sm-3"><div class="form-group">
+        <label for="desde">Desde</label>
+        <input type="text" id="desde" name="desde" class="form-control" placeholder="dd/mm/aaaa" maxlength="10" value="{{filtro.desde}}">
+      </div></div>
+      <div class="col-sm-3"><div class="form-group">
+        <label for="hasta">Hasta</label>
+        <input type="text" id="hasta" name="hasta" class="form-control" placeholder="dd/mm/aaaa" maxlength="10" value="{{filtro.hasta}}">
+      </div></div>
+      <div class="col-sm-3"><div class="form-group">
+        <label for="folio">Folio</label>
+        <input type="text" id="folio" name="folio" class="form-control" maxlength="25" value="{{filtro.folio}}">
+      </div></div>
+      <div class="col-sm-3" style="padding-top:24px">
+        <button type="submit" class="btn btn-custom">Buscar</button>
+        <a class="btn btn-default" href="/actividades-vulnerables/new">Nueva operación</a>
+      </div>
+    </form>
+    <table class="table table-bordered table-condensed table-striped table-hover" style="font-size:12px">
+      <thead><tr><th>Folio</th><th>Fecha de registro</th><th>Cliente</th><th>Tipo</th><th>VIN</th><th class="text-right">Importe total</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        {{#each operaciones}}
+        <tr>
+          <td style="font-family:monospace">{{folio}}</td>
+          <td>{{fecha_registro}}</td>
+          <td>{{cliente}}</td>
+          <td>{{tipo_operacion_clave}}</td>
+          <td style="font-family:monospace">{{veh_vin}}</td>
+          <td class="text-right">{{formatNumber importe_total}} MXN</td>
+          <td>{{#compare status "==" "A"}}<span class="label label-success">Registrada</span>{{else}}<span class="label label-danger">Cancelada</span>{{/compare}}</td>
+          <td><a href="/actividades-vulnerables/comprobante/{{folio}}">Comprobante</a></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="8" class="text-center text-muted">No hay operaciones en el periodo.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</div>
