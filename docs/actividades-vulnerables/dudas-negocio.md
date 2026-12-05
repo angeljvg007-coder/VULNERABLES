@@ -15,7 +15,7 @@ Estados: **Abierta**: nadie ha respondido. **Simulado**: avanzamos con un valor 
 | N3 | Divisa | Si se elige una moneda distinta de MXN, ¿cómo se convierte a pesos? Hoy solo existe el tipo de cambio dólar → peso por empresa. ¿Se permite solo USD, o hace falta un tipo de cambio por moneda? | Combo con todas las monedas y MXN preseleccionado. | Abierta |
 | N4 | Pago de un tercero | "¿El pago lo realizó un tercero?" aparece **dos veces** en el diseño. ¿El segundo es otro dato? Y si es "Sí", ¿qué datos del tercero se piden? | Un solo campo Sí/No. | Abierta |
 | N5 | Vehículo | ¿Todos los campos del vehículo son siempre obligatorios? En especial el n.º de REPUVE y las placas cuando el vehículo es nuevo. | Todos obligatorios. | Abierta |
-| N6 | Cliente | Si el cliente ya existe, ¿se busca y se precargan sus datos, como en Remesas? ¿Y lo mismo para el beneficiario controlador? | Sin definir. | Abierta |
+| N6 | Cliente | Si el cliente ya existe, ¿se busca y se precargan sus datos, como en Remesas? ¿Y lo mismo para el beneficiario controlador? ¿El BC debe darse de alta como cliente? | Cliente: igual que Remesas. BC (2026-12-04): "Buscar cliente" precarga sus datos si ya es cliente, **sin darlo de alta**; se guarda solo en `av_operacion_bc`. | Simulado |
 | N7 | Identificación | ¿Se ocultan la expedición, el país de emisión y las 3 casillas de declaración del partial actual, o se conservan? | Se conservan. | Abierta |
 | N8 | Actividad | ¿El combo de actividad muestra las 17 fracciones o solo las asignadas a la empresa? | Las 17, con IX preseleccionada. | Abierta |
 | N9 | Confirmación | El documento (pág. 36) conserva el mensaje actual; nosotros proponemos la **v2** (resumen + modal corto). ¿Se aprueba? | Mockups con la v2. | Abierta |

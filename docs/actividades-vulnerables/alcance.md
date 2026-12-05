@@ -6,6 +6,10 @@
 
 > Documento vivo. Lo que no esté decidido va a la sección 9 (Preguntas abiertas / decisiones).
 
+### Punto de retoma (2026-12-04)
+
+- Beneficiario controlador (BC) rehecho según el documento oficial (págs. 12 a 16): se captura en **pantallas propias** (9.1 identificación y "Buscar cliente", 9.2 datos adicionales y domicilio, 9.3 contacto) al marcar "Sí" en el paso 3, y se guarda en la tabla nueva `av_operacion_bc` (`DB/0005`). Decisiones en la sección 9 (filas del 2026-12-04); avance en el plan.
+
 ### Punto de retoma (2026-11-29)
 
 - Revisión de mockups contra el proceso completo y pasos para implementar Blindaje de Autos PF: [`plan-implementacion-blindaje-autos.md`](plan-implementacion-blindaje-autos.md). D1 decidida: `remesas_out` + `av_operacion`. Flujo PF de autos implementado y probado en local (sin commit); ver "Avance" en el plan.
@@ -233,7 +237,9 @@ Solo aparece si en la fase 5 se respondió "Sí" a "¿Existe otro beneficiario c
 - Se valida contra listas negras, igual que el cliente.
 - Duda: si ya existe en `clientes`, ¿se busca y se precargan sus datos? (ver sección 9).
 
-**Dónde se guarda:** pendiente. Se guarda en un lugar distinto al cliente; se decide junto con las tablas, al final.
+**Dónde se guarda:** decidido el 2026-12-04: en la tabla `av_operacion_bc` (`DB/0005`), con consecutivo para admitir varios por operación (PM); en PF se captura uno. Si los datos se precargaron de un cliente, se guarda `cod_cliente_origen`, pero el BC **no** se da de alta en `clientes`.
+
+**Cómo se captura (2026-12-04, documento oficial págs. 12 a 16):** al marcar "Sí" en la fase 5 se guarda lo capturado del paso 3 y se abren tres pantallas propias: 9.1 identificación con "Buscar cliente" (solo precarga; si la persona está bloqueada o dada de baja, se detiene), 9.2 datos adicionales y domicilio (partial `domicilio.hbs`, SEPOMEX) y 9.3 contacto. Al terminar se valida en listas negras y se regresa al paso 3, donde "SI" muestra un "+" con el detalle y el botón Editar.
 
 **Reuso:** los partials `identificacionCte-ctr.hbs` y `domicilio.hbs`, y los campos de la vista actual, sirven tal cual si el beneficiario controlador se captura **en su propia pantalla**. Si se capturara en la misma pantalla que el cliente, chocarían los `id` y `name` fijos de los partials (`txtNombreCte`, `txtCP`, etc.), y habría que parametrizarlos con un prefijo.
 
@@ -389,6 +395,9 @@ _Pendiente: avisos al SAT (XML SPPLD), reportes, bitácora, expediente._
 | 2026-11-29 | BD | `DB/0004`: tabla `av_operacion`, aplicada y probada en local. | Hecho |
 | 2026-11-29 | BD | `usp_genera_remesa_app` es propio de remesas: toma el tipo de servicio del corresponsal, da de alta un beneficiario de remesa, inserta el recibo y califica el riesgo. Decisión: el alta AV se hace **desde Node**, en una transacción (`remesas_out` + `av_operacion` + recibo), llamando solo a los SPs que aplican (actualizar cliente, movimientos, calificación). `usp_genera_remesa_app` no se toca. | Decidido |
 | 2026-11-29 | Desarrollo | Flujo de Blindaje de Autos PF implementado y probado en local (pasos 1–4, comprobante, consulta, cancelar). `remesas_out`: corresponsal = agente del usuario, `tipo_servicio = 'AV'`. Detalle y pendientes en `plan-implementacion-blindaje-autos.md`. Sin commit. | Hecho |
+| 2026-12-04 | Fase 6 | Revisión contra el documento oficial: el BC estaba implementado a medias (sin país de nacimiento, nacionalidad ni género, domicilio en texto libre y capturado dentro del paso 3). Decisión: se captura en **pantallas propias** (9.1 a 9.3) al marcar "Sí", como el documento; al terminar se regresa al paso 3 con el "+". | Decidido |
+| 2026-12-04 | Fase 6 | "Buscar cliente" del BC: busca en `clientes` y **precarga** sus datos, **sin darlo de alta** (no se usa `usp_busquedaCliente`, que sí da de alta). Si la persona está bloqueada o dada de baja, se detiene la operación. El BC debe ser distinto al cliente. Queda como "Simulado" en N6. | Decidido |
+| 2026-12-04 | BD | El BC se guarda en una **tabla propia** `av_operacion_bc` (folio + consecutivo) en lugar de columnas en `av_operacion`: el espacio no era el problema (las columnas en NULL casi no ocupan), sino que PM puede tener varios BC. `DB/0005` crea la tabla, mueve los datos y **quita** las columnas `bc_*` de `av_operacion`; `tiene_bc` se queda. Aplicado y probado en local (con rollback). | Hecho |
 | 2026-11-26 | Fase 2 | Decisión: la **cotización** se muestra en la misma pantalla de la fase 2, junto al instrumento monetario, la divisa y el monto. | Decidido |
 | 2026-11-26 | Fase 2 | Decisión: la cotización muestra tipo de operación, divisa, monto, forma de pago, instrumento, IVA (16 %) e importe total en MXN. La comisión no va por ahora. | Decidido |
 | 2026-11-26 | Fase 2 | Decisión: por ahora la divisa es solo MXN; a futuro podrían aceptarse dólares. | Decidido |
