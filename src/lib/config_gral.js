@@ -2,11 +2,16 @@ const pool = require("../database");
 const fn_catalogos = require("../lib/catalogosBD");
 // Opciones del menu lateral (seg_modulos.id_opcion) que ademas requieren acceso por empresa en empresa_modulos_servicios.
 // 74 = Actividades Vulnerables (hija de Operaciones).
+// 2026-12-04 Osiris Quiroz: DB-0006 75 = Consulta de Actividades Vulnerables; depende del acceso de empresa a la 74.
 const ID_MODULO_ACTIVIDADES_VULNERABLES = 74;
+const ID_MODULO_CONSULTA_AV = 75;
 const MODULOS_POR_EMPRESA = [ID_MODULO_ACTIVIDADES_VULNERABLES];
+// Opciones que se ocultan junto con la de MODULOS_POR_EMPRESA cuando la empresa no tiene acceso a esta.
+const MODULOS_DEPENDIENTES = { [ID_MODULO_ACTIVIDADES_VULNERABLES]: [ID_MODULO_CONSULTA_AV] };
 
 module.exports = {
     ID_MODULO_ACTIVIDADES_VULNERABLES,
+    ID_MODULO_CONSULTA_AV,
     // Middleware: deja pasar solo si la empresa del usuario tiene acceso al modulo en empresa_modulos_servicios.
     Valida_acceso_modulo: function(id_modulo){
         return async (req, res, next) => {
@@ -56,7 +61,7 @@ module.exports = {
         // Opciones/secciones que se habilitan por empresa (empresa_modulos_servicios); sin acceso se ocultan (una seccion, con sus hijos).
         for (const id_modulo of MODULOS_POR_EMPRESA) {
             const rs = await pool.query("call usp_consulta_acceso_servicios (?)", [[IdEmpresa, id_modulo]]);
-            if (rs[0][0].acceso != 1) { accesosRestringidos.push(id_modulo); }
+            if (rs[0][0].acceso != 1) { accesosRestringidos.push(id_modulo, ...(MODULOS_DEPENDIENTES[id_modulo] || [])); }
         }
         ResultMenu.forEach(element => {
             if(element.id_padre == 0 && element.id_menu == 1 && !accesosRestringidos.includes(element.id_opcion)){

@@ -137,7 +137,12 @@
 <div class="row">
     <div class="col-md-12">
         <input type="submit" class="btn btn-custom pull-right" value="Buscar cliente" >
-         {{> button-cancelar tituloButton = "Cancelar Operación"  url="/operaciones/cancelacionOperacion" mensaje = "¿Estás seguro de que deseas cancelar la operación?, la información capturada hasta este momento se borrará "}}                                            
+         {{!-- 2026-12-04 Osiris Quiroz: urlcancelar opcional (Actividades Vulnerables cancela su propia operación) --}}
+         {{#if urlcancelar}}
+         {{> button-cancelar tituloButton = "Cancelar Operación"  url=urlcancelar mensaje = "¿Estás seguro de que deseas cancelar la operación?, la información capturada hasta este momento se borrará "}}
+         {{else}}
+         {{> button-cancelar tituloButton = "Cancelar Operación"  url="/operaciones/cancelacionOperacion" mensaje = "¿Estás seguro de que deseas cancelar la operación?, la información capturada hasta este momento se borrará "}}
+         {{/if}}
         <input type="hidden" id="hfTipoP" value="{{tipoPersona}}">     
         <input type="hidden" id="hfIdf" value="{{data.identificacion}}">   
         <input type="hidden" id="hfqt1" value="{{data.qtNombre}}">  

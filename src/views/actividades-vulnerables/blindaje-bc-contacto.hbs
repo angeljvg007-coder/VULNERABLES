@@ -1,0 +1,46 @@
+{{!-- Beneficiario controlador 9.3: contacto. Al continuar se valida en listas negras y se regresa al paso 3.
+     2026-12-04 Osiris Quiroz: DB-0005 --}}
+{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}
+{{> av-pasos paso=3}}
+<script src="/js/FormsValidations/BlindajeBCValidation.js?v=1.0"></script>
+<div class="row">
+  <div class="col-sm-4">
+    {{> av-cotizacion op=op}}
+  </div>
+  <div class="col-sm-8">
+    <div class="box box-info color_forma box-padding">
+      <div class="box-body" style="background-color:white;">
+        {{> av-bc-pasos sub=3}}
+        <form action="/actividades-vulnerables/bc/new-contacto" method="POST" id="frmAVBCContacto" autocomplete="off">
+          <h5>Datos de contacto</h5>
+          <small class="text-muted">Para CDMX, Guadalajara y Monterrey la lada es de 2 dígitos. Lada + teléfono = 10 dígitos.</small>
+          <div class="row">
+            <div class="col-sm-2"><div class="form-group">
+              <label for="txtLada">Lada</label>
+              <input type="text" id="txtLada" name="txtLada" class="form-control OnlyNumbers" maxlength="3" value="{{data.lada}}" required>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtTelefono">Teléfono</label>
+              <input type="text" id="txtTelefono" name="txtTelefono" class="form-control OnlyNumbers" maxlength="8" value="{{data.telefono}}" required>
+            </div></div>
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtEmail">Email</label>
+              <input type="email" id="txtEmail" name="txtEmail" class="form-control" maxlength="100" style="text-transform:none" value="{{data.email}}" required>
+            </div></div>
+          </div>
+          <small class="text-muted">Al continuar, el beneficiario controlador se valida en listas negras.</small>
+
+          <div id="dvErroresAV" class="alert alert-danger" style="display:none;margin-top:12px"></div>
+          <div class="row" style="margin-top:12px">
+            <div class="col-md-12">
+              <input type="submit" class="btn btn-custom pull-right" value="Continuar">
+              <a href="/actividades-vulnerables/bc/datos" class="btn btn-default pull-right" style="margin-right:10px">Anterior</a>
+              {{> button-cancelar tituloButton = "Cancelar operación" url=urlcancelar mensaje = "¿Estás seguro de que deseas cancelar la operación? La información capturada se borrará."}}
+            </div>
+          </div>
+        </form>
+        <div style="margin-top:8px"><a href="/actividades-vulnerables/bc/regresar"><i class="fa fa-arrow-left"></i> Regresar al paso 3 sin cambios</a></div>
+      </div>
+    </div>
+  </div>
+</div>

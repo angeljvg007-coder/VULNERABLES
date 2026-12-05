@@ -15,6 +15,7 @@
  *
  * Diseño: docs/actividades-vulnerables/plan-implementacion-blindaje-autos.md
  * Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-11-29
+ * 2026-12-04 Osiris Quiroz: DB-0005 el beneficiario controlador se captura en pantallas propias y se guarda en av_operacion_bc.
  */
 const pool = require("../database");
 const catalogosAV = require("./catalogosAV");
@@ -54,6 +55,67 @@ async function tipoCambioEmpresa(cod_empresa) {
     const r = await pool.query("select tc from tc_empresa where cod_empresa = ?", [cod_empresa]);
     return r.length ? Number(r[0].tc) : 0;
 }
+
+// Datos adicionales y domicilio: mismos campos (y nombres del partial domicilio.hbs) para el cliente y el BC.
+function leeAdicionalesDomicilio(body) {
+    return {
+        pais_nacimiento: may(body.cboPaisNacimiento, 3),
+        nacionalidad: may(body.cboNacionalidad, 3),
+        genero: may(body.cboGenero, 1),
+        rfc: may(body.txtRFC, 13),
+        curp: may(body.txtCURP, 18),
+        tipo_domicilio: body.optTipoDom === "I" ? "I" : "N",
+        pais: may(body.cboPais, 3) || "MEX",
+        cod_estado: txt(body.cboEstado, 2),
+        cod_municipio: txt(body.cboMunicipio, 3),
+        cod_asentamiento: txt(body.cboColonia).split("|")[0].substring(0, 4),
+        cp: txt(body.txtCP, 10),
+        estado: may(body.txtEstado, 50),
+        municipio: may(body.txtMunicipio, 50),
+        asentamiento: may(body.txtColonia, 50),
+        ciudad: may(body.txtCiudad, 50),
+        calle: may(body.txtCalle, 80),
+        no_ext: may(body.txtNumExt, 30),
+        no_int: may(body.txtNumInt, 30),
+    };
+}
+
+function validaAdicionalesDomicilio(d, prefijo, errores) {
+    if (!d.pais_nacimiento) errores.push(prefijo + "Selecciona el país de nacimiento.");
+    if (!d.nacionalidad) errores.push(prefijo + "Selecciona la nacionalidad.");
+    if (!d.genero) errores.push(prefijo + "Selecciona el género.");
+    if (!RE_RFC_PF.test(d.rfc)) errores.push(prefijo + "El RFC debe tener 13 posiciones con formato válido.");
+    if (!RE_CURP.test(d.curp)) errores.push(prefijo + "La CURP debe tener 18 posiciones con formato válido.");
+    if (!d.calle || !d.no_ext) errores.push(prefijo + "Captura la calle y el número exterior del domicilio.");
+    if (d.tipo_domicilio === "N" && (!d.cp || !d.cod_estado || !d.cod_municipio || !d.cod_asentamiento)) {
+        errores.push(prefijo + "Captura el código postal y selecciona la colonia del domicilio.");
+    }
+    if (d.tipo_domicilio === "I" && (!d.pais || d.pais === "MEX" || !d.estado || !d.ciudad)) {
+        errores.push(prefijo + "Selecciona el país y captura el estado y la ciudad del domicilio en el extranjero.");
+    }
+}
+
+function leeContacto(body) {
+    return { lada: txt(body.txtLada, 3), telefono: txt(body.txtTelefono, 8), email: txt(body.txtEmail, 100) };
+}
+
+function validaContacto(c, prefijo, errores) {
+    if (!/^\d{2,3}$/.test(c.lada) || !/^\d+$/.test(c.telefono) || (c.lada + c.telefono).length !== 10) {
+        errores.push(prefijo + "La lada (2 o 3 dígitos) y el teléfono deben sumar 10 dígitos.");
+    }
+    if (!RE_EMAIL.test(c.email)) errores.push(prefijo + "Captura un email válido.");
+}
+
+function textoDomicilio(d) {
+    const partes = [d.calle, d.no_ext, d.no_int ? "INT " + d.no_int : "", d.asentamiento, d.ciudad || d.municipio, d.estado,
+                    d.cp ? "CP " + d.cp : "", d.tipo_domicilio === "I" ? d.pais_desc || d.pais : ""];
+    // Sin repetir partes iguales (p. ej. ciudad y estado "CIUDAD DE MÉXICO" / "CIUDAD DE MEXICO")
+    const base = x => x.normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const vistas = new Set();
+    return partes.filter(x => x && !vistas.has(base(x)) && vistas.add(base(x))).join(", ").substring(0, 300);
+}
+
+const PREFIJO_BC = "Beneficiario controlador: ";
 
 module.exports = {
     TIPO_SERVICIO_AV,
@@ -129,46 +191,12 @@ module.exports = {
         const C = catalogosAV.CATALOGOS;
 
         // Cliente
-        const tipoDom = body.optTipoDom === "I" ? "I" : "N";
-        const cliente = {
-            pais_nacimiento: may(body.cboPaisNacimiento, 3),
-            nacionalidad: may(body.cboNacionalidad, 3),
-            genero: may(body.cboGenero, 1),
-            rfc: may(body.txtRFC, 13),
-            curp: may(body.txtCURP, 18),
-            tipo_domicilio: tipoDom,
-            pais: may(body.cboPais, 3) || "MEX",
-            cod_estado: txt(body.cboEstado, 2),
-            cod_municipio: txt(body.cboMunicipio, 3),
-            cod_asentamiento: txt(body.cboColonia).split("|")[0].substring(0, 4),
-            cp: txt(body.txtCP, 10),
-            estado: may(body.txtEstado, 50),
-            municipio: may(body.txtMunicipio, 50),
-            asentamiento: may(body.txtColonia, 50),
-            ciudad: may(body.txtCiudad, 50),
-            calle: may(body.txtCalle, 80),
-            no_ext: may(body.txtNumExt, 30),
-            no_int: may(body.txtNumInt, 30),
-            lada: txt(body.txtLada, 3),
-            telefono: txt(body.txtTelefono, 8),
-            email: txt(body.txtEmail, 100),
+        const cliente = Object.assign(leeAdicionalesDomicilio(body), leeContacto(body), {
             actividad_economica: txt(body.cboActividad, 7),
             origen_recursos: txt(body.cboOrigen, 10),
-        };
-        if (!cliente.pais_nacimiento) errores.push("Selecciona el país de nacimiento.");
-        if (!cliente.nacionalidad) errores.push("Selecciona la nacionalidad.");
-        if (!cliente.genero) errores.push("Selecciona el género.");
-        if (!RE_RFC_PF.test(cliente.rfc)) errores.push("El RFC debe tener 13 posiciones con formato válido.");
-        if (!RE_CURP.test(cliente.curp)) errores.push("La CURP debe tener 18 posiciones con formato válido.");
-        if (!cliente.calle || !cliente.no_ext) errores.push("Captura la calle y el número exterior del domicilio.");
-        if (tipoDom === "N" && (!cliente.cp || !cliente.cod_estado || !cliente.cod_municipio || !cliente.cod_asentamiento)) {
-            errores.push("Captura el código postal y selecciona la colonia del domicilio.");
-        }
-        if (tipoDom === "I" && (!cliente.estado || !cliente.ciudad)) errores.push("Captura el estado y la ciudad del domicilio en el extranjero.");
-        if (!/^\d{2,3}$/.test(cliente.lada) || !/^\d+$/.test(cliente.telefono) || (cliente.lada + cliente.telefono).length !== 10) {
-            errores.push("La lada (2 o 3 dígitos) y el teléfono deben sumar 10 dígitos.");
-        }
-        if (!RE_EMAIL.test(cliente.email)) errores.push("Captura un email válido.");
+        });
+        validaAdicionalesDomicilio(cliente, "", errores);
+        validaContacto(cliente, "", errores);
         if (!cliente.actividad_economica) errores.push("Selecciona la actividad económica.");
         if (!cliente.origen_recursos) errores.push("Selecciona el origen de los recursos.");
 
@@ -178,47 +206,26 @@ module.exports = {
             else cliente.actividad_economica_desc = r[0].descripcion;
         }
         if (cliente.origen_recursos) {
-            const r = await pool.query("select descripcion from vw_origen_recursos_empresa where id_empresa = ? and id = ? and status = 1 and tipo_producto = 'PE'", [req.user.IdEmpresaCliente, cliente.origen_recursos]);
+            const r = await pool.query("select descripcion from vw_origen_recursos_empresa where id_empresa = ? and id = ? and id <> 0 and status = 1 and tipo_producto = 'PE'", [req.user.IdEmpresaCliente, cliente.origen_recursos]);
             if (!r.length) errores.push("El origen de los recursos no es válido.");
             else cliente.origen_recursos_desc = r[0].descripcion;
         }
 
-        // Beneficiario controlador (decisión D3: dentro de la operación)
+        // Beneficiario controlador: se captura en sus propias pantallas (req.session.avBC, ver armarBC);
+        // aquí solo se revalida completo y se exige que haya pasado por listas negras.
         const tieneBC = body.optBC === "1";
         let bc = null;
         if (body.optBC !== "1" && body.optBC !== "0") errores.push("Indica si existe otro beneficiario controlador.");
         if (tieneBC) {
-            bc = {
-                tipo_identificacion: txt(body.cboBCIdentificacion, 5),
-                num_identificacion: may(body.txtBCNumId, 45),
-                anio_vencimiento: txt(body.txtBCAnioVenc, 4),
-                nombre: may(body.txtBCNombre, 50),
-                apaterno: may(body.txtBCApaterno, 50),
-                amaterno: may(body.txtBCAmaterno, 50),
-                fec_nacimiento: fechaBase(body.txtBCFechaNac),
-                fec_nacimiento_dmy: txt(body.txtBCFechaNac, 10),
-                rfc: may(body.txtBCRFC, 13),
-                curp: may(body.txtBCCURP, 18),
-                domicilio: may(body.txtBCDomicilio, 300),
-                lada: txt(body.txtBCLada, 3),
-                telefono: txt(body.txtBCTelefono, 8),
-                email: txt(body.txtBCEmail, 100),
-            };
-            if (!bc.tipo_identificacion || !bc.num_identificacion) errores.push("Beneficiario controlador: captura el tipo y número de identificación.");
-            if (!/^\d{4}$/.test(bc.anio_vencimiento)) errores.push("Beneficiario controlador: captura el año de vencimiento de la identificación.");
-            if (!bc.nombre || !bc.apaterno) errores.push("Beneficiario controlador: captura el nombre y el apellido paterno.");
-            if (!bc.fec_nacimiento) errores.push("Beneficiario controlador: captura la fecha de nacimiento (dd/mm/aaaa).");
-            if (!RE_RFC_PF.test(bc.rfc)) errores.push("Beneficiario controlador: el RFC debe tener 13 posiciones con formato válido.");
-            if (!RE_CURP.test(bc.curp)) errores.push("Beneficiario controlador: la CURP debe tener 18 posiciones con formato válido.");
-            if (!bc.domicilio) errores.push("Beneficiario controlador: captura el domicilio.");
-            if (!/^\d{2,3}$/.test(bc.lada) || !/^\d+$/.test(bc.telefono) || (bc.lada + bc.telefono).length !== 10) {
-                errores.push("Beneficiario controlador: la lada y el teléfono deben sumar 10 dígitos.");
-            }
-            if (!RE_EMAIL.test(bc.email)) errores.push("Beneficiario controlador: captura un email válido.");
-            if (bc.tipo_identificacion) {
-                const r = await pool.query("select b.identificacion from identificaciones_empresa a inner join cat_identificaciones b on (b.id_identificacion = a.id_identificacion) where a.cod_empresa = ? and a.id_identificacion = ? and a.status = 1 and b.status = 1", [req.user.IdEmpresaCliente, bc.tipo_identificacion]);
-                if (!r.length) errores.push("Beneficiario controlador: el tipo de identificación no es válido.");
-                else bc.tipo_identificacion_desc = r[0].identificacion;
+            if (!req.session.avBC) {
+                errores.push("Captura los datos del beneficiario controlador (elige \"Sí\" para abrir su captura).");
+            } else {
+                const rbc = await module.exports.armarBC(req, req.session.avBC);
+                rbc.errores.forEach(e => errores.push(e));
+                if (!rbc.errores.length && rbc.bc.resultado_listas !== "SIN COINCIDENCIA") {
+                    errores.push(PREFIJO_BC + "falta la validación en listas negras; vuelve a capturar su contacto.");
+                }
+                bc = rbc.bc;
             }
         }
 
@@ -247,6 +254,114 @@ module.exports = {
         if (!esNuevo && (!vehiculo.repuve || !vehiculo.placas)) errores.push("Vehículo usado: captura el número de REPUVE y las placas.");
 
         return { errores, datos: { cliente, tiene_bc: tieneBC ? 1 : 0, bc, vehiculo } };
+    },
+
+    /*
+     * Beneficiario controlador (BC), pantallas 9.1 a 9.3 del documento oficial (págs. 12 a 16).
+     * La captura vive en sesión como { ident, cod_cliente_origen, datosBody, contactoBody, resultado_listas };
+     * cada pantalla valida lo suyo y armarBC() revalida todo junto (al terminar y al continuar el paso 3).
+     * DB-0005: se guarda en av_operacion_bc. 2026-12-04 Osiris Quiroz
+     */
+
+    // 9.1 Identificación. ident tiene los mismos campos que la identificación del cliente (paso 2).
+    validarBCIdentificacion: async function (req, ident) {
+        const errores = [];
+        if (!ident.identificacion || !ident.NumeroIdentificacion) errores.push(PREFIJO_BC + "captura el tipo y el número de identificación.");
+        if (!ident.NombreCte || !ident.ApaternoCte) errores.push(PREFIJO_BC + "captura el nombre y el apellido paterno.");
+        if (!ident.FechaNacimientoC) errores.push(PREFIJO_BC + "captura la fecha de nacimiento (dd/mm/aaaa).");
+        if (ident.identificacion) {
+            const r = await pool.query("select b.identificacion from identificaciones_empresa a inner join cat_identificaciones b on (b.id_identificacion = a.id_identificacion) where a.cod_empresa = ? and a.id_identificacion = ? and a.status = 1 and b.status = 1", [req.user.IdEmpresaCliente, ident.identificacion]);
+            if (!r.length) errores.push(PREFIJO_BC + "el tipo de identificación no es válido.");
+            else ident.tipo_identificacion_desc = r[0].identificacion;
+        }
+        const cte = req.session.cte || {};
+        if (ident.NombreCte === cte.nombre_cliente && ident.ApaternoCte === cte.apaterno_cliente &&
+            (ident.AmaternoCte || "") === (cte.amaterno_cliente || "") && req.session.Identificacion &&
+            ident.FechaNacimientoC === req.session.Identificacion.FechaNacimientoC) {
+            errores.push("El beneficiario controlador debe ser una persona distinta al cliente.");
+        }
+        return errores;
+    },
+
+    // "Buscar cliente" de la pantalla 9.1: solo lectura. Nunca da de alta (N6 simulada; D3).
+    buscarClienteBC: async function (req, ident) {
+        const r = await pool.query(
+            "select * from clientes where cod_empresa = ? and nombre_cliente = ? and apaterno_cliente = ? and ifnull(amaterno_cliente, '') = ? " +
+            " and fecha_nacimiento = ? order by (status = 2), fec_insert desc limit 1",
+            [req.user.IdEmpresaCliente, ident.NombreCte, ident.ApaternoCte, ident.AmaternoCte || "", ident.FechaNacimientoC]);
+        return r.length ? r[0] : null;
+    },
+
+    // 9.2 Datos adicionales y domicilio. Valida la colonia contra SEPOMEX y toma de ahí los nombres.
+    validarBCDatos: async function (req, body) {
+        const errores = [];
+        const d = leeAdicionalesDomicilio(body || {});
+        validaAdicionalesDomicilio(d, PREFIJO_BC, errores);
+        if (d.tipo_domicilio === "N") {
+            d.pais = "MEX";
+            if (d.cp && d.cod_asentamiento) {
+                const r = await pool.query("select estado, municipio, asentamiento, ciudad from vw_asentamientos_spmx where cp = ? and cod_estado = ? and cod_municipio = ? and cod_asentamiento = ? limit 1",
+                    [d.cp, d.cod_estado, d.cod_municipio, d.cod_asentamiento]);
+                if (!r.length) errores.push(PREFIJO_BC + "la colonia no corresponde al código postal.");
+                else Object.assign(d, { estado: r[0].estado, municipio: r[0].municipio, asentamiento: r[0].asentamiento, ciudad: d.ciudad || may(r[0].ciudad, 50) });
+            }
+        } else {
+            d.cp = d.cp.substring(0, 10); d.cod_estado = ""; d.cod_municipio = ""; d.cod_asentamiento = "";
+        }
+        const [paisNac, nacion, paisDom, genero] = await Promise.all([
+            d.pais_nacimiento ? pool.query("select pais from cat_paises where cod_pais = ?", [d.pais_nacimiento]) : [],
+            d.nacionalidad ? pool.query("select case when gentilicio = '' then pais else gentilicio end as nacionalidad from cat_paises where cod_pais = ?", [d.nacionalidad]) : [],
+            d.pais ? pool.query("select pais from cat_paises where cod_pais = ?", [d.pais]) : [],
+            d.genero ? pool.query("select descripcion from cat_genero where cod_genero = ?", [d.genero]) : [],
+        ]);
+        if (d.pais_nacimiento && !paisNac.length) errores.push(PREFIJO_BC + "el país de nacimiento no es válido.");
+        if (d.nacionalidad && !nacion.length) errores.push(PREFIJO_BC + "la nacionalidad no es válida.");
+        if (d.pais && !paisDom.length) errores.push(PREFIJO_BC + "el país del domicilio no es válido.");
+        if (d.genero && !genero.length) errores.push(PREFIJO_BC + "el género no es válido.");
+        d.pais_nacimiento_desc = paisNac.length ? paisNac[0].pais : "";
+        d.nacionalidad_desc = nacion.length ? nacion[0].nacionalidad : "";
+        d.pais_desc = paisDom.length ? paisDom[0].pais : "";
+        d.genero_desc = genero.length ? genero[0].descripcion : "";
+        d.domicilio = textoDomicilio(d);
+        return { errores, datos: d };
+    },
+
+    // 9.3 Contacto
+    validarBCContacto: function (body) {
+        const errores = [];
+        const c = leeContacto(body || {});
+        validaContacto(c, PREFIJO_BC, errores);
+        return { errores, contacto: c };
+    },
+
+    // Revalida la captura completa del BC y la regresa como un solo objeto (para mostrar y guardar).
+    armarBC: async function (req, captura) {
+        const errores = [];
+        const ident = Object.assign({}, captura.ident || {});
+        (await module.exports.validarBCIdentificacion(req, ident)).forEach(e => errores.push(e));
+        const rd = await module.exports.validarBCDatos(req, captura.datosBody);
+        rd.errores.forEach(e => errores.push(e));
+        const rc = module.exports.validarBCContacto(captura.contactoBody);
+        rc.errores.forEach(e => errores.push(e));
+        const bc = Object.assign({
+            cod_cliente_origen: captura.cod_cliente_origen || null,
+            tipo_identificacion: ident.identificacion,
+            tipo_identificacion_desc: ident.tipo_identificacion_desc || "",
+            num_identificacion: may(ident.NumeroIdentificacion, 45),
+            fec_expedicion: ident.fechaExpedicionC || null,
+            anio_expedicion: ident.AnioExpedicionC || null,
+            fec_vencimiento: ident.fechaExpiracionC || null,
+            anio_vencimiento: ident.AnioExpiracionC || null,
+            vencimiento: ident.fechaExpiracion || ident.AnioExpiracion || "",
+            pais_emision: ident.paisEmision || null,
+            nombre: may(ident.NombreCte, 50),
+            apaterno: may(ident.ApaternoCte, 50),
+            amaterno: may(ident.AmaternoCte, 50),
+            fec_nacimiento: ident.FechaNacimientoC,
+            fec_nacimiento_dmy: ident.FechaNacimiento,
+            resultado_listas: captura.resultado_listas || null,
+        }, rd.datos, rc.contacto);
+        return { errores, bc };
     },
 
     // Datos fijos de la operación en remesas_out (transmisor = empresa, corresponsal = agente del usuario).
@@ -316,7 +431,7 @@ module.exports = {
      */
     confirmar: async function (req, folio, op, cte, ident, datos) {
         const k = module.exports.llaves(req);
-        const c = datos.cliente, v = datos.vehiculo, bc = datos.bc || {};
+        const c = datos.cliente, v = datos.vehiculo, bc = datos.tiene_bc ? datos.bc : null;
         const domicilio = [c.calle, c.no_ext, c.no_int, c.asentamiento, c.ciudad].filter(x => x).join(" ");
         const conn = await pool.promise().getConnection();
         try {
@@ -345,14 +460,24 @@ module.exports = {
                  k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
             await conn.query(
                 "update av_operacion set status = 'A', fec_status = fn_getdate(), veh_marca = ?, veh_modelo = ?, veh_anio = ?, veh_vin = ?, veh_repuve = ?, veh_placas = ?, " +
-                " veh_estado_item_id = ?, nivel_blindaje_item_id = ?, tiene_bc = ?, bc_tipo_identificacion = ?, bc_num_identificacion = ?, bc_anio_vencimiento = ?, " +
-                " bc_nombre = ?, bc_apaterno = ?, bc_amaterno = ?, bc_fec_nacimiento = ?, bc_rfc = ?, bc_curp = ?, bc_domicilio = ?, bc_lada = ?, bc_telefono = ?, " +
-                " bc_email = ?, bc_resultado_listas = ? " +
+                " veh_estado_item_id = ?, nivel_blindaje_item_id = ?, tiene_bc = ? " +
                 "where cod_empresa = ? and folio = ? and status = 'F'",
-                [v.marca, v.modelo, v.anio, v.vin, v.repuve || null, v.placas || null, v.estado.id, v.nivel.id, datos.tiene_bc,
-                 bc.tipo_identificacion || null, bc.num_identificacion || null, bc.anio_vencimiento || null, bc.nombre || null, bc.apaterno || null,
-                 bc.amaterno || null, bc.fec_nacimiento || null, bc.rfc || null, bc.curp || null, bc.domicilio || null, bc.lada || null,
-                 bc.telefono || null, bc.email || null, bc.resultado_listas || null, k.cod_empresa, folio]);
+                [v.marca, v.modelo, v.anio, v.vin, v.repuve || null, v.placas || null, v.estado.id, v.nivel.id, bc ? 1 : 0, k.cod_empresa, folio]);
+            // DB-0005: el BC va en av_operacion_bc (PF: uno, consecutivo 1)
+            await conn.query("delete from av_operacion_bc where cod_empresa = ? and folio = ?", [k.cod_empresa, folio]);
+            if (bc) {
+                await conn.query(
+                    "insert into av_operacion_bc (cod_empresa, folio, consecutivo, cod_cliente_origen, tipo_identificacion, num_identificacion, fec_expedicion, " +
+                    " anio_expedicion, fec_vencimiento, anio_vencimiento, pais_emision, nombre, apaterno, amaterno, fec_nacimiento, pais_nacimiento, nacionalidad, " +
+                    " genero, rfc, curp, tipo_domicilio, pais, cp, cod_estado, cod_municipio, cod_asentamiento, estado, municipio, asentamiento, ciudad, calle, " +
+                    " no_ext, no_int, domicilio, lada, telefono, email, resultado_listas) " +
+                    "values (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    [k.cod_empresa, folio, bc.cod_cliente_origen, bc.tipo_identificacion, bc.num_identificacion, bc.fec_expedicion, bc.anio_expedicion,
+                     bc.fec_vencimiento, bc.anio_vencimiento, bc.pais_emision, bc.nombre, bc.apaterno, bc.amaterno || null, bc.fec_nacimiento,
+                     bc.pais_nacimiento, bc.nacionalidad, bc.genero, bc.rfc, bc.curp, bc.tipo_domicilio, bc.pais, bc.cp || null, bc.cod_estado || null,
+                     bc.cod_municipio || null, bc.cod_asentamiento || null, bc.estado || null, bc.municipio || null, bc.asentamiento || null, bc.ciudad || null,
+                     bc.calle, bc.no_ext, bc.no_int || null, bc.domicilio, bc.lada, bc.telefono, bc.email, bc.resultado_listas]);
+            }
             await conn.query("call usp_guarda_movimiento_remesa_out(?,?,?,?,?,?,?)",
                 [k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio, "Registro de operación AV (blindaje)", req.user.IdUser, req.user.IdEmpresa]);
             await conn.commit();
@@ -387,7 +512,7 @@ module.exports = {
         const r = await pool.query(
             "select a.folio, date_format(a.fecha_registro, '%d/%m/%Y') as fecha_registro, date_format(a.fec_status, '%d/%m/%Y %H:%i') as fecha_confirmacion, a.status, " +
             " a.divisa, a.monto, a.iva, a.importe_total, a.tc, a.pago_tercero, a.veh_marca, a.veh_modelo, a.veh_anio, a.veh_vin, a.veh_repuve, a.veh_placas, " +
-            " a.tiene_bc, a.bc_nombre, a.bc_apaterno, a.bc_amaterno, a.bc_rfc, a.bc_curp, " +
+            " a.tiene_bc, " +
             " act.descripcion as actividad, tipo.clave as tipo_operacion_clave, tipo.descripcion as tipo_operacion, ins.descripcion as instrumento, " +
             " fp.descripcion as forma_pago, edo.descripcion as estado_vehiculo, niv.descripcion as nivel_blindaje, " +
             " c.cod_cliente, trim(concat(c.nombre_cliente, ' ', c.apaterno_cliente, ' ', ifnull(c.amaterno_cliente, ''))) as cliente, c.rfc, c.curp, " +
@@ -406,7 +531,21 @@ module.exports = {
             "left join agentes_sucursales s on (s.cod_empresa = r.cod_empresa and s.cod_agente = r.cod_corresponsal and s.cod_sucursal = r.cod_sucursal_creacion) " +
             "where a.cod_empresa = ? and a.folio = ? and a.status in ('A','C') limit 1",
             [TIPO_SERVICIO_AV, cod_empresa, folio]);
-        return r.length ? r[0] : null;
+        if (!r.length) return null;
+        const operacion = r[0];
+        // DB-0005: beneficiarios controladores de la operación
+        operacion.bcs = operacion.tiene_bc == 1 ? await pool.query(
+            "select b.consecutivo, trim(concat(b.nombre, ' ', b.apaterno, ' ', ifnull(b.amaterno, ''))) as nombre, " +
+            " date_format(b.fec_nacimiento, '%d/%m/%Y') as fec_nacimiento, i.identificacion, b.num_identificacion, b.rfc, b.curp, " +
+            " n.pais as pais_nacimiento, case when nac.gentilicio = '' then nac.pais else nac.gentilicio end as nacionalidad, " +
+            " b.domicilio, b.lada, b.telefono, b.email, b.resultado_listas " +
+            "from av_operacion_bc b " +
+            "left join cat_identificaciones i on (i.id_identificacion = b.tipo_identificacion) " +
+            "left join cat_paises n on (n.cod_pais = b.pais_nacimiento) " +
+            "left join cat_paises nac on (nac.cod_pais = b.nacionalidad) " +
+            "where b.cod_empresa = ? and b.folio = ? order by b.consecutivo",
+            [cod_empresa, folio]) : [];
+        return operacion;
     },
 
     // Listado para la consulta de operaciones AV por rango de fechas de registro (aaaa-mm-dd).

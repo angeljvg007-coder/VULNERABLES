@@ -1,5 +1,6 @@
 /*
  * Validación en el navegador del paso 3 de Blindaje (Actividades Vulnerables).
+ * 2026-12-04 Osiris Quiroz: el beneficiario controlador se captura en sus propias pantallas (DB-0005).
  * El servidor repite todas estas validaciones (src/lib/operacionAV.js); esto solo avisa antes de enviar.
  * Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-11-29
  */
@@ -7,7 +8,6 @@ $(document).ready(function () {
     var RE_VIN = /^[A-HJ-NPR-Z0-9]{17}$/;
     var RE_RFC = /^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/;
     var RE_CURP = /^[A-Z][AEIOUX][A-Z]{2}\d{6}[HMX][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d$/;
-    var RE_FECHA = /^\d{2}\/\d{2}\/\d{4}$/;
 
     $(".av-mayus").on("input", function () { this.value = this.value.toUpperCase(); });
 
@@ -41,12 +41,27 @@ $(document).ready(function () {
     });
     if ($("#txtVIN").val()) avisoVIN("");
 
-    function muestraBC() {
-        var si = $("input[name=optBC]:checked").val() === "1";
-        $("#dvBC").toggle(si);
-        $(".av-bc").prop("required", si);
+    // Beneficiario controlador (2026-12-04, DB-0005): se captura en sus propias pantallas. Al marcar "Sí" sin BC
+    // capturado (o al pulsar Editar) se manda el paso 3 tal como va, sin validar, para no perder lo capturado.
+    var bcCompleto = $("#dvBC").data("completo") == 1;
+    function abreCapturaBC() {
+        var form = document.getElementById("frmAVPaso3");
+        form.noValidate = true;
+        form.action = "/actividades-vulnerables/bc/iniciar";
+        if (typeof wait === "function") wait();
+        form.submit(); // submit nativo: no dispara la validación de este archivo
     }
-    $("input[name=optBC]").on("change", muestraBC);
+    function muestraBC() {
+        $("#dvBC").toggle($("input[name=optBC]:checked").val() === "1");
+    }
+    $("input[name=optBC]").on("change", function () {
+        if (this.value === "1" && !bcCompleto) return abreCapturaBC();
+        muestraBC();
+    });
+    $("#btnEditarBC").on("click", abreCapturaBC);
+    $("#dvBCDetalle").on("show.bs.collapse hide.bs.collapse", function (e) {
+        $(".av-bc-mas i").toggleClass("fa-plus-square-o", e.type === "hide").toggleClass("fa-minus-square-o", e.type === "show");
+    });
     muestraBC();
 
     function estadoVehiculo() {
@@ -73,11 +88,8 @@ $(document).ready(function () {
         if (!RE_VIN.test($("#txtVIN").val())) err("#txtVIN", "El VIN debe tener 17 caracteres, sin I, O ni Q.");
         var anio = Number($("#txtAnio").val()), max = new Date().getFullYear() + 1;
         if (!(anio >= 1950 && anio <= max)) err("#txtAnio", "Captura un año del vehículo válido (1950 a " + max + ").");
-        if ($("input[name=optBC]:checked").val() === "1") {
-            if (!RE_RFC.test($("#txtBCRFC").val())) err("#txtBCRFC", "El RFC del beneficiario controlador debe tener 13 posiciones.");
-            if (!RE_CURP.test($("#txtBCCURP").val())) err("#txtBCCURP", "La CURP del beneficiario controlador debe tener 18 posiciones.");
-            if (!RE_FECHA.test($("#txtBCFechaNac").val())) err("#txtBCFechaNac", "La fecha de nacimiento del beneficiario controlador debe ser dd/mm/aaaa.");
-            if (!diezDigitos("#txtBCLada", "#txtBCTelefono")) err("#txtBCTelefono", "La lada y el teléfono del beneficiario controlador deben sumar 10 dígitos.");
+        if ($("input[name=optBC]:checked").val() === "1" && !bcCompleto) {
+            err("input[name=optBC]", "Captura los datos del beneficiario controlador.");
         }
         if (!errores.length) return;
 

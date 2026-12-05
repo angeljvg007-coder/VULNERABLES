@@ -2,16 +2,24 @@
 // Flujo: 1 Actividad y cotización → 2 Cliente → 3 Cliente y transacción → 4 Confirmación → Comprobante.
 // Alcance y decisiones: docs/actividades-vulnerables/alcance.md y plan-implementacion-blindaje-autos.md
 // 2026-11-29 Osiris Quiroz: se reemplaza la copia del envío de remesas por el flujo de blindaje (D1: remesas_out + av_operacion).
+// 2026-12-04 Osiris Quiroz: DB-0005 el beneficiario controlador se captura en sus propias pantallas (9.1 a 9.3 del
+//   documento oficial) al marcar "Sí" en el paso 3, y se guarda en av_operacion_bc.
+// 2026-12-04 Osiris Quiroz: DB-0006 opción 75 "Consulta de Actividades Vulnerables": la consulta y el comprobante
+//   se abren con la 74 o la 75; el registro de operaciones sigue pidiendo la 74.
 const express = require("express");
 const router = express.Router();
 const pool = require("../database");
 const { isLoggedIn } = require("../lib/auth");
 const configAcceso = require("../lib/config_gral");
-// Solo empresas con acceso a la opcion 74 (empresa_modulos_servicios) y perfiles que la tengan (seg_perfil_modulos)
-// pueden entrar a /actividades-vulnerables/*, aunque se escriba la URL.
+// Solo empresas con acceso a la opcion 74 (empresa_modulos_servicios) pueden entrar a /actividades-vulnerables/*,
+// aunque se escriba la URL. La consulta y el comprobante piden en el perfil (seg_perfil_modulos) la 74 o la 75;
+// todo lo demas (registro de la operacion) pide la 74.
+const ID_AV = configAcceso.ID_MODULO_ACTIVIDADES_VULNERABLES, ID_CONSULTA_AV = configAcceso.ID_MODULO_CONSULTA_AV;
+const validaPerfilRegistro = configAcceso.Valida_perfil_modulo(ID_AV);
 router.use('/actividades-vulnerables', isLoggedIn,
-    configAcceso.Valida_acceso_modulo(configAcceso.ID_MODULO_ACTIVIDADES_VULNERABLES),
-    configAcceso.Valida_perfil_modulo(configAcceso.ID_MODULO_ACTIVIDADES_VULNERABLES));
+    configAcceso.Valida_acceso_modulo(ID_AV),
+    configAcceso.Valida_perfil_modulo(ID_AV, ID_CONSULTA_AV),
+    (req, res, next) => /^\/(consulta|comprobante\/)/.test(req.path) ? next() : validaPerfilRegistro(req, res, next));
 const fn = require("../lib/catalogosFunctions");
 const fn_pld = require("../lib/reglas_pld_in");
 const catalogosBD = require("../lib/catalogosBD");
@@ -29,8 +37,55 @@ function limpiaSesionAV(req) {
     delete req.session.remesa;
     delete req.session.avOp;
     delete req.session.avDatos;
+    delete req.session.avPaso3;
+    delete req.session.avBC;
+    delete req.session.avBCCaptura;
     delete req.session.folio_operacion_av;
     delete req.session.fecha_registro_av;
+}
+
+const URL_CANCELAR = "/actividades-vulnerables/cancelar";
+
+// Campos del partial identificacionCte-ctr (cliente en el paso 2 y beneficiario controlador en la pantalla 9.1).
+function leeIdentificacion(body) {
+    const ident = {
+        identificacion: body.cboIdentificacion,
+        NumeroIdentificacion: fn.CleanCadena(body.txtNumeroIdentificacion || ""),
+        fechaExpedicion: body.txtFechaExpedicion || "",
+        AnioExpedicion: body.txtAnioExpedicion || "",
+        fechaExpiracion: body.txtFechaVigencia || "",
+        AnioExpiracion: body.txtAnioVigencia || "",
+        paisEmision: body.cboEmision,
+        NombreCte: fn.CleanCadena_incluye_enie(body.txtNombreCte || ""),
+        ApaternoCte: fn.CleanCadena_incluye_enie(body.txtApaterno || ""),
+        AmaternoCte: fn.CleanCadena_incluye_enie(body.txtAmaterno || ""),
+        FechaNacimiento: body.txtFechaNacimiento || "",
+    };
+    ident.FechaNacimientoC = operacionAV.fechaBase(ident.FechaNacimiento);
+    ident.fechaExpedicionC = ident.fechaExpedicion ? operacionAV.fechaBase(ident.fechaExpedicion) || null : null;
+    ident.fechaExpiracionC = ident.fechaExpiracion ? operacionAV.fechaBase(ident.fechaExpiracion) || null : null;
+    ident.AnioExpedicionC = ident.AnioExpedicion || null;
+    ident.AnioExpiracionC = ident.AnioExpiracion || null;
+    return ident;
+}
+
+async function catalogosPersona(req) {
+    const [result_paisesNac, result_genero] = await Promise.all([
+        pool.query("Select cod_pais, pais, case when gentilicio = '' then pais else gentilicio end as nacionalidad FROM cat_paises"),
+        catalogosBD.Cat_genero(),
+    ]);
+    return { result_paisesNac, result_genero };
+}
+
+// Valores para el partial domicilio.hbs a partir de los campos del formulario.
+function dataDomicilio(b) {
+    const tipoDom = b.optTipoDom === "I" ? "I" : "N";
+    return {
+        tipoN: tipoDom == "I" ? "" : "checked", tipoI: tipoDom == "I" ? "checked" : "",
+        pais: b.cboPais || "", cp: b.txtCP || "", cboEstado: b.cboEstado || "", cboMuncipio: b.cboMunicipio || "", cboColonia: b.cboColonia || "",
+        txtEstado: b.txtEstado || "", txtMunicipio: b.txtMunicipio || "", txtColonia: b.txtColonia || "",
+        ciudad: b.txtCiudad || "", calle: b.txtCalle || "", noext: b.txtNumExt || "", noint: b.txtNumInt || "",
+    };
 }
 
 function expiro(req, res) {
@@ -114,7 +169,7 @@ router.post('/actividades-vulnerables/new-operacion', isLoggedIn, async (req, re
 async function renderPaso2(req, res, extra = {}) {
     const result_paisesNac = await pool.query("Select cod_pais, pais, case when gentilicio = '' then pais else gentilicio end as nacionalidad FROM cat_paises");
     res.render("actividades-vulnerables/blindaje-paso2", Object.assign({
-        folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, result_paisesNac,
+        folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, result_paisesNac, urlcancelar: URL_CANCELAR,
     }, extra));
 }
 
@@ -126,24 +181,7 @@ router.get('/actividades-vulnerables/cliente', isLoggedIn, async (req, res) => {
 router.post('/actividades-vulnerables/new-busqueda', isLoggedIn, async (req, res) => {
     if (!req.session.avOp || !req.session.folio_operacion_av) return expiro(req, res);
     const folio = req.session.folio_operacion_av;
-    const ident = {
-        identificacion: req.body.cboIdentificacion,
-        NumeroIdentificacion: fn.CleanCadena(req.body.txtNumeroIdentificacion || ""),
-        fechaExpedicion: req.body.txtFechaExpedicion || "",
-        AnioExpedicion: req.body.txtAnioExpedicion || "",
-        fechaExpiracion: req.body.txtFechaVigencia || "",
-        AnioExpiracion: req.body.txtAnioVigencia || "",
-        paisEmision: req.body.cboEmision,
-        NombreCte: fn.CleanCadena_incluye_enie(req.body.txtNombreCte || ""),
-        ApaternoCte: fn.CleanCadena_incluye_enie(req.body.txtApaterno || ""),
-        AmaternoCte: fn.CleanCadena_incluye_enie(req.body.txtAmaterno || ""),
-        FechaNacimiento: req.body.txtFechaNacimiento || "",
-    };
-    ident.FechaNacimientoC = operacionAV.fechaBase(ident.FechaNacimiento);
-    ident.fechaExpedicionC = ident.fechaExpedicion ? operacionAV.fechaBase(ident.fechaExpedicion) || null : null;
-    ident.fechaExpiracionC = ident.fechaExpiracion ? operacionAV.fechaBase(ident.fechaExpiracion) || null : null;
-    ident.AnioExpedicionC = ident.AnioExpedicion || null;
-    ident.AnioExpiracionC = ident.AnioExpiracion || null;
+    const ident = leeIdentificacion(req.body);
     if (!ident.identificacion || !ident.NumeroIdentificacion || !ident.NombreCte || !ident.ApaternoCte || !ident.FechaNacimientoC) {
         return renderPaso2(req, res, { alert_message: "Captura la identificación, el nombre, el apellido paterno y la fecha de nacimiento (dd/mm/aaaa).", data: ident });
     }
@@ -195,19 +233,20 @@ async function renderPaso3(req, res, extra = {}) {
     const cte = req.session.cte;
     const fecha = catalogosAV.fechaRegistro(req);
     const dataCliente = (await pool.query("Select * from clientes where cod_empresa = ? and cod_cliente = ?", [req.user.IdEmpresaCliente, cte.cod_cliente]))[0] || {};
-    const [result_paisesNac, result_genero, result_actividad, result_origen, result_identificaciones, estadosVehiculo, nivelesBlindaje] = await Promise.all([
-        pool.query("Select cod_pais, pais, case when gentilicio = '' then pais else gentilicio end as nacionalidad FROM cat_paises"),
-        catalogosBD.Cat_genero(),
+    const [persona, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje] = await Promise.all([
+        catalogosPersona(req),
         pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? order by b.descripcion", [req.user.IdEmpresaCliente]),
-        pool.query("select a.id as id, a.descripcion from vw_origen_recursos_empresa a where a.id_empresa = ? and a.status = 1 and tipo_producto = 'PE'", [req.user.IdEmpresaCliente]),
-        catalogosBD.Cat_identificaciones(req),
+        pool.query("select a.id as id, a.descripcion from vw_origen_recursos_empresa a where a.id_empresa = ? and a.id <> 0 and a.status = 1 and tipo_producto = 'PE'", [req.user.IdEmpresaCliente]),
         catalogosAV.vigentes(C.ESTADO_VEHICULO, fecha),
         catalogosAV.vigentes(C.NIVEL_BLINDAJE, fecha, operacionAV.FRACCION_BLINDAJE),
     ]);
-    // Valores: lo capturado (si hubo error) o lo que ya tiene el cliente.
-    const b = extra.body || {};
+    // Valores: lo capturado (con error, o guardado al ir a las pantallas del BC) o lo que ya tiene el cliente.
+    const b = extra.body || req.session.avPaso3 || {};
     const val = (campo, def) => (b[campo] !== undefined ? b[campo] : (def === undefined || def === null ? "" : def));
     const tipoDom = val("optTipoDom", dataCliente.tipo_domicilio || "N");
+    // Beneficiario controlador ya capturado: resumen para el "+" (punto 10 del documento).
+    let bc = null;
+    if (req.session.avBC) bc = (await operacionAV.armarBC(req, req.session.avBC)).bc;
     const data = {
         nombrecompleto: [cte.nombre_cliente, cte.apaterno_cliente, cte.amaterno_cliente].join(" ").trim(),
         fechaNacimiento: req.session.Identificacion.FechaNacimiento,
@@ -220,16 +259,15 @@ async function renderPaso3(req, res, extra = {}) {
         ciudad: val("txtCiudad", dataCliente.ciudad), calle: val("txtCalle", dataCliente.calle), noext: val("txtNumExt", dataCliente.no_ext), noint: val("txtNumInt", dataCliente.no_int),
         lada: val("txtLada", dataCliente.lada), telefono: val("txtTelefono", dataCliente.telefono), email: val("txtEmail", dataCliente.email),
         actividad: val("cboActividad", dataCliente.actividadeconomica), origen: val("cboOrigen"),
-        optBC: val("optBC", "0"),
-        bc: { ident: val("cboBCIdentificacion"), numId: val("txtBCNumId"), anioVenc: val("txtBCAnioVenc"), nombre: val("txtBCNombre"), apaterno: val("txtBCApaterno"),
-              amaterno: val("txtBCAmaterno"), fechaNac: val("txtBCFechaNac"), rfc: val("txtBCRFC"), curp: val("txtBCCURP"), domicilio: val("txtBCDomicilio"),
-              lada: val("txtBCLada"), telefono: val("txtBCTelefono"), email: val("txtBCEmail") },
+        // Sin BC capturado la respuesta solo puede ser "No": el "Sí" abre su captura.
+        optBC: bc ? val("optBC", "1") : "0",
+        bc,
         veh: { marca: val("txtMarca"), modelo: val("txtModelo"), anio: val("txtAnio"), vin: val("txtVIN"), repuve: val("txtRepuve"), placas: val("txtPlacas"),
                estado: val("cboEstadoVehiculo"), nivel: val("cboNivelBlindaje") },
     };
     res.render("actividades-vulnerables/blindaje-paso3", Object.assign({
         folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, data,
-        result_paisesNac, result_genero, result_actividad, result_origen, result_identificaciones, estadosVehiculo, nivelesBlindaje,
+        result_paisesNac: persona.result_paisesNac, result_genero: persona.result_genero, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje,
     }, extra));
 }
 
@@ -240,28 +278,182 @@ router.get('/actividades-vulnerables/datos', isLoggedIn, async (req, res) => {
 
 router.post('/actividades-vulnerables/new-datos', isLoggedIn, async (req, res) => {
     if (!req.session.avOp || !req.session.cte || !req.session.folio_operacion_av) return expiro(req, res);
+    // Se guarda lo capturado para regresar al paso 3 desde la confirmación sin perderlo.
+    req.session.avPaso3 = Object.assign({}, req.body);
     const { errores, datos } = await operacionAV.validarDatos(req, req.body);
     if (errores.length) return renderPaso3(req, res, { alert_message: errores.join(" "), body: req.body });
-
-    // Beneficiario controlador: se valida en listas negras igual que el cliente. Con coincidencia o sin poder
-    // validar, no se continúa (duda C3: qué se bloquea cuando el BC tiene coincidencia).
-    if (datos.tiene_bc) {
-        const bc = datos.bc;
-        const resplt = await listas.validaListasNegras({
-            busqueda: "GIRO", tipo_persona: "PF", nombre: bc.nombre, apaterno: bc.apaterno, amaterno: bc.amaterno,
-            fechanacimientoCon: bc.fec_nacimiento, fechanacimientoyyyyMMdd: bc.fec_nacimiento, fechanacimiento: bc.fec_nacimiento_dmy,
-            rfc: bc.rfc, curp: bc.curp, rfcPM: "", nombrePM: "",
-        }, req.user.IdEmpresaCliente, 0);
-        if (resplt.code == "01") {
-            return renderPaso3(req, res, { alert_message: "El beneficiario controlador tiene coincidencia en listas negras. No es posible continuar; comunícate con el área de cumplimiento.", body: req.body });
-        }
-        if (resplt.code != "00") {
-            return renderPaso3(req, res, { alert_message: "No fue posible validar al beneficiario controlador en listas negras: " + (resplt.msg || "intenta de nuevo"), body: req.body });
-        }
-        bc.resultado_listas = "SIN COINCIDENCIA";
-    }
+    if (!datos.tiene_bc) delete req.session.avBC;
     req.session.avDatos = datos;
     res.redirect('/actividades-vulnerables/confirmacion');
+});
+
+// ---------- Paso 3: beneficiario controlador (pantallas 9.1 a 9.3) ----------
+// Al marcar "Sí" el paso 3 se guarda tal como va (sin validar) y se abren las pantallas del BC. Lo que se captura
+// vive en req.session.avBCCaptura; al terminar la 9.3 (con listas negras) pasa a req.session.avBC y se regresa al
+// paso 3. "Regresar" descarta la captura en curso y deja el BC anterior, si lo había.
+
+function sesionPaso3(req) {
+    return req.session.avOp && req.session.cte && req.session.folio_operacion_av;
+}
+
+function capturaBC(req, res) {
+    if (!sesionPaso3(req)) { expiro(req, res); return null; }
+    if (!req.session.avBCCaptura) { res.redirect('/actividades-vulnerables/datos'); return null; }
+    return req.session.avBCCaptura;
+}
+
+function renderBC(req, res, vista, extra) {
+    const cap = req.session.avBCCaptura || {};
+    const ident = cap.ident || {};
+    res.render("actividades-vulnerables/" + vista, Object.assign({
+        folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, urlcancelar: URL_CANCELAR,
+        nombreBC: [ident.NombreCte, ident.ApaternoCte, ident.AmaternoCte].join(" ").trim(),
+        fechaNacBC: ident.FechaNacimiento, precargado: !!cap.cod_cliente_origen,
+    }, extra));
+}
+
+router.post('/actividades-vulnerables/bc/iniciar', isLoggedIn, async (req, res) => {
+    if (!sesionPaso3(req)) return expiro(req, res);
+    req.session.avPaso3 = Object.assign({}, req.body, { optBC: "1" });
+    // Editar un BC ya capturado parte de sus datos; si no hay, se empieza en blanco.
+    req.session.avBCCaptura = req.session.avBC ? JSON.parse(JSON.stringify(req.session.avBC)) : {};
+    res.redirect('/actividades-vulnerables/bc/identificacion');
+});
+
+router.get('/actividades-vulnerables/bc/regresar', isLoggedIn, (req, res) => {
+    if (!sesionPaso3(req)) return expiro(req, res);
+    delete req.session.avBCCaptura;
+    if (!req.session.avBC && req.session.avPaso3) req.session.avPaso3.optBC = "0";
+    res.redirect('/actividades-vulnerables/datos');
+});
+
+// 9.1 Identificación y "Buscar cliente"
+async function renderBCIdent(req, res, extra = {}) {
+    const { result_paisesNac } = await catalogosPersona(req);
+    const cap = req.session.avBCCaptura || {};
+    renderBC(req, res, "blindaje-bc-identificacion", Object.assign({ result_paisesNac, data: cap.ident || {} }, extra));
+}
+
+router.get('/actividades-vulnerables/bc/identificacion', isLoggedIn, async (req, res) => {
+    if (!capturaBC(req, res)) return;
+    await renderBCIdent(req, res);
+});
+
+router.post('/actividades-vulnerables/bc/new-busqueda', isLoggedIn, async (req, res) => {
+    const cap = capturaBC(req, res);
+    if (!cap) return;
+    const ident = leeIdentificacion(req.body);
+    const errores = await operacionAV.validarBCIdentificacion(req, ident);
+    if (errores.length) return renderBCIdent(req, res, { alert_message: errores.join(" "), data: ident });
+
+    // Solo lectura: si la persona ya es cliente se precargan sus datos; nunca se da de alta (N6 simulada).
+    const existente = await operacionAV.buscarClienteBC(req, ident);
+    if (existente && existente.cod_cliente == req.session.cte.cod_cliente) {
+        return renderBCIdent(req, res, { alert_message: "El beneficiario controlador debe ser una persona distinta al cliente.", data: ident });
+    }
+    if (existente && existente.status == "2") {
+        return renderBCIdent(req, res, { alert_message: "No es posible registrar operaciones con esta persona como beneficiario controlador; comunícate con el área correspondiente.", data: ident });
+    }
+    if (existente && existente.bloqueado == "1") {
+        return renderBCIdent(req, res, { alert_message: "El beneficiario controlador está bloqueado; no es posible continuar. Comunícate con el área de cumplimiento.", data: ident });
+    }
+    const codOrigen = existente ? existente.cod_cliente : null;
+    const mismaPersona = cap.ident && cap.ident.NombreCte === ident.NombreCte && cap.ident.ApaternoCte === ident.ApaternoCte &&
+        cap.ident.AmaternoCte === ident.AmaternoCte && cap.ident.FechaNacimientoC === ident.FechaNacimientoC;
+    if (!mismaPersona) {
+        // Otra persona: se descarta lo capturado antes y, si existe como cliente, se precargan sus datos.
+        delete cap.datosBody; delete cap.contactoBody; delete cap.resultado_listas;
+        if (existente) {
+            const e = existente;
+            cap.datosBody = {
+                cboPaisNacimiento: e.pais_nacimiento, cboNacionalidad: e.nacionalidad, cboGenero: e.genero, txtRFC: e.rfc, txtCURP: e.curp,
+                optTipoDom: e.tipo_domicilio === "I" ? "I" : "N", cboPais: e.cod_pais, txtCP: e.cp, cboEstado: e.cod_estado, cboMunicipio: e.cod_municipio,
+                cboColonia: e.cod_asentamiento ? e.cod_asentamiento + "|" + e.cp : "", txtEstado: e.estado, txtMunicipio: e.municipio, txtColonia: e.asentamiento,
+                txtCiudad: e.ciudad, txtCalle: e.calle, txtNumExt: e.no_ext, txtNumInt: e.no_int,
+            };
+            cap.contactoBody = { txtLada: e.lada, txtTelefono: e.telefono, txtEmail: e.email };
+        }
+    }
+    cap.ident = ident;
+    cap.cod_cliente_origen = codOrigen;
+    delete cap.resultado_listas; // cambió la identificación: se vuelve a validar en listas al terminar
+    res.redirect('/actividades-vulnerables/bc/datos');
+});
+
+// 9.2 Datos adicionales y domicilio
+async function renderBCDatos(req, res, extra = {}) {
+    const { result_paisesNac, result_genero } = await catalogosPersona(req);
+    const cap = req.session.avBCCaptura || {};
+    const b = extra.body || cap.datosBody || {};
+    const data = Object.assign(dataDomicilio(b), {
+        paisNacimiento: b.cboPaisNacimiento || "", nacionalidad: b.cboNacionalidad || "", genero: b.cboGenero || "",
+        rfc: b.txtRFC || "", curp: b.txtCURP || "",
+    });
+    renderBC(req, res, "blindaje-bc-datos", Object.assign({ result_paisesNac, result_genero, data }, extra));
+}
+
+router.get('/actividades-vulnerables/bc/datos', isLoggedIn, async (req, res) => {
+    const cap = capturaBC(req, res);
+    if (!cap) return;
+    if (!cap.ident) return res.redirect('/actividades-vulnerables/bc/identificacion');
+    await renderBCDatos(req, res);
+});
+
+router.post('/actividades-vulnerables/bc/new-datos', isLoggedIn, async (req, res) => {
+    const cap = capturaBC(req, res);
+    if (!cap) return;
+    if (!cap.ident) return res.redirect('/actividades-vulnerables/bc/identificacion');
+    const { errores } = await operacionAV.validarBCDatos(req, req.body);
+    if (errores.length) return renderBCDatos(req, res, { alert_message: errores.join(" "), body: req.body });
+    cap.datosBody = Object.assign({}, req.body);
+    delete cap.resultado_listas;
+    res.redirect('/actividades-vulnerables/bc/contacto');
+});
+
+// 9.3 Contacto; al continuar se valida en listas negras y se regresa al paso 3
+function renderBCContacto(req, res, extra = {}) {
+    const cap = req.session.avBCCaptura || {};
+    const b = extra.body || cap.contactoBody || {};
+    renderBC(req, res, "blindaje-bc-contacto", Object.assign({ data: { lada: b.txtLada || "", telefono: b.txtTelefono || "", email: b.txtEmail || "" } }, extra));
+}
+
+router.get('/actividades-vulnerables/bc/contacto', isLoggedIn, (req, res) => {
+    const cap = capturaBC(req, res);
+    if (!cap) return;
+    if (!cap.ident || !cap.datosBody) return res.redirect('/actividades-vulnerables/bc/datos');
+    renderBCContacto(req, res);
+});
+
+router.post('/actividades-vulnerables/bc/new-contacto', isLoggedIn, async (req, res) => {
+    const cap = capturaBC(req, res);
+    if (!cap) return;
+    if (!cap.ident || !cap.datosBody) return res.redirect('/actividades-vulnerables/bc/datos');
+    const rc = operacionAV.validarBCContacto(req.body);
+    if (rc.errores.length) return renderBCContacto(req, res, { alert_message: rc.errores.join(" "), body: req.body });
+    cap.contactoBody = Object.assign({}, req.body);
+
+    // Revalida todo junto antes de consultar listas.
+    const { errores, bc } = await operacionAV.armarBC(req, cap);
+    if (errores.length) return renderBCContacto(req, res, { alert_message: errores.join(" "), body: req.body });
+
+    // Listas negras: con coincidencia o sin poder validar no se continúa (duda C3: qué se bloquea con el BC).
+    const resplt = await listas.validaListasNegras({
+        busqueda: "GIRO", tipo_persona: "PF", nombre: bc.nombre, apaterno: bc.apaterno, amaterno: bc.amaterno,
+        fechanacimientoCon: bc.fec_nacimiento, fechanacimientoyyyyMMdd: bc.fec_nacimiento, fechanacimiento: bc.fec_nacimiento_dmy,
+        rfc: bc.rfc, curp: bc.curp, rfcPM: "", nombrePM: "",
+    }, req.user.IdEmpresaCliente, 0);
+    if (resplt.code == "01") {
+        return renderBCContacto(req, res, { alert_message: "El beneficiario controlador tiene coincidencia en listas negras. No es posible continuar; comunícate con el área de cumplimiento.", body: req.body });
+    }
+    if (resplt.code != "00") {
+        return renderBCContacto(req, res, { alert_message: "No fue posible validar al beneficiario controlador en listas negras: " + (resplt.msg || "intenta de nuevo"), body: req.body });
+    }
+    cap.resultado_listas = "SIN COINCIDENCIA";
+    req.session.avBC = cap;
+    delete req.session.avBCCaptura;
+    if (req.session.avPaso3) req.session.avPaso3.optBC = "1";
+    req.flash("success_msg", "Beneficiario controlador capturado y validado en listas negras.");
+    res.redirect('/actividades-vulnerables/datos');
 });
 
 // ---------- Paso 4: confirmación ----------

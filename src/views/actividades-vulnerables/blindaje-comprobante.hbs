@@ -37,8 +37,21 @@
   <dl>
     <dt>Nombre</dt><dd>{{operacion.cliente}}</dd>
     <dt>RFC / CURP</dt><dd>{{operacion.rfc}} / {{operacion.curp}}</dd>
-    {{#compare operacion.tiene_bc "==" 1}}<dt>Beneficiario controlador</dt><dd>{{operacion.bc_nombre}} {{operacion.bc_apaterno}} {{operacion.bc_amaterno}} · {{operacion.bc_rfc}}</dd>{{/compare}}
   </dl>
+
+  {{!-- 2026-12-04 Osiris Quiroz: DB-0005 el BC sale de av_operacion_bc --}}
+  {{#each operacion.bcs}}
+  <h5>Beneficiario controlador</h5>
+  <dl>
+    <dt>Nombre</dt><dd>{{nombre}}</dd>
+    <dt>Fecha de nacimiento</dt><dd>{{fec_nacimiento}}</dd>
+    <dt>Identificación</dt><dd>{{identificacion}} {{num_identificacion}}</dd>
+    <dt>País de nacimiento / nacionalidad</dt><dd>{{pais_nacimiento}} / {{nacionalidad}}</dd>
+    <dt>RFC / CURP</dt><dd>{{rfc}} / {{curp}}</dd>
+    <dt>Domicilio</dt><dd>{{domicilio}}</dd>
+    <dt>Contacto</dt><dd>({{lada}}) {{telefono}} · {{email}}</dd>
+  </dl>
+  {{/each}}
 
   <h5>Operación</h5>
   <dl>

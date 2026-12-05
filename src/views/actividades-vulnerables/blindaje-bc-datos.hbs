@@ -1,0 +1,61 @@
+{{!-- Beneficiario controlador 9.2: datos adicionales (con RFC y CURP) y domicilio. 2026-12-04 Osiris Quiroz: DB-0005 --}}
+{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}
+{{> av-pasos paso=3}}
+<script src="/js/FormsValidations/BlindajeBCValidation.js?v=1.0"></script>
+<div class="row">
+  <div class="col-sm-4">
+    {{> av-cotizacion op=op}}
+  </div>
+  <div class="col-sm-8">
+    <div class="box box-info color_forma box-padding">
+      <div class="box-body" style="background-color:white;">
+        {{> av-bc-pasos sub=2}}
+        <form action="/actividades-vulnerables/bc/new-datos" method="POST" id="frmAVBCDatos" autocomplete="off">
+          <h5>Datos adicionales</h5>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboPaisNacimiento">País de nacimiento</label>
+              <select id="cboPaisNacimiento" name="cboPaisNacimiento" class="form-control select2" required>
+                {{#select data.paisNacimiento}}<option value="">Selecciona...</option>{{#each result_paisesNac}}<option value="{{cod_pais}}">{{pais}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboNacionalidad">Nacionalidad</label>
+              <select id="cboNacionalidad" name="cboNacionalidad" class="form-control select2" required>
+                {{#select data.nacionalidad}}<option value="">Selecciona...</option>{{#each result_paisesNac}}<option value="{{cod_pais}}">{{nacionalidad}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboGenero">Género</label>
+              <select id="cboGenero" name="cboGenero" class="form-control" required>
+                {{#select data.genero}}<option value="">Selecciona...</option>{{#each result_genero}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtRFC">RFC</label>
+              <input type="text" id="txtRFC" name="txtRFC" class="form-control av-mayus" maxlength="13" minlength="13" value="{{data.rfc}}" placeholder="13 posiciones" required>
+            </div></div>
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtCURP">CURP</label>
+              <input type="text" id="txtCURP" name="txtCURP" class="form-control av-mayus" maxlength="18" minlength="18" value="{{data.curp}}" placeholder="18 posiciones" required>
+            </div></div>
+          </div>
+
+          {{> domicilio}}
+
+          <div id="dvErroresAV" class="alert alert-danger" style="display:none;margin-top:12px"></div>
+          <div class="row" style="margin-top:12px">
+            <div class="col-md-12">
+              <input type="submit" class="btn btn-custom pull-right" value="Continuar">
+              <a href="/actividades-vulnerables/bc/identificacion" class="btn btn-default pull-right" style="margin-right:10px">Anterior</a>
+              {{> button-cancelar tituloButton = "Cancelar operación" url=urlcancelar mensaje = "¿Estás seguro de que deseas cancelar la operación? La información capturada se borrará."}}
+            </div>
+          </div>
+        </form>
+        <div style="margin-top:8px"><a href="/actividades-vulnerables/bc/regresar"><i class="fa fa-arrow-left"></i> Regresar al paso 3 sin cambios</a></div>
+      </div>
+    </div>
+  </div>
+</div>

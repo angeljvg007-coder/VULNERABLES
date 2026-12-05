@@ -1,6 +1,6 @@
 {{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}
 {{> av-pasos paso=3}}
-<script src="/js/FormsValidations/BlindajeValidation.js?v=1.3"></script>
+<script src="/js/FormsValidations/BlindajeValidation.js?v=1.4"></script>
 <div class="row">
   <div class="col-sm-4">
     {{> av-cotizacion op=op}}
@@ -90,73 +90,31 @@
             <label>¿Existe otro beneficiario controlador diferente al cliente?</label><br>
             <label class="radio-inline"><input type="radio" name="optBC" value="0" {{#compare data.optBC "==" "0"}}checked{{/compare}}> No</label>
             <label class="radio-inline"><input type="radio" name="optBC" value="1" {{#compare data.optBC "==" "1"}}checked{{/compare}}> Sí</label>
+            <br><small class="text-muted">Si respondes "Sí" se abre la captura de sus datos (identificación, datos adicionales y domicilio, contacto) y después regresas aquí.</small>
           </div>
 
-          <div id="dvBC" style="display:none; border-left:3px solid #2c6e49; padding-left:12px">
-            <h5>Beneficiario controlador (persona física)</h5>
-            <div class="row">
-              <div class="col-sm-4"><div class="form-group">
-                <label for="cboBCIdentificacion">Tipo de identificación</label>
-                <select id="cboBCIdentificacion" name="cboBCIdentificacion" class="form-control av-bc">
-                  {{#select data.bc.ident}}<option value="">Selecciona...</option>{{#each result_identificaciones}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
-                </select>
-              </div></div>
-              <div class="col-sm-4"><div class="form-group">
-                <label for="txtBCNumId">Número de identificación</label>
-                <input type="text" id="txtBCNumId" name="txtBCNumId" class="form-control av-bc av-mayus" maxlength="45" value="{{data.bc.numId}}">
-              </div></div>
-              <div class="col-sm-4"><div class="form-group">
-                <label for="txtBCAnioVenc">Año de vencimiento</label>
-                <input type="text" id="txtBCAnioVenc" name="txtBCAnioVenc" class="form-control av-bc OnlyNumbers" maxlength="4" value="{{data.bc.anioVenc}}">
-              </div></div>
+          {{!-- 2026-12-04 Osiris Quiroz: DB-0005 el BC se captura en sus propias pantallas; aquí solo el "+" con lo capturado (punto 10 del documento) --}}
+          <div id="dvBC" data-completo="{{#if data.bc}}1{{else}}0{{/if}}" style="display:none">
+            {{#if data.bc}}
+            <a href="#dvBCDetalle" data-toggle="collapse" class="av-bc-mas" style="font-size:15px;text-decoration:none">
+              <i class="fa fa-plus-square-o"></i> Ver detalle del beneficiario controlador: <b>{{data.bc.nombre}} {{data.bc.apaterno}} {{data.bc.amaterno}}</b>
+            </a>
+            <span class="label label-success" style="margin-left:6px">Listas negras: {{data.bc.resultado_listas}}</span>
+            <div id="dvBCDetalle" class="collapse" style="border-left:3px solid #2c6e49;padding:8px 12px;margin-top:8px;background:#f6fbf7">
+              <dl class="dl-horizontal" style="margin-bottom:6px">
+                <dt>Identificación</dt><dd>{{data.bc.tipo_identificacion_desc}} {{data.bc.num_identificacion}}{{#if data.bc.vencimiento}} · vence {{data.bc.vencimiento}}{{/if}}</dd>
+                <dt>Fecha de nacimiento</dt><dd>{{data.bc.fec_nacimiento_dmy}}</dd>
+                <dt>País de nacimiento</dt><dd>{{data.bc.pais_nacimiento_desc}}</dd>
+                <dt>Nacionalidad</dt><dd>{{data.bc.nacionalidad_desc}}</dd>
+                <dt>Género</dt><dd>{{data.bc.genero_desc}}</dd>
+                <dt>RFC / CURP</dt><dd>{{data.bc.rfc}} / {{data.bc.curp}}</dd>
+                <dt>Domicilio</dt><dd>{{data.bc.domicilio}}</dd>
+                <dt>Contacto</dt><dd>({{data.bc.lada}}) {{data.bc.telefono}} · {{data.bc.email}}</dd>
+                {{#if data.bc.cod_cliente_origen}}<dt>Origen</dt><dd>Datos precargados de un cliente existente</dd>{{/if}}
+              </dl>
+              <button type="button" id="btnEditarBC" class="btn btn-default btn-sm"><i class="fa fa-pencil"></i> Editar beneficiario controlador</button>
             </div>
-            <div class="row">
-              <div class="col-sm-4"><div class="form-group">
-                <label for="txtBCNombre">Nombre(s)</label>
-                <input type="text" id="txtBCNombre" name="txtBCNombre" class="form-control av-bc av-mayus" maxlength="50" value="{{data.bc.nombre}}">
-              </div></div>
-              <div class="col-sm-4"><div class="form-group">
-                <label for="txtBCApaterno">Apellido paterno</label>
-                <input type="text" id="txtBCApaterno" name="txtBCApaterno" class="form-control av-bc av-mayus" maxlength="50" value="{{data.bc.apaterno}}">
-              </div></div>
-              <div class="col-sm-4"><div class="form-group">
-                <label for="txtBCAmaterno">Apellido materno</label>
-                <input type="text" id="txtBCAmaterno" name="txtBCAmaterno" class="form-control av-mayus" maxlength="50" value="{{data.bc.amaterno}}">
-              </div></div>
-            </div>
-            <div class="row">
-              <div class="col-sm-4"><div class="form-group">
-                <label for="txtBCFechaNac">Fecha de nacimiento</label>
-                <input type="text" id="txtBCFechaNac" name="txtBCFechaNac" class="form-control av-bc" maxlength="10" placeholder="dd/mm/aaaa" value="{{data.bc.fechaNac}}">
-              </div></div>
-              <div class="col-sm-4"><div class="form-group">
-                <label for="txtBCRFC">RFC</label>
-                <input type="text" id="txtBCRFC" name="txtBCRFC" class="form-control av-bc av-mayus" maxlength="13" value="{{data.bc.rfc}}">
-              </div></div>
-              <div class="col-sm-4"><div class="form-group">
-                <label for="txtBCCURP">CURP</label>
-                <input type="text" id="txtBCCURP" name="txtBCCURP" class="form-control av-bc av-mayus" maxlength="18" value="{{data.bc.curp}}">
-              </div></div>
-            </div>
-            <div class="form-group">
-              <label for="txtBCDomicilio">Domicilio</label>
-              <input type="text" id="txtBCDomicilio" name="txtBCDomicilio" class="form-control av-bc av-mayus" maxlength="300" value="{{data.bc.domicilio}}">
-            </div>
-            <div class="row">
-              <div class="col-sm-2"><div class="form-group">
-                <label for="txtBCLada">Lada</label>
-                <input type="text" id="txtBCLada" name="txtBCLada" class="form-control av-bc OnlyNumbers" maxlength="3" value="{{data.bc.lada}}">
-              </div></div>
-              <div class="col-sm-4"><div class="form-group">
-                <label for="txtBCTelefono">Teléfono</label>
-                <input type="text" id="txtBCTelefono" name="txtBCTelefono" class="form-control av-bc OnlyNumbers" maxlength="8" value="{{data.bc.telefono}}">
-              </div></div>
-              <div class="col-sm-6"><div class="form-group">
-                <label for="txtBCEmail">Email</label>
-                <input type="email" id="txtBCEmail" name="txtBCEmail" class="form-control av-bc" maxlength="100" style="text-transform:none" value="{{data.bc.email}}">
-              </div></div>
-            </div>
-            <small class="text-muted">El beneficiario controlador se valida en listas negras al continuar.</small>
+            {{/if}}
           </div>
 
           <hr>
