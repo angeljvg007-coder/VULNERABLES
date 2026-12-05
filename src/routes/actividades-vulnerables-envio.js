@@ -6,6 +6,8 @@
 //   documento oficial) al marcar "Sí" en el paso 3, y se guarda en av_operacion_bc.
 // 2026-12-04 Osiris Quiroz: DB-0006 opción 75 "Consulta de Actividades Vulnerables": la consulta y el comprobante
 //   se abren con la 74 o la 75; el registro de operaciones sigue pidiendo la 74.
+// 2026-12-05 Osiris Quiroz: si una regla PLD deja la operación retenida, se conserva para Cumplimiento y se termina
+//   la operación en sesión (antes se borraba y, con el mismo folio, el reintento pasaba la regla).
 const express = require("express");
 const router = express.Router();
 const pool = require("../database");
@@ -45,6 +47,17 @@ function limpiaSesionAV(req) {
 }
 
 const URL_CANCELAR = "/actividades-vulnerables/cancelar";
+
+// Regla PLD que detuvo la operación. Si la dejó retenida (bloqueo en remesas_out_bloqueadas), la operación se
+// conserva para Cumplimiento, se termina en sesión y se regresa a una operación nueva. Regresa true si la retuvo.
+async function terminaSiRetenida(req, res, folio, msg) {
+    if (!(await operacionAV.operacionRetenida(req, folio))) return false;
+    limpiaSesionAV(req);
+    req.flash("alert_message", (msg || "La operación no cumple con las reglas de cumplimiento") +
+        ". La operación con folio " + folio + " quedó retenida para revisión de Cumplimiento.");
+    res.redirect('/actividades-vulnerables/new');
+    return true;
+}
 
 // Campos del partial identificacionCte-ctr (cliente en el paso 2 y beneficiario controlador en la pantalla 9.1).
 function leeIdentificacion(body) {
@@ -221,6 +234,7 @@ router.post('/actividades-vulnerables/new-busqueda', isLoggedIn, async (req, res
     fn_pld.importe_envio = req.session.avOp.monto_mxn;
     await fn_pld.aplicacion_reglas_pld_out(req, 4, cte.cod_cliente); // Carga de identificación (incluye listas negras)
     if (fn_pld.code != "00") {
+        if (await terminaSiRetenida(req, res, folio, fn_pld.msg)) return;
         await operacionAV.cancelarPreoperacion(req, folio);
         return renderPaso2(req, res, { alert_message: fn_pld.msg || "El cliente no cumple con las reglas de cumplimiento", data: ident });
     }
@@ -495,6 +509,7 @@ router.post('/actividades-vulnerables/new-confirmar', isLoggedIn, async (req, re
     fn_pld.nacionalidad = datos.cliente.nacionalidad;
     await fn_pld.aplicacion_reglas_pld_out(req, 5, req.session.cte.cod_cliente); // Envío (registro)
     if (fn_pld.code != "00") {
+        if (await terminaSiRetenida(req, res, folio, fn_pld.msg)) return;
         req.flash("alert_message", fn_pld.msg || "La operación no cumple con las reglas de cumplimiento");
         return res.redirect('/actividades-vulnerables/confirmacion');
     }

@@ -16,6 +16,7 @@
  * Diseño: docs/actividades-vulnerables/plan-implementacion-blindaje-autos.md
  * Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-11-29
  * 2026-12-04 Osiris Quiroz: DB-0005 el beneficiario controlador se captura en pantallas propias y se guarda en av_operacion_bc.
+ * 2026-12-05 Osiris Quiroz: operacionRetenida(): una operación que una regla PLD dejó bloqueada se conserva para Cumplimiento.
  */
 const pool = require("../database");
 const catalogosAV = require("./catalogosAV");
@@ -391,6 +392,11 @@ module.exports = {
                 await conn.rollback();
                 return { code: "99", message: "El folio de operación ya fue utilizado, inicia una nueva operación." };
             }
+            // Una operación retenida por una regla PLD no se vuelve a registrar con el mismo folio (ver operacionRetenida).
+            if (await module.exports.operacionRetenida(req, folio)) {
+                await conn.rollback();
+                return { code: "99", message: "La operación con folio " + folio + " quedó retenida para revisión de Cumplimiento; inicia una nueva operación." };
+            }
             await conn.query("delete from av_operacion where cod_empresa = ? and folio = ? and status = 'F'", [k.cod_empresa, folio]);
             await conn.query("delete from remesas_out where cod_empresa = ? and cve_cobro = ? and status = 'F' and cod_empleado_creacion = ?", [k.cod_empresa, folio, req.user.IdUser]);
 
@@ -497,6 +503,19 @@ module.exports = {
             console.error("operacionAV.confirmar calificación", folio, err);
         }
         return { code: "00" };
+    },
+
+    // true si una regla PLD dejó la operación retenida (remesas_out_bloqueadas con status 08 o 10, los mismos que
+    // usp_validacion_reglasPLD_OUT_V2 toma como bloqueo vigente). Una operación retenida no se borra: se queda
+    // con status 'F' y su bloqueo para que Cumplimiento la revise, y el cajero tiene que iniciar otra con folio nuevo.
+    // Si se reintentara con el mismo folio, el SP de la regla regresa '02' y la operación pasaría.
+    operacionRetenida: async function (req, folio) {
+        if (!folio) return false;
+        const k = module.exports.llaves(req);
+        const r = await pool.query(
+            "select 1 from remesas_out_bloqueadas where cod_empresa = ? and cod_transmisor = ? and cod_corresponsal = ? and cve_cobro = ? " +
+            " and status_bloqueo in ('08', '10') limit 1", [k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
+        return r.length > 0;
     },
 
     // Quita la preoperación propia (status 'F') al cancelar.

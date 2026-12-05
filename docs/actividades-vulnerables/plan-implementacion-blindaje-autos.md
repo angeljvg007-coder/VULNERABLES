@@ -61,7 +61,7 @@ Pendientes y observaciones:
 
 - ~~**Menú (paso 8):** la consulta solo se abría desde el comprobante.~~ Resuelto el 2026-12-04 con DB-0006 (ver abajo).
 - **Listas negras del BC:** en local no hay credenciales del proveedor, así que con BC = Sí la operación se detiene ("no fue posible validar"), como se diseñó. El caso con coincidencia no se pudo probar en local.
-- **Reglas PLD:** EM003 no tiene reglas activas en la BD local; los momentos 6, 4 y 5 se llaman pero no se probó una regla que detenga la operación.
+- ~~**Reglas PLD:** no se había probado una regla que detenga la operación.~~ Probado el 2026-12-05 con la regla 43 (ver abajo); quedan dudas C7 y C8.
 - **Calificación de riesgo:** `usp_califica_remesa_out` corre sin error pero deja `calificacion = 0`; revisar con los elementos nuevos de riesgo (M7, fase 2).
 - **Hora:** `fn_getdate()` en el contenedor local regresa UTC (la confirmación sale 15:44 contra 09:44 local); es igual que remesas.
 
@@ -82,5 +82,14 @@ Al revisar la prueba se vio que el BC no seguía el documento (págs. 12 a 16): 
 
 - **"NO EXISTE VALOR" en origen de recursos:** el id 0 del catálogo (`vw_origen_recursos_empresa`) ya no sale en el combo del paso 3 ni pasa la validación del servidor (`a.id <> 0`), igual que hace `catalogosBD.js` en otros combos.
 - **Opción de menú de la consulta:** `DB/0006_av_menu_opciones.sql` (+ rollback) da de alta en `seg_modulos` la 74 "Actividades Vulnerables" (antes solo existía en el seed local) y la 75 "Consulta de Actividades Vulnerables" (orden 2, después de la 74), y se las asigna solo al súper usuario (0); cada ambiente las asigna a sus perfiles y habilita la empresa en `empresa_modulos_servicios` con la 74. La 75 se oculta si la empresa no tiene la 74 (`config_gral.js`, `MODULOS_DEPENDIENTES`). En las rutas, la consulta y el comprobante piden en el perfil la 74 o la 75; el registro sigue pidiendo la 74. El seed `docker/seed/11_*` quedó solo con los datos de prueba (acceso de EM003, perfil 27 con 74 y 75) y ahora requiere DB-0006. Aplicado, revertido y vuelto a aplicar en local; probado con script: menú de EM003 (perfil 27 y 0), menú vacío en una empresa sin AV, y un perfil solo con la 75 entra a consulta y comprobante pero no al registro.
+
+### Avance (2026-12-05): regla PLD que detiene la operación
+
+- **Seed local `docker/seed/12_seed_regla_pld_av.sh`:** activa en EM003 la regla 43 (idRegla 80, monto en MXN) con límite de 500,000 y bloqueo.
+- **Cómo se evalúa:** `usp_validacion_reglasPLD_OUT_V2` recorre las reglas tipo I activas de la empresa (no filtra por momento) contra la preoperación de `remesas_out`, que AV crea en el paso 2. Por eso la regla 43 detiene la operación ya en el paso 2 (momento 4). En el momento 6 (cotización) todavía no hay preoperación y el SP no evalúa nada, igual que en remesas.
+- **Hueco encontrado:** antes, al detenerse se borraba la preoperación y el cajero se quedaba en el paso 2 con el mismo folio. Al reintentar, la regla 43 encontraba su propio bloqueo y regresaba '02', que Node tomaba como '00': la operación pasaba. Además, el bloqueo quedaba apuntando a una operación borrada.
+- **Decisión (2026-12-05): retener y terminar.** Si la regla deja un bloqueo vigente (08 o 10), la operación se conserva (status F + bloqueo) para Cumplimiento, se termina en sesión y se regresa a una operación nueva con el aviso "quedó retenida para revisión de Cumplimiento" y el folio (`terminaSiRetenida` en la ruta, `operacionAV.operacionRetenida`). `registrarPreoperacion` rechaza un folio retenido. Si se detiene sin bloqueo (por ejemplo, listas negras sin validar), se mantiene lo de antes: se borra la preoperación y se puede reintentar.
+- **Probado en local** con la ruta del paso 2 y una petición simulada (sin enviar correos): 950,000 queda retenida y se termina la sesión, el reintento con el mismo folio se rechaza, y 300,000 pasa. Falta el recorrido en el navegador.
+- Dudas abiertas: cómo se libera una operación AV retenida (C7) y qué reglas de remesas aplican a AV (C8).
 
 **Después (fase 2):** versión PM del mismo flujo (portal `-pm`), blindaje de inmuebles (902, mismos pasos con otros datos del bien), riesgo con los elementos nuevos (M7), avisos al SAT (M8) y la pantalla de administración de catálogos (M9).
