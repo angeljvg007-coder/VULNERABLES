@@ -26,7 +26,7 @@ instalados: los scripts usan los del contenedor.
 | 9 | `08_seed_config_envio.sh` | Países del transmisor, divisas por agente, comisiones de envío y recibo E en EM001–EM003 | No |
 | 10 | `09_seed_catalogos_empresa.sh` | Catálogos base por empresa (PF): identificaciones, parentesco, propósitos, origen, países, etc. en EM001–EM003 | No |
 | 11 | `10_seed_plantilla_empresa.sh` | Asigna la plantilla de riesgo 1 (3 niveles) a EM001–EM003 | No |
-| 12 | `11_seed_modulo_actividades_vulnerables.sh` | Opción *Actividades Vulnerables* (seg_modulos 74) dentro de Operaciones, habilitada solo en EM003 HIDROCAR vía `empresa_modulos_servicios`; perfil 27 *CAJERO ACTIVIDADES VULNERABLES* (cajero sin Envío/Pago) asignado a `hidrocar.aga.envio` | No |
+| 12 | `11_seed_modulo_actividades_vulnerables.sh` | Requiere `DB/0006_av_menu_opciones.sql` (opciones 74 registrar y 75 consulta). Habilita *Actividades Vulnerables* solo en EM003 HIDROCAR vía `empresa_modulos_servicios`; perfil 27 *CAJERO ACTIVIDADES VULNERABLES* (cajero sin Envío/Pago) asignado a `hidrocar.aga.envio`, con las opciones 74 y 75 | No |
 
 Los pasos 1 y 2 se alternan grupo por grupo. El paso 3 es independiente (puede ir antes o después).
 

@@ -60,6 +60,8 @@ Los scripts se prueban solo en la BD local (Docker `compliancedb`, puerto 3307).
 | 0002 | `0002_av_catalogos_vigencia.sql` | Actividades Vulnerables: tablas `cat_av_catalogo`, `cat_av_catalogo_item`, `cat_av_uma`, `cat_av_umbral` con `vigente_desde`/`vigente_hasta`; agrega `fraccion` y vigencia a `cat_actividades_vulnerables` | Osiris Quiroz | 2026-11-27 |
 | 0003 | `0003_av_carga_catalogos_blindaje.sql` | Carga las 18 actividades (XII-D desde 01/06/2027) y los catálogos de Blindaje (tipo de operación IX, instrumento, forma de pago —simulada hasta 31/05/2027—, estado del vehículo, nivel de blindaje, tipo y parte del inmueble). Requiere 0002; su rollback va antes que el de 0002 | Osiris Quiroz | 2026-11-27 |
 | 0004 | `0004_av_operacion.sql` | Actividades Vulnerables: tabla `av_operacion` con los datos propios de cada operación (actividad, valores de catálogo por id, montos, vehículo/inmueble, beneficiario controlador); la operación también va en `remesas_out` (decisión D1). Requiere 0002 y 0003 | Osiris Quiroz | 2026-11-29 |
+| 0005 | `0005_av_operacion_bc.sql` | Actividades Vulnerables: tabla `av_operacion_bc` para el beneficiario controlador (varios por operación, domicilio estructurado); mueve los datos y quita las columnas `bc_*` de `av_operacion`. Requiere 0004 | Osiris Quiroz | 2026-12-04 |
+| 0006 | `0006_av_menu_opciones.sql` | Actividades Vulnerables: opciones de menú 74 (registrar operación) y 75 (consulta de operaciones) en `seg_modulos`, hijas de Operaciones, asignadas solo al súper usuario; la empresa se habilita con la 74 en `empresa_modulos_servicios` | Osiris Quiroz | 2026-12-04 |
 
 ## Aplicar con el cliente `mysql`
 
