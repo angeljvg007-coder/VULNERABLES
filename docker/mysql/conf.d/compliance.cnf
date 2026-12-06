@@ -1,5 +1,9 @@
 [mysqld]
-default-time-zone = '+00:00'
+# 2026-12-05 Osiris Quiroz: hora de la Ciudad de México. fn_getdate() es now(), así que con '+00:00' las
+# operaciones hechas después de las 18:00 quedaban con la fecha del día siguiente. Se usa el desfase fijo (México no
+# tiene horario de verano desde 2022) porque un nombre como 'America/Mexico_City' impide arrancar MySQL mientras no
+# estén cargadas las tablas de zonas horarias (volumen nuevo). Los eventos del dump llevan su propia zona horaria.
+default-time-zone = '-06:00'
 innodb_buffer_pool_size = 512M
 
 [client]

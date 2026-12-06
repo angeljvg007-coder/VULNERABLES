@@ -63,7 +63,7 @@ Pendientes y observaciones:
 - **Listas negras del BC:** en local no hay credenciales del proveedor, así que con BC = Sí la operación se detiene ("no fue posible validar"), como se diseñó. El caso con coincidencia no se pudo probar en local.
 - ~~**Reglas PLD:** no se había probado una regla que detenga la operación.~~ Probado el 2026-12-05 con la regla 43 (ver abajo); quedan dudas C7 y C8.
 - ~~**Calificación de riesgo:** `usp_califica_remesa_out` corre sin error pero deja `calificacion = 0`.~~ Resuelto el 2026-12-05 con una matriz de riesgo propia para AV (ver abajo); los elementos nuevos siguen en M7, fase 2.
-- **Hora:** `fn_getdate()` en el contenedor local regresa UTC (la confirmación sale 15:44 contra 09:44 local); es igual que remesas.
+- ~~**Hora:** `fn_getdate()` en el contenedor local regresa UTC (la confirmación sale 15:44 contra 09:44 local); es igual que remesas.~~ Resuelto el 2026-12-05: el MySQL local (`docker/mysql/conf.d/compliance.cnf`) y la guía del Droplet quedan en `default-time-zone = '-06:00'`. `fn_getdate()` es `now()`, así que antes una operación hecha después de las 18:00 se guardaba con la fecha del día siguiente en `remesas_out` mientras `av_operacion.fecha_registro` (de Node) tenía la correcta. Desfase fijo y no 'America/Mexico_City' porque México no tiene horario de verano desde 2022 y el nombre impide arrancar MySQL sin las tablas de zonas horarias. Los datos ya guardados no se convirtieron: los registros locales anteriores siguen en UTC.
 
 ### Avance (2026-12-04): beneficiario controlador según el documento oficial
 
