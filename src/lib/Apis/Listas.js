@@ -23,8 +23,35 @@ module.exports = {
         };
         return resultadoObtenido;
     },
+    // 2026-12-05 Osiris Quiroz: modo simulado SOLO para pruebas locales sin credenciales de proveedor. Con
+    // LISTAS_SIMULADAS=1 en el .env no se consulta ningún proveedor: el apellido paterno "COINCIDENCIA" (o una razón
+    // social que lo contenga) regresa una coincidencia (01) y cualquier otro nombre regresa sin coincidencias (00).
+    // Sin esa variable, validaListasNegras se comporta igual que antes.
+    resultadoSimulado: function (oPersona, cod_empresa) {
+        const texto = (oPersona.tipo_persona == "PM" ? (oPersona.nombrePM || "") : (oPersona.apaterno || "")).toUpperCase();
+        console.warn("LISTAS_SIMULADAS=1: validación de listas negras simulada, no se consultó ningún proveedor.");
+        if (!texto.includes("COINCIDENCIA")) return this.resultadoSinCoincidencias();
+        const nombre = oPersona.tipo_persona == "PM" ? oPersona.nombrePM
+            : [oPersona.nombre, oPersona.apaterno, oPersona.amaterno].filter(Boolean).join(" ");
+        return {
+            code: "01",
+            msg: "Coincidencias en Listas Negras (SIMULADO)",
+            data: {
+                num_registros: 1,
+                datos: [{
+                    imagen: "", descripcion_proveedor: "SIMULADO (LISTAS_SIMULADAS)", id_movimiento: 0, cod_empresa: cod_empresa,
+                    Denominacion: nombre, Identificacion: oPersona.rfc || "", Id_Tributaria: "", Otra_Identificacion: oPersona.curp || "",
+                    Fecha_nacimiento: oPersona.fechanacimiento || "", Cargo: "", Lugar_Trabajo: "", Direccion: "", Enlace: "",
+                    Tipo: "SIMULADO", Sub_Tipo: "", Estado: "", Finalizacion_cargo: "", Lista: "LISTA SIMULADA", Pais_Lista: "MEX",
+                    Cod_Individuo: "SIM-0001", Exactitud_Denominacion: "ALTO (5 sobre 5)", Exactitud_Identificacion: "",
+                    id_usuario: 0, cod_empresa_usuario: cod_empresa, tipo_movimiento: "P", idRel: "", genero: "", parentesco: ""
+                }]
+            }
+        };
+    },
     validaListasNegras: async function (oPersona, cod_empresa, cod_beneficiario) {
         param_cod_empresa = cod_empresa; 
+        if (process.env.LISTAS_SIMULADAS === "1") return this.resultadoSimulado(oPersona, cod_empresa);
         let userLN;
         let pwdLN;
         let param_adicional;

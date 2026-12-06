@@ -60,7 +60,7 @@ Pasos 1 a 7 y 9 **hechos** y probados en la app local (sin commit):
 Pendientes y observaciones:
 
 - ~~**Menú (paso 8):** la consulta solo se abría desde el comprobante.~~ Resuelto el 2026-12-04 con DB-0006 (ver abajo).
-- **Listas negras del BC:** en local no hay credenciales del proveedor, así que con BC = Sí la operación se detiene ("no fue posible validar"), como se diseñó. El caso con coincidencia no se pudo probar en local.
+- ~~**Listas negras del BC:** en local no hay credenciales del proveedor, así que con BC = Sí la operación se detiene ("no fue posible validar"), como se diseñó. El caso con coincidencia no se pudo probar en local.~~ Resuelto el 2026-12-05 con el modo simulado de listas (ver abajo).
 - ~~**Reglas PLD:** no se había probado una regla que detenga la operación.~~ Probado el 2026-12-05 con la regla 43 (ver abajo); quedan dudas C7 y C8.
 - ~~**Calificación de riesgo:** `usp_califica_remesa_out` corre sin error pero deja `calificacion = 0`.~~ Resuelto el 2026-12-05 con una matriz de riesgo propia para AV (ver abajo); los elementos nuevos siguen en M7, fase 2.
 - ~~**Hora:** `fn_getdate()` en el contenedor local regresa UTC (la confirmación sale 15:44 contra 09:44 local); es igual que remesas.~~ Resuelto el 2026-12-05: el MySQL local (`docker/mysql/conf.d/compliance.cnf`) y la guía del Droplet quedan en `default-time-zone = '-06:00'`. `fn_getdate()` es `now()`, así que antes una operación hecha después de las 18:00 se guardaba con la fecha del día siguiente en `remesas_out` mientras `av_operacion.fecha_registro` (de Node) tenía la correcta. Desfase fijo y no 'America/Mexico_City' porque México no tiene horario de verano desde 2022 y el nombre impide arrancar MySQL sin las tablas de zonas horarias. Los datos ya guardados no se convirtieron: los registros locales anteriores siguen en UTC.
@@ -99,5 +99,12 @@ Al revisar la prueba se vio que el BC no seguía el documento (págs. 12 a 16): 
 - **Pendiente por ambiente:** cada empresa con AV tiene que configurar su matriz AV; sin ella, sus operaciones AV siguen calificando 0. Los campos son los mismos de remesas: instrumento, forma de pago y los demás elementos nuevos del documento siguen en M7, fase 2.
 - **Seed local `docker/seed/13_seed_matriz_riesgo_av.sh`:** matriz AV de EM003 (divisa, identificación, estado y actividad, 25 % cada uno) y niveles de prueba en sus catálogos de riesgo.
 - **Probado en local:** recalculada la operación `901261204NC3GC2` con `usp_califica_remesa_out`: calificación 2 (Medio), 4 campos calificados, 0 sin validar. La pantalla, simulada sin levantar la app, arma la pestaña con los campos marcados para EM003 y no la muestra en EM001 (sin AV). Falta el recorrido en el navegador.
+
+### Avance (2026-12-05): listas negras simuladas en local
+
+- **Decisión (2026-12-05): modo simulado.** `src/lib/Apis/Listas.js` (`resultadoSimulado`): con `LISTAS_SIMULADAS=1` en el `.env` no se consulta ningún proveedor; el apellido paterno "COINCIDENCIA" (o una razón social que lo contenga, en PM) regresa una coincidencia (01) con un registro de "LISTA SIMULADA", y cualquier otro nombre regresa sin coincidencias (00). Sin la variable el código hace lo mismo que antes. Documentada en `.env.example`; **nunca** se pone en un servidor.
+- Aplica a todo lo que usa `validaListasNegras`: el BC de AV (9.3), el cliente (regla 5 en el momento 4) y remesas. Con el cliente, una coincidencia simulada lo deja bloqueado (status 08) y registra la coincidencia en las tablas de Cumplimiento de la BD local, igual que una real.
+- **Probado en local** con la ruta de la 9.3 (captura del BC simulada): "COINCIDENCIA" muestra "tiene coincidencia en listas negras" y no continúa; otro apellido termina la captura (`SIN COINCIDENCIA`) y regresa al paso 3; sin la variable sale "No hay credenciales configuradas", como antes.
+- Con coincidencia, el BC solo se detiene en pantalla: no se registra bloqueo ni coincidencia para Cumplimiento (duda C3).
 
 **Después (fase 2):** versión PM del mismo flujo (portal `-pm`), blindaje de inmuebles (902, mismos pasos con otros datos del bien), riesgo con los elementos nuevos (M7), avisos al SAT (M8) y la pantalla de administración de catálogos (M9).
