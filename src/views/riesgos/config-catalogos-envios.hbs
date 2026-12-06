@@ -37,6 +37,11 @@
                                  <li role="presentation" >
                                     <a href="#twoS" aria-controls="two_s" role="tab" data-toggle="tab" id="atwoS"><i class="fa fa-credit-card"></i> Depósito </a>
                                 </li> 
+                                {{#if tieneAV}}
+                                <li role="presentation" >
+                                    <a href="#threeS" aria-controls="three_s" role="tab" data-toggle="tab" id="athreeS"><i class="fa fa-shield"></i> Actividades Vulnerables </a>
+                                </li> 
+                                {{/if}}
                             </ul>   
                             <div class="tab-content">
                                 
@@ -58,6 +63,18 @@
                                             tipo_operacion = "PEN"
                                             titulo-control = "Configuración de elementos de riesgo - Depósito"}}
                                 </div>    
+                                {{!-- 2026-12-05 Osiris Quiroz: elementos de riesgo de las operaciones de Actividades Vulnerables (tipo_servicio AV) --}}
+                                {{#if tieneAV}}
+                                <div role="tabpanel" class="tab-pane fade in" id="threeS">
+                                    {{> ctrl-riesgo-campos-niveles  
+                                            resultset = reusltAV 
+                                            idTipoServicio="AV"
+                                            nivel_grupo = "1" 
+                                            cabeceras = plantilla_niveles
+                                            tipo_operacion = "PEN"
+                                            titulo-control = "Configuración de elementos de riesgo - Actividades Vulnerables"}}
+                                </div>    
+                                {{/if}}
                             </div>
                         </div>    
                     </div>

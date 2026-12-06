@@ -28,6 +28,7 @@ instalados: los scripts usan los del contenedor.
 | 11 | `10_seed_plantilla_empresa.sh` | Asigna la plantilla de riesgo 1 (3 niveles) a EM001–EM003 | No |
 | 12 | `11_seed_modulo_actividades_vulnerables.sh` | Requiere `DB/0006_av_menu_opciones.sql` (opciones 74 registrar y 75 consulta). Habilita *Actividades Vulnerables* solo en EM003 HIDROCAR vía `empresa_modulos_servicios`; perfil 27 *CAJERO ACTIVIDADES VULNERABLES* (cajero sin Envío/Pago) asignado a `hidrocar.aga.envio`, con las opciones 74 y 75 | No |
 | 13 | `12_seed_regla_pld_av.sh` | Activa en EM003 la regla PLD 43 (monto en MXN, límite 500,000, con bloqueo) para probar que una operación de Actividades Vulnerables queda retenida. `--rollback` la quita junto con los bloqueos de operaciones AV | No |
+| 14 | `13_seed_matriz_riesgo_av.sh` | Matriz de riesgo de prueba de EM003 para operaciones AV (`tipo_servicio` 'AV': divisa, identificación, estado y actividad, 25 % cada uno) y niveles de prueba en sus catálogos de riesgo (MXN 1, USD 2, identificaciones 1, estados 2, actividades 3). Una operación AV en MXN califica 2 (Medio). No se aplica si esos catálogos ya tienen niveles distintos de 0. `--rollback` quita la matriz y regresa los niveles a 0 | No |
 
 Los pasos 1 y 2 se alternan grupo por grupo. El paso 3 es independiente (puede ir antes o después).
 

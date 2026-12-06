@@ -16,6 +16,7 @@ const router = express.Router();
 const url = require('url');
 const { generateKeyPair } = require("crypto");
 const catalogosBD = require("../lib/catalogosBD");
+const configAcceso = require("../lib/config_gral");
 const { Console } = require("console");
 let tipoPersonaMostrar = "PF";
 
@@ -186,8 +187,36 @@ router.get('/riesgos/catalogos-envios', isLoggedIn, async(req, res)=>{
         );
     }
     
+    // 2026-12-05 Osiris Quiroz: pestaña "Actividades Vulnerables" (tipo_servicio 'AV', el que llevan en remesas_out las
+    // operaciones AV), solo si la empresa tiene acceso a la opción 74. usp_califica_remesa_out busca la matriz por
+    // tipo_servicio, así que sin estos campos las operaciones AV califican 0.
+    let reusltAV = [];
+    const accesoAV = await pool.query("call usp_consulta_acceso_servicios (?)", [[req.user.IdEmpresaCliente, configAcceso.ID_MODULO_ACTIVIDADES_VULNERABLES]]);
+    const tieneAV = accesoAV[0].length > 0 && accesoAV[0][0].acceso == 1;
+    if (tieneAV) {
+        const rsAV = await pool.query("call usp_getCamposConfiguracionRiesgo(?,'AV','PEN','PF')", [req.user.IdEmpresaCliente]);
+        reusltAV = rsAV[0].map((elementS, index) => {
+            const elementP = rsAV[1][index];
+            return {
+                id_campo: elementS.id_campo,
+                categoria: elementS.categoria,
+                descripcion: elementS.descripcion,
+                tipo_servicio: elementS.tipo_servicio,
+                tipo_operacion: elementS.tipo_operacion,
+                level1Sel: elementS.level1,
+                level2Sel: elementS.level2,
+                level3Sel: elementS.level3,
+                level4Sel: elementS.level4,
+                level1Por: elementP.level1,
+                level2Por: elementP.level2,
+                level3Por: elementP.level3,
+                level4Por: elementP.level4
+            };
+        });
+    }
+
     req.session.PlantillaSeleccionada = plantilla;
-    res.render("riesgos/config-catalogos-envios",{reusltEfectivo, reusltDeposito, plantilla_niveles});
+    res.render("riesgos/config-catalogos-envios",{reusltEfectivo, reusltDeposito, reusltAV, tieneAV, plantilla_niveles});
 });
 
 /*router.get('/riesgos/catalogos', isLoggedIn, async(req, res)=>{ 

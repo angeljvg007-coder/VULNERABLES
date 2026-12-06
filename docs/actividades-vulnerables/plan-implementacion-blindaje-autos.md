@@ -62,7 +62,7 @@ Pendientes y observaciones:
 - ~~**Menú (paso 8):** la consulta solo se abría desde el comprobante.~~ Resuelto el 2026-12-04 con DB-0006 (ver abajo).
 - **Listas negras del BC:** en local no hay credenciales del proveedor, así que con BC = Sí la operación se detiene ("no fue posible validar"), como se diseñó. El caso con coincidencia no se pudo probar en local.
 - ~~**Reglas PLD:** no se había probado una regla que detenga la operación.~~ Probado el 2026-12-05 con la regla 43 (ver abajo); quedan dudas C7 y C8.
-- **Calificación de riesgo:** `usp_califica_remesa_out` corre sin error pero deja `calificacion = 0`; revisar con los elementos nuevos de riesgo (M7, fase 2).
+- ~~**Calificación de riesgo:** `usp_califica_remesa_out` corre sin error pero deja `calificacion = 0`.~~ Resuelto el 2026-12-05 con una matriz de riesgo propia para AV (ver abajo); los elementos nuevos siguen en M7, fase 2.
 - **Hora:** `fn_getdate()` en el contenedor local regresa UTC (la confirmación sale 15:44 contra 09:44 local); es igual que remesas.
 
 ### Avance (2026-12-04): beneficiario controlador según el documento oficial
@@ -91,5 +91,13 @@ Al revisar la prueba se vio que el BC no seguía el documento (págs. 12 a 16): 
 - **Decisión (2026-12-05): retener y terminar.** Si la regla deja un bloqueo vigente (08 o 10), la operación se conserva (status F + bloqueo) para Cumplimiento, se termina en sesión y se regresa a una operación nueva con el aviso "quedó retenida para revisión de Cumplimiento" y el folio (`terminaSiRetenida` en la ruta, `operacionAV.operacionRetenida`). `registrarPreoperacion` rechaza un folio retenido. Si se detiene sin bloqueo (por ejemplo, listas negras sin validar), se mantiene lo de antes: se borra la preoperación y se puede reintentar.
 - **Probado en local** con la ruta del paso 2 y una petición simulada (sin enviar correos): 950,000 queda retenida y se termina la sesión, el reintento con el mismo folio se rechaza, y 300,000 pasa. Falta el recorrido en el navegador.
 - Dudas abiertas: cómo se libera una operación AV retenida (C7) y qué reglas de remesas aplican a AV (C8).
+
+### Avance (2026-12-05): calificación de riesgo
+
+- **Causa de la calificación 0:** `usp_califica_remesa_out` → `usp_calificaRiesgo` solo evalúa los campos de la matriz `cat_empresa_campos_riesgo` de la empresa para el `tipo_servicio` de la operación y su nivel de monto. Las operaciones AV llevan `tipo_servicio = 'AV'`, y la pantalla *Riesgos → Configuración de Catálogos → Envíos de remesa PF* solo configuraba '02' (efectivo) y '03' (depósito), así que AV nunca tenía campos. Además, en la BD local la matriz está vacía para todas las empresas, así que ahí también las remesas califican 0.
+- **Decisión (2026-12-05): pestaña propia.** En esa pantalla se agregó la pestaña *Actividades Vulnerables* (`tipo_servicio` 'AV', envío 'PEN'), visible solo si la empresa tiene acceso a la opción 74 (`routes/riesgos.js`, `views/riesgos/config-catalogos-envios.hbs`). Cumplimiento elige los campos y porcentajes de AV aparte de remesas. Se guarda con el mismo endpoint (`/riesgos/ajx/updCamposNV`). Sin cambios en los SPs ni scripts de BD.
+- **Pendiente por ambiente:** cada empresa con AV tiene que configurar su matriz AV; sin ella, sus operaciones AV siguen calificando 0. Los campos son los mismos de remesas: instrumento, forma de pago y los demás elementos nuevos del documento siguen en M7, fase 2.
+- **Seed local `docker/seed/13_seed_matriz_riesgo_av.sh`:** matriz AV de EM003 (divisa, identificación, estado y actividad, 25 % cada uno) y niveles de prueba en sus catálogos de riesgo.
+- **Probado en local:** recalculada la operación `901261204NC3GC2` con `usp_califica_remesa_out`: calificación 2 (Medio), 4 campos calificados, 0 sin validar. La pantalla, simulada sin levantar la app, arma la pestaña con los campos marcados para EM003 y no la muestra en EM001 (sin AV). Falta el recorrido en el navegador.
 
 **Después (fase 2):** versión PM del mismo flujo (portal `-pm`), blindaje de inmuebles (902, mismos pasos con otros datos del bien), riesgo con los elementos nuevos (M7), avisos al SAT (M8) y la pantalla de administración de catálogos (M9).
