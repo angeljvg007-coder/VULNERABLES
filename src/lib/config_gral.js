@@ -5,13 +5,16 @@ const fn_catalogos = require("../lib/catalogosBD");
 // 2026-12-04 Osiris Quiroz: DB-0006 75 = Consulta de Actividades Vulnerables; depende del acceso de empresa a la 74.
 const ID_MODULO_ACTIVIDADES_VULNERABLES = 74;
 const ID_MODULO_CONSULTA_AV = 75;
+// 2026-12-08 Osiris Quiroz: DB-0007 76 = Actividades Vulnerables PM (hija de Operaciones PM); depende del acceso de empresa a la 74.
+const ID_MODULO_AV_PM = 76;
 const MODULOS_POR_EMPRESA = [ID_MODULO_ACTIVIDADES_VULNERABLES];
 // Opciones que se ocultan junto con la de MODULOS_POR_EMPRESA cuando la empresa no tiene acceso a esta.
-const MODULOS_DEPENDIENTES = { [ID_MODULO_ACTIVIDADES_VULNERABLES]: [ID_MODULO_CONSULTA_AV] };
+const MODULOS_DEPENDIENTES = { [ID_MODULO_ACTIVIDADES_VULNERABLES]: [ID_MODULO_CONSULTA_AV, ID_MODULO_AV_PM] };
 
 module.exports = {
     ID_MODULO_ACTIVIDADES_VULNERABLES,
     ID_MODULO_CONSULTA_AV,
+    ID_MODULO_AV_PM,
     // Middleware: deja pasar solo si la empresa del usuario tiene acceso al modulo en empresa_modulos_servicios.
     Valida_acceso_modulo: function(id_modulo){
         return async (req, res, next) => {

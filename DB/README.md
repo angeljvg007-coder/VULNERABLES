@@ -62,6 +62,7 @@ Los scripts se prueban solo en la BD local (Docker `compliancedb`, puerto 3307).
 | 0004 | `0004_av_operacion.sql` | Actividades Vulnerables: tabla `av_operacion` con los datos propios de cada operación (actividad, valores de catálogo por id, montos, vehículo/inmueble, beneficiario controlador); la operación también va en `remesas_out` (decisión D1). Requiere 0002 y 0003 | Osiris Quiroz | 2026-11-29 |
 | 0005 | `0005_av_operacion_bc.sql` | Actividades Vulnerables: tabla `av_operacion_bc` para el beneficiario controlador (varios por operación, domicilio estructurado); mueve los datos y quita las columnas `bc_*` de `av_operacion`. Requiere 0004 | Osiris Quiroz | 2026-12-04 |
 | 0006 | `0006_av_menu_opciones.sql` | Actividades Vulnerables: opciones de menú 74 (registrar operación) y 75 (consulta de operaciones) en `seg_modulos`, hijas de Operaciones, asignadas solo al súper usuario; la empresa se habilita con la 74 en `empresa_modulos_servicios` | Osiris Quiroz | 2026-12-04 |
+| 0007 | `0007_av_menu_opcion_pm.sql` | Actividades Vulnerables PM: opción de menú 76 (registrar operación de persona moral) en `seg_modulos`, hija de Operaciones PM (60), asignada solo al súper usuario; sin acceso de empresa propio, depende del de la 74. Requiere 0006 | Osiris Quiroz | 2026-12-08 |
 
 ## Aplicar con el cliente `mysql`
 
