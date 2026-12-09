@@ -1,6 +1,7 @@
 /*
  * Validación en el navegador del paso 3 de Blindaje (Actividades Vulnerables).
  * 2026-12-04 Osiris Quiroz: el beneficiario controlador se captura en sus propias pantallas (DB-0005).
+ * 2026-12-08 Osiris Quiroz: mayúsculas, VIN y REPUVE/placas pasan a BlindajeVehiculo.js (compartido con PM).
  * El servidor repite todas estas validaciones (src/lib/operacionAV.js); esto solo avisa antes de enviar.
  * Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-11-29
  */
@@ -8,38 +9,6 @@ $(document).ready(function () {
     var RE_VIN = /^[A-HJ-NPR-Z0-9]{17}$/;
     var RE_RFC = /^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/;
     var RE_CURP = /^[A-Z][AEIOUX][A-Z]{2}\d{6}[HMX][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d$/;
-
-    $(".av-mayus").on("input", function () { this.value = this.value.toUpperCase(); });
-
-    // VIN: solo letras y números en mayúsculas, sin I, O ni Q (no existen en un VIN).
-    // Se quitan al teclear o pegar y se avisa qué se quitó, para que no parezca que el teclado falló.
-    var tmrVIN;
-    function avisoVIN(quitados) {
-        var n = $("#txtVIN").val().length, $l = $("#lblVIN");
-        clearTimeout(tmrVIN);
-        if (quitados) {
-            $l.removeClass("text-muted").addClass("text-danger")
-              .text("No se permite: " + quitados + ". El VIN no usa I, O ni Q (" + n + "/17).");
-            tmrVIN = setTimeout(function () { avisoVIN(""); }, 2500);
-        } else {
-            $l.removeClass("text-danger").addClass("text-muted")
-              .text("17 caracteres, sin I, O ni Q (" + n + "/17).");
-        }
-    }
-    $("#txtVIN").on("input", function () {
-        var antes = this.value.toUpperCase(), pos = this.selectionStart;
-        var limpio = antes.replace(/[^A-HJ-NPR-Z0-9]/g, "");
-        var quitados = antes.replace(/[A-HJ-NPR-Z0-9]/g, "").replace(/\s/g, "");
-        // Sin maxlength en el HTML: el navegador cortaría a 17 antes de limpiar un texto pegado.
-        limpio = limpio.slice(0, 17);
-        if (limpio !== this.value) {
-            var cursor = Math.min(antes.slice(0, pos).replace(/[^A-HJ-NPR-Z0-9]/g, "").length, limpio.length);
-            this.value = limpio;
-            this.setSelectionRange(cursor, cursor);
-        }
-        avisoVIN(Array.from(new Set(quitados.split(""))).join(", "));
-    });
-    if ($("#txtVIN").val()) avisoVIN("");
 
     // Beneficiario controlador (2026-12-04, DB-0005): se captura en sus propias pantallas. Al marcar "Sí" sin BC
     // capturado (o al pulsar Editar) se manda el paso 3 tal como va, sin validar, para no perder lo capturado.
@@ -63,13 +32,6 @@ $(document).ready(function () {
         $(".av-bc-mas i").toggleClass("fa-plus-square-o", e.type === "hide").toggleClass("fa-minus-square-o", e.type === "show");
     });
     muestraBC();
-
-    function estadoVehiculo() {
-        var usado = $("#cboEstadoVehiculo option:selected").data("clave") == "2";
-        $(".av-usado").prop("required", usado);
-    }
-    $("#cboEstadoVehiculo").on("change", estadoVehiculo);
-    estadoVehiculo();
 
     function diezDigitos(lada, tel) {
         var l = $(lada).val(), t = $(tel).val();

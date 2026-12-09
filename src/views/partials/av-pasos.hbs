@@ -1,4 +1,5 @@
-{{!-- Encabezado de los pasos de Actividades Vulnerables (Blindaje). Parámetro: paso = 1..4 --}}
+{{!-- Encabezado de los pasos de Actividades Vulnerables (Blindaje). Parámetros: paso = 1..4 (PF) o 1..3 (PM), pm = true en PM.
+     2026-12-08 Osiris Quiroz: pasos de persona moral (actividad, persona moral y transacción, confirmación) --}}
 <style>
   .av-pasos{display:flex;gap:6px;margin:0 0 12px 0;padding:0;list-style:none;flex-wrap:wrap}
   .av-pasos li{flex:1 1 140px;padding:8px 10px;border-radius:4px;background:#eef1f4;color:#6b7785;font-size:13px}
@@ -12,9 +13,15 @@
   .av-total{font-size:16px;font-weight:700;color:#2c6e49}
 </style>
 <ul class="av-pasos">
+  {{#if pm}}
+  <li class="{{#compare paso "==" 1}}activo{{/compare}}{{#compare paso ">" 1}}hecho{{/compare}}"><b>1</b>Actividad</li>
+  <li class="{{#compare paso "==" 2}}activo{{/compare}}{{#compare paso ">" 2}}hecho{{/compare}}"><b>2</b>Persona moral y transacción</li>
+  <li class="{{#compare paso "==" 3}}activo{{/compare}}"><b>3</b>Confirmación</li>
+  {{else}}
   <li class="{{#compare paso "==" 1}}activo{{/compare}}{{#compare paso ">" 1}}hecho{{/compare}}"><b>1</b>Actividad</li>
   <li class="{{#compare paso "==" 2}}activo{{/compare}}{{#compare paso ">" 2}}hecho{{/compare}}"><b>2</b>Cliente</li>
   <li class="{{#compare paso "==" 3}}activo{{/compare}}{{#compare paso ">" 3}}hecho{{/compare}}"><b>3</b>Cliente y transacción</li>
   <li class="{{#compare paso "==" 4}}activo{{/compare}}"><b>4</b>Confirmación</li>
+  {{/if}}
 </ul>
 <div class="av-folio">Folio de la operación: <b>{{folio_operacion}}</b></div>

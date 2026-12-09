@@ -8,6 +8,8 @@
 //   se abren con la 74 o la 75; el registro de operaciones sigue pidiendo la 74.
 // 2026-12-05 Osiris Quiroz: si una regla PLD deja la operación retenida, se conserva para Cumplimiento y se termina
 //   la operación en sesión (antes se borraba y, con el mismo folio, el reintento pasaba la regla).
+// 2026-12-08 Osiris Quiroz: DB-0008 la versión de persona moral vive en actividades-vulnerables-pm.js y reusa las
+//   vistas del paso 1 y del BC (URL base en res.locals.avBase).
 const express = require("express");
 const router = express.Router();
 const pool = require("../database");
@@ -22,6 +24,13 @@ router.use('/actividades-vulnerables', isLoggedIn,
     configAcceso.Valida_acceso_modulo(ID_AV),
     configAcceso.Valida_perfil_modulo(ID_AV, ID_CONSULTA_AV),
     (req, res, next) => /^\/(consulta|comprobante\/)/.test(req.path) ? next() : validaPerfilRegistro(req, res, next));
+// 2026-12-08 Osiris Quiroz: las vistas del paso 1 y del BC son las mismas para PM (/actividades-vulnerables-pm);
+//   toman de aquí la URL base y el número del paso de datos.
+router.use('/actividades-vulnerables', (req, res, next) => {
+    res.locals.avBase = '/actividades-vulnerables';
+    res.locals.avPasoDatos = 3;
+    next();
+});
 const fn = require("../lib/catalogosFunctions");
 const fn_pld = require("../lib/reglas_pld_in");
 const catalogosBD = require("../lib/catalogosBD");

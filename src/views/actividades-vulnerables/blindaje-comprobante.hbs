@@ -14,7 +14,7 @@
 </style>
 <div class="no-print" style="margin-bottom:10px">
   <button type="button" class="btn btn-custom" onclick="window.print()"><i class="fa fa-print"></i> Imprimir</button>
-  <a class="btn btn-default" href="/actividades-vulnerables/new">Nueva operación</a>
+  <a class="btn btn-default" href="/actividades-vulnerables{{#compare operacion.tipo_persona "==" "PM"}}-pm{{/compare}}/new">Nueva operación</a>
   <a class="btn btn-default" href="/actividades-vulnerables/consulta">Consulta de operaciones</a>
 </div>
 <div class="av-comp">
@@ -33,15 +33,25 @@
     </div>
   </div>
 
+  {{!-- 2026-12-08 Osiris Quiroz: DB-0008 cliente persona moral con su cuenta origen --}}
+  {{#compare operacion.tipo_persona "==" "PM"}}
+  <h5>Cliente persona moral</h5>
+  <dl>
+    <dt>Razón social</dt><dd>{{operacion.cliente}}</dd>
+    <dt>RFC</dt><dd>{{operacion.rfc}}</dd>
+    <dt>Cuenta origen</dt><dd>{{operacion.cta_origen_banco}} · {{operacion.cta_origen_num}} · {{operacion.cta_origen_divisa}} · {{operacion.cta_origen_pais}}</dd>
+  </dl>
+  {{else}}
   <h5>Cliente</h5>
   <dl>
     <dt>Nombre</dt><dd>{{operacion.cliente}}</dd>
     <dt>RFC / CURP</dt><dd>{{operacion.rfc}} / {{operacion.curp}}</dd>
   </dl>
+  {{/compare}}
 
   {{!-- 2026-12-04 Osiris Quiroz: DB-0005 el BC sale de av_operacion_bc --}}
   {{#each operacion.bcs}}
-  <h5>Beneficiario controlador</h5>
+  <h5>Beneficiario controlador{{#compare @root.operacion.tipo_persona "==" "PM"}} {{consecutivo}}{{/compare}}</h5>
   <dl>
     <dt>Nombre</dt><dd>{{nombre}}</dd>
     <dt>Fecha de nacimiento</dt><dd>{{fec_nacimiento}}</dd>
@@ -74,7 +84,7 @@
   </dl>
 
   <div class="av-firmas">
-    <div>Firma del cliente</div>
+    <div>Firma del {{#compare operacion.tipo_persona "==" "PM"}}representante de la persona moral{{else}}cliente{{/compare}}</div>
     <div>Firma de quien atendió</div>
   </div>
 </div>

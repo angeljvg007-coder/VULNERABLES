@@ -1,6 +1,6 @@
-{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}
-{{> av-pasos paso=1}}
-<form action="/actividades-vulnerables/new-operacion" method="POST" id="frmAVPaso1" autocomplete="off">
+{{#if avPM}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}{{else}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}{{/if}}
+{{> av-pasos paso=1 pm=avPM}}
+<form action="{{avBase}}/new-operacion" method="POST" id="frmAVPaso1" autocomplete="off">
 <div class="row">
   <div class="col-sm-8">
     <div class="box box-info color_forma box-padding">
@@ -83,7 +83,7 @@
         <div class="row">
           <div class="col-md-12">
             <input type="submit" class="btn btn-custom pull-right" value="Continuar">
-            {{> button-cancelar tituloButton = "Cancelar operación" url="/actividades-vulnerables/cancelar" mensaje = "¿Estás seguro de que deseas cancelar la operación? La información capturada se borrará."}}
+            {{> button-cancelar tituloButton = "Cancelar operación" url=(concat avBase "/cancelar") mensaje = "¿Estás seguro de que deseas cancelar la operación? La información capturada se borrará."}}
           </div>
         </div>
       </div>

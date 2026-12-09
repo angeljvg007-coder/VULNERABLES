@@ -1,0 +1,49 @@
+{{!-- Datos del vehículo blindado (tipo de operación 901), PF paso 3 y PM paso 2. Usa data.veh, estadosVehiculo y
+     nivelesBlindaje; el comportamiento está en /js/FormsValidations/BlindajeVehiculo.js.
+     2026-12-08 Osiris Quiroz: sale de blindaje-paso3.hbs para compartirlo con PM --}}
+          <hr>
+          <h5>Datos de la operación · vehículo</h5>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtMarca">Marca / fabricante</label>
+              <input type="text" id="txtMarca" name="txtMarca" class="form-control av-mayus" maxlength="60" value="{{data.veh.marca}}" required>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtModelo">Modelo</label>
+              <input type="text" id="txtModelo" name="txtModelo" class="form-control av-mayus" maxlength="60" value="{{data.veh.modelo}}" required>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtAnio">Año</label>
+              <input type="text" id="txtAnio" name="txtAnio" class="form-control OnlyNumbers" maxlength="4" value="{{data.veh.anio}}" required>
+            </div></div>
+          </div>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtVIN">VIN (número de serie)</label>
+              <input type="text" id="txtVIN" name="txtVIN" class="form-control" value="{{data.veh.vin}}" spellcheck="false" style="font-family:monospace" required>
+              <small class="text-muted" id="lblVIN">17 caracteres, sin I, O ni Q.</small>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboEstadoVehiculo">Estado del vehículo</label>
+              <select id="cboEstadoVehiculo" name="cboEstadoVehiculo" class="form-control" required>
+                {{#select data.veh.estado}}<option value="">Selecciona...</option>{{#each estadosVehiculo}}<option value="{{id}}" data-clave="{{clave}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboNivelBlindaje">Nivel de blindaje</label>
+              <select id="cboNivelBlindaje" name="cboNivelBlindaje" class="form-control" required>
+                {{#select data.veh.nivel}}<option value="">Selecciona...</option>{{#each nivelesBlindaje}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtRepuve">N.º de inscripción REPUVE</label>
+              <input type="text" id="txtRepuve" name="txtRepuve" class="form-control av-mayus av-usado" maxlength="20" value="{{data.veh.repuve}}">
+            </div></div>
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtPlacas">Placas</label>
+              <input type="text" id="txtPlacas" name="txtPlacas" class="form-control av-mayus av-usado" maxlength="15" value="{{data.veh.placas}}">
+            </div></div>
+          </div>
+          <small class="text-muted">REPUVE y placas son obligatorios para vehículos usados.</small>

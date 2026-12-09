@@ -1,3 +1,4 @@
+{{!-- 2026-12-08 Osiris Quiroz: DB-0008 la consulta muestra operaciones PF y PM (columna Persona) --}}
 {{> button-buzon ModuleTitle="Consulta de operaciones · Actividades Vulnerables" ShowButton = false}}
 <div class="box box-info color_forma box-padding">
   <div class="box-body" style="background-color:white;">
@@ -20,13 +21,14 @@
       </div>
     </form>
     <table class="table table-bordered table-condensed table-striped table-hover" style="font-size:12px">
-      <thead><tr><th>Folio</th><th>Fecha de registro</th><th>Cliente</th><th>Tipo</th><th>VIN</th><th class="text-right">Importe total</th><th>Estado</th><th></th></tr></thead>
+      <thead><tr><th>Folio</th><th>Fecha de registro</th><th>Cliente</th><th>Persona</th><th>Tipo</th><th>VIN</th><th class="text-right">Importe total</th><th>Estado</th><th></th></tr></thead>
       <tbody>
         {{#each operaciones}}
         <tr>
           <td style="font-family:monospace">{{folio}}</td>
           <td>{{fecha_registro}}</td>
           <td>{{cliente}}</td>
+          <td>{{tipo_persona}}</td>
           <td>{{tipo_operacion_clave}}</td>
           <td style="font-family:monospace">{{veh_vin}}</td>
           <td class="text-right">{{formatNumber importe_total}} MXN</td>
@@ -34,7 +36,7 @@
           <td><a href="/actividades-vulnerables/comprobante/{{folio}}">Comprobante</a></td>
         </tr>
         {{else}}
-        <tr><td colspan="8" class="text-center text-muted">No hay operaciones en el periodo.</td></tr>
+        <tr><td colspan="9" class="text-center text-muted">No hay operaciones en el periodo.</td></tr>
         {{/each}}
       </tbody>
     </table>

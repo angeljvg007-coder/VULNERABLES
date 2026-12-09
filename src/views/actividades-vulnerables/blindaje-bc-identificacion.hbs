@@ -1,6 +1,6 @@
 {{!-- Beneficiario controlador 9.1: identificación y "Buscar cliente" (solo precarga; no da de alta). 2026-12-04 Osiris Quiroz: DB-0005 --}}
-{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}
-{{> av-pasos paso=3}}
+{{#if avPM}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}{{else}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}{{/if}}
+{{> av-pasos paso=avPasoDatos pm=avPM}}
 <div class="row">
   <div class="col-sm-4">
     {{> av-cotizacion op=op}}
@@ -10,8 +10,8 @@
       <div class="box-body" style="background-color:white;">
         {{> av-bc-pasos sub=1}}
         <p class="text-muted" style="font-size:12px">Si la persona ya es cliente de la empresa, se precargan sus datos en las siguientes pantallas. No se da de alta como cliente.</p>
-        {{> identificacionCte-ctr tipoPersona="Beneficiario controlador" urlforma="/actividades-vulnerables/bc/new-busqueda"}}
-        <div style="margin-top:8px"><a href="/actividades-vulnerables/bc/regresar"><i class="fa fa-arrow-left"></i> Regresar al paso 3 sin cambios</a></div>
+        {{> identificacionCte-ctr tipoPersona="Beneficiario controlador" urlforma=(concat avBase "/bc/new-busqueda")}}
+        <div style="margin-top:8px"><a href="{{avBase}}/bc/regresar"><i class="fa fa-arrow-left"></i> Regresar a la operación sin cambios</a></div>
       </div>
     </div>
   </div>

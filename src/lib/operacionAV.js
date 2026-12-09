@@ -17,6 +17,8 @@
  * Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-11-29
  * 2026-12-04 Osiris Quiroz: DB-0005 el beneficiario controlador se captura en pantallas propias y se guarda en av_operacion_bc.
  * 2026-12-05 Osiris Quiroz: operacionRetenida(): una operación que una regla PLD dejó bloqueada se conserva para Cumplimiento.
+ * 2026-12-08 Osiris Quiroz: DB-0008 operaciones de persona moral (PM elegida de pm_datos_generales, cuenta origen,
+ *   varios BC, calificación con usp_califica_remesa_out_pm); comprobante y consulta para PF y PM.
  */
 const pool = require("../database");
 const catalogosAV = require("./catalogosAV");
@@ -230,7 +232,14 @@ module.exports = {
             }
         }
 
-        // Vehículo (tipo de operación 901). D4: REPUVE y placas opcionales si el vehículo es nuevo.
+        const vehiculo = await module.exports.validarVehiculo(req, body, errores);
+        return { errores, datos: { cliente, tiene_bc: tieneBC ? 1 : 0, bc, vehiculo } };
+    },
+
+    // Vehículo (tipo de operación 901), PF y PM. D4: REPUVE y placas opcionales si el vehículo es nuevo.
+    validarVehiculo: async function (req, body, errores) {
+        const fecha = catalogosAV.fechaRegistro(req);
+        const C = catalogosAV.CATALOGOS;
         const estado = await catalogosAV.valorVigente(C.ESTADO_VEHICULO, body.cboEstadoVehiculo, fecha);
         const nivel = await catalogosAV.valorVigente(C.NIVEL_BLINDAJE, body.cboNivelBlindaje, fecha, FRACCION_BLINDAJE);
         const anioMax = new Date().getFullYear() + 1;
@@ -253,8 +262,95 @@ module.exports = {
         if (!nivel) errores.push("Vehículo: selecciona el nivel de blindaje.");
         const esNuevo = estado && estado.clave === "1";
         if (!esNuevo && (!vehiculo.repuve || !vehiculo.placas)) errores.push("Vehículo usado: captura el número de REPUVE y las placas.");
+        return vehiculo;
+    },
 
-        return { errores, datos: { cliente, tiene_bc: tieneBC ? 1 : 0, bc, vehiculo } };
+    /*
+     * Persona moral (DB-0008, 2026-12-08). La PM no se captura en la operación: se elige de las registradas en
+     * pm_datos_generales (con nivel de riesgo, como la lista del envío de remesa PM) y la operación usa una de sus
+     * cuentas de pm_datos_bancarios.
+     */
+
+    // PM con la que se puede operar, o { error }. Bloqueada = registro vigente en clientes_bloqueados_pm (08 o 10,
+    // los mismos que usp_reglaPLD_5_OUT_PM toma como retenido).
+    personaMoral: async function (req, cod_pm) {
+        const r = await pool.query(
+            "select cod_pm, razon_social, nombre_comercial, rfc, status, nivel_riesgo, date_format(fecha_constitucion, '%d/%m/%Y') as fecha_constitucion " +
+            "from pm_datos_generales where cod_empresa = ? and cod_pm = ?", [req.user.IdEmpresaCliente, txt(cod_pm, 13)]);
+        if (!r.length) return { error: "Selecciona una persona moral." };
+        const pm = r[0];
+        if (pm.status != 1) return { error: "La persona moral no está activa; no es posible realizar operaciones." };
+        if (pm.nivel_riesgo === null) return { error: "La persona moral no tiene nivel de riesgo; debe pasar primero por las validaciones de cumplimiento." };
+        const b = await pool.query("select 1 from clientes_bloqueados_pm where cod_empresa = ? and cod_cliente = ? and status_bloqueo in ('08', '10') limit 1",
+            [req.user.IdEmpresaCliente, pm.cod_pm]);
+        if (b.length) return { error: "La persona moral está bloqueada, favor de comunicarse al área de cumplimiento." };
+        pm.razon_social = pm.razon_social || pm.nombre_comercial;
+        return { pm };
+    },
+
+    // Cuentas activas de la PM (vw_pm_datos_bancarios, la misma vista de la tabla "Cuenta Origen" del envío PM).
+    cuentasPM: async function (req, cod_pm) {
+        const r = await pool.query(
+            "select cod_banco, banco, num_cuenta, cod_divisa_cuenta, divisa_cuenta, cod_pais_origen_cuenta, pais_origen_cuenta " +
+            "from vw_pm_datos_bancarios where cod_empresa = ? and cod_pm = ? and status = 1 order by banco, num_cuenta",
+            [req.user.IdEmpresaCliente, txt(cod_pm, 13)]);
+        return r.map(c => Object.assign(c, { id: [c.cod_banco, c.num_cuenta, c.cod_pais_origen_cuenta].join("|") }));
+    },
+
+    /*
+     * Pantalla de la PM (después del paso 1): PM, cuenta origen, datos de seguridad, BC (varios) y vehículo.
+     * bcs = capturas terminadas de req.session.avBCs; cada una se revalida y debe haber pasado por listas negras.
+     * Regresa { errores: [], datos }.
+     */
+    validarDatosPM: async function (req, body, bcs) {
+        const errores = [];
+        const rp = await module.exports.personaMoral(req, body.cboPM);
+        if (rp.error) errores.push(rp.error);
+        let cuenta = null;
+        if (rp.pm) {
+            const cuentas = await module.exports.cuentasPM(req, rp.pm.cod_pm);
+            cuenta = cuentas.find(c => c.id === txt(body.optCuenta)) || null;
+            if (!cuentas.length) errores.push("La persona moral no tiene cuentas activas registradas; captúralas en su expediente.");
+            else if (!cuenta) errores.push("Selecciona la cuenta origen.");
+        }
+
+        const seguridad = { actividad_economica: txt(body.cboActividad, 7), origen_recursos: txt(body.cboOrigen, 10) };
+        if (!seguridad.actividad_economica) errores.push("Selecciona la actividad económica.");
+        else {
+            const r = await pool.query("select b.descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and a.cod_actividad = ?", [req.user.IdEmpresaCliente, seguridad.actividad_economica]);
+            if (!r.length) errores.push("La actividad económica no es válida.");
+            else seguridad.actividad_economica_desc = r[0].descripcion;
+        }
+        if (!seguridad.origen_recursos) errores.push("Selecciona el origen de los recursos.");
+        else {
+            const r = await pool.query("select descripcion from vw_origen_recursos_empresa where id_empresa = ? and id = ? and id <> 0 and status = 1 and tipo_producto = 'PE'", [req.user.IdEmpresaCliente, seguridad.origen_recursos]);
+            if (!r.length) errores.push("El origen de los recursos no es válido.");
+            else seguridad.origen_recursos_desc = r[0].descripcion;
+        }
+
+        // Beneficiarios controladores (2026-12-08: varios por operación PM)
+        const tieneBC = body.optBC === "1";
+        if (body.optBC !== "1" && body.optBC !== "0") errores.push("Indica si existe otro beneficiario controlador.");
+        const lista = [];
+        if (tieneBC) {
+            if (!bcs || !bcs.length) errores.push("Captura al menos un beneficiario controlador (botón \"Agregar beneficiario controlador\").");
+            for (let i = 0; bcs && i < bcs.length; i++) {
+                const rbc = await module.exports.armarBC(req, bcs[i]);
+                rbc.errores.forEach(e => errores.push("(" + (i + 1) + ") " + e));
+                if (!rbc.errores.length && rbc.bc.resultado_listas !== "SIN COINCIDENCIA") {
+                    errores.push("(" + (i + 1) + ") " + PREFIJO_BC + "falta la validación en listas negras; vuelve a capturar su contacto.");
+                }
+                lista.push(rbc.bc);
+            }
+        }
+
+        const vehiculo = await module.exports.validarVehiculo(req, body, errores);
+        return { errores, datos: { pm: rp.pm || null, cuenta, seguridad, tiene_bc: tieneBC ? 1 : 0, bcs: tieneBC ? lista : [], vehiculo } };
+    },
+
+    // Llave para comparar personas (BC entre sí): nombre completo + fecha de nacimiento.
+    llavePersona: function (ident) {
+        return [ident.NombreCte, ident.ApaternoCte, ident.AmaternoCte || "", ident.FechaNacimientoC].join("|");
     },
 
     /*
@@ -401,25 +497,35 @@ module.exports = {
             await conn.query("delete from remesas_out where cod_empresa = ? and cve_cobro = ? and status = 'F' and cod_empleado_creacion = ?", [k.cod_empresa, folio, req.user.IdUser]);
 
             const tcEmpresa = (await tipoCambioEmpresa(k.cod_empresa)) || 1;
+            // DB-0008: en PM, cte = { tipo_persona: 'PM', cod_cliente: cod_pm, nombre_cliente: razón social, cuenta }
+            // y no hay identificación. Como el envío PM, remesas_out lleva tipo_remesa 'PM' y el número de cuenta
+            // origen en data_1; av_operacion guarda la cuenta completa.
+            const esPM = cte.tipo_persona === "PM";
+            const cta = esPM ? (cte.cuenta || {}) : {};
+            ident = ident || {};
             await conn.query(
                 "insert into remesas_out (cod_empresa, cod_transmisor, cod_corresponsal, cve_cobro, fec_envio, pais_origen, divisa_origen, importe_origen, tc, " +
                 " pais_destino, divisa_destino, importe_destino, cod_sucursal, status, status_confirmacion, nombre_remitente, apaterno_remitente, amaterno_remitente, " +
                 " fec_nac_remitente, tipoId_remitente, num_id_remitente, anio_vigencia_remitente, cod_pais_emision, cod_remitenteAsociado, nombre_beneficiario, " +
                 " fec_insert, cod_empleado_creacion, calificacion, cod_sucursal_creacion, comision, iva_comision, fec_status, importe_cobrado, tipo_persona_beneficiario, " +
-                " tipo_servicio, tc_aplicado, importe_dls_aplicado, cod_empresa_creacion) " +
-                "values (?, ?, ?, ?, fn_getdate(), 'MEX', ?, ?, ?, 'MEX', ?, ?, ?, 'F', '20', ?, ?, ?, ?, ?, ?, ?, ?, ?, '', fn_getdate(), ?, 0, ?, 0, ?, fn_getdate(), ?, 'F', ?, ?, ?, ?)",
+                " tipo_servicio, tc_aplicado, importe_dls_aplicado, cod_empresa_creacion, tipo_remesa, data_1) " +
+                "values (?, ?, ?, ?, fn_getdate(), 'MEX', ?, ?, ?, 'MEX', ?, ?, ?, 'F', '20', ?, ?, ?, ?, ?, ?, ?, ?, ?, '', fn_getdate(), ?, 0, ?, 0, ?, fn_getdate(), ?, 'F', ?, ?, ?, ?, ?, ?)",
                 [k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio,
                  op.divisa, op.monto, op.tc, op.divisa, op.monto, k.cod_sucursal,
-                 cte.nombre_cliente, cte.apaterno_cliente, cte.amaterno_cliente || "",
+                 cte.nombre_cliente, cte.apaterno_cliente || "", cte.amaterno_cliente || "",
                  ident.FechaNacimientoC || null, ident.identificacion || null, ident.NumeroIdentificacion || "", ident.AnioExpiracionC || null, ident.paisEmision || null,
                  cte.cod_cliente, req.user.IdUser, k.cod_sucursal || null, op.iva, op.importe_total,
-                 TIPO_SERVICIO_AV, tcEmpresa, redondea(op.monto_mxn / tcEmpresa), k.cod_empresa]);
+                 TIPO_SERVICIO_AV, tcEmpresa, redondea(op.monto_mxn / tcEmpresa), k.cod_empresa,
+                 esPM ? "PM" : null, esPM ? cta.num_cuenta || null : null]);
             await conn.query(
-                "insert into av_operacion (cod_empresa, folio, fecha_registro, cod_cliente, status, actividad_id, tipo_operacion_item_id, instrumento_item_id, " +
-                " forma_pago_item_id, divisa, monto, iva, importe_total, tc, pago_tercero, cod_empleado_creacion, cod_sucursal_creacion) " +
-                "values (?, ?, ?, ?, 'F', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                [k.cod_empresa, folio, op.fecha_registro, cte.cod_cliente, op.actividad.id, op.tipo_operacion.id, op.instrumento.id,
-                 op.forma_pago.id, op.divisa, op.monto, op.iva, op.importe_total, op.tc, op.pago_tercero, req.user.IdUser, k.cod_sucursal || null]);
+                "insert into av_operacion (cod_empresa, folio, fecha_registro, cod_cliente, tipo_persona, status, actividad_id, tipo_operacion_item_id, instrumento_item_id, " +
+                " forma_pago_item_id, divisa, monto, iva, importe_total, tc, pago_tercero, cta_origen_banco, cta_origen_num, cta_origen_divisa, cta_origen_pais, " +
+                " cod_empleado_creacion, cod_sucursal_creacion) " +
+                "values (?, ?, ?, ?, ?, 'F', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                [k.cod_empresa, folio, op.fecha_registro, cte.cod_cliente, esPM ? "PM" : "PF", op.actividad.id, op.tipo_operacion.id, op.instrumento.id,
+                 op.forma_pago.id, op.divisa, op.monto, op.iva, op.importe_total, op.tc, op.pago_tercero,
+                 esPM ? cta.cod_banco : null, esPM ? cta.num_cuenta : null, esPM ? cta.cod_divisa_cuenta : null, esPM ? cta.cod_pais_origen_cuenta : null,
+                 req.user.IdUser, k.cod_sucursal || null]);
             await conn.commit();
             return { code: "00" };
         } catch (err) {
@@ -437,7 +543,10 @@ module.exports = {
      */
     confirmar: async function (req, folio, op, cte, ident, datos) {
         const k = module.exports.llaves(req);
-        const c = datos.cliente, v = datos.vehiculo, bc = datos.tiene_bc ? datos.bc : null;
+        const esPM = cte.tipo_persona === "PM";
+        const c = datos.cliente || {}, v = datos.vehiculo;
+        // DB-0005 / 2026-12-08: PF lleva un BC (datos.bc); PM, una lista (datos.bcs)
+        const bcs = !datos.tiene_bc ? [] : (esPM ? datos.bcs || [] : [datos.bc]);
         const domicilio = [c.calle, c.no_ext, c.no_int, c.asentamiento, c.ciudad].filter(x => x).join(" ");
         const conn = await pool.promise().getConnection();
         try {
@@ -450,35 +559,46 @@ module.exports = {
                 await conn.rollback();
                 return { code: "99", message: "La operación ya no está disponible para confirmar, inicia una nueva operación." };
             }
-            await conn.query("call usp_actualizaCliente(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                [k.cod_empresa, cte.cod_cliente, c.lada, c.telefono, c.tipo_domicilio, c.pais, c.cod_estado, c.cod_municipio, c.cod_asentamiento,
-                 c.ciudad, c.cp, c.estado, c.municipio, c.asentamiento, c.calle, c.no_ext, c.no_int, c.nacionalidad, c.pais_nacimiento, 0,
-                 c.actividad_economica, c.genero]);
-            await conn.query("update clientes set email = ?, rfc = ?, curp = ? where cod_empresa = ? and cod_cliente = ?",
-                [c.email, c.rfc, c.curp, k.cod_empresa, cte.cod_cliente]);
-            await conn.query(
-                "update remesas_out set status = 'R', fec_status = fn_getdate(), pais_domicilio_remitente = ?, estado_domicilio_remitente = ?, " +
-                " municipio_domicilio_remitente = ?, cp_remitente = ?, domicilio_remitente = ?, telefono_remitente = ?, nacionalidad_remitente = ?, " +
-                " pais_nacimiento_remitente = ?, actividadEconomica = ?, origen_recursos = ? " +
-                "where cod_empresa = ? and cod_transmisor = ? and cod_corresponsal = ? and cve_cobro = ? and status = 'F'",
-                [c.pais, c.tipo_domicilio === "N" ? c.cod_estado : c.estado, c.tipo_domicilio === "N" ? c.cod_municipio : c.municipio, c.cp, domicilio.substring(0, 300),
-                 c.lada + c.telefono, c.nacionalidad, c.pais_nacimiento, c.actividad_economica, c.origen_recursos,
-                 k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
+            if (esPM) {
+                // La PM no se modifica desde la operación (su expediente se mantiene en Persona Moral); solo se
+                // completan en remesas_out los datos de seguridad de esta operación.
+                const s = datos.seguridad;
+                await conn.query(
+                    "update remesas_out set status = 'R', fec_status = fn_getdate(), actividadEconomica = ?, origen_recursos = ? " +
+                    "where cod_empresa = ? and cod_transmisor = ? and cod_corresponsal = ? and cve_cobro = ? and status = 'F'",
+                    [s.actividad_economica, s.origen_recursos, k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
+            } else {
+                await conn.query("call usp_actualizaCliente(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    [k.cod_empresa, cte.cod_cliente, c.lada, c.telefono, c.tipo_domicilio, c.pais, c.cod_estado, c.cod_municipio, c.cod_asentamiento,
+                     c.ciudad, c.cp, c.estado, c.municipio, c.asentamiento, c.calle, c.no_ext, c.no_int, c.nacionalidad, c.pais_nacimiento, 0,
+                     c.actividad_economica, c.genero]);
+                await conn.query("update clientes set email = ?, rfc = ?, curp = ? where cod_empresa = ? and cod_cliente = ?",
+                    [c.email, c.rfc, c.curp, k.cod_empresa, cte.cod_cliente]);
+                await conn.query(
+                    "update remesas_out set status = 'R', fec_status = fn_getdate(), pais_domicilio_remitente = ?, estado_domicilio_remitente = ?, " +
+                    " municipio_domicilio_remitente = ?, cp_remitente = ?, domicilio_remitente = ?, telefono_remitente = ?, nacionalidad_remitente = ?, " +
+                    " pais_nacimiento_remitente = ?, actividadEconomica = ?, origen_recursos = ? " +
+                    "where cod_empresa = ? and cod_transmisor = ? and cod_corresponsal = ? and cve_cobro = ? and status = 'F'",
+                    [c.pais, c.tipo_domicilio === "N" ? c.cod_estado : c.estado, c.tipo_domicilio === "N" ? c.cod_municipio : c.municipio, c.cp, domicilio.substring(0, 300),
+                     c.lada + c.telefono, c.nacionalidad, c.pais_nacimiento, c.actividad_economica, c.origen_recursos,
+                     k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
+            }
             await conn.query(
                 "update av_operacion set status = 'A', fec_status = fn_getdate(), veh_marca = ?, veh_modelo = ?, veh_anio = ?, veh_vin = ?, veh_repuve = ?, veh_placas = ?, " +
                 " veh_estado_item_id = ?, nivel_blindaje_item_id = ?, tiene_bc = ? " +
                 "where cod_empresa = ? and folio = ? and status = 'F'",
-                [v.marca, v.modelo, v.anio, v.vin, v.repuve || null, v.placas || null, v.estado.id, v.nivel.id, bc ? 1 : 0, k.cod_empresa, folio]);
-            // DB-0005: el BC va en av_operacion_bc (PF: uno, consecutivo 1)
+                [v.marca, v.modelo, v.anio, v.vin, v.repuve || null, v.placas || null, v.estado.id, v.nivel.id, bcs.length ? 1 : 0, k.cod_empresa, folio]);
+            // DB-0005: los BC van en av_operacion_bc (PF: uno; PM: varios, con consecutivo 1..n)
             await conn.query("delete from av_operacion_bc where cod_empresa = ? and folio = ?", [k.cod_empresa, folio]);
-            if (bc) {
+            for (let i = 0; i < bcs.length; i++) {
+                const bc = bcs[i];
                 await conn.query(
                     "insert into av_operacion_bc (cod_empresa, folio, consecutivo, cod_cliente_origen, tipo_identificacion, num_identificacion, fec_expedicion, " +
                     " anio_expedicion, fec_vencimiento, anio_vencimiento, pais_emision, nombre, apaterno, amaterno, fec_nacimiento, pais_nacimiento, nacionalidad, " +
                     " genero, rfc, curp, tipo_domicilio, pais, cp, cod_estado, cod_municipio, cod_asentamiento, estado, municipio, asentamiento, ciudad, calle, " +
                     " no_ext, no_int, domicilio, lada, telefono, email, resultado_listas) " +
-                    "values (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    [k.cod_empresa, folio, bc.cod_cliente_origen, bc.tipo_identificacion, bc.num_identificacion, bc.fec_expedicion, bc.anio_expedicion,
+                    "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    [k.cod_empresa, folio, i + 1, bc.cod_cliente_origen, bc.tipo_identificacion, bc.num_identificacion, bc.fec_expedicion, bc.anio_expedicion,
                      bc.fec_vencimiento, bc.anio_vencimiento, bc.pais_emision, bc.nombre, bc.apaterno, bc.amaterno || null, bc.fec_nacimiento,
                      bc.pais_nacimiento, bc.nacionalidad, bc.genero, bc.rfc, bc.curp, bc.tipo_domicilio, bc.pais, bc.cp || null, bc.cod_estado || null,
                      bc.cod_municipio || null, bc.cod_asentamiento || null, bc.estado || null, bc.municipio || null, bc.asentamiento || null, bc.ciudad || null,
@@ -496,7 +616,9 @@ module.exports = {
         }
         // Calificación de riesgo: si falla, la operación ya quedó registrada; se deja en bitácora.
         try {
-            await pool.query("call usp_califica_remesa_out(?,?,?,?,?)", [k.cod_empresa, cte.cod_cliente, k.cod_transmisor, k.cod_corresponsal, folio]);
+            // PM: mismo SP que el envío de remesa PM (matriz cat_empresa_campos_riesgo_pm)
+            await pool.query(esPM ? "call usp_califica_remesa_out_pm(?,?,?,?,?)" : "call usp_califica_remesa_out(?,?,?,?,?)",
+                [k.cod_empresa, cte.cod_cliente, k.cod_transmisor, k.cod_corresponsal, folio]);
             await pool.query("call usp_guarda_movimiento_remesa_out(?,?,?,?,?,?,?)",
                 [k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio, "Calificación de la operación AV", req.user.IdUser, req.user.IdEmpresa]);
         } catch (err) {
@@ -534,7 +656,12 @@ module.exports = {
             " a.tiene_bc, " +
             " act.descripcion as actividad, tipo.clave as tipo_operacion_clave, tipo.descripcion as tipo_operacion, ins.descripcion as instrumento, " +
             " fp.descripcion as forma_pago, edo.descripcion as estado_vehiculo, niv.descripcion as nivel_blindaje, " +
-            " c.cod_cliente, trim(concat(c.nombre_cliente, ' ', c.apaterno_cliente, ' ', ifnull(c.amaterno_cliente, ''))) as cliente, c.rfc, c.curp, " +
+            // DB-0008: el cliente es PF (clientes) o PM (pm_datos_generales) según tipo_persona
+            " a.cod_cliente, a.tipo_persona, " +
+            " case when a.tipo_persona = 'PM' then ifnull(nullif(p.razon_social, ''), p.nombre_comercial) " +
+            "      else trim(concat(c.nombre_cliente, ' ', c.apaterno_cliente, ' ', ifnull(c.amaterno_cliente, ''))) end as cliente, " +
+            " case when a.tipo_persona = 'PM' then p.rfc else c.rfc end as rfc, c.curp, " +
+            " a.cta_origen_num, bco.banco as cta_origen_banco, a.cta_origen_divisa, pcta.pais as cta_origen_pais, " +
             " e.nombre as empresa, u.usuario as usuario, s.nombre as sucursal " +
             "from av_operacion a " +
             "inner join cat_actividades_vulnerables act on (act.id_actividades_vulnerable = a.actividad_id) " +
@@ -543,7 +670,10 @@ module.exports = {
             "inner join cat_av_catalogo_item fp on (fp.id = a.forma_pago_item_id) " +
             "left join cat_av_catalogo_item edo on (edo.id = a.veh_estado_item_id) " +
             "left join cat_av_catalogo_item niv on (niv.id = a.nivel_blindaje_item_id) " +
-            "inner join clientes c on (c.cod_empresa = a.cod_empresa and c.cod_cliente = a.cod_cliente) " +
+            "left join clientes c on (a.tipo_persona = 'PF' and c.cod_empresa = a.cod_empresa and c.cod_cliente = a.cod_cliente) " +
+            "left join pm_datos_generales p on (a.tipo_persona = 'PM' and p.cod_empresa = a.cod_empresa and p.cod_pm = a.cod_cliente) " +
+            "left join catalogo_bancos bco on (bco.cod_banco = a.cta_origen_banco) " +
+            "left join cat_paises pcta on (pcta.cod_pais = a.cta_origen_pais) " +
             "left join empresas e on (e.idEmpresa = a.cod_empresa) " +
             "left join usuarios u on (u.cod_empresa = a.cod_empresa and u.cod_usuario = a.cod_empleado_creacion) " +
             "left join remesas_out r on (r.cod_empresa = a.cod_empresa and r.cve_cobro = a.folio and r.tipo_servicio = ?) " +
@@ -574,10 +704,13 @@ module.exports = {
         if (folio) { filtroFolio = " and a.folio = ?"; params.push(folio); }
         return pool.query(
             "select a.folio, date_format(a.fecha_registro, '%d/%m/%Y') as fecha_registro, a.status, a.divisa, a.importe_total, " +
-            " tipo.clave as tipo_operacion_clave, a.veh_vin, trim(concat(c.nombre_cliente, ' ', c.apaterno_cliente, ' ', ifnull(c.amaterno_cliente, ''))) as cliente " +
+            " tipo.clave as tipo_operacion_clave, a.veh_vin, a.tipo_persona, " +
+            " case when a.tipo_persona = 'PM' then ifnull(nullif(p.razon_social, ''), p.nombre_comercial) " +
+            "      else trim(concat(c.nombre_cliente, ' ', c.apaterno_cliente, ' ', ifnull(c.amaterno_cliente, ''))) end as cliente " +
             "from av_operacion a " +
             "inner join cat_av_catalogo_item tipo on (tipo.id = a.tipo_operacion_item_id) " +
-            "inner join clientes c on (c.cod_empresa = a.cod_empresa and c.cod_cliente = a.cod_cliente) " +
+            "left join clientes c on (a.tipo_persona = 'PF' and c.cod_empresa = a.cod_empresa and c.cod_cliente = a.cod_cliente) " +
+            "left join pm_datos_generales p on (a.tipo_persona = 'PM' and p.cod_empresa = a.cod_empresa and p.cod_pm = a.cod_cliente) " +
             "where a.cod_empresa = ? and a.fecha_registro between ? and ? and a.status in ('A','C')" + filtroFolio +
             " order by a.fecha_registro desc, a.id desc limit 500",
             params);
