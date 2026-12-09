@@ -64,6 +64,7 @@ Los scripts se prueban solo en la BD local (Docker `compliancedb`, puerto 3307).
 | 0006 | `0006_av_menu_opciones.sql` | Actividades Vulnerables: opciones de menú 74 (registrar operación) y 75 (consulta de operaciones) en `seg_modulos`, hijas de Operaciones, asignadas solo al súper usuario; la empresa se habilita con la 74 en `empresa_modulos_servicios` | Osiris Quiroz | 2026-12-04 |
 | 0007 | `0007_av_menu_opcion_pm.sql` | Actividades Vulnerables PM: opción de menú 76 (registrar operación de persona moral) en `seg_modulos`, hija de Operaciones PM (60), asignada solo al súper usuario; sin acceso de empresa propio, depende del de la 74. Requiere 0006 | Osiris Quiroz | 2026-12-08 |
 | 0008 | `0008_av_operacion_pm.sql` | Actividades Vulnerables PM: `av_operacion.tipo_persona` (PF/PM; las existentes quedan PF), `cod_cliente` guarda el `cod_pm` en PM, y copia de la cuenta origen elegida (`cta_origen_banco`, `cta_origen_num`, `cta_origen_divisa`, `cta_origen_pais`). Requiere 0004 | Osiris Quiroz | 2026-12-08 |
+| 0009 | `0009_av_tipo_servicio_pm.sql` | Actividades Vulnerables PM: tipo de servicio `AV` en `cat_tipo_servicio_pm` (y nivel 0 en `riesgos_cat_tipo_servicios` de las empresas que ya cargaron sus tipos PM), para que el campo 8 "Tipo de servicio" de la matriz de envíos PM califique las operaciones AV PM. Sin cambios en SPs; huella en el `COMMENT` de la tabla | Osiris Quiroz | 2026-12-08 |
 
 ## Aplicar con el cliente `mysql`
 
