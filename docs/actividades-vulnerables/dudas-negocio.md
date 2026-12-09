@@ -20,6 +20,7 @@ Estados: **Abierta**: nadie ha respondido. **Simulado**: avanzamos con un valor 
 | N8 | Actividad | ¿El combo de actividad muestra las 17 fracciones o solo las asignadas a la empresa? | Las 17, con IX preseleccionada. | Abierta |
 | N9 | Confirmación | El documento (pág. 36) conserva el mensaje actual; nosotros proponemos la **v2** (resumen + modal corto). ¿Se aprueba? | Mockups con la v2. | Abierta |
 | N10 | Comprobante | ¿Qué lleva el comprobante final (fase 9) y en qué formato se entrega? | Sin definir. | Abierta |
+| N11 | Cuenta origen PM | El documento (pág. 85) pide en AV PM la **cuenta origen** de la persona moral, igual que el envío de remesa PM. ¿Aplica a blindaje, donde ya se pide la forma de pago? ¿Es obligatoria si la PM paga en efectivo? | Se pide, como el documento, elegida de las cuentas registradas de la PM. | Abierta |
 
 ## Para Cumplimiento
 

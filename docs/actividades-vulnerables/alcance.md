@@ -408,4 +408,6 @@ _Pendiente: avisos al SAT (XML SPPLD), reportes, bitácora, expediente._
 | 2026-11-20 | Fase 2 | Para evaluar umbrales, ¿el monto se convierte a UMA? | Abierta |
 | 2026-11-20 | BD | Nombres de las tablas nuevas (propuesta: prefijo `cat_av_`) y si los catálogos son globales o por empresa. | Abierta |
 | 2026-11-20 | Normativa | Confirmar la fracción y los umbrales vigentes en UMA para blindaje (revisar la reforma LFPIORPI 2025). | Abierta |
-| 2026-11-20 | Diseño | ¿Flujos PF y PM separados (`-pm`) o un solo flujo con selector de tipo de persona? | Abierta |
+| 2026-11-20 | Diseño | ¿Flujos PF y PM separados (`-pm`) o un solo flujo con selector de tipo de persona? | Decidido |
+| 2026-12-06 | Diseño | Decisión: AV PM es una **opción propia bajo "Operaciones PM"** (menú 60), como el envío de remesa PM. Reusa lo común de AV (actividad, liquidación, vehículo, BC 9.1–9.3, confirmación, comprobante) y la consulta es una sola para PF y PM. Según el documento (págs. 85–92), la PM se elige de las ya registradas (`clientes_pm`), con su cuenta origen, y el BC se captura como PF con RFC y CURP. | Decidido |
+| 2026-12-08 | Diseño | Decisión: AV PM pide la **cuenta origen** de la PM, como el documento (pág. 85): tabla con país, número de cuenta, banco y divisa, elegida de las cuentas del expediente (`vw_pm_datos_bancarios`, mismo endpoint `/ajx/get_datos_cliente_datos_bancarios` que el envío PM). Si aplica a blindaje queda como duda N11. | Decidido |

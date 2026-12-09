@@ -107,4 +107,11 @@ Al revisar la prueba se vio que el BC no seguía el documento (págs. 12 a 16): 
 - **Probado en local** con la ruta de la 9.3 (captura del BC simulada): "COINCIDENCIA" muestra "tiene coincidencia en listas negras" y no continúa; otro apellido termina la captura (`SIN COINCIDENCIA`) y regresa al paso 3; sin la variable sale "No hay credenciales configuradas", como antes.
 - Con coincidencia, el BC solo se detiene en pantalla: no se registra bloqueo ni coincidencia para Cumplimiento (duda C3).
 
+### Avance (2026-12-08): versión PM, decisiones y datos de prueba
+
+- **Decisión (2026-12-06):** AV PM es una opción propia bajo "Operaciones PM" (menú 60), como el envío de remesa PM. Reusa lo común de AV (actividad, liquidación, vehículo, BC 9.1–9.3, confirmación, comprobante); la consulta es una sola para PF y PM.
+- **Decisión (2026-12-08):** se pide la **cuenta origen** de la PM, como el documento (pág. 85), elegida de sus cuentas registradas (`vw_pm_datos_bancarios`, endpoint `/ajx/get_datos_cliente_datos_bancarios`). Duda N11 para Negocio.
+- **Datos de prueba:** seed local 16 (`docker/seed/16_seed_persona_moral_av.sh`): PM `BLINDAJES PRUEBA AV` en EM003 con dos cuentas. Probado: `Cat_clientes_pm` la regresa y `Get_vw_pm_datos_bancarios` sus dos cuentas; rollback y recarga probados. El seed también da el acceso (ver abajo).
+- **Opción de menú (DB-0007, 2026-12-08):** opción 76 "Actividades Vulnerables" hija de Operaciones PM (60), página `/actividades-vulnerables-pm/new`, solo perfil 0. Sin acceso de empresa propio: `config_gral.js` la oculta junto con la 75 si la empresa no tiene la 74. Además el menú PM solo aparece si la empresa tiene `empresas.operaPersonaMoral = 'S'` (lo filtra `vw_perfil_modulos`); el seed 16 lo pone en EM003 y da 60 y 76 al perfil 27. Aplicado, revertido y reaplicado en local; probado con `Get_menu_sistema`: EM003 ve "Operaciones PM → Actividades Vulnerables", EM001 no. La ruta aún no existe (404 si se abre).
+
 **Después (fase 2):** versión PM del mismo flujo (portal `-pm`), blindaje de inmuebles (902, mismos pasos con otros datos del bien), riesgo con los elementos nuevos (M7), avisos al SAT (M8) y la pantalla de administración de catálogos (M9).
