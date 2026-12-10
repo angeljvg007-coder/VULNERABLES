@@ -244,7 +244,6 @@ router.post('/actividades-vulnerables/new-busqueda', isLoggedIn, async (req, res
     await fn_pld.aplicacion_reglas_pld_out(req, 4, cte.cod_cliente); // Carga de identificación (incluye listas negras)
     if (fn_pld.code != "00") {
         if (await terminaSiRetenida(req, res, folio, fn_pld.msg)) return;
-        await operacionAV.cancelarPreoperacion(req, folio);
         return renderPaso2(req, res, { alert_message: fn_pld.msg || "El cliente no cumple con las reglas de cumplimiento", data: ident });
     }
     res.redirect('/actividades-vulnerables/datos');
@@ -305,6 +304,9 @@ router.post('/actividades-vulnerables/new-datos', isLoggedIn, async (req, res) =
     req.session.avPaso3 = Object.assign({}, req.body);
     const { errores, datos } = await operacionAV.validarDatos(req, req.body);
     if (errores.length) return renderPaso3(req, res, { alert_message: errores.join(" "), body: req.body });
+    // Domicilio, vehículo, BC y datos de seguridad se guardan ya en la preoperación (si se cancela, se conservan). 2026-12-10 Osiris Quiroz
+    const det = await operacionAV.guardarDetallePreoperacion(req, req.session.folio_operacion_av, req.session.cte, datos);
+    if (det.code != "00") return renderPaso3(req, res, { alert_message: det.message, body: req.body });
     if (!datos.tiene_bc) delete req.session.avBC;
     req.session.avDatos = datos;
     res.redirect('/actividades-vulnerables/confirmacion');
@@ -533,11 +535,8 @@ router.post('/actividades-vulnerables/new-confirmar', isLoggedIn, async (req, re
 });
 
 router.get('/actividades-vulnerables/cancelar', isLoggedIn, async (req, res) => {
-    try {
-        await operacionAV.cancelarPreoperacion(req, req.session.folio_operacion_av);
-    } catch (err) {
-        console.error("AV cancelar", err);
-    }
+    // Cancelar no borra la preoperación: se queda en status 'F', como en Remesas (/operaciones/cancelacionOperacion),
+    // para conservar la información de la transacción. 2026-12-09 Osiris Quiroz
     limpiaSesionAV(req);
     res.redirect('/menu');
 });

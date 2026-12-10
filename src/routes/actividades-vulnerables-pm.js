@@ -245,9 +245,11 @@ router.post(BASE + '/new-datos', isLoggedIn, async (req, res) => {
     }
     if (fn_pld.code != "00") {
         if (await terminaSiRetenida(req, res, folio, fn_pld.msg)) return;
-        await operacionAV.cancelarPreoperacion(req, folio);
         return renderDatos(req, res, { alert_message: fn_pld.msg || "La persona moral no cumple con las reglas de cumplimiento", body: req.body });
     }
+    // Vehículo, BC y datos de seguridad se guardan ya en la preoperación (si se cancela, se conservan). 2026-12-10 Osiris Quiroz
+    const det = await operacionAV.guardarDetallePreoperacion(req, folio, req.session.cte, datos);
+    if (det.code != "00") return renderDatos(req, res, { alert_message: det.message, body: req.body });
     req.session.avDatos = datos;
     res.redirect(BASE + '/confirmacion');
 });
@@ -490,11 +492,8 @@ router.post(BASE + '/new-confirmar', isLoggedIn, async (req, res) => {
 });
 
 router.get(BASE + '/cancelar', isLoggedIn, async (req, res) => {
-    try {
-        await operacionAV.cancelarPreoperacion(req, req.session.folio_operacion_av);
-    } catch (err) {
-        console.error("AV PM cancelar", err);
-    }
+    // Cancelar no borra la preoperación: se queda en status 'F', como en Remesas (/operaciones/cancelacionOperacion),
+    // para conservar la información de la transacción. 2026-12-09 Osiris Quiroz
     limpiaSesionAV(req);
     res.redirect('/menu');
 });

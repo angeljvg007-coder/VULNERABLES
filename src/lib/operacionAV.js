@@ -118,6 +118,67 @@ function textoDomicilio(d) {
     return partes.filter(x => x && !vistas.has(base(x)) && vistas.add(base(x))).join(", ").substring(0, 300);
 }
 
+/*
+ * Escribe en la preoperación (status 'F') lo capturado después del cliente: vehículo, BC y datos de seguridad
+ * (en PF también el domicilio y contacto del remitente en remesas_out). No cambia el status ni el expediente
+ * del cliente. Se usa al continuar la captura y al confirmar, para que una operación cancelada conserve lo
+ * capturado (decisión de Negocio: no se borra la información de la transacción). 2026-12-10 Osiris Quiroz
+ */
+async function escribeDetallePreoperacion(conn, k, folio, esPM, datos) {
+    const c = datos.cliente || {}, v = datos.vehiculo;
+    // DB-0005 / 2026-12-08: PF lleva un BC (datos.bc); PM, una lista (datos.bcs)
+    const bcs = !datos.tiene_bc ? [] : (esPM ? datos.bcs || [] : [datos.bc]);
+    if (esPM) {
+        // La PM no se modifica desde la operación (su expediente se mantiene en Persona Moral); solo se
+        // completan en remesas_out los datos de seguridad de esta operación.
+        const s = datos.seguridad;
+        await conn.query(
+            "update remesas_out set actividadEconomica = ?, origen_recursos = ? " +
+            "where cod_empresa = ? and cod_transmisor = ? and cod_corresponsal = ? and cve_cobro = ? and status = 'F'",
+            [s.actividad_economica, s.origen_recursos, k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
+    } else {
+        const domicilio = [c.calle, c.no_ext, c.no_int, c.asentamiento, c.ciudad].filter(x => x).join(" ");
+        await conn.query(
+            "update remesas_out set pais_domicilio_remitente = ?, estado_domicilio_remitente = ?, " +
+            " municipio_domicilio_remitente = ?, cp_remitente = ?, domicilio_remitente = ?, telefono_remitente = ?, nacionalidad_remitente = ?, " +
+            " pais_nacimiento_remitente = ?, actividadEconomica = ?, origen_recursos = ? " +
+            "where cod_empresa = ? and cod_transmisor = ? and cod_corresponsal = ? and cve_cobro = ? and status = 'F'",
+            [c.pais, c.tipo_domicilio === "N" ? c.cod_estado : c.estado, c.tipo_domicilio === "N" ? c.cod_municipio : c.municipio, c.cp, domicilio.substring(0, 300),
+             c.lada + c.telefono, c.nacionalidad, c.pais_nacimiento, c.actividad_economica, c.origen_recursos,
+             k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
+    }
+    await conn.query(
+        "update av_operacion set veh_marca = ?, veh_modelo = ?, veh_anio = ?, veh_vin = ?, veh_repuve = ?, veh_placas = ?, " +
+        " veh_estado_item_id = ?, nivel_blindaje_item_id = ?, tiene_bc = ? " +
+        "where cod_empresa = ? and folio = ? and status = 'F'",
+        [v.marca, v.modelo, v.anio, v.vin, v.repuve || null, v.placas || null, v.estado.id, v.nivel.id, bcs.length ? 1 : 0, k.cod_empresa, folio]);
+    // DB-0005: los BC van en av_operacion_bc (PF: uno; PM: varios, con consecutivo 1..n)
+    await conn.query("delete from av_operacion_bc where cod_empresa = ? and folio = ?", [k.cod_empresa, folio]);
+    for (let i = 0; i < bcs.length; i++) {
+        const bc = bcs[i];
+        await conn.query(
+            "insert into av_operacion_bc (cod_empresa, folio, consecutivo, cod_cliente_origen, tipo_identificacion, num_identificacion, fec_expedicion, " +
+            " anio_expedicion, fec_vencimiento, anio_vencimiento, pais_emision, nombre, apaterno, amaterno, fec_nacimiento, pais_nacimiento, nacionalidad, " +
+            " genero, rfc, curp, tipo_domicilio, pais, cp, cod_estado, cod_municipio, cod_asentamiento, estado, municipio, asentamiento, ciudad, calle, " +
+            " no_ext, no_int, domicilio, lada, telefono, email, resultado_listas) " +
+            "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [k.cod_empresa, folio, i + 1, bc.cod_cliente_origen, bc.tipo_identificacion, bc.num_identificacion, bc.fec_expedicion, bc.anio_expedicion,
+             bc.fec_vencimiento, bc.anio_vencimiento, bc.pais_emision, bc.nombre, bc.apaterno, bc.amaterno || null, bc.fec_nacimiento,
+             bc.pais_nacimiento, bc.nacionalidad, bc.genero, bc.rfc, bc.curp, bc.tipo_domicilio, bc.pais, bc.cp || null, bc.cod_estado || null,
+             bc.cod_municipio || null, bc.cod_asentamiento || null, bc.estado || null, bc.municipio || null, bc.asentamiento || null, bc.ciudad || null,
+             bc.calle, bc.no_ext, bc.no_int || null, bc.domicilio, bc.lada, bc.telefono, bc.email, bc.resultado_listas]);
+    }
+}
+
+// Bloquea y comprueba la preoperación propia (status 'F' en av_operacion y remesas_out).
+async function preoperacionPropia(conn, k, folio, IdUser) {
+    const [pre] = await conn.query(
+        "select 1 from av_operacion a inner join remesas_out r on (r.cod_empresa = a.cod_empresa and r.cve_cobro = a.folio and r.cod_transmisor = ? and r.cod_corresponsal = ?) " +
+        "where a.cod_empresa = ? and a.folio = ? and a.status = 'F' and r.status = 'F' and r.cod_empleado_creacion = ? for update",
+        [k.cod_transmisor, k.cod_corresponsal, k.cod_empresa, folio, IdUser]);
+    return pre.length > 0;
+}
+
 const PREFIJO_BC = "Beneficiario controlador: ";
 
 module.exports = {
@@ -538,72 +599,61 @@ module.exports = {
     },
 
     /*
+     * Guarda en la preoperación lo capturado después del cliente (vehículo, BC, datos de seguridad), para que
+     * si la operación se cancela quede la información de la transacción. Regresa { code: '00' } o { code: '99', message }.
+     */
+    guardarDetallePreoperacion: async function (req, folio, cte, datos) {
+        const k = module.exports.llaves(req);
+        const conn = await pool.promise().getConnection();
+        try {
+            await conn.beginTransaction();
+            if (!(await preoperacionPropia(conn, k, folio, req.user.IdUser))) {
+                await conn.rollback();
+                return { code: "99", message: "La operación ya no está disponible, inicia una nueva operación." };
+            }
+            await escribeDetallePreoperacion(conn, k, folio, cte.tipo_persona === "PM", datos);
+            await conn.commit();
+            return { code: "00" };
+        } catch (err) {
+            await conn.rollback().catch(() => {});
+            console.error("operacionAV.guardarDetallePreoperacion", err);
+            return { code: "99", message: "No fue posible guardar los datos de la operación, intenta de nuevo." };
+        } finally {
+            conn.release();
+        }
+    },
+
+    /*
      * Confirma la operación: actualiza el cliente, completa remesas_out (status 'R') y av_operacion (status 'A').
      * Después registra el movimiento y califica el riesgo (usp_califica_remesa_out maneja su propia lógica).
      */
     confirmar: async function (req, folio, op, cte, ident, datos) {
         const k = module.exports.llaves(req);
         const esPM = cte.tipo_persona === "PM";
-        const c = datos.cliente || {}, v = datos.vehiculo;
-        // DB-0005 / 2026-12-08: PF lleva un BC (datos.bc); PM, una lista (datos.bcs)
-        const bcs = !datos.tiene_bc ? [] : (esPM ? datos.bcs || [] : [datos.bc]);
-        const domicilio = [c.calle, c.no_ext, c.no_int, c.asentamiento, c.ciudad].filter(x => x).join(" ");
+        const c = datos.cliente || {};
         const conn = await pool.promise().getConnection();
         try {
             await conn.beginTransaction();
-            const [pre] = await conn.query(
-                "select 1 from av_operacion a inner join remesas_out r on (r.cod_empresa = a.cod_empresa and r.cve_cobro = a.folio and r.cod_transmisor = ? and r.cod_corresponsal = ?) " +
-                "where a.cod_empresa = ? and a.folio = ? and a.status = 'F' and r.status = 'F' and r.cod_empleado_creacion = ? for update",
-                [k.cod_transmisor, k.cod_corresponsal, k.cod_empresa, folio, req.user.IdUser]);
-            if (!pre.length) {
+            if (!(await preoperacionPropia(conn, k, folio, req.user.IdUser))) {
                 await conn.rollback();
                 return { code: "99", message: "La operación ya no está disponible para confirmar, inicia una nueva operación." };
             }
-            if (esPM) {
-                // La PM no se modifica desde la operación (su expediente se mantiene en Persona Moral); solo se
-                // completan en remesas_out los datos de seguridad de esta operación.
-                const s = datos.seguridad;
-                await conn.query(
-                    "update remesas_out set status = 'R', fec_status = fn_getdate(), actividadEconomica = ?, origen_recursos = ? " +
-                    "where cod_empresa = ? and cod_transmisor = ? and cod_corresponsal = ? and cve_cobro = ? and status = 'F'",
-                    [s.actividad_economica, s.origen_recursos, k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
-            } else {
+            if (!esPM) {
                 await conn.query("call usp_actualizaCliente(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     [k.cod_empresa, cte.cod_cliente, c.lada, c.telefono, c.tipo_domicilio, c.pais, c.cod_estado, c.cod_municipio, c.cod_asentamiento,
                      c.ciudad, c.cp, c.estado, c.municipio, c.asentamiento, c.calle, c.no_ext, c.no_int, c.nacionalidad, c.pais_nacimiento, 0,
                      c.actividad_economica, c.genero]);
                 await conn.query("update clientes set email = ?, rfc = ?, curp = ? where cod_empresa = ? and cod_cliente = ?",
                     [c.email, c.rfc, c.curp, k.cod_empresa, cte.cod_cliente]);
-                await conn.query(
-                    "update remesas_out set status = 'R', fec_status = fn_getdate(), pais_domicilio_remitente = ?, estado_domicilio_remitente = ?, " +
-                    " municipio_domicilio_remitente = ?, cp_remitente = ?, domicilio_remitente = ?, telefono_remitente = ?, nacionalidad_remitente = ?, " +
-                    " pais_nacimiento_remitente = ?, actividadEconomica = ?, origen_recursos = ? " +
-                    "where cod_empresa = ? and cod_transmisor = ? and cod_corresponsal = ? and cve_cobro = ? and status = 'F'",
-                    [c.pais, c.tipo_domicilio === "N" ? c.cod_estado : c.estado, c.tipo_domicilio === "N" ? c.cod_municipio : c.municipio, c.cp, domicilio.substring(0, 300),
-                     c.lada + c.telefono, c.nacionalidad, c.pais_nacimiento, c.actividad_economica, c.origen_recursos,
-                     k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
             }
+            // Se vuelve a escribir el detalle (por si cambió desde que se guardó en la preoperación) y se confirma.
+            await escribeDetallePreoperacion(conn, k, folio, esPM, datos);
             await conn.query(
-                "update av_operacion set status = 'A', fec_status = fn_getdate(), veh_marca = ?, veh_modelo = ?, veh_anio = ?, veh_vin = ?, veh_repuve = ?, veh_placas = ?, " +
-                " veh_estado_item_id = ?, nivel_blindaje_item_id = ?, tiene_bc = ? " +
-                "where cod_empresa = ? and folio = ? and status = 'F'",
-                [v.marca, v.modelo, v.anio, v.vin, v.repuve || null, v.placas || null, v.estado.id, v.nivel.id, bcs.length ? 1 : 0, k.cod_empresa, folio]);
-            // DB-0005: los BC van en av_operacion_bc (PF: uno; PM: varios, con consecutivo 1..n)
-            await conn.query("delete from av_operacion_bc where cod_empresa = ? and folio = ?", [k.cod_empresa, folio]);
-            for (let i = 0; i < bcs.length; i++) {
-                const bc = bcs[i];
-                await conn.query(
-                    "insert into av_operacion_bc (cod_empresa, folio, consecutivo, cod_cliente_origen, tipo_identificacion, num_identificacion, fec_expedicion, " +
-                    " anio_expedicion, fec_vencimiento, anio_vencimiento, pais_emision, nombre, apaterno, amaterno, fec_nacimiento, pais_nacimiento, nacionalidad, " +
-                    " genero, rfc, curp, tipo_domicilio, pais, cp, cod_estado, cod_municipio, cod_asentamiento, estado, municipio, asentamiento, ciudad, calle, " +
-                    " no_ext, no_int, domicilio, lada, telefono, email, resultado_listas) " +
-                    "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    [k.cod_empresa, folio, i + 1, bc.cod_cliente_origen, bc.tipo_identificacion, bc.num_identificacion, bc.fec_expedicion, bc.anio_expedicion,
-                     bc.fec_vencimiento, bc.anio_vencimiento, bc.pais_emision, bc.nombre, bc.apaterno, bc.amaterno || null, bc.fec_nacimiento,
-                     bc.pais_nacimiento, bc.nacionalidad, bc.genero, bc.rfc, bc.curp, bc.tipo_domicilio, bc.pais, bc.cp || null, bc.cod_estado || null,
-                     bc.cod_municipio || null, bc.cod_asentamiento || null, bc.estado || null, bc.municipio || null, bc.asentamiento || null, bc.ciudad || null,
-                     bc.calle, bc.no_ext, bc.no_int || null, bc.domicilio, bc.lada, bc.telefono, bc.email, bc.resultado_listas]);
-            }
+                "update remesas_out set status = 'R', fec_status = fn_getdate() " +
+                "where cod_empresa = ? and cod_transmisor = ? and cod_corresponsal = ? and cve_cobro = ? and status = 'F'",
+                [k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
+            await conn.query("update av_operacion set status = 'A', fec_status = fn_getdate() where cod_empresa = ? and folio = ? and status = 'F'",
+                [k.cod_empresa, folio]);
             await conn.query("call usp_guarda_movimiento_remesa_out(?,?,?,?,?,?,?)",
                 [k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio, "Registro de operación AV (blindaje)", req.user.IdUser, req.user.IdEmpresa]);
             await conn.commit();
@@ -638,14 +688,6 @@ module.exports = {
             "select 1 from remesas_out_bloqueadas where cod_empresa = ? and cod_transmisor = ? and cod_corresponsal = ? and cve_cobro = ? " +
             " and status_bloqueo in ('08', '10') limit 1", [k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
         return r.length > 0;
-    },
-
-    // Quita la preoperación propia (status 'F') al cancelar.
-    cancelarPreoperacion: async function (req, folio) {
-        if (!folio) return;
-        const k = module.exports.llaves(req);
-        await pool.query("delete from av_operacion where cod_empresa = ? and folio = ? and status = 'F' and cod_empleado_creacion = ?", [k.cod_empresa, folio, req.user.IdUser]);
-        await pool.query("delete from remesas_out where cod_empresa = ? and cve_cobro = ? and status = 'F' and cod_empleado_creacion = ? and tipo_servicio = ?", [k.cod_empresa, folio, req.user.IdUser, TIPO_SERVICIO_AV]);
     },
 
     // Datos completos de una operación registrada, para el comprobante y la consulta.
