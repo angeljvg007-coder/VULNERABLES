@@ -8,6 +8,7 @@ const fn = require("../lib/catalogosFunctions");
 const url = require('url');
 const CatalogosBD = require("../lib/catalogosBD_pld");
 const CatBD = require("../lib/catalogosBD");
+const passwords = require("../lib/passwords");
 var Enumerable = require('linq');
 const fn_pld = require("../lib/reglas_pld_in");
 const pdfreport =require("../lib/reportesPDF_Remesas");
@@ -380,6 +381,10 @@ router.all('/pld/prospecto-pm/edit', isLoggedIn, async (req, res)=>{
         
 
         let r = await CatBD.Get_pm_prospecto(req, cod_pm);
+        // DB-0015: la BD solo guarda el hash; el password se muestra una sola vez, justo después de generarlo
+        let pwdNuevo = "";
+        if (req.session.prospecto_pwd && req.session.prospecto_pwd.cod_pm == cod_pm) pwdNuevo = req.session.prospecto_pwd.pwd;
+        delete req.session.prospecto_pwd;
         if(r.length==0){
             req.flash("error_msg", "No existe información a consultar");
             res.redirect("/mantenimiento/persona-moral");
@@ -389,7 +394,7 @@ router.all('/pld/prospecto-pm/edit', isLoggedIn, async (req, res)=>{
         let data = {
             accion :"U",
             usr : r[0].user,
-            pwd : r[0].pwd,
+            pwd : pwdNuevo,
             cod_cliente_pm : r[0].cod_pm,
             nombreComercial : r[0].nombre_comercial,
             rfc : r[0].rfc,
@@ -401,6 +406,25 @@ router.all('/pld/prospecto-pm/edit', isLoggedIn, async (req, res)=>{
     }
 })
 
+
+// DB-0015: genera un password nuevo para el usuario del prospecto (el anterior no se puede consultar: solo hay hash)
+router.post('/pld/prospecto-pm/regenerar-pwd', isLoggedIn, async (req, res)=>{
+    const cod_pm = req.session.cod_pm || "";
+    if (cod_pm == "") {
+        req.flash("error_msg", "No existe el código de cliente a consultar");
+        return res.redirect("/pld/prospecto-pm");
+    }
+    const pwdProspecto = passwords.generar(12);
+    const result = await pool.query("update pm_usuarios_prospecto set pwd = ? where cod_empresa = ? and cod_pm = ?",
+        [await passwords.cifrar(pwdProspecto), req.user.IdEmpresaCliente, cod_pm]);
+    if (result.affectedRows > 0) {
+        req.session.prospecto_pwd = { cod_pm: cod_pm, pwd: pwdProspecto };
+        req.flash("success_msg", "Se generó un password nuevo. Cópialo ahora: no se vuelve a mostrar.");
+    } else {
+        req.flash("error_msg", "El prospecto no tiene usuario asociado");
+    }
+    res.redirect("/pld/prospecto-pm/edit");
+});
 
 router.post('/pld/prospecto-pm/addProcess', isLoggedIn, async (req, res)=>{ 
     fn.errores = [];
@@ -421,6 +445,8 @@ router.post('/pld/prospecto-pm/addProcess', isLoggedIn, async (req, res)=>{
         if(error_msg!=""){
             break main;
         }
+        // DB-0015: la App genera el password del usuario del prospecto y manda solo su hash
+        const pwdProspecto = passwords.generar(12);
         let params = [
             data.accion,
             req.user.IdEmpresaCliente,
@@ -429,7 +455,8 @@ router.post('/pld/prospecto-pm/addProcess', isLoggedIn, async (req, res)=>{
             data.razonSocial,
             req.user.IdUser,
             req.user.IdEmpresa,
-            req.user.cod_transmisor
+            req.user.cod_transmisor,
+            await passwords.cifrar(pwdProspecto)
         ];
 
         try {
@@ -438,12 +465,12 @@ router.post('/pld/prospecto-pm/addProcess', isLoggedIn, async (req, res)=>{
             if(r[0].code=="00"){
                 data.accion = "U";
                 data.usr = r[0].user;
-                data.pwd = r[0].pwd;
                 data.cod_cliente_pm = r[0].cod_pm;
                 success_msg = r[0].msg;
                 error_msg = "";
                 continua = 0;
                 req.session.cod_pm = data.cod_cliente_pm;
+                req.session.prospecto_pwd = { cod_pm: data.cod_cliente_pm, pwd: pwdProspecto };
                 req.flash("success_msg", success_msg);
                 res.redirect(url.format({pathname: "/pld/prospecto-pm/edit",  query:{"hfidnva": data.cod_cliente_pm }}));
             }else { 

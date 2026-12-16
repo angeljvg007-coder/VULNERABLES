@@ -1,7 +1,8 @@
 # Usuarios de prueba (BD local de Docker)
 
 Solo para la BD local `compliancedb` (puerto 3307). Datos ficticios; no usar en Producción.
-En el login, el campo *Empresa* es el alias. Generado desde `03_empresas_prueba.sql`, `04_empresa_hidrocar.sql`, `06_agente_hidrocar.sql` y `07_envio_usuarios.sql`; actualizado 2026-11-07.
+En el login, el campo *Empresa* es el alias. Desde `DB/0015` la BD guarda solo el hash bcrypt de cada password
+(los de esta lista siguen funcionando) y el login distingue mayúsculas de minúsculas. Generado desde `03_empresas_prueba.sql`, `04_empresa_hidrocar.sql`, `06_agente_hidrocar.sql` y `07_envio_usuarios.sql`; actualizado 2026-11-07.
 
 ## EM001 EMPRESA DE PRUEBAS UNO — alias `PRUEBAS1`
 

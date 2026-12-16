@@ -213,7 +213,7 @@ module.exports = {
     },
     Get_pm_prospecto: async function(req,cod_pm){
         let params = [req.user.IdEmpresaCliente, cod_pm ];
-        return await pool.query("select a.*, p.usr as user , p.pwd as pwd from pm_datos_generales a inner join pm_usuarios_prospecto p on (p.cod_empresa = a.cod_empresa and p.cod_pm = a.cod_pm ) where a.cod_empresa = ? and a.cod_pm  = ?", params);
+        return await pool.query("select a.*, p.usr as user from pm_datos_generales a inner join pm_usuarios_prospecto p on (p.cod_empresa = a.cod_empresa and p.cod_pm = a.cod_pm ) where a.cod_empresa = ? and a.cod_pm  = ?", params);
     },
     Get_pm_beneficiario_pm: async function(req,cod_beneficiario){
         let params = [req.user.IdEmpresaCliente, cod_beneficiario ];

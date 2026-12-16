@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preparación para cambios regulatorios AV</title>
+<meta name="claude:search" content="Plan para preparar un sistema de Actividades Vulnerables (PLD) ante los cambios anuales de la regulación: catálogos, umbrales en UMA, campos, avisos y reportes. Explica para Negocio qué tipo de cambio se resuelve con datos y cuál con código, y da al desarrollador las tablas, módulos, fases y proceso. Documento técnico-funcional con calendario, tablas comparativas y hoja de ruta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1714);--ink:light-dark(#16201d,#e7eeea);--mut:light-dark(#4d5c57,#a9b8b2);
+--line:light-dark(#d9e2de,#2a3833);--soft:light-dark(#f2f6f4,#17221e);
+--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--gl:light-dark(#00463c,#7fd3b8);
+--code:light-dark(#fff0ed,#3a1f1a);--cfg:light-dark(#e6f5c8,#22361c);--scr:light-dark(#fff6d6,#3a3216);}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+html{scroll-padding-top:72px}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px);margin-top:.2em}h3{font-size:20px;margin-top:1.4em}
+p{margin:.5em 0 1em}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+.hero{background:#00463c;color:#fff;padding:44px 0 40px}
+.hero p{color:#d8ece5;max-width:70ch;font-size:17px}
+.hero .by{font-size:14px;color:#a9d2c5;margin-bottom:18px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:36px;align-items:start}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px}
+.kpi b{display:block;font:700 40px/1 "Inter Tight",sans-serif;color:var(--lime)}
+.kpi span{font-size:14px;color:#cfe5dd}
+.kpi.bad b{color:#ffb3a6}
+.matrix{background:#0b3a32;border-radius:14px;padding:18px}
+.matrix h3{color:#fff;margin:0 0 4px;font-size:18px}
+.matrix .sub{font-size:13px;color:#a9d2c5;margin:0 0 12px}
+.mrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 18px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid #1d5a4f;font-size:14px}
+.mrow .t{color:#eaf6f1}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.c-code{background:#ff6f59;color:#2b0b05}.c-none{background:#5a2a22;color:#ffcfc6}
+.c-scr{background:#f5d76e;color:#2e2600}.c-cfg{background:#e6f5c8;color:#0b3a32}
+.arr{color:#7fd3b8;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:13px;color:#cfe5dd}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .w{display:flex;gap:18px;white-space:nowrap;padding-top:12px;padding-bottom:12px}
+nav a{color:var(--gl);text-decoration:none;font-weight:600;font-size:14.5px;flex:none}
+nav a:hover,nav a:focus-visible{text-decoration:underline}
+@media(max-width:900px){nav.scroll{position:static}}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--soft)}
+.lead{font-size:17.5px;max-width:75ch}
+.max{max-width:78ch}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:13.5px;color:var(--mut)}
+.tl{position:relative;margin:18px 0 6px}
+.tl .ev{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.tl .d{font:700 18px/1.2 "Inter Tight",sans-serif;color:var(--gl)}
+.tl .ev.key .d{color:var(--coral)}
+.tl .ev p{margin:.2em 0 0}
+@media(max-width:600px){.tl .ev{grid-template-columns:minmax(0,1fr);gap:2px}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.box h3{margin-top:0}
+.ok li::marker{color:var(--gl)}.bad li::marker{color:var(--coral)}
+ul{padding-left:1.2em}li{margin:.35em 0}
+.ref{font-size:13.5px;color:var(--mut)}
+.comp{border-top:3px solid var(--g);padding-top:14px;margin-top:30px}
+.comp .tag{font:700 14px "Inter Tight",sans-serif;color:var(--gl)}
+.biz{background:var(--cfg);border-radius:10px;padding:12px 16px;margin:10px 0}
+.biz b{color:light-dark(#00463c,#cfeeb0)}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;margin:0}
+.steps li::before{content:counter(s);font:700 18px/40px "Inter Tight",sans-serif;text-align:center;width:40px;height:40px;border-radius:50%;background:var(--g);color:#fff}
+.steps b{display:block}
+.gantt{margin:14px 0 8px;font-size:14px}
+.grow{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.gtrack{position:relative;height:26px;background:var(--soft);border-radius:6px}
+.gbar{position:absolute;top:3px;bottom:3px;border-radius:5px;background:var(--g);color:#fff;font-size:12px;padding:0 8px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.gbar.opt{background:#5f8f84}
+.gline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--coral)}
+.gmonths{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));font-size:12px;color:var(--mut)}
+.gh{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.grow,.gh{grid-template-columns:minmax(0,1fr)}.gh>div:first-child{display:none}}
+.q{border-left:4px solid var(--coral);padding:8px 14px;margin:12px 0;background:var(--bg)}
+.q b{display:block}
+.copyw{position:relative}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--g);background:var(--g);color:#fff;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13.5px;line-height:1.5}
+.copyw button{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;font-size:13px}
+.note{font-size:13.5px;color:var(--mut)}
+footer{padding:28px 0 40px;font-size:14px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mut)}.stack td:empty{display:none}
+.mrow{grid-template-columns:minmax(0,1fr) auto 14px auto;font-size:13px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero">
+ <div class="w hgrid">
+  <div>
+   <div class="by">Actividades Vulnerables · Propuesta de mejora · Osiris Quiroz · 14/12/2026</div>
+   <h1>Que cada cambio regulatorio sea carga de datos y prueba, no un proyecto de desarrollo</h1>
+   <p>La regulación de Actividades Vulnerables cambia cada año: la UMA cada febrero, catálogos del SAT, campos del aviso, umbrales y formatos. Los catálogos con vigencia ya resolvieron una parte. Este plan extiende esa idea al resto del sistema: cada regla, umbral, campo y formato tendrá fecha de inicio y de fin, se podrá probar antes de que entre en vigor y quedará registrado qué versión usó cada operación.</p>
+   <p><strong style="color:#fff">Qué pedimos a Negocio:</strong> aprobar el enfoque, las 6 decisiones de la sección <a href="#decisiones" style="color:#e6f5c8">Decisiones</a> y la prioridad de la fase 1, que debe estar lista antes del <strong style="color:#fff">1 de junio de 2027</strong>.</p>
+   <div class="kpis">
+    <div class="kpi bad"><b>9 de 10</b><span>tipos de cambio hoy requieren programar</span></div>
+    <div class="kpi"><b>3 de 10</b><span>con el plan, y en módulos acotados</span></div>
+    <div class="kpi"><b>169 días</b><span>al 01/06/2027 (formatos nuevos)</span></div>
+   </div>
+  </div>
+  <div class="matrix" aria-label="Cómo se absorbe cada tipo de cambio, hoy y con el plan">
+   <h3>Cómo se absorbe cada tipo de cambio</h3>
+   <p class="sub">Hoy → con el plan</p>
+   <div id="mx"></div>
+   <div class="legend">
+    <span><span class="chip c-cfg">Pantalla</span> la hace Cumplimiento</span>
+    <span><span class="chip c-scr">Datos</span> script o importación, sin programar</span>
+    <span><span class="chip c-code">Código</span> desarrollo y despliegue</span>
+    <span><span class="chip c-none">No existe</span></span>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Secciones"><div class="w">
+ <a href="#calendario">Calendario</a><a href="#cambios">Tipos de cambio</a><a href="#diagnostico">Diagnóstico</a><a href="#principios">Principios</a><a href="#propuesta">Propuesta</a><a href="#proceso">Proceso</a><a href="#ruta">Hoja de ruta</a><a href="#decisiones">Decisiones</a><a href="#anexo">Anexo técnico</a>
+</div></nav>
+
+<section id="calendario"><div class="w">
+ <h2>El calendario ya trae cambios: el sistema debe tenerlos cargados antes de cada fecha</h2>
+ <p class="lead">Ninguna de estas fechas debe requerir que alguien "active" algo ese día. Todo se carga semanas antes con su fecha de inicio y entra solo.</p>
+ <div class="tl" id="tl"></div>
+ <p class="note">Fuentes: documento oficial VULNERABLES 25NOV2026, formatos oficiales UIF (compilado 24-sep-2026) y LFPIORPI. Las fechas de avisos mensuales y el informe en ceros se confirman con Cumplimiento.</p>
+</div></section>
+
+<section id="cambios" class="alt"><div class="w">
+ <h2>Diez tipos de cambio regulatorio y dónde debe resolverse cada uno</h2>
+ <p class="lead">La meta no es eliminar al desarrollador, sino que intervenga solo cuando cambia la <em>lógica</em>. Si cambian valores, fechas, textos u obligatoriedad, basta con cargar datos.</p>
+ <div class="scroll"><table class="stack" id="tcambios"><thead><tr><th>Tipo de cambio</th><th>Ejemplo real</th><th>Hoy</th><th>Con el plan</th><th>Quién</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section id="diagnostico"><div class="w">
+ <h2>Lo que ya tenemos es una buena base; lo rígido está en constantes del código y columnas fijas</h2>
+ <div class="two">
+  <div class="box"><h3>Ya está bien resuelto</h3>
+   <ul class="ok">
+    <li><b>Catálogos con vigencia</b> (<code>cat_av_catalogo_item</code>, DB-0002): el valor lo decide la fecha de registro y no hay procesos nocturnos.</li>
+    <li><b>La operación guarda el id, no la clave</b>: años después muestra lo que significaba cuando se capturó.</li>
+    <li><b>Revalidación al guardar</b> (<code>valorVigente</code>): nadie puede mandar un valor vencido desde el navegador.</li>
+    <li><b>Caché por día</b> en <code>catalogosAV.js</code>: no consulta la BD en cada pantalla.</li>
+    <li><b>Convención <code>DB/</code></b> con rollback, huella <code>DB-NNNN</code> y consulta <code>Verificar</code>.</li>
+    <li><b>Decisiones documentadas y fechadas</b> (<code>alcance.md</code>, <code>dudas-negocio.md</code>), con valores simulados marcados como tales.</li>
+    <li><b>Tablas de UMA y umbrales</b> ya creadas (<code>cat_av_uma</code>, <code>cat_av_umbral</code>), aunque vacías.</li>
+   </ul>
+  </div>
+  <div class="box"><h3>Se rompe con el próximo cambio</h3>
+   <ul class="bad">
+    <li><b>La lista de catálogos está en el código</b>: <code>CATALOGOS</code> en <code>src/lib/catalogosAV.js:19</code>. Un catálogo nuevo del SAT, como naturaleza jurídica, obliga a programar.</li>
+    <li><b>Actividad y tipo de operación fijos</b>: <code>FRACCION_BLINDAJE = "IX"</code> y <code>clave !== "901"</code> en <code>src/lib/operacionAV.js:27, 205</code>; divisas en la línea 28.</li>
+    <li><b>Obligatoriedad duplicada</b>: la regla de REPUVE y placas vive en dos lugares (<code>operacionAV.js</code> y <code>BlindajeVehiculo.js:41</code>). Además, hoy los hace opcionales en vehículo nuevo, y la decisión N5 del 11/12 dice que son obligatorios.</li>
+    <li><b>Columnas por tipo de bien</b> en <code>av_operacion</code> (<code>veh_*</code>, <code>inm_*</code>): cada bien o campo nuevo del aviso es un <code>ALTER TABLE</code>, un cambio de vista y de validación.</li>
+    <li><b>Umbrales sin implementar</b>: las pruebas usan la regla de remesas 80 (límite en pesos, sin vigencia, momento 5). Los umbrales en UMA (C1, C8, C9) y los momentos propios de AV (C2, C10) están decididos pero no programados.</li>
+    <li><b>Parámetros PLD sin vigencia</b>: <code>empresas_reglas_pld.parametroValidacion</code> es un solo valor; al cambiar, se pierde cuál aplicaba antes.</li>
+    <li><b>No existen el aviso XML ni los reportes de AV.</b> El formato cambia el 01/06/2027.</li>
+    <li><b>Configuración regulatoria en seeds locales</b> (reglas y matriz de riesgo AV en <code>docker/seed/12, 13, 17</code>): lo que deba ir a producción no está en <code>DB/</code>.</li>
+    <li><b>Un solo ambiente de prueba</b> (el local), y no se puede probar "como si fuera el 01/06/2027".</li>
+    <li><b>Sin pruebas automatizadas</b>: cada cambio se valida a mano con un guion.</li>
+    <li><b>No sabemos qué scripts tiene el Droplet</b> sin revisar uno por uno; la BD se clonó el 10/12 y desde ahí se aplica a mano.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section id="principios" class="alt"><div class="w">
+ <h2>Seis principios que guían cada decisión</h2>
+ <div class="scroll"><table class="stack" id="tprin"><thead><tr><th>#</th><th>Principio</th><th>En palabras de Negocio</th><th>Para el desarrollador</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section id="propuesta"><div class="w">
+ <h2>Seis componentes, cada uno resuelve un tipo de cambio</h2>
+ <p class="lead">Cada componente se puede construir y entregar por separado. Todos usan la misma regla de vigencia que ya funciona en los catálogos.</p>
+ <div id="comps"></div>
+</div></section>
+
+<section id="proceso" class="alt"><div class="w">
+ <h2>Un proceso fijo: cada cambio regulatorio entra como "paquete regulatorio"</h2>
+ <p class="lead">Así, desde que se publica una reforma en el DOF o un catálogo en el SPPLD hasta que entra en vigor, todos saben qué sigue y quién lo firma.</p>
+ <ol class="steps" id="steps"></ol>
+ <h3>Ficha del paquete regulatorio</h3>
+ <p class="max">Se guarda en <code>docs/regulatorio/AAAA-MM-nombre.md</code>. Negocio y Cumplimiento llenan la primera mitad; el desarrollador, la segunda.</p>
+ <div class="copyw"><button type="button" id="cpy" data-t="ficha">Copiar</button><pre><code id="ficha"># Paquete regulatorio: &lt;nombre corto&gt;
+
+## Negocio / Cumplimiento
+- Fuente: &lt;DOF, resolución UIF, catálogo SPPLD, oficio&gt; · fecha de publicación
+- Entra en vigor: AAAA-MM-DD   (¿aplica por fecha de operación o de presentación del aviso?)
+- Qué cambia, en una frase:
+- Actividades / tipos de persona afectados: Blindaje PF · Blindaje PM · ...
+- Valores nuevos o modificados (anexar archivo del SAT):
+- Riesgo de los valores nuevos (C6): quién lo configura y para cuándo
+- Responsable de validar en pruebas:
+
+## Clasificación (desarrollador)
+- [ ] Pantalla: Cumplimiento lo carga (UMA, umbral, catálogo con importador)
+- [ ] Datos: script DB/NNNN con vigente_desde futura + rollback
+- [ ] Código: módulo nuevo o versión nueva (regla, formato de aviso, reporte)
+- Scripts DB: DB-NNNN ...
+- Pruebas con fecha simulada: día anterior / día de entrada / operación que cruza
+- Fecha de despliegue (mínimo 2 semanas antes de la entrada en vigor):
+- Aprobación de Cumplimiento en pruebas: nombre · fecha</code></pre></div>
+</div></section>
+
+<section id="ruta"><div class="w">
+ <h2>Hoja de ruta: lo indispensable para el 1 de junio va primero</h2>
+ <p class="lead">Las fases 0 a 3 cubren lo que exige junio de 2027. La fase 4 es la que más reduce el costo de cambios futuros, pero puede esperar. Las duraciones son estimaciones en días de un desarrollador y se afinan al iniciar cada fase.</p>
+ <div class="gantt">
+  <div class="gh"><div></div><div class="gmonths" id="gm"></div></div>
+  <div id="gantt"></div>
+ </div>
+ <p class="note">Línea roja: 01/06/2027. Las barras grises son opcionales o pueden correr en paralelo. Total estimado: 55 a 85 días de desarrollo.</p>
+ <div class="scroll"><table class="stack" id="tfases"><thead><tr><th>Fase</th><th>Qué entrega</th><th>Valor para Negocio</th><th>Días (est.)</th><th>Depende de</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section id="decisiones" class="alt"><div class="w">
+ <h2>Seis decisiones que necesitamos de Negocio y Cumplimiento</h2>
+ <p class="lead">Cada una trae una recomendación. Se suman a <code>dudas-negocio.md</code> con un prefijo nuevo (R1 a R6) para seguirlas en la misma lista.</p>
+ <div id="qs"></div>
+</div></section>
+
+<section id="anexo"><div class="w">
+ <h2>Anexo técnico: tablas, módulos y reglas de implementación</h2>
+ <p class="lead">Son bocetos para discutir, no scripts listos. Al implementarlos, cada uno lleva su script en <code>DB/</code> con el siguiente número libre (DB-0010 a DB-0013 ya están propuestos en <code>plan-alta-pm-en-flujo-av.md</code>), su rollback, la cabecera estándar y la huella. Toda la lógica nueva vive en Node; no se agregan SPs, vistas ni funciones.</p>
+
+ <h3>A. Parámetros regulatorios con vigencia</h3>
+ <div class="copyw"><button type="button" data-t="s1">Copiar</button><pre><code id="s1">-- Un parámetro = un valor que la ley fija y que cambia por reforma.
+CREATE TABLE cat_av_parametro (
+  id             INT AUTO_INCREMENT PRIMARY KEY,
+  clave          VARCHAR(40)   NOT NULL,   -- 'LIMITE_EFECTIVO', 'MESES_ACUMULADO', 'UMBRAL_IDENTIFICACION', 'UMBRAL_AVISO'
+  ambito         VARCHAR(20)   NOT NULL DEFAULT '',  -- '' = general · 'IX' fracción · '901' tipo de operación
+  valor          DECIMAL(15,4) NOT NULL,
+  unidad         VARCHAR(10)   NOT NULL,   -- 'UMA', 'MXN', 'MESES', 'PCT'
+  fundamento     VARCHAR(250)  NULL,       -- 'LFPIORPI art. 32 fr. ...' (lo llena Cumplimiento)
+  simulado       TINYINT       NOT NULL DEFAULT 0,  -- 1 = valor provisional (C1), se muestra en pantalla
+  vigente_desde  DATE NOT NULL,
+  vigente_hasta  DATE NULL,
+  cod_empleado   INT NULL, fec_insert DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY (clave, ambito, vigente_desde)
+) COMMENT='DB-NNNN AV: parámetros regulatorios con vigencia';
+-- cat_av_uma se queda como está. cat_av_umbral puede seguir, o migrar sus filas
+-- aquí con clave UMBRAL_* y ámbito = clave del tipo de operación (decidir en la fase 1).</code></pre></div>
+ <div class="copyw"><button type="button" data-t="s2">Copiar</button><pre><code id="s2">// src/lib/parametrosAV.js  (mismo patrón y caché que catalogosAV.js)
+valor(clave, fecha, ambitos = [])     // busca del ámbito más específico al general
+uma(fecha)                            // valor diario vigente
+enPesos(clave, fecha, ambitos)        // valor × UMA si la unidad es 'UMA'
+// Devuelve { valor, unidad, uma, pesos, id, simulado } para guardarlo como evidencia.</code></pre></div>
+
+ <h3>B. Evidencia de la evaluación (qué se usó en cada operación)</h3>
+ <div class="copyw"><button type="button" data-t="s3">Copiar</button><pre><code id="s3">CREATE TABLE av_operacion_evaluacion (
+  id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+  cod_empresa     VARCHAR(5)  NOT NULL,
+  folio           VARCHAR(25) NOT NULL,
+  momento         VARCHAR(20) NOT NULL,     -- 'IDENTIFICAR', 'CONFIRMAR', ...
+  regla           VARCHAR(40) NOT NULL,     -- 'UMBRAL_AVISO', 'LIMITE_EFECTIVO', 'LISTAS_BC'
+  regla_version   VARCHAR(10) NOT NULL,     -- versión del módulo que evaluó
+  parametro_id    INT NULL,                 -- cat_av_parametro.id usado
+  uma_valor       DECIMAL(10,2) NULL,
+  umbral_pesos    DECIMAL(15,2) NULL,
+  monto_evaluado  DECIMAL(15,2) NULL,       -- total con IVA, o acumulado de 6 meses (C9)
+  resultado       VARCHAR(20) NOT NULL,     -- 'PASA', 'ALERTA', 'AVISABLE', 'RETIENE'
+  detalle         VARCHAR(500) NULL,
+  fec_insert      DATETIME DEFAULT CURRENT_TIMESTAMP,
+  KEY (cod_empresa, folio)
+) COMMENT='DB-NNNN AV: evidencia de cada regla evaluada';</code></pre></div>
+
+ <h3>C. Motor de reglas de AV (momentos propios, C2/C10)</h3>
+ <div class="copyw"><button type="button" data-t="s4">Copiar</button><pre><code id="s4">src/lib/reglasAV/
+  index.js              // evaluar(req, momento, ctx): corre las reglas activas de la empresa
+                        // para ese momento y guarda cada resultado en av_operacion_evaluacion
+  umbralIdentificacion.js
+  umbralAviso.js        // compara el acumulado de 6 meses (C9) con UMBRAL_AVISO en pesos
+  limiteEfectivo.js     // art. 32, solo si el instrumento es efectivo
+  pagoTercero.js        // alerta, no detiene (N4)
+  listas.js             // reutiliza lib/Apis/Listas.js para cliente, BC y tercero
+
+// Cada módulo exporta:
+module.exports = {
+  codigo: "UMBRAL_AVISO", version: "2027.1",
+  momentos: ["CONFIRMAR"], tiposPersona: ["PF", "PM"],
+  vigente_desde: "2026-01-01", vigente_hasta: null,  // la lógica también tiene vigencia
+  evaluar: async (ctx) => ({ resultado: "AVISABLE", parametro, monto_evaluado, detalle })
+};
+// Activación por empresa: empresas_reglas_pld con momentos nuevos de AV, para que la
+// pantalla actual de reglas PLD y Bloqueos de envíos (C7) sigan funcionando.</code></pre></div>
+
+ <h3>D. Catálogos definidos por datos (adiós a la constante <code>CATALOGOS</code>)</h3>
+ <ul class="max">
+  <li><code>vigentes()</code> valida contra <code>cat_av_catalogo</code> (con caché), no contra un objeto fijo. Un catálogo nuevo es un <code>INSERT</code>.</li>
+  <li>Columna nueva <code>cat_av_catalogo.origen</code> (<code>SAT</code> o <code>INTERNO</code>) y <code>clave_sat</code> para el nombre del catálogo en el portal SPPLD.</li>
+  <li><b>Importador</b> <code>tools/importa-catalogo-sat.js archivo.csv CATALOGO AAAA-MM-DD</code>: compara el archivo con lo vigente y <b>genera</b> el par <code>DB/NNNN_*.sql</code> y <code>.rollback.sql</code> (altas con <code>vigente_desde</code>, cierres con <code>vigente_hasta</code>, sin borrar nada), con la cabecera estándar. No escribe en la BD: el script se revisa y se aplica como cualquier otro.</li>
+  <li>Al cerrar y abrir versiones, el mismo script copia el nivel de riesgo por clave (P4) y deja lo nuevo "Por configurar" (C6).</li>
+ </ul>
+
+ <h3>E. Diccionario de campos y perfiles de captura</h3>
+ <div class="copyw"><button type="button" data-t="s5">Copiar</button><pre><code id="s5">-- Qué campos existen (un campo del aviso o de la captura)
+av_campo (codigo PK, etiqueta, tipo ENUM('TEXTO','NUMERO','FECHA','CATALOGO','SINO','CP'),
+          catalogo NULL, longitud_max, patron_regex NULL, mayusculas TINYINT, ayuda)
+
+-- Qué campos pide cada actividad / tipo de operación / tipo de persona, y desde cuándo
+av_perfil_campo (id, fraccion, tipo_operacion_clave, tipo_persona, seccion, campo,
+                 obligatorio TINYINT, obligatorio_si VARCHAR(100) NULL,  -- p.ej. 'ESTADO_VEHICULO=2'
+                 orden, vigente_desde, vigente_hasta)
+
+-- Valores capturados de los campos configurables
+av_operacion_dato (cod_empresa, folio, seccion, consecutivo, campo,
+                   valor_texto VARCHAR(500) NULL, valor_item_id INT NULL  -- FK a cat_av_catalogo_item
+                   , PRIMARY KEY (cod_empresa, folio, seccion, consecutivo, campo))</code></pre></div>
+ <ul class="max">
+  <li><b>Modelo híbrido:</b> montos, fechas, cliente, actividad y tipo de operación siguen como columnas en <code>av_operacion</code> (los usan reglas, riesgo e índices). Los datos descriptivos que el aviso pide y que no mueven lógica (vehículo, inmueble, tercero, representante) van al diccionario.</li>
+  <li>Un partial genérico <code>views/partials/av-campos.hbs</code> pinta la sección según el perfil vigente en la fecha de registro, y un validador único en Node aplica tipo, longitud, patrón y obligatoriedad. El navegador recibe el mismo perfil, así la regla de REPUVE vive en un solo lugar.</li>
+  <li><b>Piloto recomendado:</b> los datos del tercero que pagó (N4), que todavía no tienen columnas. Después, inmueble (902). El vehículo se migra al final, solo si el piloto convence.</li>
+  <li><b>Alternativa:</b> una columna <code>JSON</code> en <code>av_operacion</code> con la versión del perfil. Es más sencilla, pero pierde las llaves foráneas a catálogos y complica los reportes por catálogo. No la recomiendo para datos con catálogo.</li>
+ </ul>
+
+ <h3>F. Avisos versionados y capa de datos para reportes</h3>
+ <div class="copyw"><button type="button" data-t="s6">Copiar</button><pre><code id="s6">src/lib/avisosAV/
+  datos.js           // operacionesAV({ empresa, desde, hasta, filtros }) → filas planas con claves
+                     // y descripciones resueltas por id en su fecha. Base de TODOS los reportes y avisos.
+  formatos/
+    uif-2013.js      // versión actual del Anexo 9
+    uif-2027.js      // reforma 24-sep-2026, obligatoria para presentar desde 2027-06-01
+  index.js           // elige el formato por FECHA DE PRESENTACIÓN (no de operación)
+                     // y valida el XML contra el XSD de esa versión antes de entregarlo
+  xsd/               // esquemas oficiales descargados del SPPLD
+
+av_aviso (id, cod_empresa, periodo 'AAAA-MM', tipo 'AVISO'|'CEROS'|'MODIFICATORIO',
+          formato_version, fec_generacion, cod_empleado, archivo, hash_sha256, status)
+av_aviso_operacion (aviso_id, folio)   -- qué operaciones salieron en cada aviso</code></pre></div>
+ <ul class="max">
+  <li>Un reporte nuevo es una definición pequeña (columnas, filtros, formato Excel o PDF) sobre <code>datos.js</code>, usando el exceljs y el pdfmake que ya están en el proyecto.</li>
+  <li>El sistema <b>genera y valida</b> el archivo. La presentación en el portal SPPLD la hace el oficial de cumplimiento (decisión R4).</li>
+ </ul>
+
+ <h3>G. Fecha simulada, estado de la BD y pruebas</h3>
+ <ul class="max">
+  <li><b>Fecha simulada:</b> <code>AV_FECHA_SIMULADA=2027-06-01</code> en el <code>.env</code>. <code>catalogosAV.hoy()</code> y <code>parametrosAV</code> la usan solo si <code>NODE_ENV !== 'production'</code>; la app muestra una franja coral "Fecha simulada: 01/06/2027" en todas las pantallas. Así se prueba un paquete antes de su fecha sin tocar el reloj del servidor.</li>
+  <li><b>Estado de la BD:</b> <code>tools/estado-bd.js</code> lee la línea <code>Verificar:</code> de cada <code>DB/NNNN_*.sql</code>, la ejecuta en modo lectura y muestra una tabla de scripts aplicados o faltantes. Desde el próximo script, la consulta <code>Verificar</code> regresa una sola columna <code>aplicado</code> con 1 o 0; los scripts anteriores no se editan.</li>
+  <li><b>Pruebas automatizadas mínimas</b> con el runner de Node (<code>node --test</code>, sin dependencias nuevas): vigencias en el día anterior, el día de entrada y en una captura que cruza la medianoche; cada regla de AV con montos justo debajo y encima del umbral; cada formato de aviso contra su XSD. Se agrega <code>npm test</code>.</li>
+  <li><b>Configuración regulatoria a <code>DB/</code>:</b> lo que debe existir en todos los ambientes (momentos AV, reglas AV, tipo de servicio) va en scripts de <code>DB/</code>. En <code>docker/seed/</code> quedan solo los datos de prueba de EM003.</li>
+ </ul>
+
+ <h3>Checklist de despliegue de un paquete</h3>
+ <ul class="max">
+  <li>Ficha completa y aprobada por Cumplimiento en pruebas.</li>
+  <li><code>npm test</code> en verde con la fecha simulada en el día de entrada.</li>
+  <li><code>tools/estado-bd.js</code> en el Droplet antes y después de aplicar (con <code>mysql --comments</code>).</li>
+  <li>Respaldo de la BD del día, previo a aplicar.</li>
+  <li>Despliegue con <code>deploy.sh</code> al menos 2 semanas antes de la fecha de entrada.</li>
+  <li>Al día siguiente de la entrada en vigor: revisar una operación real y su evidencia en <code>av_operacion_evaluacion</code>.</li>
+ </ul>
+</div></section>
+
+<footer><div class="w">Documento de planeación; no se ha implementado nada de lo propuesto. Relacionado: <code>plan-vigencias-catalogos.md</code>, <code>alcance.md</code>, <code>dudas-negocio.md</code>, <code>plan-alta-pm-en-flujo-av.md</code>, <code>formato-oficial-anexo9-datos-persona.md</code>. Este análisis no es una interpretación legal: los valores y fechas se confirman con Cumplimiento.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CH={code:['c-code','Código'],none:['c-none','No existe'],scr:['c-scr','Datos'],cfg:['c-cfg','Pantalla']};
+const chip=k=>`<span class="chip ${CH[k][0]}">${CH[k][1]}</span>`;
+
+const cambios=[
+ ['Valor de catálogo nuevo o modificado','Entra la 804 en la fr. VIII; forma de pago nueva el 01/06/2027','scr','Script DB con vigencia (ya funciona)','cfg','Pantalla de catálogos o importador SAT','Cumplimiento (o técnico con importador)'],
+ ['Catálogo nuevo completo','Naturaleza jurídica y tipo de PM del SPPLD','code','Constante CATALOGOS + script','scr','Importador genera el script; sin programar','Técnico'],
+ ['UMA anual','Nuevo valor cada 1 de febrero (INEGI)','none','Tabla vacía; no se usa','cfg','Pantalla: un valor con su fecha','Cumplimiento'],
+ ['Umbral o límite en UMA','Identificación 2,410, aviso 4,815 y efectivo 3,210 UMA (simulados)','none','Regla de remesas en pesos, sin vigencia','cfg','Parámetro con vigencia y fundamento','Cumplimiento'],
+ ['Cambia la obligatoriedad de un campo','REPUVE y placas en vehículo nuevo (N5)','code','Código en dos lugares','scr','Perfil de captura con vigencia','Técnico'],
+ ['Campo nuevo en la captura o en el aviso','Naturaleza jurídica, representante, figuras jurídicas del BC','code','ALTER TABLE + vista + validación','scr','Diccionario de campos; código solo si mueve lógica','Técnico'],
+ ['Actividad o tipo de operación nueva','Inmueble 902, o fracción XII-D','code','Fracción y "901" fijos en código','scr','Actividades por empresa + perfil; código solo si el bien es nuevo','Técnico + desarrollador'],
+ ['Versión nueva del formato del aviso','Formatos UIF obligatorios desde 01/06/2027','none','No hay generación de avisos','code','Un módulo por versión; se elige por fecha de presentación','Desarrollador'],
+ ['Reporte nuevo','Operaciones avisables, acumulados por cliente','code','Consulta y exportación desde cero','code','Definición corta sobre la capa de datos','Desarrollador (horas, no semanas)'],
+ ['Regla PLD con lógica nueva','Pago por un tercero como alerta (N4)','code','SP o case en reglas_pld_in.js','code','Un módulo en reglasAV/, con su prueba','Desarrollador'],
+];
+document.getElementById('mx').innerHTML=cambios.map(c=>`<div class="mrow"><span class="t">${esc(c[0])}</span><span>${chip(c[2])}</span><span class="arr">→</span><span>${chip(c[4])}</span></div>`).join('');
+document.querySelector('#tcambios tbody').innerHTML=cambios.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td>${chip(c[2])}<br><span class="ref">${esc(c[3])}</span></td><td>${chip(c[4])}<br><span class="ref">${esc(c[5])}</span></td><td>${esc(c[6])}</td></tr>`).join('');
+
+const tl=[
+ ['01/12/2026','Entra en vigor la resolución UIF de formatos (reforma del 24-sep-2026). Los avisos siguen con el formato actual hasta mayo.',0],
+ ['Enero 2027','El INEGI publica la UMA 2027. Se carga ese mismo mes con vigencia desde el 1 de febrero.',0],
+ ['01/02/2027','Rige la UMA nueva: todos los umbrales en pesos cambian solos.',1],
+ ['Mar–may 2027','Descargar del SPPLD los catálogos e instructivos de los formatos nuevos (naturaleza jurídica, tipo de PM y otros). Cargar y probar con fecha simulada.',0],
+ ['01/06/2027','Todos los avisos se presentan con el formato nuevo, aunque la operación sea anterior. Entran la fracción XII-D, la 804 y la forma de pago nueva.',1],
+ ['30/06/2027','Último día para modificatorios con el formato viejo.',1],
+ ['Cada mes','Avisos de las operaciones avisables del mes anterior, o informe en ceros (a confirmar con Cumplimiento).',0],
+ ['Cada año','UMA en febrero y posibles reformas y catálogos. Cumplimiento revisa el calendario cada trimestre.',0],
+];
+document.getElementById('tl').innerHTML=tl.map(e=>`<div class="ev${e[2]?' key':''}"><div class="d">${esc(e[0])}</div><p>${esc(e[1])}</p></div>`).join('');
+
+const prin=[
+ ['Todo lo regulatorio tiene fecha de inicio y de fin','Un cambio se carga antes y entra solo en su fecha. Nadie trabaja el día del cambio.','vigente_desde / vigente_hasta en catálogos, parámetros, perfiles de campos, reglas y formatos. Una sola consulta de vigencia.'],
+ ['La operación guarda lo que usó','Ante una auditoría se demuestra qué umbral, UMA y catálogo se aplicaron, años después.','Guardar ids de versión y una evidencia por regla evaluada (av_operacion_evaluacion).'],
+ ['Datos en tablas, lógica en módulos','Si cambia un número o un texto, lo carga Cumplimiento. Si cambia la lógica, se programa en un lugar acotado.','Sin constantes regulatorias en rutas ni vistas. Reglas y formatos como módulos registrados.'],
+ ['Probar el futuro hoy','Cumplimiento ve el sistema "como será el 1 de junio" y lo aprueba antes.','Fecha simulada solo fuera de producción, con aviso visible en pantalla.'],
+ ['Un solo lugar por regla','Lo que valida el navegador y lo que valida el servidor es igual.','El perfil de campos alimenta la vista, el JS del navegador y el validador de Node.'],
+ ['Cada cambio es un paquete con ficha','Se sabe qué cambió, por qué, quién lo aprobó y cuándo entró.','Ficha en docs/regulatorio, scripts DB con rollback y pruebas que lo cubren.'],
+];
+document.querySelector('#tprin tbody').innerHTML=prin.map((p,i)=>`<tr><td>${i+1}</td><td><b>${esc(p[0])}</b></td><td>${esc(p[1])}</td><td>${esc(p[2])}</td></tr>`).join('');
+
+const comps=[
+ ['A','Parámetros regulatorios con vigencia','UMA, umbrales de identificación y aviso, límite de efectivo y periodo del acumulado se capturan en una pantalla, con su fecha y su fundamento legal. Un valor provisional queda marcado como "simulado" hasta que Cumplimiento lo confirma.',
+  ['Tabla <code>cat_av_parametro</code> (anexo A); <code>cat_av_uma</code> se queda.','Helper <code>src/lib/parametrosAV.js</code>: <code>valor()</code>, <code>uma()</code>, <code>enPesos()</code>, con la caché por día de <code>catalogosAV.js</code>.','Pantalla en Riesgos o PLD para el oficial de cumplimiento (C5), con historial de valores y la advertencia de la UMA de enero.','Carga inicial: UMA vigente y los valores simulados de C1, C8 y C9.']],
+ ['B','Reglas PLD propias de AV, con evidencia','Las reglas de AV corren en sus momentos (identificar, confirmar) y cada operación guarda qué umbral, UMA y monto se compararon. Ante una revisión de la autoridad se muestra la evidencia de cualquier operación.',
+  ['Momentos nuevos de AV y reglas registradas en <code>empresas_reglas_pld</code> (script en <code>DB/</code>), para reutilizar la pantalla de reglas y la bandeja de retenidas (C7).','Motor en <code>src/lib/reglasAV/</code>, un módulo por regla, con versión y vigencia (anexo C).','Tabla <code>av_operacion_evaluacion</code> (anexo B).','Reemplaza el uso de la regla de remesas 80 en AV; el envío de remesas no cambia.']],
+ ['C','Catálogos definidos por datos e importador SAT','Cuando el SAT publica un catálogo, se importa el archivo y el sistema prepara la carga con sus fechas. Cumplimiento revisa en la pantalla "cómo se verá el combo el día X".',
+  ['<code>vigentes()</code> valida contra <code>cat_av_catalogo</code>, no contra la constante.','Importador que genera el script <code>DB/</code> y su rollback (anexo D).','Pantalla de catálogos (M9 del plan de blindaje): alta, cierre, vista previa por fecha y bloqueo de edición de valores usados.','Aviso 30 días antes de los valores "Por configurar" en riesgo (C6).']],
+ ['D','Diccionario de campos y perfiles de captura','Qué datos se piden en cada actividad, para PF o PM, y cuáles son obligatorios, se define por configuración con fecha. Un campo nuevo del aviso ya no es un proyecto.',
+  ['Tablas <code>av_campo</code>, <code>av_perfil_campo</code> y <code>av_operacion_dato</code> (anexo E).','Partial genérico y validador único en Node y en el navegador.','Piloto: datos del tercero (N4). Después, inmueble 902.','Las actividades por empresa (N8) definen qué perfiles ve cada empresa; se quitan <code>FRACCION_BLINDAJE</code> y <code>"901"</code> del código.']],
+ ['E','Avisos versionados y reportes sobre una capa de datos','El sistema arma el aviso mensual (o el informe en ceros) con el formato que corresponde a la fecha de presentación, lo valida contra el esquema oficial y guarda qué operaciones incluyó.',
+  ['Capa de datos <code>src/lib/avisosAV/datos.js</code>, base de avisos y reportes.','Un módulo por versión de formato y selección por fecha de presentación (anexo F).','Tablas <code>av_aviso</code> y <code>av_aviso_operacion</code>; hash del archivo para integridad.','Primeros reportes: avisables del mes, acumulado por cliente a 6 meses y operaciones retenidas.']],
+ ['F','Ambiente de pruebas, fecha simulada y control de la BD','Cumplimiento prueba en un sitio separado y aprueba antes de que el cambio llegue a producción. Sabemos qué cambios tiene cada base de datos sin revisar a mano.',
+  ['Fecha simulada <code>AV_FECHA_SIMULADA</code> (anexo G).','<code>tools/estado-bd.js</code> a partir de las consultas <code>Verificar</code>.','<code>npm test</code> con <code>node --test</code>.','Ambiente de pruebas en el Droplet o temporal (decisión R1).']],
+];
+document.getElementById('comps').innerHTML=comps.map(c=>`<div class="comp"><div class="tag">Componente ${c[0]}</div><h3 style="margin-top:.2em">${esc(c[1])}</h3><div class="biz"><b>Para Negocio:</b> ${esc(c[2])}</div><ul>${c[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+const steps=[
+ ['Detectar','Cumplimiento revisa el DOF, la UIF y el portal SPPLD, y el calendario regulatorio. Abre la ficha del paquete.'],
+ ['Analizar','Negocio y Cumplimiento llenan qué cambia, desde cuándo y a quién afecta. Se responde si aplica por fecha de operación o de presentación del aviso.'],
+ ['Clasificar','El desarrollador marca cada punto como pantalla, datos o código, y estima.'],
+ ['Preparar','Scripts DB con fecha de inicio futura y rollback; código protegido por la vigencia. Nada cambia hasta la fecha.'],
+ ['Probar','En pruebas, con fecha simulada: el día anterior, el día de entrada y una operación que cruza. Cumplimiento firma la ficha.'],
+ ['Desplegar','Al menos 2 semanas antes de la fecha, con respaldo y estado de la BD antes y después.'],
+ ['Día de entrada','Nadie hace nada. Al día siguiente se revisa una operación real y su evidencia.'],
+ ['Cerrar','Se actualizan alcance.md, dudas-negocio.md y el calendario. Los valores simulados que se confirmaron dejan de estarlo.'],
+];
+document.getElementById('steps').innerHTML=steps.map(s=>`<li><div><b>${esc(s[0])}</b>${esc(s[1])}</div></li>`).join('');
+
+/* Gantt: dic-2026 a jul-2027 (8 meses) */
+const M=['Dic','Ene','Feb','Mar','Abr','May','Jun','Jul'];
+document.getElementById('gm').innerHTML=M.map(m=>`<span>${m}</span>`).join('');
+const pos=m=>m/8*100; /* m = meses desde el 1-dic-2026 */
+const fases=[
+ ['0 · Base: fecha simulada, estado BD, pruebas, ambiente',0.5,1.6,0,'Probar cualquier cambio antes de su fecha y saber qué tiene cada BD','5–8','—'],
+ ['1 · Parámetros y reglas AV con evidencia',1,2.6,0,'Umbrales en UMA reales, UMA 2027 a tiempo, reglas por momento y evidencia para auditoría','12–18','Fase 0; valores de C1'],
+ ['2 · Catálogos por datos, importador y pantalla',2,3.6,0,'Cargar los catálogos del SPPLD de junio sin programar','8–12','Fase 0; archivos SPPLD'],
+ ['3 · Avisos versionados y reportes',3,5.6,0,'Avisos con el formato nuevo desde el 01/06/2027 y primeros reportes','18–27','Fases 1 y 2; XSD oficiales'],
+ ['4 · Diccionario de campos (piloto: tercero)',4,7,1,'Campos nuevos sin columnas ni vistas nuevas','12–20','Fase 2'],
+];
+document.getElementById('gantt').innerHTML=fases.map(f=>`<div class="grow"><div>${esc(f[0])}</div><div class="gtrack"><div class="gline" style="left:${pos(6)}%"></div><div class="gbar${f[3]?' opt':''}" style="left:${pos(f[1])}%;width:${pos(f[2]-f[1])}%">${esc(f[5])} días</div></div></div>`).join('');
+document.querySelector('#tfases tbody').innerHTML=fases.map(f=>`<tr><td><b>${esc(f[0])}</b></td><td>${esc(f[0].split('· ')[1])}</td><td>${esc(f[4])}</td><td>${esc(f[5])}</td><td>${esc(f[6])}</td></tr>`).join('');
+
+const qs=[
+ ['R1. ¿Dónde vive el ambiente de pruebas?','Recomendado: en el mismo Droplet, con una base de datos aparte (por ejemplo vulnerables_uat), un segundo proceso PM2 con poca memoria y un subdominio protegido con contraseña y sin indexar. Cuesta $0 adicional, pero comparte los 2 GB con producción. Alternativa: un Droplet pequeño que se crea solo en ventanas de prueba. En ambos casos, sin datos reales de clientes.'],
+ ['R2. ¿Quién descarga los catálogos e instructivos del SPPLD y cada cuándo?','Recomendado: el oficial de cumplimiento, cada trimestre y siempre ante una reforma. Para junio de 2027 se necesitan antes de marzo.'],
+ ['R3. ¿Quién firma la prueba de un paquete regulatorio?','Recomendado: el oficial de cumplimiento, en la ficha del paquete. Sin firma no se despliega.'],
+ ['R4. ¿El sistema solo genera el aviso o también lo envía?','Recomendado: genera el archivo, lo valida contra el esquema oficial y guarda la evidencia. El oficial lo sube al portal SPPLD con su e.firma.'],
+ ['R5. ¿Puede un administrador dar de alta campos y cambiar su obligatoriedad sin un desarrollador?','Recomendado: al inicio, solo por script de datos revisado por el técnico. Cuando el diccionario esté probado, por pantalla para Cumplimiento, con bitácora.'],
+ ['R6. ¿Confirmamos la prioridad: fases 0 a 3 antes del 01/06/2027 y la fase 4 después?','Recomendado: sí. Las fases 0 a 3 cubren lo obligatorio de junio; la fase 4 baja el costo de los cambios siguientes.'],
+];
+document.getElementById('qs').innerHTML=qs.map(q=>`<div class="q"><b>${esc(q[0])}</b>${esc(q[1])}</div>`).join('');
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-t]');if(!b)return;
+ const t=document.getElementById(b.dataset.t).textContent;
+ navigator.clipboard.writeText(t).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1500)}).catch(()=>{b.textContent='No se pudo';setTimeout(()=>b.textContent='Copiar',1500)});
+});
+}
+</script>
+</body>
+</html>

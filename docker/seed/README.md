@@ -29,6 +29,8 @@ instalados: los scripts usan los del contenedor.
 | 12 | `11_seed_modulo_actividades_vulnerables.sh` | Requiere `DB/0006_av_menu_opciones.sql` (opciones 74 registrar y 75 consulta). Habilita *Actividades Vulnerables* solo en EM003 HIDROCAR vía `empresa_modulos_servicios`; perfil 27 *CAJERO ACTIVIDADES VULNERABLES* (cajero sin Envío/Pago) asignado a `hidrocar.aga.envio`, con las opciones 74 y 75 | No |
 | 13 | `12_seed_regla_pld_av.sh` | Activa en EM003 la regla PLD 43 (monto en MXN, límite 500,000, con bloqueo) para probar que una operación de Actividades Vulnerables queda retenida. `--rollback` la quita junto con los bloqueos de operaciones AV | No |
 | 14 | `13_seed_matriz_riesgo_av.sh` | Matriz de riesgo de prueba de EM003 para operaciones AV (`tipo_servicio` 'AV': divisa, identificación, estado y actividad, 25 % cada uno) y niveles de prueba en sus catálogos de riesgo (MXN 1, USD 2, identificaciones 1, estados 2, actividades 3). Una operación AV en MXN califica 2 (Medio). No se aplica si esos catálogos ya tienen niveles distintos de 0. `--rollback` quita la matriz y regresa los niveles a 0 | No |
+| 15 | `14_export_empresas_pruebas_prod.sh` | Exporta de Prod las empresas cuyo nombre o alias dice PRUEBA, con agentes, sucursales, empleados, usuarios y su configuración, más un resumen de usuarios en CSV para Excel | **Solo lectura** |
+| 16 | `15_cargar_empresas_pruebas_local.sh` | Carga esa exportación en local si no choca con empresas, alias ni usuarios locales. `--rollback` borra solo lo que cargó | No |
 | 17 | `16_seed_persona_moral_av.sh` | Persona moral de prueba en EM003 para Actividades Vulnerables PM: **BLINDAJES PRUEBA AV** (RFC `BPA010101AA1`) con dos cuentas origen (BBVA MEXICO en MXN y BANORTE en USD), dada de alta con `usp_gestiona_pm_datos_generales` y `usp_gestiona_pm_datos_bancarios_v3`. La validación PLD y la calificación se simulan (`status_pld` 2, `nivel_riesgo` 1.00) para que salga en la lista de PM de las operaciones. Sin accionistas ni propietario real. Requiere `DB/0007_av_menu_opcion_pm.sql` y el seed 11: da al perfil 27 (`hidrocar.aga.envio`) Operaciones PM (60) y *Actividades Vulnerables* PM (76), y pone EM003 en `operaPersonaMoral = 'S'` (sin eso el menú oculta todo lo PM). `--rollback` lo quita todo, si la PM aún no tiene operaciones | No |
 | 18 | `17_seed_matriz_riesgo_av_pm.sh` | Requiere `DB/0009_av_tipo_servicio_pm.sql`. Matriz de riesgo de prueba para las operaciones AV PM de EM003: matriz de envíos PM (`cat_empresa_campos_riesgo`, `ENV`: agente, divisa destino, tipo de servicio, empresa cliente, 25 % c/u) y catálogos de riesgo PM de divisas (MXN 1, USD 2) y tipos de servicio (AV 3). Una operación AV PM en MXN califica 1.50 → 2. `--rollback` los quita | No |
 | 19 | `18_seed_catalogos_riesgo_cliente_pm.sh` | Catálogos de riesgo del **cliente** PM de EM003 (`riesgos_cat_paises_/estados_/municipios_/actividad_empresa`, `tipo_servicio` 'PM'), los mismos INSERT que "Cargar catálogo base" de Riesgos PM, todo en nivel 1. Sin ellos `usp_getRiesgo_clientePM` falla con "Division by 0" al calificar la PM que se da de alta desde AV (fase 3b). No se aplica si EM003 ya tiene alguno. `--rollback` los quita | No |
@@ -216,6 +218,26 @@ origen de recursos, `plantilla_empresa`, etc.) está vacío para EM001–EM003. 
 - Cambiar después de plantilla desde la App **reinicia a 0** los niveles de todos los catálogos de la empresa y borra
   `rangos_empresa`, `operaciones_empresa` y `alertamientos_empresa` (lo hace el SP).
 
+### 15–16. Empresas de pruebas de Producción (usuarios con su árbol)
+```bash
+PROD_HOST=<host> PROD_USER=<usuario> ./docker/seed/14_export_empresas_pruebas_prod.sh   # solo lectura en Prod
+./docker/seed/15_cargar_empresas_pruebas_local.sh                                      # carga en local
+./docker/seed/15_cargar_empresas_pruebas_local.sh --rollback                           # borra solo lo cargado aquí
+```
+- Exporta las empresas de Prod cuyo **nombre o alias contiene `PRUEBA`** (`PATRON=...` para otro texto, o
+  `EMPRESAS=EM010,EM011` para una lista exacta). Muestra la lista y pide confirmación antes de exportar.
+- Tablas, solo filas de esas empresas: `empresas`, `empresa_remesadores`, `empresa_modulos_servicios`, `modulos_empresa`,
+  `plantilla_empresa`, `agentes_relacionados`, `agentes_permisos`, `agentes_paises`, `agentes_sucursales`,
+  `agente_recibos`, `sucursal_recibos`, `empleados`, `notificacion_correo_empleado`, `usuarios`, `pm_usuarios_prospecto`.
+  No trae clientes, remesas, bitácoras ni credenciales de servicios externos.
+- Salida en `../db/pruebas_prod/` (fuera del repo, permisos 600: el dump trae los **passwords** de los usuarios) y
+  `resumen_usuarios.csv` para Excel, **sin** passwords.
+- La carga no hace nada si el `idEmpresa`, el alias o algún **usuario** ya existe en local en otra empresa.
+  `usp_valida_usuario` busca solo por usuario + password (no por alias), así que un usuario repetido entraría a la
+  empresa equivocada. Las empresas locales EM001–EM003 (seeds 03–13) tienen sus propios códigos y usuarios.
+- Probado 2026-12-06 contra la BD local como origen: exporta, detecta choques de idEmpresa/usuario, carga una copia
+  renombrada (login correcto con `usp_valida_usuario`) y el rollback la deja en 0 filas.
+
 ## Notas y hallazgos
 
 - **Convención de Prod:** textos en MAYÚSCULAS sin acentos, pero con Ñ (`CULTIVO DE PIÑA`).
@@ -225,9 +247,16 @@ origen de recursos, `plantilla_empresa`, etc.) está vacío para EM001–EM003. 
   no sale en reportes CNBV. Para pruebas usar otros municipios.
 - `parametros_sistema` contiene el **token real de la API de Banxico**: los `.sql` de `../db/` no se comparten ni versionan.
 - `sucursales_bancarias` está vacía en Prod.
-- Login (`src/lib/passport.js`): usuarios que empiezan con `PRUS` van a `usp_valida_usuario_prospecto`;
-  `usp_valida_usuario(usuario, pwd, empresa)` busca el usuario **globalmente** (debe ser único entre empresas);
-  perfiles ≠ 0 deben teclear el alias de su empresa.
+- Login (`src/lib/passport.js`): desde `DB/0015` usa `usp_login_usuario` (o `usp_login_usuario_prospecto` si el
+  usuario empieza con `PRUS`), que busca el usuario **en todas las empresas** y regresa el hash; la App compara el
+  password con bcrypt y, si el usuario existe en varias empresas, se queda con la del alias tecleado. Perfiles ≠ 0
+  deben teclear el alias de su empresa. Los `usp_valida_usuario*` anteriores ya no se usan.
+- **Passwords con hash (DB-0015):** la BD solo guarda hashes bcrypt. Los seeds 03, 04, 06 y 07 crean usuarios
+  pasando el password en claro a `usp_gestiona_usuario`; con `DB/0015` aplicado el SP los rechaza (código `04`).
+  Corre esos seeds **antes** de `DB/0015` y, después de aplicarlo, `node scripts/migrar-passwords-bcrypt.js --aplicar`
+  (también después de `15_cargar_empresas_pruebas_local.sh`, que copia passwords en claro de Prod). Con `DB/0015` ya
+  aplicado, crea los usuarios nuevos desde *Mantenimiento → Empleados*. Los passwords de `USUARIOS_PRUEBA.md` siguen
+  siendo los mismos: solo cambia cómo se guardan.
 - `usp_inserta_empleado` detecta duplicados por nombre + apellido paterno + fecha de nacimiento (ignora el materno).
 - `sql_mode` estricto: pasar `NULL` (no `''`) a parámetros enteros como `cod_sucursal`.
 - Empleado del transmisor = tipo `TR00000` (sin agente/sucursal); de agente = `AG00000`.

@@ -1,5 +1,5 @@
 
-<script src="/js/FormsValidations/EmpleadosValidation.js?v=1.3" lang="text/javascript"></script>
+<script src="/js/FormsValidations/EmpleadosValidation.js?v=1.4" lang="text/javascript"></script>
 {{#compare dt.action "==" 'A'}}
     {{> button-buzon ModuleTitle="Nuevo Empleado"  ShowButton = true}}
 {{else}}
@@ -241,7 +241,9 @@
                             <div class="col-sm-4">
                                 <label>Contraseña</label>
                                     <div class="form-group">
-                                        <input type="text"   name="txtPassword" id="txtPassword" style="text-transform:none" class="form-control" placeholder="Contraseña" maxlength="36"  value="{{datausuario.pwd}}"></input>      
+                                        {{!-- DB-0015: el password se guarda cifrado y no se puede mostrar; vacío conserva el actual --}}
+                                        <input type="hidden" id="hdTienePassword" value="{{#if datausuario.tienePassword}}1{{/if}}">
+                                        <input type="password" name="txtPassword" id="txtPassword" style="text-transform:none" class="form-control" placeholder="{{#if datausuario.tienePassword}}Vacío = conservar el actual{{else}}Contraseña (mínimo 8){{/if}}" maxlength="72" autocomplete="new-password" value=""></input>
                                         <span id="passstrength"></span>
                                     </div> 
                             </div>

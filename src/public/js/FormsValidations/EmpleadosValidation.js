@@ -234,9 +234,10 @@
                     maxlength: 60
                },
                txtPassword: {
-                    required: true,
-                    minlength: 5,
-                    maxlength: 36
+                    // DB-0015: solo es obligatorio si el usuario aún no tiene password; vacío conserva el actual
+                    required: function() { return $("#hdTienePassword").val() != "1"; },
+                    minlength: 8,
+                    maxlength: 72
                }
           },
           messages: {
@@ -253,8 +254,8 @@
                },
                txtPassword: {
                     required: "Password Obligatorio",
-                    minlength: "Mínimo 5 caracteres",
-                    maxlength: "Máximo 36 caracteres"
+                    minlength: "Mínimo 8 caracteres",
+                    maxlength: "Máximo 72 caracteres"
                }    
           },
           submitHandler: function(form) {
@@ -303,6 +304,7 @@
                                         if(respuesta=="OK")
                                         {
                                         $('#txtUsuario').prop('disabled', 'disabled');
+                                        if ($("#txtPassword").val() != "") { $("#hdTienePassword").val("1"); $("#txtPassword").val("").attr("placeholder", "Vacío = conservar el actual"); }
                                         $.notify("La Información de usuario se ha registrado correctamente", "success");
                                         }else
                                         {

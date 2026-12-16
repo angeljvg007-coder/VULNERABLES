@@ -1,7 +1,7 @@
 const passport = require("passport");
 const LocalStrategy = require("passport-local").Strategy;
 const pool = require("../database");
-const bcrypt = require('bcryptjs');
+const passwords = require('../lib/passwords');
 const jwthdl = require('../lib/jwt');
 
 
@@ -19,21 +19,21 @@ passport.use('local.signin', new LocalStrategy({
         mensaje_salida = "El campo empresa es obligatorio";
         done(null, false, req.flash("message", mensaje_salida));
     }else{
+      // DB-0015: la BD regresa el hash bcrypt y el password se compara aquí. Nunca se escribe el password en el log.
       let prefijo = username.substring(0, 4);
-      let sp = "";
-      let params = [];
-      if(prefijo == "PRUS"){
-        params = [username, password, empresa ];
-        console.log(params);
-        sp = "call usp_valida_usuario_prospecto(?)";
-      }else{
-        params = [username,password, empresa ];
-        console.log(params);
-        sp = "call usp_valida_usuario(?)";
+      let sp = prefijo == "PRUS" ? "call usp_login_usuario_prospecto(?)" : "call usp_login_usuario(?)";
+      const result = await pool.query(sp, [[username]]);
+      const candidatos = result[0] || [];
+      const validos = [];
+      for (const c of candidatos) {
+        if (await passwords.verificar(password, c.pwd_hash)) validos.push(c);
+        else if (!passwords.esHash(c.pwd_hash)) console.warn("Login: el usuario " + username + " (" + c.cod_empresa + ") no tiene el password cifrado; corre scripts/migrar-passwords-bcrypt.js");
       }
-      const result = await pool.query(sp, [params]);
-      const r = result[0];
-      if(result[0]=="")
+      if (candidatos.length == 0) await passwords.verificar(password, null);   // misma demora si el usuario no existe
+      // Si el mismo usuario existe en varias empresas, gana la del alias capturado
+      const elegido = validos.find(c => c.id_perfil == 0 || c.alias == empresa) || validos[0];
+      const r = elegido ? [elegido] : [];
+      if(r.length == 0)
       {
         mensaje_salida = "El usuario y/o el password son incorrectos, intenta de nuevo";
         acceso = 0;
@@ -57,13 +57,13 @@ passport.use('local.signin', new LocalStrategy({
 
     if(acceso==1){
      if((r[0]?.status_agente || 1) == 0){
-      mensaje_salida = "El agente " + result[0].agente + " se encuentra inhabilitado.";
+      mensaje_salida = "El agente " + r[0].agente + " se encuentra inhabilitado.";
       acceso = 0;
      }
     };
     if(acceso==1){
      if((r[0]?.status_sucursal || 1) ==0){
-      mensaje_salida = "La sucursal " + result[0].sucursal + " se encuentra inhabilitada.";
+      mensaje_salida = "La sucursal " + r[0].sucursal + " se encuentra inhabilitada.";
       acceso = 0;
      }
     };

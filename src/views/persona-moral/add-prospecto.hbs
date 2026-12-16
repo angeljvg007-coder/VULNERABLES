@@ -54,9 +54,16 @@
                             <table class="table table-bordered table-hover table-condensed table-striped" style="font-size:12px; width:30%">
                                         <tbody>
                                             <tr><th style="text-align: right;width:50%">Usuario:</th><td class="color_celda"><label id="lblPagador">{{data.usr}}</label></td></tr>
-                                            <tr><th style="text-align: right;width:50%">Contraseña:</th><td class="color_celda"><label id="lblOpcion">{{data.pwd}}</label></td></tr>
+                                            {{!-- DB-0015: la BD guarda solo el hash; el password se ve una sola vez, al generarlo --}}
+                                            <tr><th style="text-align: right;width:50%">Contraseña:</th><td class="color_celda">
+                                                {{#if data.pwd}}<label id="lblOpcion">{{data.pwd}}</label><br><small>Cópiala ahora: no se vuelve a mostrar.</small>
+                                                {{else}}<small>Se muestra una sola vez, al generarla.</small>{{/if}}
+                                            </td></tr>
                                         </tbody>
                                     </table>
+                            <form action="/pld/prospecto-pm/regenerar-pwd" method="POST" style="display:inline" onsubmit="return confirm('¿Generar un password nuevo? El actual dejará de funcionar.');">
+                                <input type="submit" class="btn btn-custom btn-sm" value="Generar password nuevo"></input>
+                            </form>
                     <hr>
                     <div class="row">
                                     <div class="col-sm-12">

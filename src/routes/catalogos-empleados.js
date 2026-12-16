@@ -10,6 +10,7 @@ const url = require('url');
 const fn = require("../lib/catalogosFunctions");
 const fn_bd = require("../lib/catalogosBD");
 const crypto = require('crypto');
+const passwords = require("../lib/passwords");
 const { repeatWithFinalize } = require("linq");
 const { cod_transmisor } = require("../lib/bitacoras");
 
@@ -114,7 +115,7 @@ router.post('/mantenimiento/empleados/addEmpleadosProcess',isLoggedIn,async func
   if(result_usuario.length>0){
     datausuario = {
       usuario : result_usuario[0].usuario,
-      pwd : result_usuario[0].password_usuario,
+      tienePassword : result_usuario[0].password_usuario != "",
       status :result_usuario[0].status,
       idperfil: result_usuario[0].id_perfil,
       cod_sucursal : result_usuario[0].cod_sucursal
@@ -207,7 +208,7 @@ router.all('/mantenimiento/empleados/edit', isLoggedIn,async (req, res)=>
   if(result_usuario.length>0){
     datausuario = {
       usuario : result_usuario[0].usuario,
-      pwd : result_usuario[0].password_usuario,
+      tienePassword : result_usuario[0].password_usuario != "",
       status :result_usuario[0].status,
       idperfil: result_usuario[0].id_perfil,
       cod_sucursal : result_usuario[0].cod_sucursal
@@ -270,7 +271,15 @@ router.post('/mantenimiento/findEmpleados',isLoggedIn, async (req, res)=>{
   });
   
   router.post('/mantenimiento/empleados/ajx/updUsuario',isLoggedIn, async (req, res)=>{
-    let data = [req.user.IdEmpresaCliente, req.body.id_empleado, req.body.usuario, req.body.pwd, req.body.perfil, req.body.cod_sucursal, req.body.status];
+    // DB-0015: el password se guarda como hash bcrypt; vacío = conservar el actual (el SP exige uno para un usuario nuevo)
+    let pwd_hash = "";
+    const pwd = req.body.pwd || "";
+    if (pwd != "") {
+      const motivo = passwords.validarNuevo(pwd);
+      if (motivo != "") return res.send(motivo);
+      pwd_hash = await passwords.cifrar(pwd);
+    }
+    let data = [req.user.IdEmpresaCliente, req.body.id_empleado, req.body.usuario, pwd_hash, req.body.perfil, req.body.cod_sucursal, req.body.status];
     await pool.query("Call usp_gestiona_usuario (?)", [data]).then(function(result){
       let r =result[0];
             if((r[0]).cod=="00"){
