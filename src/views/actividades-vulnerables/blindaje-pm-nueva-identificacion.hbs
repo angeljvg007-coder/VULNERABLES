@@ -1,0 +1,81 @@
+{{!-- Persona moral nueva, PM-1: identificación (datos del aviso del SAT, todos obligatorios). 2026-12-15 Osiris Quiroz --}}
+{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}
+{{> av-pasos paso=2 pm=true}}
+<script src="/js/FormsValidations/AVFormulario.js?v=1.5"></script>
+<script src="/js/FormsValidations/BlindajePMNueva.js?v=1.1"></script>
+<div class="row">
+  <div class="col-sm-4">
+    {{> av-cotizacion op=op}}
+  </div>
+  <div class="col-sm-8">
+    <div class="box box-info color_forma box-padding">
+      <div class="box-body" style="background-color:white;">
+        {{> av-pm-pasos sub=1 campos_error=campos_error pideCuenta=pideCuenta}}
+        <form action="{{avBase}}/pm/identificacion" method="POST" id="frmAVPMNueva" class="av-form" autocomplete="off">
+          <div class="av-seccion">Nombre y datos fiscales</div>
+          <div class="form-group">
+            <label for="txtRazonSocial">Razón social</label>
+            <input type="text" id="txtRazonSocial" name="txtRazonSocial" class="form-control av-mayus" maxlength="150" value="{{data.txtRazonSocial}}" required>
+          </div>
+          <div class="form-group">
+            <label for="txtNombreComercial">Nombre comercial</label>
+            <input type="text" id="txtNombreComercial" name="txtNombreComercial" class="form-control av-mayus" maxlength="100" value="{{data.txtNombreComercial}}">
+            <small class="text-muted">Si lo dejas vacío se usa la razón social.</small>
+          </div>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboNacionalidad">Nacionalidad</label>
+              <select id="cboNacionalidad" name="cboNacionalidad" class="form-control select2" required>
+                {{#select data.cboNacionalidad}}<option value="">Selecciona...</option>{{#each result_nacionalidad}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtRFC" id="lblRFC">RFC</label>
+              <input type="text" id="txtRFC" name="txtRFC" class="form-control av-mayus" maxlength="20" value="{{data.txtRFC}}" style="font-family:monospace" required>
+              <small class="text-muted" id="hlpRFC">12 posiciones.</small>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtFechaConstitucion">Fecha de constitución</label>
+              <input type="text" id="txtFechaConstitucion" name="txtFechaConstitucion" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" placeholder="dd/mm/aaaa" value="{{data.txtFechaConstitucion}}" required>
+            </div></div>
+          </div>
+
+          <div class="av-seccion">Clasificación</div>
+          <div class="form-group">
+            <label for="cboActividad">Actividad mercantil (giro)</label>
+            <select id="cboActividad" name="cboActividad" class="form-control select2" required>
+              {{#select data.cboActividad}}<option value="">Selecciona...</option>{{#each result_actividad}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+            </select>
+          </div>
+          <div class="row">
+            <div class="col-sm-6"><div class="form-group">
+              <label for="cboNaturalezaJuridica">Naturaleza jurídica</label>
+              <select id="cboNaturalezaJuridica" name="cboNaturalezaJuridica" class="form-control" required>
+                {{#select data.cboNaturalezaJuridica}}<option value="">Selecciona...</option>{{#each result_naturaleza}}<option value="{{id}}">{{clave}} · {{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+              <small class="text-muted">Con "9 · Ninguna de las anteriores" la operación debe llevar al menos un beneficiario controlador.</small>
+            </div></div>
+            <div class="col-sm-6"><div class="form-group">
+              <label for="cboTipoPM">Tipo de persona moral</label>
+              <select id="cboTipoPM" name="cboTipoPM" class="form-control select2" required>
+                {{#select data.cboTipoPM}}<option value="">Selecciona...</option>{{#each result_tipo_pm}}<option value="{{id}}" data-clave="{{clave}}">{{clave}} · {{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+          </div>
+          <div class="form-group" id="dvOtroTipoPM" style="display:none">
+            <label for="txtOtroTipoPM">Otro tipo de persona moral</label>
+            <input type="text" id="txtOtroTipoPM" name="txtOtroTipoPM" class="form-control av-mayus" maxlength="100" value="{{data.txtOtroTipoPM}}" placeholder="De 5 a 100 caracteres">
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <div class="col-md-12">
+              <input type="submit" class="btn btn-custom pull-right" value="Continuar">
+              {{> button-cancelar tituloButton = "Cancelar operación" url=urlcancelar mensaje = "¿Estás seguro de que deseas cancelar la operación? La información capturada se borrará."}}
+            </div>
+          </div>
+        </form>
+        <div style="margin-top:8px"><a href="{{avBase}}/pm/regresar"><i class="fa fa-arrow-left"></i> Regresar a la operación sin cambios</a></div>
+      </div>
+    </div>
+  </div>
+</div>

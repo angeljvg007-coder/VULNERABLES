@@ -333,6 +333,74 @@ Observaciones 9.2:
 
 ---
 
+## 12. Fase 3a: representante, cuenta según instrumento y BC según naturaleza (2026-12-15)
+
+La PM de prueba tiene naturaleza **9 "Ninguna de las anteriores"** y **no tiene apoderado** registrado.
+
+| # | Paso | Resultado esperado | ✓ |
+|---|---|---|---|
+| 12.1 | Nueva operación PM, paso 1 con instrumento **1 · Efectivo** (monto `150000`) · Continuar · elige la PM | **No** aparece la tabla de cuenta origen; dice "No se pide cuenta origen: el pago es con Efectivo…". Debajo del combo: RFC, fecha de constitución y "Ninguna de las anteriores" | [ ] |
+| 12.2 | Revisa la sección **Representante o persona que realiza la operación** | Nombre y apellido paterno con `*`; los campos vacíos (la PM no tiene apoderado) | [ ] |
+| 12.3 | Llena lo demás, BC en **No** · Continuar | No avanza: "…naturaleza jurídica… debe llevar al menos un beneficiario controlador" y el aviso del representante "captura al menos la fecha de nacimiento, el RFC o la CURP" | [ ] |
+| 12.4 | Representante `ANA LOPEZ`, fecha `16/03/1980`, RFC `LOAA800315AB1` · Continuar | "…la fecha de nacimiento, el RFC y la CURP no coinciden entre sí." (aviso del servidor) | [ ] |
+| 12.5 | Corrige la fecha a `15/03/1980`, captura un BC (LAURA se precarga) y figuras `0` · Continuar | Pasa a la confirmación: tarjeta **Representante que realiza la operación**, "Representante: SIN COINCIDENCIA en listas negras" y Cuenta origen "No aplica (pago con Efectivo)" | [ ] |
+| 12.6 | Confirma | Comprobante con **Representante que realizó la operación** y su nombre bajo "Firma del representante…"; sin cuenta origen | [ ] |
+| 12.7 | Repite con instrumento **8 · Transferencia** | La tabla de cuenta origen vuelve a aparecer y es obligatoria | [ ] |
+| 12.8 | Representante con apellido paterno `COINCIDENCIA` · Continuar | No avanza: "El representante que realiza la operación tiene coincidencia en listas negras…" | [ ] |
+| 12.9 | (Opcional) Captura el apoderado de la PM en Mantenimiento → Persona Moral y vuelve a elegirla en AV | El representante se precarga con el apoderado | [ ] |
+
+BD (folio de 12.6): `select rep_nombre, rep_apaterno, rep_fec_nacimiento, rep_rfc, rep_resultado_listas, cta_origen_num, tiene_bc from av_operacion where folio = '<FOLIO>';` → ANA · LOPEZ · 1980-03-15 · LOAA800315AB1 · SIN COINCIDENCIA · NULL · 1.
+
+## 13. Fase 3b: persona moral nueva dentro de la operación (2026-12-15)
+
+Antes de empezar:
+- Corre una vez `./docker/seed/18_seed_catalogos_riesgo_cliente_pm.sh`. Carga los catálogos de riesgo del cliente PM de EM003; sin ellos la PM nueva no se puede calificar. Ya está corrido en tu BD local.
+- Reinicia la App y vuelve a entrar.
+- En el paso 1 elige un instrumento de **transferencia** (clave 8, 9 o 10) para que se pida la cuenta (PM-4).
+
+| # | Acción | Esperado | ✔ |
+|---|---|---|---|
+| 13.1 | Llega al paso 2 | Arriba de "Persona moral" aparecen las opciones **Registrada** (marcada) y **Nueva** | [ ] |
+| 13.2 | Marca **Nueva** | Abre la pantalla **1 Identificación** con los subpasos 1 a 4 arriba | [ ] |
+| 13.3 | Continuar con todo vacío | Un solo aviso con los obligatorios; los campos se marcan en rojo | [ ] |
+| 13.4 | Tipo de PM `99 · Otro` | Aparece "Otro tipo de persona moral" (de 5 a 100 caracteres) | [ ] |
+| 13.5 | Captura: razón social `TRANSPORTES NORTE AV SA DE CV`, nacionalidad México, RFC `TNA180320XY2`, fecha de constitución `21/03/2018`, cualquier actividad, naturaleza `9`, tipo de PM normal · Continuar | No avanza: "la fecha de constitución no coincide con la del RFC" | [ ] |
+| 13.6 | Corrige la fecha a `20/03/2018` · Continuar | Pasa a **2 Constitución y registro**; arriba se ve la razón social y el RFC | [ ] |
+| 13.7 | Lugar de constitución: Nacional, México, Ciudad de México, Cuauhtémoc. Lo demás vacío · Continuar | Pasa a **3 Domicilio y contacto** (la sección es opcional) | [ ] |
+| 13.8 | CP `06600`, colonia, calle `REFORMA`, número `10`; teléfono MX `5512345678` · Continuar | Pasa a **4 Cuenta origen** | [ ] |
+| 13.9 | Banco de México, CLABE `012180009999888877`, MXN · **Terminar y validar en listas negras** | Regresa al paso 2 con el mensaje verde y la tarjeta de la PM (SIN COINCIDENCIA). No se pide la cuenta en tabla | [ ] |
+| 13.10 | **Ver detalle**, luego **Editar** | El detalle muestra domicilio, teléfono y cuenta. Editar abre la pantalla 1 con los datos; "Regresar a la operación sin cambios" vuelve con la tarjeta igual | [ ] |
+| 13.11 | Captura el resto (actividad, origen, representante, vehículo) sin BC · Continuar | No avanza: la naturaleza 9 exige al menos un BC | [ ] |
+| 13.12 | Agrega un BC · Continuar · Confirma | Llega a la confirmación y al comprobante con la PM nueva y su cuenta | [ ] |
+| 13.13 | Nueva operación, PM **Nueva** con el RFC `BPA010101AA1` | No avanza de la pantalla 1: "Ya existe una persona moral con el RFC… Elígela como persona moral registrada" | [ ] |
+| 13.14 | PM nueva con razón social `COINCIDENCIA SA DE CV` (RFC nuevo) hasta Terminar | No regresa al paso 2: "La persona moral tiene coincidencia en listas negras…" | [ ] |
+| 13.15 | Nueva operación con instrumento **efectivo**, PM Nueva | Solo 3 subpasos; en la pantalla 3 el botón dice "Terminar y validar en listas negras" | [ ] |
+| 13.16 | En la tarjeta, **Quitar** · Aceptar | Vuelve a "Registrada" con el combo; mensaje "Persona moral quitada de la operación" | [ ] |
+| 13.17 | Teclea `20032018` en la fecha de constitución (PM-1), la de inscripción (PM-2) y la de nacimiento del representante (paso 2) | Se ve `20/03/2018` mientras escribes; una fecha incompleta se borra al salir del campo | [ ] |
+| 13.18 | PM-1 con RFC `TRB180320AB1` y fecha `21/03/2018` (no coincide) · Continuar | Además del aviso, la fecha de constitución queda en rojo y con el cursor. Lo mismo con cualquier error que regrese el servidor en PM-1 a PM-4 | [ ] |
+
+BD (folio de 13.12):
+```sql
+select cod_pm, razon_social, rfc, origen_alta, status_pld, nivel_riesgo from pm_datos_generales where rfc = 'TNA180320XY2';
+-- TRANSPORTES NORTE AV SA DE CV · AV · 2 · 1.00
+select cod_banco, num_cuenta, divisa_cuenta from pm_datos_bancarios where cod_pm = '<COD_PM>';
+select cod_cliente, cta_origen_num, rep_nombre, tiene_bc from av_operacion where folio = '<FOLIO>';
+-- cod_cliente = <COD_PM> · 012180009999888877
+```
+
+La PM se da de alta en el expediente al pulsar **Continuar** en el paso 2, no al terminar sus pantallas. Si cancelas antes, no queda registrada.
+
+Observaciones de la prueba (2026-12-15, sección 13 pasó completa con el folio 901261215E8FFU4; las dos primeras se corrigieron el 2026-12-16, ver 13.17 y 13.18):
+- 13.5: el error "fecha de constitución no coincide con el RFC" (validación del servidor) no marca en rojo el campo. Lo mismo pasa con los demás errores que regresa el servidor en las pantallas PM-1 a PM-4: hay que marcar el campo que falló.
+- 13.11: la fecha de nacimiento del representante (paso 2) no aplica el formato dd/mm/aaaa al teclear (queda `15091980`). Tampoco la fecha de constitución (PM-1) ni la de inscripción (PM-2). Falta la máscara `data-inputmask-alias="dd/mm/yyyy"` y `.inputmask()` en BlindajePMValidation.js y BlindajePMNueva.js, como en Mantenimiento PM.
+- 13.3: Nacionalidad no se marca en rojo porque viene precargada con México. No es error.
+
+Si dejas vacío el lugar de constitución, la PM califica 0 y no Bajo. Es el comportamiento actual, anotado para Cumplimiento (duda C11).
+
+En la BD local quedó la PM de la prueba por script **TRANSPORTES PRUEBA AV** (`PM00326348001`, RFC `TPA150610AB1`). Aparece como registrada en el combo.
+
+---
+
 ## Lo que esta prueba no cubre en local
 
 - **Listas negras de la PM:** EM003 no tiene activa la regla 5 de listas, así que la razón social no se valida en listas en local (los BC sí, con `LISTAS_SIMULADAS`).
@@ -354,5 +422,7 @@ Observaciones 9.2:
 | 9 Excepciones | | | |
 | 10 PF | | | |
 | 11 Riesgo PM | | | |
+| 12 Fase 3a | | | |
+| 13 Fase 3b | | | |
 
 Probó: ____________________ · Fecha: ____________

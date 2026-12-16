@@ -1,0 +1,62 @@
+{{!-- Persona moral nueva, PM-2: constitución y registro. Todo opcional (D1: lo completa Cumplimiento). 2026-12-15 Osiris Quiroz --}}
+{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}
+{{> av-pasos paso=2 pm=true}}
+<script src="/js/FormsValidations/AVFormulario.js?v=1.5"></script>
+<script src="/js/ajx-pais-estado-municipio.js" lang="text/javascript"></script>
+<script src="/js/FormsValidations/BlindajePMNueva.js?v=1.1"></script>
+<div class="row">
+  <div class="col-sm-4">
+    {{> av-cotizacion op=op}}
+  </div>
+  <div class="col-sm-8">
+    <div class="box box-info color_forma box-padding">
+      <div class="box-body" style="background-color:white;">
+        {{> av-pm-pasos sub=2 campos_error=campos_error pideCuenta=pideCuenta razonPM=razonPM rfcPM=rfcPM}}
+        <p class="text-muted" style="font-size:12px"><i class="fa fa-info-circle"></i> Esta sección es <b>opcional</b>: si no tienes los datos a la mano, continúa; Cumplimiento los completa después en el expediente.</p>
+        <form action="{{avBase}}/pm/constitucion" method="POST" id="frmAVPMNueva" class="av-form" autocomplete="off">
+          <div class="av-seccion">Lugar de constitución</div>
+          {{> ctrl-pais-estado-municipio idControl = "1" desPais = "País de constitución" dataCtrl=dataCtrl desEstado = "Estado de constitución" desMunicipio = "Municipio de constitución"}}
+
+          <div class="av-seccion">Registro</div>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtEscritura">N.º de escritura constitutiva</label>
+              <input type="text" id="txtEscritura" name="txtEscritura" class="form-control" maxlength="15" inputmode="numeric" value="{{data.txtEscritura}}">
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtFolioMercantil">N.º de folio mercantil</label>
+              <input type="text" id="txtFolioMercantil" name="txtFolioMercantil" class="form-control" maxlength="15" inputmode="numeric" value="{{data.txtFolioMercantil}}">
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtFechaInscripcion">Fecha de inscripción en el RPP</label>
+              <input type="text" id="txtFechaInscripcion" name="txtFechaInscripcion" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" placeholder="dd/mm/aaaa" value="{{data.txtFechaInscripcion}}">
+            </div></div>
+          </div>
+
+          <div class="av-seccion">Operación</div>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboNoEmpleados">N.º de empleados</label>
+              <select id="cboNoEmpleados" name="cboNoEmpleados" class="form-control">
+                {{#select data.cboNoEmpleados}}<option value="">Selecciona...</option>{{#each result_empleados}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+          </div>
+          <div class="form-group">
+            <label for="txtDescription1">Objeto social</label>
+            <textarea id="txtDescription1" name="txtDescription1" class="form-control" rows="4" maxlength="3000" placeholder="Describe el objeto social">{{data.txtDescription1}}</textarea>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <div class="col-md-12">
+              <input type="submit" class="btn btn-custom pull-right" value="Continuar">
+              <a href="{{avBase}}/pm/identificacion" class="btn btn-default pull-right" style="margin-right:10px">Anterior</a>
+              {{> button-cancelar tituloButton = "Cancelar operación" url=urlcancelar mensaje = "¿Estás seguro de que deseas cancelar la operación? La información capturada se borrará."}}
+            </div>
+          </div>
+        </form>
+        <div style="margin-top:8px"><a href="{{avBase}}/pm/regresar"><i class="fa fa-arrow-left"></i> Regresar a la operación sin cambios</a></div>
+      </div>
+    </div>
+  </div>
+</div>

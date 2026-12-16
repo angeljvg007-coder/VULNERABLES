@@ -39,8 +39,18 @@
   <dl>
     <dt>Razón social</dt><dd>{{operacion.cliente}}</dd>
     <dt>RFC</dt><dd>{{operacion.rfc}}</dd>
-    <dt>Cuenta origen</dt><dd>{{operacion.cta_origen_banco}} · {{operacion.cta_origen_num}} · {{operacion.cta_origen_divisa}} · {{operacion.cta_origen_pais}}</dd>
+    {{#if operacion.cta_origen_num}}<dt>Cuenta origen</dt><dd>{{operacion.cta_origen_banco}} · {{operacion.cta_origen_num}} · {{operacion.cta_origen_divisa}} · {{operacion.cta_origen_pais}}</dd>{{/if}}
   </dl>
+  {{!-- 2026-12-15 Osiris Quiroz: DB-0013 representante o persona que realizó la operación --}}
+  {{#if operacion.rep_nombre}}
+  <h5>Representante que realizó la operación</h5>
+  <dl>
+    <dt>Nombre</dt><dd>{{operacion.rep_nombre}}</dd>
+    <dt>Fecha de nacimiento</dt><dd>{{operacion.rep_fec_nacimiento}}</dd>
+    <dt>RFC / CURP</dt><dd>{{operacion.rep_rfc}} / {{operacion.rep_curp}}</dd>
+    <dt>Listas negras</dt><dd>{{operacion.rep_resultado_listas}}</dd>
+  </dl>
+  {{/if}}
   {{else}}
   <h5>Cliente</h5>
   <dl>
@@ -91,7 +101,7 @@
   </dl>
 
   <div class="av-firmas">
-    <div>Firma del {{#compare operacion.tipo_persona "==" "PM"}}representante de la persona moral{{else}}cliente{{/compare}}</div>
+    <div>Firma del {{#compare operacion.tipo_persona "==" "PM"}}representante de la persona moral{{#if operacion.rep_nombre}}<br>{{operacion.rep_nombre}}{{/if}}{{else}}cliente{{/compare}}</div>
     <div>Firma de quien atendió</div>
   </div>
 </div>

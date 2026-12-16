@@ -57,6 +57,7 @@
       <h5>Validaciones de cumplimiento</h5>
       <dl>
         <dt>Persona moral</dt><dd>Validada según las reglas de la empresa</dd>
+        <dt>Representante</dt><dd>{{datos.representante.resultado_listas}} en listas negras</dd>
         <dt>Beneficiarios controladores</dt><dd>{{#if datos.tiene_bc}}{{datos.bcs.length}} · todos SIN COINCIDENCIA en listas negras{{else}}No aplica (no hay otro beneficiario controlador){{/if}}</dd>
         {{#if datos.tiene_bc}}<dt>Figuras jurídicas antes del BC</dt><dd>{{datos.total_fig_juridicas}}</dd>{{/if}}
         <dt>Reglas PLD</dt><dd>Se vuelven a aplicar al confirmar</dd>
@@ -70,9 +71,19 @@
           <dl>
             <dt>Razón social</dt><dd>{{cte.nombre_cliente}}</dd>
             <dt>RFC</dt><dd>{{cte.rfc}}</dd>
-            <dt>Cuenta origen</dt><dd>{{datos.cuenta.banco}} · <span style="font-family:monospace">{{datos.cuenta.num_cuenta}}</span> · {{datos.cuenta.divisa_cuenta}} · {{datos.cuenta.pais_origen_cuenta}}</dd>
+            {{#if datos.cuenta}}<dt>Cuenta origen</dt><dd>{{datos.cuenta.banco}} · <span style="font-family:monospace">{{datos.cuenta.num_cuenta}}</span> · {{datos.cuenta.divisa_cuenta}} · {{datos.cuenta.pais_origen_cuenta}}</dd>
+            {{else}}<dt>Cuenta origen</dt><dd>No aplica (pago con {{op.instrumento.descripcion}})</dd>{{/if}}
             <dt>Actividad económica</dt><dd>{{datos.seguridad.actividad_economica_desc}}</dd>
             <dt>Origen de los recursos</dt><dd>{{datos.seguridad.origen_recursos_desc}}</dd>
+          </dl>
+        </div>
+        {{!-- 2026-12-15 Osiris Quiroz: DB-0013 representante --}}
+        <div class="av-tarjeta">
+          <h5>Representante que realiza la operación <a href="{{avBase}}/datos">Editar</a></h5>
+          <dl>
+            <dt>Nombre</dt><dd>{{datos.representante.nombre}} {{datos.representante.apaterno}} {{datos.representante.amaterno}}</dd>
+            <dt>Fecha de nacimiento</dt><dd>{{datos.representante.fec_nacimiento_dmy}}</dd>
+            <dt>RFC / CURP</dt><dd>{{datos.representante.rfc}} / {{datos.representante.curp}}</dd>
           </dl>
         </div>
         {{#each datos.bcs}}

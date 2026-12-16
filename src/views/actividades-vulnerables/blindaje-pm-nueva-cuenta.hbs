@@ -1,0 +1,56 @@
+{{!-- Persona moral nueva, PM-4: cuenta origen (solo si el pago sale de una cuenta, D3). 2026-12-15 Osiris Quiroz --}}
+{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}
+{{> av-pasos paso=2 pm=true}}
+<script src="/js/FormsValidations/AVFormulario.js?v=1.5"></script>
+<script src="/js/FormsValidations/BlindajePMNueva.js?v=1.1"></script>
+<div class="row">
+  <div class="col-sm-4">
+    {{> av-cotizacion op=op}}
+  </div>
+  <div class="col-sm-8">
+    <div class="box box-info color_forma box-padding">
+      <div class="box-body" style="background-color:white;">
+        {{> av-pm-pasos sub=4 campos_error=campos_error pideCuenta=pideCuenta razonPM=razonPM rfcPM=rfcPM}}
+        <p class="text-muted" style="font-size:12px"><i class="fa fa-info-circle"></i> El pago es con {{op.instrumento.descripcion}}: captura la cuenta de la persona moral de la que sale. Se registra en su expediente y se usa como cuenta origen de esta operación.</p>
+        <form action="{{avBase}}/pm/cuenta" method="POST" id="frmAVPMNueva" class="av-form" autocomplete="off">
+          <div class="row">
+            <div class="col-sm-6"><div class="form-group">
+              <label for="cboPaisOrigenCuenta">País de la cuenta</label>
+              <select id="cboPaisOrigenCuenta" name="cboPaisOrigenCuenta" class="form-control select2" required>
+                {{#select data.cboPaisOrigenCuenta}}<option value="">Selecciona...</option>{{#each result_paises}}<option value="{{cod_pais}}">{{pais}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+            <div class="col-sm-6"><div class="form-group">
+              <label for="cboBanco">Banco</label>
+              <select id="cboBanco" name="cboBanco" class="form-control select2" required>
+                {{#select data.cboBanco}}<option value="">Selecciona...</option>{{#each result_bancos}}<option value="{{cod_banco}}">{{banco}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtClabeBanco">CLABE o número de cuenta</label>
+              <input type="text" id="txtClabeBanco" name="txtClabeBanco" class="form-control" maxlength="18" inputmode="numeric" value="{{data.txtClabeBanco}}" style="font-family:monospace" required>
+              <small class="text-muted">En México: CLABE de 18 dígitos o cuenta de 10 u 11.</small>
+            </div></div>
+            <div class="col-sm-6"><div class="form-group">
+              <label for="cboDivisaCuenta">Divisa de la cuenta</label>
+              <select id="cboDivisaCuenta" name="cboDivisaCuenta" class="form-control select2" required>
+                {{#select data.cboDivisaCuenta}}<option value="">Selecciona...</option>{{#each result_divisas}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <div class="col-md-12">
+              <input type="submit" class="btn btn-custom pull-right" value="Terminar y validar en listas negras">
+              <a href="{{avBase}}/pm/domicilio" class="btn btn-default pull-right" style="margin-right:10px">Anterior</a>
+              {{> button-cancelar tituloButton = "Cancelar operación" url=urlcancelar mensaje = "¿Estás seguro de que deseas cancelar la operación? La información capturada se borrará."}}
+            </div>
+          </div>
+        </form>
+        <div style="margin-top:8px"><a href="{{avBase}}/pm/regresar"><i class="fa fa-arrow-left"></i> Regresar a la operación sin cambios</a></div>
+      </div>
+    </div>
+  </div>
+</div>

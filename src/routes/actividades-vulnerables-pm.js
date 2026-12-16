@@ -11,6 +11,8 @@
 //     remesa PM; calificación con usp_califica_remesa_out_pm.
 // La consulta y el comprobante son los de PF (/actividades-vulnerables/consulta y /comprobante/:folio).
 // Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-12-08
+// 2026-12-15 Osiris Quiroz: fase 3b, la PM puede ser "Registrada" (combo) o "Nueva": se captura por secciones
+//   (PM-1 a PM-4, como el BC), se valida en listas negras y se da de alta al continuar (operacionAVPM.js).
 const express = require("express");
 const router = express.Router();
 const pool = require("../database");
@@ -21,6 +23,7 @@ const fn_pld = require("../lib/reglas_pld_in");
 const catalogosBD = require("../lib/catalogosBD");
 const catalogosAV = require("../lib/catalogosAV");
 const operacionAV = require("../lib/operacionAV");
+const operacionAVPM = require("../lib/operacionAVPM");
 const listas = require("../lib/Apis/Listas");
 
 const BASE = "/actividades-vulnerables-pm";
@@ -50,7 +53,7 @@ router.use(BASE, isLoggedIn,
     });
 
 function limpiaSesionAV(req) {
-    ["EnvioCotizacion", "cte", "Identificacion", "remesa", "avOp", "avDatos", "avPaso3", "avBC", "avBCs", "avBCCaptura", "avBCIdx",
+    ["EnvioCotizacion", "cte", "Identificacion", "remesa", "avOp", "avDatos", "avPaso3", "avBC", "avBCs", "avBCCaptura", "avBCIdx", "avRepListas", "avPMCaptura", "avPMNueva",
      "folio_operacion_av", "fecha_registro_av"].forEach(k => delete req.session[k]);
 }
 
@@ -180,10 +183,14 @@ async function renderDatos(req, res, extra = {}) {
     const fecha = catalogosAV.fechaRegistro(req);
     const b = extra.body || req.session.avPaso3 || {};
     const val = (campo, def) => (b[campo] !== undefined ? b[campo] : (def === undefined || def === null ? "" : def));
-    const cod_pm = val("cboPM");
+    const pideCuenta = await operacionAV.pideCuenta(req.session.avOp);
+    // Persona moral "Registrada" (combo) o "Nueva" (capturada en las pantallas PM-1 a PM-4).
+    const optPMTipo = val("optPMTipo", req.session.avPMNueva ? "N" : "R") === "N" ? "N" : "R";
+    const pmNueva = req.session.avPMNueva ? (await operacionAVPM.armar(req, req.session.avPMNueva, pideCuenta)).pm : null;
+    const cod_pm = optPMTipo === "R" ? val("cboPM") : "";
     const [result_pm, cuentas, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje] = await Promise.all([
         catalogosBD.Cat_clientes_pm(req),
-        cod_pm ? operacionAV.cuentasPM(req, cod_pm) : [],
+        cod_pm && pideCuenta ? operacionAV.cuentasPM(req, cod_pm) : [],
         pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? order by b.descripcion", [req.user.IdEmpresaCliente]),
         pool.query("select a.id as id, a.descripcion from vw_origen_recursos_empresa a where a.id_empresa = ? and a.id <> 0 and a.status = 1 and tipo_producto = 'PE'", [req.user.IdEmpresaCliente]),
         catalogosAV.vigentes(C.ESTADO_VEHICULO, fecha),
@@ -195,15 +202,29 @@ async function renderDatos(req, res, extra = {}) {
     const bcs = [];
     for (const cap of req.session.avBCs || []) bcs.push((await operacionAV.armarBC(req, cap)).bc);
     bcs.forEach((x, i) => { x.idx = i; x.numero = i + 1; });
+    // Representante (D4): lo capturado o, la primera vez, el apoderado del expediente de la PM.
+    let pmInfo = null, rep = null;
+    if (optPMTipo === "N" && pmNueva) {
+        pmInfo = { exige_bc: pmNueva.naturaleza_clave === "9", faltan_datos_sat: false };
+    } else if (cod_pm) {
+        const rp = await operacionAV.personaMoral(req, cod_pm);
+        pmInfo = rp.pm || null;
+        if (b.txtRepNombre === undefined) {
+            const apo = await operacionAV.apoderadoPM(req, cod_pm);
+            if (apo) rep = { nombre: apo.nombre, apaterno: apo.apaterno, amaterno: apo.amaterno, fecNac: apo.fec_nacimiento, rfc: apo.rfc, curp: apo.curp };
+        }
+    }
+    rep = rep || { nombre: val("txtRepNombre"), apaterno: val("txtRepApaterno"), amaterno: val("txtRepAmaterno"), fecNac: val("txtRepFecNac"),
+                   rfc: val("txtRepRFC"), curp: val("txtRepCURP") };
     const data = {
-        cboPM: cod_pm, actividad: val("cboActividad"), origen: val("cboOrigen"),
+        cboPM: cod_pm, optPMTipo, actividad: val("cboActividad"), origen: val("cboOrigen"), rep,
         optBC: bcs.length ? val("optBC", "1") : "0", figJuridicas: val("txtFigJuridicas"),
         veh: { marca: val("txtMarca"), modelo: val("txtModelo"), anio: val("txtAnio"), vin: val("txtVIN"), repuve: val("txtRepuve"), placas: val("txtPlacas"),
                estado: val("cboEstadoVehiculo"), nivel: val("cboNivelBlindaje") },
     };
     res.render("actividades-vulnerables/blindaje-pm-datos", Object.assign({
         folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, data, bcs,
-        result_pm, cuentas, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje, urlcancelar: URL_CANCELAR,
+        result_pm, cuentas, pideCuenta, pmInfo, pmNueva, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje, urlcancelar: URL_CANCELAR,
     }, extra));
 }
 
@@ -217,15 +238,74 @@ router.get(BASE + '/cuentas/:cod_pm', isLoggedIn, async (req, res) => {
     if (!sesionPaso2(req)) return res.status(440).json({ error: MSG_EXPIRO });
     const rp = await operacionAV.personaMoral(req, req.params.cod_pm);
     if (rp.error) return res.json({ error: rp.error, cuentas: [] });
-    res.json({ pm: { razon_social: rp.pm.razon_social, rfc: rp.pm.rfc, fecha_constitucion: rp.pm.fecha_constitucion }, cuentas: await operacionAV.cuentasPM(req, rp.pm.cod_pm) });
+    const pideCuenta = await operacionAV.pideCuenta(req.session.avOp);
+    res.json({
+        pm: { razon_social: rp.pm.razon_social, rfc: rp.pm.rfc, fecha_constitucion: rp.pm.fecha_constitucion, naturaleza: rp.pm.naturaleza,
+              exige_bc: rp.pm.exige_bc, faltan_datos_sat: rp.pm.faltan_datos_sat },
+        pideCuenta,
+        cuentas: pideCuenta ? await operacionAV.cuentasPM(req, rp.pm.cod_pm) : [],
+        apoderado: await operacionAV.apoderadoPM(req, rp.pm.cod_pm),
+    });
 });
 
 router.post(BASE + '/new-datos', isLoggedIn, async (req, res) => {
     if (!sesionPaso2(req)) return expiro(req, res);
     const folio = req.session.folio_operacion_av;
     req.session.avPaso3 = Object.assign({}, req.body);
-    const { errores, datos } = await operacionAV.validarDatosPM(req, req.body, req.session.avBCs || []);
+    // PM nueva: se valida todo con la captura (sin darla de alta todavía) y solo si la pantalla está completa se
+    // da de alta en el expediente, se califica y se continúa como una PM registrada.
+    const esNueva = req.body.optPMTipo === "N";
+    let pmNueva = null;
+    if (esNueva) {
+        if (!req.session.avPMNueva) return renderDatos(req, res, { alert_message: "Captura la persona moral nueva (botón \"Capturar persona moral\").", body: req.body });
+        const ra = await operacionAVPM.armar(req, req.session.avPMNueva, await operacionAV.pideCuenta(req.session.avOp));
+        if (ra.errores.length) return renderDatos(req, res, { alert_message: ra.errores.join(" ") + " Corrígelo con \"Editar\" en la persona moral.", body: req.body });
+        if (ra.pm.resultado_listas !== "SIN COINCIDENCIA") return renderDatos(req, res, { alert_message: "Falta validar a la persona moral en listas negras; edítala y termina su captura.", body: req.body });
+        pmNueva = ra.pm;
+    }
+    const { errores, datos } = await operacionAV.validarDatosPM(req, req.body, req.session.avBCs || [], req.session.avOp, pmNueva);
     if (errores.length) return renderDatos(req, res, { alert_message: errores.join(" "), body: req.body });
+
+    // Listas negras del representante (como PF). Con coincidencia o sin poder validar no se continúa (C3).
+    // Se valida una vez por persona capturada: si regresa sin cambiarla, no se vuelve a consultar el servicio.
+    const r = datos.representante;
+    const llaveRep = operacionAV.llaveRepresentante(r);
+    if (!req.session.avRepListas || req.session.avRepListas.llave !== llaveRep) {
+        const resplt = await listas.validaListasNegras({
+            busqueda: "GIRO", tipo_persona: "PF", nombre: r.nombre, apaterno: r.apaterno, amaterno: r.amaterno,
+            fechanacimientoCon: r.fec_nacimiento, fechanacimientoyyyyMMdd: r.fec_nacimiento, fechanacimiento: r.fec_nacimiento_dmy,
+            rfc: r.rfc, curp: r.curp, rfcPM: "", nombrePM: "",
+        }, req.user.IdEmpresaCliente, 0);
+        if (resplt.code == "01") {
+            return renderDatos(req, res, { alert_message: "El representante que realiza la operación tiene coincidencia en listas negras. No es posible continuar; comunícate con el área de cumplimiento.", body: req.body });
+        }
+        if (resplt.code != "00") {
+            return renderDatos(req, res, { alert_message: "No fue posible validar al representante en listas negras: " + (resplt.msg || "intenta de nuevo"), body: req.body });
+        }
+        req.session.avRepListas = { llave: llaveRep, resultado: "SIN COINCIDENCIA" };
+    }
+    r.resultado_listas = req.session.avRepListas.resultado;
+
+    if (esNueva) {
+        const alta = await operacionAVPM.darDeAlta(req, pmNueva);
+        if (alta.cod_pm) req.session.avPMNueva.cod_pm = alta.cod_pm; // un reintento actualiza la misma PM
+        if (alta.code === "PLD") {
+            // Cayó en una regla PLD del cliente PM: Cumplimiento ya recibió el aviso; la operación no sigue.
+            limpiaSesionAV(req);
+            req.flash("alert_message", "La persona moral se registró (código " + alta.cod_pm + ") pero quedó en revisión de Cumplimiento: " +
+                alta.message + " No es posible continuar la operación.");
+            return res.redirect('/menu');
+        }
+        if (alta.code !== "00") return renderDatos(req, res, { alert_message: alta.message, body: req.body });
+        const rp = await operacionAV.personaMoral(req, alta.cod_pm);
+        if (rp.error) return renderDatos(req, res, { alert_message: rp.error, body: req.body });
+        datos.pm = rp.pm;
+        if (datos.cuenta) {
+            const cuentas = await operacionAV.cuentasPM(req, alta.cod_pm);
+            datos.cuenta = cuentas.find(c => c.id === datos.cuenta.id) || null;
+            if (!datos.cuenta) return renderDatos(req, res, { alert_message: "No se encontró la cuenta registrada de la persona moral; intenta de nuevo.", body: req.body });
+        }
+    }
 
     req.session.cte = {
         tipo_persona: "PM", cod_cliente: datos.pm.cod_pm, nombre_cliente: datos.pm.razon_social, apaterno_cliente: "", amaterno_cliente: "",
@@ -252,6 +332,147 @@ router.post(BASE + '/new-datos', isLoggedIn, async (req, res) => {
     if (det.code != "00") return renderDatos(req, res, { alert_message: det.message, body: req.body });
     req.session.avDatos = datos;
     res.redirect(BASE + '/confirmacion');
+});
+
+// ---------- Persona moral nueva (pantallas PM-1 a PM-4) ----------
+// "Capturar" o "Editar" mandan la pantalla de la PM tal como va (sin validar) a /pm/iniciar. La captura vive en
+// req.session.avPMCaptura; al terminar la última sección (con listas negras) pasa a req.session.avPMNueva.
+
+const PM_SECCIONES = ["identificacion", "constitucion", "domicilio", "cuenta"];
+
+function capturaPM(req, res) {
+    if (!sesionPaso2(req)) { expiro(req, res); return null; }
+    if (!req.session.avPMCaptura) { res.redirect(BASE + '/datos'); return null; }
+    return req.session.avPMCaptura;
+}
+
+async function renderPM(req, res, seccion, extra = {}) {
+    const cap = req.session.avPMCaptura || {};
+    const pideCuenta = await operacionAV.pideCuenta(req.session.avOp);
+    const hoy = catalogosAV.hoy();
+    const b = extra.body || cap[{ identificacion: "identBody", constitucion: "constBody", domicilio: "domBody", cuenta: "cuentaBody" }[seccion]] || {};
+    const ctx = { data: Object.assign({}, b) };
+    if (seccion === "identificacion") {
+        Object.assign(ctx, await Promise.all([catalogosBD.Cat_nacionalidad(), catalogosBD.Cat_actividad_economica(),
+            catalogosAV.vigentes(C.NATURALEZA_JURIDICA, hoy), catalogosAV.vigentes(C.TIPO_PERSONA_MORAL, hoy)])
+            .then(([n, a, nat, t]) => ({ result_nacionalidad: n, result_actividad: a, result_naturaleza: nat, result_tipo_pm: t })));
+        ctx.data.cboNacionalidad = b.cboNacionalidad || "MEX";
+    } else if (seccion === "constitucion") {
+        ctx.result_empleados = await catalogosBD.Cat_numero_empleados();
+        ctx.dataCtrl = { tipoConstitucion: b.cboTipoCtrl1 || "N", pais: b.cboPaisCtrl1 || "MEX", cboEstado: b.cboEstadoCtrl1 || "",
+            cboMunicipio: b.cboMunicipioCtrl1 || "", txtEstado: b.txtEstadoCtrl1 || "", txtMunicipio: b.txtMunicipioCtrl1 || "" };
+    } else if (seccion === "domicilio") {
+        ctx.result_clave_pais_tel = await catalogosBD.Cat_paises_iso2();
+        ctx.data = Object.assign(dataDomicilio(b), { cboTelClavePais: b.cboTelClavePais || "MX", txtTelefono: b.txtTelefono || "",
+            txtEmail: b.txtEmail || "", txtWeb: b.txtWeb || "" });
+    } else if (seccion === "cuenta") {
+        const pais = b.cboPaisOrigenCuenta || "MEX";
+        const [paises, divisas, bancos] = await Promise.all([catalogosBD.Cat_paises(), catalogosBD.Cat_divisas(),
+            pool.query("select cod_banco, banco from catalogo_bancos where cod_pais = ? and status = 1 order by banco", [pais])]);
+        Object.assign(ctx, { result_paises: paises, result_divisas: divisas, result_bancos: bancos });
+        ctx.data.cboPaisOrigenCuenta = pais;
+        ctx.data.cboDivisaCuenta = b.cboDivisaCuenta || "MXN";
+    }
+    const ident = cap.identBody || {};
+    res.render("actividades-vulnerables/blindaje-pm-nueva-" + seccion, Object.assign({
+        folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, urlcancelar: URL_CANCELAR,
+        sub: PM_SECCIONES.indexOf(seccion) + 1, pideCuenta, editando: !!cap.cod_pm || !!req.session.avPMNueva,
+        razonPM: (ident.txtRazonSocial || "").toUpperCase(), rfcPM: (ident.txtRFC || "").toUpperCase(),
+    }, ctx, extra));
+}
+
+// Al terminar la última sección: revalida todo, valida la razón social en listas negras y regresa al paso 2.
+async function terminaPM(req, res, seccion) {
+    const cap = req.session.avPMCaptura;
+    const pideCuenta = await operacionAV.pideCuenta(req.session.avOp);
+    const ra = await operacionAVPM.armar(req, cap, pideCuenta);
+    if (ra.errores.length) return renderPM(req, res, seccion, { alert_message: ra.errores.join(" ") });
+    const llave = [ra.pm.razon_social, ra.pm.rfc].join("|");
+    if (cap.resultado_listas !== "SIN COINCIDENCIA" || cap.llave_listas !== llave) {
+        const rl = await operacionAVPM.validarListas(req, ra.pm);
+        if (rl.code !== "00") return renderPM(req, res, seccion, { alert_message: rl.message });
+        cap.resultado_listas = "SIN COINCIDENCIA";
+        cap.llave_listas = llave;
+    }
+    req.session.avPMNueva = cap;
+    delete req.session.avPMCaptura;
+    req.session.avPaso3 = Object.assign(req.session.avPaso3 || {}, { optPMTipo: "N" });
+    req.flash("success_msg", "Persona moral capturada y validada en listas negras. Se da de alta en el expediente al continuar la operación.");
+    res.redirect(BASE + '/datos');
+}
+
+router.post(BASE + '/pm/iniciar', isLoggedIn, (req, res) => {
+    if (!sesionPaso2(req)) return expiro(req, res);
+    req.session.avPaso3 = Object.assign({}, req.body, { optPMTipo: "N" });
+    req.session.avPMCaptura = req.session.avPMNueva ? JSON.parse(JSON.stringify(req.session.avPMNueva)) : {};
+    res.redirect(BASE + '/pm/identificacion');
+});
+
+router.get(BASE + '/pm/regresar', isLoggedIn, (req, res) => {
+    if (!sesionPaso2(req)) return expiro(req, res);
+    delete req.session.avPMCaptura;
+    if (req.session.avPaso3 && !req.session.avPMNueva) req.session.avPaso3.optPMTipo = "R";
+    res.redirect(BASE + '/datos');
+});
+
+router.post(BASE + '/pm/quitar', isLoggedIn, (req, res) => {
+    if (!sesionPaso2(req)) return expiro(req, res);
+    const codPm = req.session.avPMNueva && req.session.avPMNueva.cod_pm;
+    delete req.session.avPMNueva;
+    delete req.session.avPMCaptura;
+    req.session.avPaso3 = Object.assign({}, req.body, { optPMTipo: "R" });
+    req.flash("success_msg", codPm
+        ? "Persona moral quitada de la operación. Ya estaba registrada (código " + codPm + "); si la necesitas, elígela como registrada."
+        : "Persona moral quitada de la operación.");
+    res.redirect(BASE + '/datos');
+});
+
+router.get(BASE + '/pm/:seccion', isLoggedIn, async (req, res) => {
+    if (!PM_SECCIONES.includes(req.params.seccion)) return res.redirect(BASE + '/datos');
+    const cap = capturaPM(req, res);
+    if (!cap) return;
+    if (req.params.seccion === "cuenta" && !(await operacionAV.pideCuenta(req.session.avOp))) return res.redirect(BASE + '/pm/domicilio');
+    await renderPM(req, res, req.params.seccion);
+});
+
+router.post(BASE + '/pm/identificacion', isLoggedIn, async (req, res) => {
+    const cap = capturaPM(req, res);
+    if (!cap) return;
+    const r = await operacionAVPM.validarIdentificacion(req, req.body, cap.cod_pm);
+    if (r.errores.length) return renderPM(req, res, "identificacion", { alert_message: r.errores.join(" "), campos_error: r.campos.join(", "), body: req.body });
+    cap.identBody = Object.assign({}, req.body);
+    res.redirect(BASE + '/pm/constitucion');
+});
+
+router.post(BASE + '/pm/constitucion', isLoggedIn, async (req, res) => {
+    const cap = capturaPM(req, res);
+    if (!cap) return;
+    if (!cap.identBody) return res.redirect(BASE + '/pm/identificacion');
+    const r = await operacionAVPM.validarConstitucion(req, req.body);
+    if (r.errores.length) return renderPM(req, res, "constitucion", { alert_message: r.errores.join(" "), campos_error: r.campos.join(", "), body: req.body });
+    cap.constBody = Object.assign({}, req.body);
+    res.redirect(BASE + '/pm/domicilio');
+});
+
+router.post(BASE + '/pm/domicilio', isLoggedIn, async (req, res) => {
+    const cap = capturaPM(req, res);
+    if (!cap) return;
+    if (!cap.identBody) return res.redirect(BASE + '/pm/identificacion');
+    const r = await operacionAVPM.validarDomicilio(req, req.body);
+    if (r.errores.length) return renderPM(req, res, "domicilio", { alert_message: r.errores.join(" "), campos_error: r.campos.join(", "), body: req.body });
+    cap.domBody = Object.assign({}, req.body);
+    if (await operacionAV.pideCuenta(req.session.avOp)) return res.redirect(BASE + '/pm/cuenta');
+    await terminaPM(req, res, "domicilio");
+});
+
+router.post(BASE + '/pm/cuenta', isLoggedIn, async (req, res) => {
+    const cap = capturaPM(req, res);
+    if (!cap) return;
+    if (!cap.identBody || !cap.domBody) return res.redirect(BASE + '/pm/identificacion');
+    const r = await operacionAVPM.validarCuenta(req, req.body);
+    if (r.errores.length) return renderPM(req, res, "cuenta", { alert_message: r.errores.join(" "), campos_error: r.campos.join(", "), body: req.body });
+    cap.cuentaBody = Object.assign({}, req.body);
+    await terminaPM(req, res, "cuenta");
 });
 
 // ---------- Beneficiarios controladores (pantallas 9.1 a 9.3, vistas de PF) ----------

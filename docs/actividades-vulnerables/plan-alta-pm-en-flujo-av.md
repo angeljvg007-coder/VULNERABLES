@@ -8,7 +8,24 @@ Objetivo:
 1. Guardar en la PM (`pm_datos_generales` y relacionadas) los datos que pide el formato y que hoy no existen.
 2. En la operación AV de PM, poder **agregar** la PM en el mismo flujo, igual que se agrega un beneficiario controlador (BC), en lugar de solo elegirla de la lista.
 
-Estado (2026-12-15): **fases 1 y 2 implementadas** en la BD local y en la App, sin commitear. Fase 1: DB-0010 (catálogos), DB-0011 y DB-0012, y Mantenimiento PM (sección 4.1); probada por el usuario. Fase 2: DB-0013 y el campo de figuras jurídicas en PF y PM (paso de datos, confirmación y comprobante); las columnas `rep_*` quedan vacías hasta la fase 3. Fase 3 pendiente.
+Estado (2026-12-15): **fases 1 y 2 implementadas** en la BD local y en la App, sin commitear. Fase 1: DB-0010 (catálogos), DB-0011 y DB-0012, y Mantenimiento PM (sección 4.1); probada por el usuario. Fase 2: DB-0013 y el campo de figuras jurídicas en PF y PM (paso de datos, confirmación y comprobante); las columnas `rep_*` quedan vacías hasta la fase 3. Fase 3 dividida en tres partes:
+- **3a (implementada 2026-12-15, pendiente de prueba del usuario):** en PM registradas, representante que realiza la operación (precarga del apoderado, validación PF del aviso, listas negras, copia en `rep_*`), cuenta origen solo con cheque o transferencia (claves 5, 6, 8, 9, 10; D3) y BC obligatorio si la naturaleza es 9 o no está capturada. A las PM sin datos SAT se les avisa que los completen en Mantenimiento (no se bloquea).
+- **3b (implementada 2026-12-15, pendiente de prueba del usuario; guion sección 13):** en el paso 2 la PM puede ser **Registrada** (combo) o **Nueva**. La nueva se captura en pantallas cortas con subpasos, como el BC (`/pm/*` en `routes/actividades-vulnerables-pm.js`, validación en `lib/operacionAVPM.js`, vistas `blindaje-pm-nueva-*.hbs` y partial `av-pm-pasos`):
+  - PM-1 Identificación: datos del SAT, obligatorios.
+  - PM-2 Constitución y registro: opcional, lo completa Cumplimiento.
+  - PM-3 Domicilio y contacto.
+  - PM-4 Cuenta origen: solo con cheque o transferencia.
+
+  Al terminar, la razón social se valida en listas negras y la PM queda en sesión, con tarjeta de Ver detalle, Editar y Quitar. Se da de alta solo al continuar con el paso 2 completo:
+  1. `usp_gestiona_pm_datos_generales` con `origen_alta = 'AV'`.
+  2. `usp_gestiona_pm_datos_bancarios_v3`.
+  3. Reglas PLD de cliente PM; si alguna cae, se avisa a Cumplimiento y la operación no sigue.
+  4. `usp_getRiesgo_clientePM`.
+
+  El representante solo se guarda en la operación (`rep_*`), no como apoderado. Un reintento usa `U` sobre la misma PM.
+  - **Hallazgo de calificación:** la calificación promedia los campos de la matriz de cliente PM de la empresa, y un campo sin dato cuenta 0. La matriz de EM003 usa actividad, país, estado y municipio de constitución, y nacionalidad del apoderado. Una PM de AV sin lugar de constitución califica 0.4, redondea a 0 y queda sin nivel de la plantilla. Si Cumplimiento usa campos del perfil transaccional o del apoderado, la PM de AV siempre califica por debajo de lo real. 2026-12-15: se deja como está y queda anotado para Cumplimiento como duda **C11** en [`dudas-negocio.md`](dudas-negocio.md).
+  - Pendiente **3b-2**: opción de menú por empresa (D2).
+- **3c:** documentos a Google Drive desde 2,410 UMA (D1), con el módulo AV en `cat_modulos`.
 
 Diferencias con lo propuesto abajo, decididas al implementar:
 - `razon_social` se amplió a **150**, no a 254: el nombre de la PM se copia a `remesas_out.nombre_remitente` (150) y a variables de 150 en `usp_calificaRiesgo_pm`, `usp_validacion_reglasPLD_OUT_PM` y `usp_inserta_transaccion_relevante_rep_reg`; con el modo estricto, una razón social más larga haría fallar el envío PM, la operación AV y esos SPs. El formato acepta 1-254, así que 150 cumple. Ir a 254 necesita ampliar también esos campos.

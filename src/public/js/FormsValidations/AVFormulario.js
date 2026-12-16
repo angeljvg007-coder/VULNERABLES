@@ -7,6 +7,7 @@
  *   AVForm.revisa junta los obligatorios vacíos y las validaciones de cada pantalla en un solo aviso
  *   "Revisa la información", con el borde rojo en cada campo que falta.
  * - El borde rojo de un campo se quita en cuanto se captura.
+ * - Los campos que rechazó el servidor (selectores en #avCamposError) se marcan en rojo al cargar la pantalla.
  * El servidor repite todas las validaciones (src/lib/operacionAV.js); esto solo avisa antes de enviar.
  * Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-12-15
  */
@@ -125,6 +126,11 @@
             ($caja.length ? $caja : $(this)).prepend("<small class='av-leyenda'><span class='av-req'>*</span> Campo obligatorio</small>");
         });
         AVForm.marca();
+        var rechazados = $.trim($("#avCamposError").val() || "");
+        if (rechazados) {
+            $(rechazados).closest(".form-group").addClass("has-error");
+            $(rechazados).first().focus();
+        }
         // Al cambiar el tipo de domicilio cambian los obligatorios; se quita el rojo de los que ya no lo son.
         $(document).on("change click", "form.av-form input[name=optTipoDom]", function () {
             var $form = $(this.form);

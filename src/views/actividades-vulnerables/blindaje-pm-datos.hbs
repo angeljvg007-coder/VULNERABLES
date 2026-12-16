@@ -1,10 +1,12 @@
 {{!-- Actividades Vulnerables PM, paso 2: persona moral, cuenta origen, datos de seguridad, beneficiarios controladores
-     (varios, en lista) y vehículo. Documento oficial págs. 85 a 92. 2026-12-08 Osiris Quiroz: DB-0008 --}}
+     (varios, en lista) y vehículo. Documento oficial págs. 85 a 92. 2026-12-08 Osiris Quiroz: DB-0008
+     2026-12-15 Osiris Quiroz: fase 3a, representante (DB-0013), cuenta solo si se paga con cuenta (D3), BC según naturaleza
+     2026-12-15 Osiris Quiroz: fase 3b, PM "Registrada" (combo) o "Nueva" (pantallas PM-1 a PM-4, tarjeta como el BC) --}}
 {{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}
 {{> av-pasos paso=2 pm=true}}
 <script src="/js/FormsValidations/AVFormulario.js?v=1.4"></script>
 <script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.1"></script>
-<script src="/js/FormsValidations/BlindajePMValidation.js?v=1.2"></script>
+<script src="/js/FormsValidations/BlindajePMValidation.js?v=1.5"></script>
 <style>
   .av-cuentas th{background:#2c5f4a;color:#fff;font-weight:600;text-align:center}
   .av-cuentas td{text-align:center;vertical-align:middle !important}
@@ -24,14 +26,64 @@
           <input type="hidden" name="hfBCIdx" id="hfBCIdx" value="-1">
 
           <h5>Persona moral</h5>
+          <div class="form-group" style="margin-bottom:8px">
+            <label class="radio-inline"><input type="radio" name="optPMTipo" value="R" {{#compare data.optPMTipo "==" "R"}}checked{{/compare}}> Registrada</label>
+            <label class="radio-inline"><input type="radio" name="optPMTipo" value="N" {{#compare data.optPMTipo "==" "N"}}checked{{/compare}}> Nueva (darla de alta aquí)</label>
+          </div>
+
+          <div id="dvPMNueva" data-capturada="{{#if pmNueva}}1{{else}}0{{/if}}" data-exige="{{#compare pmNueva.naturaleza_clave "==" "9"}}1{{else}}0{{/compare}}" style="display:none">
+            {{#if pmNueva}}
+            <table class="table table-bordered table-condensed av-bcs" style="font-size:12px;margin-bottom:6px">
+              <thead><tr><th>Razón social</th><th>RFC</th><th>Naturaleza jurídica</th><th>Listas negras</th><th style="width:230px"></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><b>{{pmNueva.razon_social}}</b>{{#if pmNueva.cod_pm}}<br><small class="text-muted">Registrada con el código {{pmNueva.cod_pm}}</small>{{/if}}</td>
+                  <td style="font-family:monospace">{{pmNueva.rfc}}</td>
+                  <td>{{pmNueva.naturaleza_clave}} · {{pmNueva.naturaleza_desc}}</td>
+                  <td><span class="label label-success">{{pmNueva.resultado_listas}}</span></td>
+                  <td class="text-right">
+                    <a href="#dvPMNuevaDet" data-toggle="collapse" class="btn btn-default btn-xs"><i class="fa fa-plus-square-o"></i> Ver detalle</a>
+                    <button type="button" class="btn btn-default btn-xs" id="btnEditarPM"><i class="fa fa-pencil"></i> Editar</button>
+                    <button type="button" class="btn btn-danger btn-xs" id="btnQuitarPM" data-nombre="{{pmNueva.razon_social}}"><i class="fa fa-trash"></i> Quitar</button>
+                  </td>
+                </tr>
+                <tr id="dvPMNuevaDet" class="collapse"><td colspan="5">
+                  <div class="av-bc-det"><dl class="dl-horizontal">
+                    <dt>Nombre comercial</dt><dd>{{pmNueva.nombre_comercial}}</dd>
+                    <dt>Nacionalidad</dt><dd>{{pmNueva.nacionalidad_desc}}</dd>
+                    <dt>Fecha de constitución</dt><dd>{{pmNueva.fecha_constitucion_dmy}}</dd>
+                    <dt>Actividad mercantil</dt><dd>{{pmNueva.actividad_desc}}</dd>
+                    <dt>Tipo de persona moral</dt><dd>{{pmNueva.tipo_pm_desc}}{{#if pmNueva.otro_tipo_pm}} · {{pmNueva.otro_tipo_pm}}{{/if}}</dd>
+                    <dt>Domicilio</dt><dd>{{pmNueva.domicilio}}</dd>
+                    <dt>Teléfono</dt><dd>({{pmNueva.telefono_clave_pais}}) {{pmNueva.telefono}}{{#if pmNueva.email}} · {{pmNueva.email}}{{/if}}</dd>
+                    {{#if pmNueva.cuenta}}<dt>Cuenta origen</dt><dd>{{pmNueva.cuenta.banco}} · <span style="font-family:monospace">{{pmNueva.cuenta.num_cuenta}}</span> · {{pmNueva.cuenta.divisa_cuenta}} · {{pmNueva.cuenta.pais_origen_cuenta}}</dd>{{/if}}
+                    {{#if pmNueva.no_escritura}}<dt>Escritura / folio</dt><dd>{{pmNueva.no_escritura}} / {{pmNueva.folio_mercantil}}</dd>{{/if}}
+                  </dl></div>
+                </td></tr>
+              </tbody>
+            </table>
+            <small class="text-muted">Se da de alta en el expediente (origen AV), se valida con las reglas PLD y se califica al continuar.</small>
+            {{else}}
+            <div style="border:1px dashed #b9c9bf;border-radius:6px;padding:14px;text-align:center;background:#fafcfb">
+              <p class="text-muted" style="margin:0 0 8px;font-size:12px">Captura sus datos en 3 o 4 secciones cortas (identificación, constitución, domicilio{{#if pideCuenta}}, cuenta{{/if}}). Se valida en listas negras y regresa aquí.</p>
+              <button type="button" id="btnCapturarPM" class="btn btn-default btn-sm"><i class="fa fa-plus"></i> Capturar persona moral</button>
+            </div>
+            {{/if}}
+          </div>
+
+          <div id="dvPMRegistrada">
           <div class="form-group">
             <label for="cboPM">Remitente (persona moral)</label>
             <select id="cboPM" name="cboPM" class="form-control select2" required>
               {{#select data.cboPM}}<option value="">Selecciona la persona moral...</option>{{#each result_pm}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
             </select>
             <small class="text-muted" id="lblPM">Solo aparecen las personas morales registradas que ya tienen nivel de riesgo.</small>
+            <div id="lblPMSAT" class="text-warning" style="font-size:12px;{{#unless pmInfo.faltan_datos_sat}}display:none{{/unless}}">
+              <i class="fa fa-exclamation-triangle"></i> A esta persona moral le faltan datos del SAT (naturaleza jurídica o tipo); complétalos en Mantenimiento → Persona Moral. Mientras tanto se pide al menos un beneficiario controlador.
+            </div>
           </div>
 
+          {{#if pideCuenta}}
           <label>Cuenta origen<span class="av-req" title="Obligatorio">*</span></label>
           <table class="table table-bordered table-condensed av-cuentas" style="font-size:12px;margin-bottom:6px">
             <thead><tr><th style="width:90px">Seleccionar</th><th>País de la cuenta</th><th>Número de cuenta</th><th>Banco</th><th>Divisa</th></tr></thead>
@@ -46,6 +98,44 @@
               {{/each}}
             </tbody>
           </table>
+          {{/if}}
+          </div>
+          {{#unless pideCuenta}}
+          <p class="text-muted" style="font-size:12px"><i class="fa fa-info-circle"></i> No se pide cuenta origen: el pago es con {{op.instrumento.descripcion}}, que no sale de una cuenta.</p>
+          {{/unless}}
+
+          <hr>
+          <h5>Representante o persona que realiza la operación</h5>
+          <p class="text-muted" style="font-size:12px;margin-top:-4px">Se precarga el apoderado registrado de la persona moral; si quien opera es otra persona, cambia los datos. Se valida en listas negras al continuar.</p>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtRepNombre">Nombre(s)</label>
+              <input type="text" id="txtRepNombre" name="txtRepNombre" class="form-control av-mayus" maxlength="50" value="{{data.rep.nombre}}" required>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtRepApaterno">Apellido paterno</label>
+              <input type="text" id="txtRepApaterno" name="txtRepApaterno" class="form-control av-mayus" maxlength="50" value="{{data.rep.apaterno}}" required>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtRepAmaterno">Apellido materno</label>
+              <input type="text" id="txtRepAmaterno" name="txtRepAmaterno" class="form-control av-mayus" maxlength="50" value="{{data.rep.amaterno}}">
+            </div></div>
+          </div>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtRepFecNac">Fecha de nacimiento</label>
+              <input type="text" id="txtRepFecNac" name="txtRepFecNac" class="form-control" data-inputmask-alias="dd/mm/yyyy" data-inputmask-clearincomplete="true" data-inputmask="'yearrange': { 'minyear': '1900', 'maxyear': '2100' }" placeholder="dd/mm/aaaa" value="{{data.rep.fecNac}}">
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtRepRFC">RFC (13)</label>
+              <input type="text" id="txtRepRFC" name="txtRepRFC" class="form-control av-mayus" maxlength="13" value="{{data.rep.rfc}}" style="font-family:monospace">
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtRepCURP">CURP (18)</label>
+              <input type="text" id="txtRepCURP" name="txtRepCURP" class="form-control av-mayus" maxlength="18" value="{{data.rep.curp}}" style="font-family:monospace">
+            </div></div>
+          </div>
+          <small class="text-muted" style="display:block;margin-top:-8px">Captura al menos uno: fecha de nacimiento, RFC o CURP (deben coincidir entre sí).</small>
 
           <hr>
           <h5>Datos de seguridad</h5>
@@ -69,9 +159,10 @@
             <label>¿Existe otro beneficiario controlador diferente al cliente?</label><br>
             <label class="radio-inline"><input type="radio" name="optBC" value="0" {{#compare data.optBC "==" "0"}}checked{{/compare}}> No</label>
             <label class="radio-inline"><input type="radio" name="optBC" value="1" {{#compare data.optBC "==" "1"}}checked{{/compare}}> Sí</label>
-            <br><small class="text-muted">Una persona moral puede tener varios. Cada uno se captura en sus pantallas (identificación, datos adicionales y domicilio, contacto), se valida en listas negras y regresa a esta lista.</small>
+            <div id="lblExigeBC" class="text-info" style="font-size:12px;{{#unless pmInfo.exige_bc}}display:none{{/unless}}"><i class="fa fa-info-circle"></i> Por la naturaleza jurídica de esta persona moral el aviso debe llevar al menos un beneficiario controlador.</div>
+            <small class="text-muted" style="display:block">Una persona moral puede tener varios. Cada uno se captura en sus pantallas (identificación, datos adicionales y domicilio, contacto), se valida en listas negras y regresa a esta lista.</small>
           </div>
-          <div id="dvBCs" data-total="{{bcs.length}}" style="display:none">
+          <div id="dvBCs" data-total="{{bcs.length}}" data-exige="{{#if pmInfo.exige_bc}}1{{else}}0{{/if}}" data-cuenta="{{#if pideCuenta}}1{{else}}0{{/if}}" style="display:none">
             <table class="table table-bordered table-condensed av-bcs" style="font-size:12px;margin-bottom:6px">
               <thead><tr><th style="width:30px">#</th><th>Nombre</th><th>RFC</th><th>Listas negras</th><th style="width:230px"></th></tr></thead>
               <tbody>

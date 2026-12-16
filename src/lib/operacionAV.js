@@ -19,6 +19,8 @@
  * 2026-12-05 Osiris Quiroz: operacionRetenida(): una operación que una regla PLD dejó bloqueada se conserva para Cumplimiento.
  * 2026-12-08 Osiris Quiroz: DB-0008 operaciones de persona moral (PM elegida de pm_datos_generales, cuenta origen,
  *   varios BC, calificación con usp_califica_remesa_out_pm); comprobante y consulta para PF y PM.
+ * 2026-12-15 Osiris Quiroz: fase 3a, representante de la PM (rep_* de DB-0013), cuenta origen solo si se paga con cuenta (D3)
+ *   y BC obligatorio si la naturaleza jurídica de la PM es 9 "Ninguna de las anteriores".
  */
 const pool = require("../database");
 const catalogosAV = require("./catalogosAV");
@@ -26,6 +28,11 @@ const catalogosAV = require("./catalogosAV");
 const TIPO_SERVICIO_AV = "AV";
 const FRACCION_BLINDAJE = "IX";
 const DIVISAS_PERMITIDAS = ["MXN", "USD"]; // N3: solo hay tipo de cambio dólar → peso (tc_empresa)
+// D3: la PM captura cuenta origen solo si paga desde una cuenta: cheque nominativo (5), cheque de caja (6) y
+// transferencias (8 interbancaria, 9 misma institución, 10 internacional). Claves del catálogo INSTRUMENTO.
+const INSTRUMENTOS_CON_CUENTA = ["5", "6", "8", "9", "10"];
+// Naturaleza jurídica 9 "Ninguna de las anteriores": la PM debe reportar al menos un BC (instructivo del aviso).
+const NATURALEZA_EXIGE_BC = "9";
 
 const RE_VIN = /^[A-HJ-NPR-Z0-9]{17}$/;            // 17 caracteres, sin I, O ni Q
 const RE_RFC_PF = /^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/;
@@ -138,6 +145,35 @@ function validaFigurasJuridicas(body, tieneBC, errores) {
     return Number(v);
 }
 
+// Representante o persona que realiza la operación de la PM (DB-0013, rep_*). Mismas reglas que la PF del aviso:
+// nombre y apellido paterno, y al menos uno de fecha de nacimiento, RFC de 13 o CURP de 18, coherentes entre sí.
+function leeRepresentante(body) {
+    return {
+        nombre: may(body.txtRepNombre, 50), apaterno: may(body.txtRepApaterno, 50), amaterno: may(body.txtRepAmaterno, 50),
+        fec_nacimiento_dmy: txt(body.txtRepFecNac), fec_nacimiento: fechaBase(body.txtRepFecNac),
+        rfc: may(body.txtRepRFC, 13), curp: may(body.txtRepCURP, 18),
+    };
+}
+
+function validaRepresentante(r, errores) {
+    const P = "Representante: ";
+    if (!r.nombre || !r.apaterno) errores.push(P + "captura el nombre y el apellido paterno.");
+    if (r.fec_nacimiento_dmy && !r.fec_nacimiento) errores.push(P + "la fecha de nacimiento debe ser dd/mm/aaaa.");
+    if (r.rfc && !RE_RFC_PF.test(r.rfc)) errores.push(P + "el RFC debe tener 13 posiciones con formato válido.");
+    if (r.curp && !RE_CURP.test(r.curp)) errores.push(P + "la CURP debe tener 18 posiciones con formato válido.");
+    if (!r.fec_nacimiento_dmy && !r.rfc && !r.curp) errores.push(P + "captura al menos la fecha de nacimiento, el RFC o la CURP.");
+    // Coherencia: aammdd del RFC (posiciones 5-10) y de la CURP con la fecha de nacimiento y entre sí.
+    const aammdd = r.fec_nacimiento ? r.fec_nacimiento.substring(2).replace(/-/g, "") : "";
+    const deRFC = RE_RFC_PF.test(r.rfc) ? r.rfc.substring(4, 10) : "";
+    const deCURP = RE_CURP.test(r.curp) ? r.curp.substring(4, 10) : "";
+    const fechas = [aammdd, deRFC, deCURP].filter(x => x);
+    if (fechas.some(x => x !== fechas[0])) errores.push(P + "la fecha de nacimiento, el RFC y la CURP no coinciden entre sí.");
+}
+
+function llaveRepresentante(r) {
+    return [r.nombre, r.apaterno, r.amaterno, r.fec_nacimiento, r.rfc, r.curp].join("|");
+}
+
 async function escribeDetallePreoperacion(conn, k, folio, esPM, datos) {
     const c = datos.cliente || {}, v = datos.vehiculo;
     // DB-0005 / 2026-12-08: PF lleva un BC (datos.bc); PM, una lista (datos.bcs)
@@ -150,6 +186,13 @@ async function escribeDetallePreoperacion(conn, k, folio, esPM, datos) {
             "update remesas_out set actividadEconomica = ?, origen_recursos = ? " +
             "where cod_empresa = ? and cod_transmisor = ? and cod_corresponsal = ? and cve_cobro = ? and status = 'F'",
             [s.actividad_economica, s.origen_recursos, k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
+        // DB-0013: copia de quien realizó la operación (el aviso lo reporta aunque después cambie el apoderado).
+        const r = datos.representante || {};
+        await conn.query(
+            "update av_operacion set rep_nombre = ?, rep_apaterno = ?, rep_amaterno = ?, rep_fec_nacimiento = ?, rep_rfc = ?, rep_curp = ?, " +
+            " rep_resultado_listas = ? where cod_empresa = ? and folio = ? and status = 'F'",
+            [r.nombre || null, r.apaterno || null, r.amaterno || null, r.fec_nacimiento || null, r.rfc || null, r.curp || null,
+             r.resultado_listas || null, k.cod_empresa, folio]);
     } else {
         const domicilio = [c.calle, c.no_ext, c.no_int, c.asentamiento, c.ciudad].filter(x => x).join(" ");
         await conn.query(
@@ -201,6 +244,9 @@ module.exports = {
     FRACCION_BLINDAJE,
     DIVISAS_PERMITIDAS,
     fechaBase,
+    // Para el alta de PM desde AV (operacionAVPM.js): mismos campos del partial domicilio.hbs. 2026-12-15 Osiris Quiroz
+    leeAdicionalesDomicilio,
+    textoDomicilio,
 
     /*
      * Paso 1. Valida la actividad y la liquidación contra los catálogos vigentes en la fecha de registro
@@ -251,7 +297,7 @@ module.exports = {
                 fecha_registro_dmy: fecha.split("-").reverse().join("/"),
                 actividad: { id: actividad.id, descripcion: actividad.descripcion },
                 tipo_operacion: { id: tipoOp.id, clave: tipoOp.clave, descripcion: tipoOp.descripcion },
-                instrumento: { id: instrumento.id, descripcion: instrumento.descripcion },
+                instrumento: { id: instrumento.id, clave: instrumento.clave, descripcion: instrumento.descripcion },
                 forma_pago: { id: formaPago.id, descripcion: formaPago.descripcion },
                 divisa, monto, tc, monto_mxn: montoMXN, pct_iva: pctIva, iva,
                 importe_total: redondea(montoMXN + iva),
@@ -353,8 +399,12 @@ module.exports = {
     // los mismos que usp_reglaPLD_5_OUT_PM toma como retenido).
     personaMoral: async function (req, cod_pm) {
         const r = await pool.query(
-            "select cod_pm, razon_social, nombre_comercial, rfc, status, nivel_riesgo, date_format(fecha_constitucion, '%d/%m/%Y') as fecha_constitucion " +
-            "from pm_datos_generales where cod_empresa = ? and cod_pm = ?", [req.user.IdEmpresaCliente, txt(cod_pm, 13)]);
+            "select p.cod_pm, p.razon_social, p.nombre_comercial, p.rfc, p.status, p.nivel_riesgo, date_format(p.fecha_constitucion, '%d/%m/%Y') as fecha_constitucion, " +
+            " nat.clave as naturaleza_clave, nat.descripcion as naturaleza, tpm.descripcion as tipo_pm " +
+            "from pm_datos_generales p " +
+            "left join cat_av_catalogo_item nat on (nat.id = p.naturaleza_juridica_item_id) " +
+            "left join cat_av_catalogo_item tpm on (tpm.id = p.tipo_pm_item_id) " +
+            "where p.cod_empresa = ? and p.cod_pm = ?", [req.user.IdEmpresaCliente, txt(cod_pm, 13)]);
         if (!r.length) return { error: "Selecciona una persona moral." };
         const pm = r[0];
         if (pm.status != 1) return { error: "La persona moral no está activa; no es posible realizar operaciones." };
@@ -363,8 +413,33 @@ module.exports = {
             [req.user.IdEmpresaCliente, pm.cod_pm]);
         if (b.length) return { error: "La persona moral está bloqueada, favor de comunicarse al área de cumplimiento." };
         pm.razon_social = pm.razon_social || pm.nombre_comercial;
+        // Sin naturaleza capturada (PM anteriores a DB-0011) se trata como 9: se exige BC, que es lo más estricto.
+        pm.exige_bc = !pm.naturaleza_clave || pm.naturaleza_clave === NATURALEZA_EXIGE_BC;
+        pm.faltan_datos_sat = !pm.naturaleza_clave || !pm.tipo_pm;
         return { pm };
     },
+
+    // Apoderado legal del expediente, para precargar al representante que realiza la operación (D4).
+    apoderadoPM: async function (req, cod_pm) {
+        const r = await pool.query(
+            "select nombre, apaterno, amaterno, rfc, curp, date_format(fecha_nacimiento, '%d/%m/%Y') as fec_nacimiento " +
+            "from pm_datos_apoderado_legal where cod_empresa = ? and cod_pm = ?", [req.user.IdEmpresaCliente, txt(cod_pm, 13)]);
+        return r.length ? r[0] : null;
+    },
+
+    // D3: ¿la operación se paga desde una cuenta? (op.instrumento.clave; las sesiones anteriores no la traen).
+    pideCuenta: async function (op) {
+        let clave = op && op.instrumento ? op.instrumento.clave : undefined;
+        if (clave === undefined && op && op.instrumento) {
+            const r = await pool.query("select clave from cat_av_catalogo_item where id = ?", [op.instrumento.id]);
+            clave = r.length ? r[0].clave : "";
+        }
+        return INSTRUMENTOS_CON_CUENTA.includes(String(clave));
+    },
+
+    leeRepresentante,
+    validaRepresentante,
+    llaveRepresentante,
 
     // Cuentas activas de la PM (vw_pm_datos_bancarios, la misma vista de la tabla "Cuenta Origen" del envío PM).
     cuentasPM: async function (req, cod_pm) {
@@ -380,12 +455,24 @@ module.exports = {
      * bcs = capturas terminadas de req.session.avBCs; cada una se revalida y debe haber pasado por listas negras.
      * Regresa { errores: [], datos }.
      */
-    validarDatosPM: async function (req, body, bcs) {
+    // pmNueva (fase 3b): PM capturada en la operación y aún sin dar de alta (operacionAVPM.armar); su cuenta viene
+    // de la captura. La ruta la da de alta después, solo si esta validación pasa.
+    validarDatosPM: async function (req, body, bcs, op, pmNueva) {
         const errores = [];
-        const rp = await module.exports.personaMoral(req, body.cboPM);
+        const rp = pmNueva
+            ? { pm: { cod_pm: pmNueva.cod_pm, razon_social: pmNueva.razon_social, rfc: pmNueva.rfc, naturaleza_clave: pmNueva.naturaleza_clave,
+                      naturaleza: pmNueva.naturaleza_desc, exige_bc: pmNueva.naturaleza_clave === NATURALEZA_EXIGE_BC, faltan_datos_sat: false } }
+            : await module.exports.personaMoral(req, body.cboPM);
         if (rp.error) errores.push(rp.error);
         let cuenta = null;
-        if (rp.pm) {
+        const pideCuenta = await module.exports.pideCuenta(op);
+        if (pmNueva && pideCuenta) {
+            const c = pmNueva.cuenta || {};
+            cuenta = { cod_banco: c.cod_banco, banco: c.banco, num_cuenta: c.num_cuenta, cod_divisa_cuenta: c.cod_divisa_cuenta, divisa_cuenta: c.divisa_cuenta,
+                       cod_pais_origen_cuenta: c.cod_pais_origen_cuenta, pais_origen_cuenta: c.pais_origen_cuenta,
+                       id: [c.cod_banco, c.num_cuenta, c.cod_pais_origen_cuenta].join("|") };
+            if (!c.num_cuenta) errores.push("Captura la cuenta origen de la persona moral nueva.");
+        } else if (rp.pm && pideCuenta) {
             const cuentas = await module.exports.cuentasPM(req, rp.pm.cod_pm);
             cuenta = cuentas.find(c => c.id === txt(body.optCuenta)) || null;
             if (!cuentas.length) errores.push("La persona moral no tiene cuentas activas registradas; captúralas en su expediente.");
@@ -406,9 +493,17 @@ module.exports = {
             else seguridad.origen_recursos_desc = r[0].descripcion;
         }
 
+        // Representante o persona que realiza la operación (D4: puede ser distinto del apoderado registrado).
+        const representante = leeRepresentante(body);
+        validaRepresentante(representante, errores);
+
         // Beneficiarios controladores (2026-12-08: varios por operación PM)
         const tieneBC = body.optBC === "1";
         if (body.optBC !== "1" && body.optBC !== "0") errores.push("Indica si existe otro beneficiario controlador.");
+        else if (!tieneBC && rp.pm && rp.pm.exige_bc) {
+            errores.push("Por la naturaleza jurídica de la persona moral" + (rp.pm.naturaleza ? " (" + rp.pm.naturaleza + ")" : " (sin capturar)") +
+                " el aviso debe llevar al menos un beneficiario controlador; captúralo.");
+        }
         const lista = [];
         if (tieneBC) {
             if (!bcs || !bcs.length) errores.push("Captura al menos un beneficiario controlador (botón \"Agregar beneficiario controlador\").");
@@ -425,7 +520,7 @@ module.exports = {
         const total_fig_juridicas = validaFigurasJuridicas(body, tieneBC, errores);
 
         const vehiculo = await module.exports.validarVehiculo(req, body, errores);
-        return { errores, datos: { pm: rp.pm || null, cuenta, seguridad, tiene_bc: tieneBC ? 1 : 0, bcs: tieneBC ? lista : [], total_fig_juridicas, vehiculo } };
+        return { errores, datos: { pm: rp.pm || null, cuenta, pide_cuenta: pideCuenta, representante, seguridad, tiene_bc: tieneBC ? 1 : 0, bcs: tieneBC ? lista : [], total_fig_juridicas, vehiculo } };
     },
 
     // Llave para comparar personas (BC entre sí): nombre completo + fecha de nacimiento.
@@ -746,6 +841,8 @@ module.exports = {
             "select a.folio, date_format(a.fecha_registro, '%d/%m/%Y') as fecha_registro, date_format(a.fec_status, '%d/%m/%Y %H:%i') as fecha_confirmacion, a.status, " +
             " a.divisa, a.monto, a.iva, a.importe_total, a.tc, a.pago_tercero, a.veh_marca, a.veh_modelo, a.veh_anio, a.veh_vin, a.veh_repuve, a.veh_placas, " +
             " a.tiene_bc, a.total_fig_juridicas, " +
+            " trim(concat(ifnull(a.rep_nombre, ''), ' ', ifnull(a.rep_apaterno, ''), ' ', ifnull(a.rep_amaterno, ''))) as rep_nombre, " +
+            " date_format(a.rep_fec_nacimiento, '%d/%m/%Y') as rep_fec_nacimiento, a.rep_rfc, a.rep_curp, a.rep_resultado_listas, " +
             " act.descripcion as actividad, tipo.clave as tipo_operacion_clave, tipo.descripcion as tipo_operacion, ins.descripcion as instrumento, " +
             " fp.descripcion as forma_pago, edo.descripcion as estado_vehiculo, niv.descripcion as nivel_blindaje, " +
             // DB-0008: el cliente es PF (clientes) o PM (pm_datos_generales) según tipo_persona

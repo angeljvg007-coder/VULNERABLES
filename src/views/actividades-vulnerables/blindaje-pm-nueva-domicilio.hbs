@@ -1,0 +1,54 @@
+{{!-- Persona moral nueva, PM-3: domicilio y contacto. 2026-12-15 Osiris Quiroz --}}
+{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}
+{{> av-pasos paso=2 pm=true}}
+<script src="/js/FormsValidations/AVFormulario.js?v=1.5"></script>
+<script src="/js/FormsValidations/BlindajePMNueva.js?v=1.1"></script>
+<div class="row">
+  <div class="col-sm-4">
+    {{> av-cotizacion op=op}}
+  </div>
+  <div class="col-sm-8">
+    <div class="box box-info color_forma box-padding">
+      <div class="box-body" style="background-color:white;">
+        {{> av-pm-pasos sub=3 campos_error=campos_error pideCuenta=pideCuenta razonPM=razonPM rfcPM=rfcPM}}
+        <form action="{{avBase}}/pm/domicilio" method="POST" id="frmAVPMNueva" class="av-form" autocomplete="off">
+          <div class="av-seccion">Domicilio fiscal</div>
+          {{> domicilio}}
+
+          <div class="av-seccion">Contacto</div>
+          <div class="row">
+            <div class="col-sm-4"><div class="form-group">
+              <label for="cboTelClavePais">Clave de país del teléfono</label>
+              <select id="cboTelClavePais" name="cboTelClavePais" class="form-control select2" required>
+                {{#select data.cboTelClavePais}}<option value="">Selecciona...</option>{{#each result_clave_pais_tel}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
+              </select>
+            </div></div>
+            <div class="col-sm-4"><div class="form-group">
+              <label for="txtTelefono">Teléfono</label>
+              <input type="text" id="txtTelefono" name="txtTelefono" class="form-control" maxlength="12" inputmode="numeric" placeholder="10 a 12 dígitos, con lada" value="{{data.txtTelefono}}" required>
+            </div></div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtEmail">Correo electrónico</label>
+              <input type="email" id="txtEmail" name="txtEmail" class="form-control" maxlength="60" value="{{data.txtEmail}}" style="text-transform:none">
+            </div></div>
+            <div class="col-sm-6"><div class="form-group">
+              <label for="txtWeb">Página web</label>
+              <input type="text" id="txtWeb" name="txtWeb" class="form-control" maxlength="45" value="{{data.txtWeb}}" style="text-transform:none">
+            </div></div>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <div class="col-md-12">
+              <input type="submit" class="btn btn-custom pull-right" value="{{#if pideCuenta}}Continuar{{else}}Terminar y validar en listas negras{{/if}}">
+              <a href="{{avBase}}/pm/constitucion" class="btn btn-default pull-right" style="margin-right:10px">Anterior</a>
+              {{> button-cancelar tituloButton = "Cancelar operación" url=urlcancelar mensaje = "¿Estás seguro de que deseas cancelar la operación? La información capturada se borrará."}}
+            </div>
+          </div>
+        </form>
+        <div style="margin-top:8px"><a href="{{avBase}}/pm/regresar"><i class="fa fa-arrow-left"></i> Regresar a la operación sin cambios</a></div>
+      </div>
+    </div>
+  </div>
+</div>
