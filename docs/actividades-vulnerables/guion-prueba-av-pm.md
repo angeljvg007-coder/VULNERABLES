@@ -23,14 +23,15 @@ SELECT
  (SELECT COUNT(*) FROM cat_tipo_servicio_pm WHERE cod_tipo_servicio = 'AV')                                   AS db0009_tipo_av,
  (SELECT COUNT(*) FROM pm_datos_generales WHERE cod_empresa = 'EM003' AND rfc = 'BPA010101AA1')              AS seed16_pm,
  (SELECT COUNT(*) > 0 FROM cat_empresa_campos_riesgo WHERE cod_empresa = 'EM003' AND tipo_operacion = 'ENV') AS seed17_matriz,
- (SELECT operaPersonaMoral = 'S' FROM empresas WHERE idEmpresa = 'EM003')                                     AS em003_opera_pm;"
+ (SELECT operaPersonaMoral = 'S' FROM empresas WHERE idEmpresa = 'EM003')                                     AS em003_opera_pm,
+ (SELECT COUNT(*) = 8 FROM information_schema.COLUMNS WHERE TABLE_NAME = 'av_operacion' AND COLUMN_COMMENT LIKE 'DB-0013%') AS db0013_figuras;"
 ```
 
 Si algo da 0:
 
 | Falta | Cómo se carga |
 |---|---|
-| `db0007_menu`, `db0008_columnas`, `db0009_tipo_av` | `DB/0007_*.sql`, `DB/0008_*.sql`, `DB/0009_*.sql` con `mysql --comments` |
+| `db0007_menu`, `db0008_columnas`, `db0009_tipo_av`, `db0013_figuras` | `DB/0007_*.sql`, `DB/0008_*.sql`, `DB/0009_*.sql`, `DB/0013_*.sql` con `mysql --comments` |
 | `seed16_pm`, `em003_opera_pm` | `./docker/seed/16_seed_persona_moral_av.sh` |
 | `seed17_matriz` | `./docker/seed/17_seed_matriz_riesgo_av_pm.sh` |
 
@@ -45,14 +46,14 @@ Si algo da 0:
 
 ### 0.3 Datos de prueba
 
-| Dato | Valor |
-|---|---|
-| Persona moral | **BLINDAJES PRUEBA AV** · razón social BLINDAJES DE PRUEBA AV SA DE CV · RFC `BPA010101AA1` |
-| Cuentas de la PM | BBVA MEXICO `012180001234567890` (MXN) · BANORTE `072180009876543210` (USD) |
-| BC 1 | LAURA BC UNO PRUEBA · nac. 15/03/1980 · RFC `BUPL800315AB1` · CURP `BUPL800315MDFRRR01` |
-| BC 2 | MARIO BC DOS PRUEBA · nac. 20/07/1975 · RFC `BAPM750720CD2` · CURP `BAPM750720HDFRRR02` |
+| Dato                | Valor                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| Persona moral       | **BLINDAJES PRUEBA AV** · razón social BLINDAJES DE PRUEBA AV SA DE CV · RFC `BPA010101AA1`  |
+| Cuentas de la PM    | BBVA MEXICO `012180001234567890` (MXN) · BANORTE `072180009876543210` (USD)                  |
+| BC 1                | LAURA BC UNO PRUEBA · nac. 15/03/1980 · RFC `BUPL800315AB1` · CURP `BUPL800315MDFRRR01`      |
+| BC 2                | MARIO BC DOS PRUEBA · nac. 20/07/1975 · RFC `BAPM750720CD2` · CURP `BAPM750720HDFRRR02`      |
 | BC con coincidencia | JUAN COINCIDENCIA PRUEBA · nac. 01/01/1970 · RFC `COPJ700101AB3` · CURP `COPJ700101HDFRRR03` |
-| Vehículo | TOYOTA LAND CRUISER 2025 · VIN `JTMHV05J804123456` · nuevo |
+| Vehículo            | TOYOTA LAND CRUISER 2025 · VIN `JTMHV05J804123456` · nuevo                                   |
 
 Identificación de los BC: CREDENCIAL PARA VOTAR, número de 10 a 13 posiciones (BC 1 `1475055019`, BC 2 `1475055020`, BC con coincidencia `1475055021`) y año de vencimiento `2029`.
 
@@ -70,12 +71,14 @@ Observaciones:
 
 ## 2. Paso 1: actividad y cotización
 
-| # | Paso | Resultado esperado | ✓ |
-|---|---|---|---|
-| 2.1 | Pulsa **Continuar** sin capturar nada | No avanza; marca los campos que faltan | [ ] |
-| 2.2 | Actividad: *IX. Servicios de blindaje…* · Tipo de operación: *901 · …vehículos terrestres* | La 902 aparece como "(próximamente)" | [ ] |
-| 2.3 | Instrumento: *8 · Transferencia interbancaria* · Divisa: *MXN* · Forma de pago: *1 · Contado* · Monto: `850000` · ¿Pagó un tercero?: *No* | El panel **Cotización** muestra Monto 850,000.00 MXN, IVA (16 %) 136,000.00 MXN, Importe total **986,000.00 MXN** | [ ] |
-| 2.4 | **Continuar** | Pasa a `/actividades-vulnerables-pm/datos` (paso 2) | [ ] |
+| #    | Paso                                                                                                                                      | Resultado esperado                                                                                                                                                                                                      | ✓   |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2.0  | Revisa las etiquetas                                                                                                                      | Cada campo obligatorio lleva un **\*** rojo y arriba a la derecha dice "\* Campo obligatorio" (igual en el paso 2 y en las pantallas 9.2 y 9.3 del BC)                                                                  | [ ] |
+| 2.1  | Pulsa **Continuar** sin capturar nada                                                                                                     | No avanza; aviso **"Revisa la información"** con todos los faltantes a la vez ("Selecciona: Actividad vulnerable.", "Captura: Monto de la operación.", …) y borde rojo en cada uno. Ya no sale la burbuja del navegador | [ ] |
+| 2.1b | Captura uno de los campos en rojo                                                                                                         | Su borde rojo se quita al capturarlo                                                                                                                                                                                    | [ ] |
+| 2.2  | Actividad: *IX. Servicios de blindaje…* · Tipo de operación: *901 · …vehículos terrestres*                                                | La 902 aparece como "(próximamente)"                                                                                                                                                                                    | [ ] |
+| 2.3  | Instrumento: *8 · Transferencia interbancaria* · Divisa: *MXN* · Forma de pago: *1 · Contado* · Monto: `850000` · ¿Pagó un tercero?: *No* | El panel **Cotización** muestra Monto 850,000.00 MXN, IVA (16 %) 136,000.00 MXN, Importe total **986,000.00 MXN**                                                                                                       | [ ] |
+| 2.4  | **Continuar**                                                                                                                             | Pasa a `/actividades-vulnerables-pm/datos` (paso 2)                                                                                                                                                                     | [ ] |
 
 Observaciones:
 
@@ -87,17 +90,20 @@ Observaciones:
 
 ## 3. Paso 2: persona moral y cuenta origen
 
-| # | Paso | Resultado esperado | ✓ |
-|---|---|---|---|
-| 3.1 | Revisa el panel izquierdo | "Datos de la operación" con lo capturado en el paso 1 | [ ] |
-| 3.2 | Abre el combo **Remitente (persona moral)** | Aparece *BLINDAJES PRUEBA AV* (solo PM con nivel de riesgo) | [ ] |
-| 3.3 | Elige *BLINDAJES PRUEBA AV* | Debajo del combo: `RFC BPA010101AA1 · constituida el 01/01/2001`. La tabla **Cuenta origen** carga 2 cuentas (BANORTE USD y BBVA MEXICO MXN) | [ ] |
-| 3.4 | Selecciona la cuenta **BANORTE** | La fila se resalta en verde | [ ] |
-| 3.5 | Pulsa **Continuar** sin llenar lo demás | No avanza; aparece el aviso "Revisa la información" con lo que falta (VIN, año…) y la caja roja abajo | [ ] |
+| #   | Paso                                        | Resultado esperado                                                                                                                                                                                | ✓   |
+| --- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 3.1 | Revisa el panel izquierdo                   | "Datos de la operación" con lo capturado en el paso 1                                                                                                                                             | [ ] |
+| 3.2 | Abre el combo **Remitente (persona moral)** | Aparece *BLINDAJES PRUEBA AV* (solo PM con nivel de riesgo)                                                                                                                                       | [ ] |
+| 3.3 | Elige *BLINDAJES PRUEBA AV*                 | Debajo del combo: `RFC BPA010101AA1 · constituida el 01/01/2001`. La tabla **Cuenta origen** carga 2 cuentas (BANORTE USD y BBVA MEXICO MXN)                                                      | [ ] |
+| 3.4 | Selecciona la cuenta **BANORTE**            | La fila se resalta en verde                                                                                                                                                                       | [ ] |
+| 3.5 | Pulsa **Continuar** sin llenar lo demás     | No avanza; aparece el aviso "Revisa la información" con todo lo que falta (actividad económica, origen de los recursos, marca, modelo, año, VIN, estado y nivel de blindaje) y borde rojo en cada faltante | [ ] |
+| 3.6 | Estado del vehículo: **Usado**              | REPUVE y placas ganan el **\***; con **Nuevo** lo pierden                                                                                                                                         | [ ] |
 
 Observaciones:
 
 - 2026-12-09 · 3.5: igual que 2.1, sale la burbuja nativa del navegador en vez del aviso. Causa: los campos `required` del paso 2 y del partial `av-vehiculo.hbs` hacen que el navegador detenga el envío antes de que corra el `submit` de `BlindajePMValidation.js`, así que el aviso solo aparece cuando lo nativo ya está completo. Decidir al final.
+- 2026-12-15 · 2.1 y 3.5: corregido. Los formularios AV llevan `novalidate` y `AVFormulario.js` junta los obligatorios vacíos con las validaciones de cada pantalla en un solo aviso; además marca los obligatorios con `*` (los del domicilio cambian entre nacional y extranjero). Repetir 2.0–2.1b, 3.5–3.6 y en 9.2 del BC dejar todo vacío y alternar Nacional/Extranjero.
+- 2026-12-15 · 2.0–2.1b, 3.5–3.6: pasaron. La caja roja "Revisa la información" de abajo (`#dvErroresAV`) se quedaba con la lista vieja aunque ya se capturaron los campos: **quitada** al terminar la prueba (quedan el aviso y los bordes rojos; `AVFormulario.js` v1.4).
 - 3.1–3.4: pasaron. Nota: la operación es en MXN y la cuenta origen BANORTE es USD; el sistema no compara divisas (entra en la duda N11).
 
 ---
@@ -113,13 +119,13 @@ Observaciones:
 
 ### 4.2 Capturar el BC 1
 
-| # | Paso | Resultado esperado | ✓ |
-|---|---|---|---|
-| 4.2.1 | Marca **Sí** de nuevo | Pantalla 9.1 del BC 1 | [ ] |
-| 4.2.2 | 9.1: identificación y nombre de **BC 1** (tabla 0.3) · **Buscar cliente** | Pasa a 9.2 "Datos adicionales y domicilio"; arriba se ve el nombre y la fecha de nacimiento del BC | [ ] |
-| 4.2.3 | 9.2: país de nacimiento México, nacionalidad mexicana, género, RFC y CURP de BC 1, domicilio nacional (CP `06600` y elige estado/municipio/colonia, calle, número) · **Continuar** | Pasa a 9.3 "Contacto" | [ ] |
-| 4.2.4 | 9.3: lada `55`, teléfono `5512345678`, correo `bc1@prueba.mx` · **Continuar** | Regresa al paso 2 con el mensaje "Beneficiario controlador capturado y validado en listas negras". La lista muestra **1 · LAURA BC UNO PRUEBA**, su RFC y la etiqueta **SIN COINCIDENCIA** | [ ] |
-| 4.2.5 | **Ver detalle** en el BC 1 | Se despliega su identificación, fecha de nacimiento, país, nacionalidad, género, RFC/CURP, domicilio y contacto. **Ver detalle** otra vez lo cierra | [ ] |
+| #     | Paso                                                                                                                                                                               | Resultado esperado                                                                                                                                                                         | ✓   |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- |
+| 4.2.1 | Marca **Sí** de nuevo                                                                                                                                                              | Pantalla 9.1 del BC 1                                                                                                                                                                      | [ ] |
+| 4.2.2 | 9.1: identificación y nombre de **BC 1** (tabla 0.3) · **Buscar cliente**                                                                                                          | Pasa a 9.2 "Datos adicionales y domicilio"; arriba se ve el nombre y la fecha de nacimiento del BC                                                                                         | [ ] |
+| 4.2.3 | 9.2: país de nacimiento México, nacionalidad mexicana, género, RFC y CURP de BC 1, domicilio nacional (CP `06600` y elige estado/municipio/colonia, calle, número) · **Continuar** | Pasa a 9.3 "Contacto"                                                                                                                                                                      | [ ] |
+| 4.2.4 | 9.3: lada `55`, teléfono `5512345678`, correo `bc1@prueba.mx` · **Continuar**                                                                                                      | Regresa al paso 2 con el mensaje "Beneficiario controlador capturado y validado en listas negras". La lista muestra **1 · LAURA BC UNO PRUEBA**, su RFC y la etiqueta **SIN COINCIDENCIA** | [ ] |
+| 4.2.5 | **Ver detalle** en el BC 1                                                                                                                                                         | Se despliega su identificación, fecha de nacimiento, país, nacionalidad, género, RFC/CURP, domicilio y contacto. **Ver detalle** otra vez lo cierra                                        | [ ] |
 
 ### 4.3 Agregar el BC 2
 
@@ -145,6 +151,29 @@ Observaciones:
 | 4.5.3 | **Quitar** en el BC 2 | Pide confirmación "¿Quitar a MARIO BC DOS de la operación?" | [ ] |
 | 4.5.4 | Confirma **Quitar** | Mensaje "Beneficiario controlador quitado de la operación."; la lista queda solo con el BC 1 | [ ] |
 | 4.5.5 | Vuelve a agregar el **BC 2** (como 4.3) | Lista con 2 BC | [ ] |
+
+### 4.6 Figuras jurídicas antes del BC (fase 2, DB-0013)
+
+Se pregunta **una vez por operación**, no por BC (instructivo del aviso, `<total_fig_juridicas>`).
+
+| # | Paso | Resultado esperado | ✓ |
+|---|---|---|---|
+| 4.6.1 | Con BC en la lista, revisa debajo de **Agregar beneficiario controlador** | Campo **"¿Cuántas figuras jurídicas hay antes del beneficiario controlador?"**. Con "No" en la pregunta del BC el campo no se ve | [ ] |
+| 4.6.2 | Déjalo vacío y pulsa **Continuar** (con el resto del paso 2 completo) | No avanza: "Indica cuántas figuras jurídicas hay antes del beneficiario controlador (número de 0 a 9999)." | [ ] |
+| 4.6.3 | Captura letras o un número negativo | Mismo mensaje | [ ] |
+| 4.6.4 | Captura `2` · **Continuar** | Pasa a la confirmación | [ ] |
+| 4.6.5 | Regresa con **Editar** | El campo conserva el `2` | [ ] |
+
+### 4.7 Precarga del BC desde una operación anterior (2026-12-15)
+
+"Buscar cliente" en 9.1 precarga primero desde `clientes`; si la persona no es cliente, toma su captura más reciente como BC en una operación **registrada** (status A) de la empresa. No la da de alta como cliente (N6) y las listas negras se validan de nuevo al terminar 9.3.
+
+| # | Paso | Resultado esperado | ✓ |
+|---|---|---|---|
+| 4.7.1 | En una operación nueva (PF o PM), captura en 9.1 a **BC 1** (LAURA, ya registrada en `9012612155BVRRE`) · **Buscar cliente** | 9.2 sale llena (país, nacionalidad, género, RFC, CURP, domicilio) y arriba dice "Datos precargados de la operación 9012612155BVRRE; revísalos" | [ ] |
+| 4.7.2 | **Continuar** a 9.3 | Lada, teléfono y correo precargados | [ ] |
+| 4.7.3 | Cambia algún dato y termina | Se guarda lo nuevo; la operación anterior no cambia | [ ] |
+| 4.7.4 | En 9.1 captura una persona que nunca se ha capturado | 9.2 y 9.3 salen vacías, sin aviso de precarga | [ ] |
 
 Observaciones:
 
@@ -175,7 +204,7 @@ Observaciones:
 | # | Paso | Resultado esperado | ✓ |
 |---|---|---|---|
 | 6.1 | Revisa el encabezado | "Tipo de cliente: **Persona moral**", estado "Pendiente de confirmar", monto y total con IVA | [ ] |
-| 6.2 | Validaciones de cumplimiento | "Persona moral: validada…" · "Beneficiarios controladores: **2** · todos SIN COINCIDENCIA…" | [ ] |
+| 6.2 | Validaciones de cumplimiento | "Persona moral: validada…" · "Beneficiarios controladores: **2** · todos SIN COINCIDENCIA…" · "Figuras jurídicas antes del BC: **2**" (sin BC, esta línea no sale) | [ ] |
 | 6.3 | Tarjeta **Persona moral** | Razón social, RFC, cuenta origen *BANORTE · 072180009876543210 · DOLAR AMERICANO · MEXICO*, actividad económica y origen de recursos | [ ] |
 | 6.4 | Tarjetas **Beneficiario controlador 1** y **2** | Datos completos de cada uno | [ ] |
 | 6.5 | **Editar** en cualquier tarjeta | Regresa al paso 2 con todo lo capturado (PM, cuenta, BC, vehículo) · **Continuar** vuelve a la confirmación | [ ] |
@@ -191,7 +220,7 @@ Anota el folio: `901261209KYQJ3Q` (con BC) y `901261209SQ89T9` (sin BC) · 2026-
 
 | # | Paso | Resultado esperado | ✓ |
 |---|---|---|---|
-| 7.1 | Revisa el comprobante (`/actividades-vulnerables/comprobante/<folio>`) | Sección **Cliente persona moral** (razón social, RFC, cuenta origen) y **Beneficiario controlador 1** y **2** numerados; vehículo y montos | [ ] |
+| 7.1 | Revisa el comprobante (`/actividades-vulnerables/comprobante/<folio>`) | Sección **Cliente persona moral** (razón social, RFC, cuenta origen), **Beneficiario controlador: estructura** con "Figuras jurídicas antes del BC: 2" y **Beneficiario controlador 1** y **2** numerados; vehículo y montos | [ ] |
 | 7.2 | Firmas | "Firma del **representante de la persona moral**" | [ ] |
 | 7.3 | **Imprimir** | Vista de impresión correcta | [ ] |
 | 7.4 | **Nueva operación** | Lleva a `/actividades-vulnerables-pm/new` (no a la de PF) | [ ] |
@@ -209,7 +238,7 @@ Sustituye `<FOLIO>` por el folio anotado:
 
 ```bash
 env DOCKER_CONTEXT=default docker exec -i -e MYSQL_PWD=root_local_2026 compliance-mysql mysql -uroot --default-character-set=utf8mb4 compliancedb -e "
-SELECT folio, cod_cliente, tipo_persona, status, tiene_bc, cta_origen_banco, cta_origen_num, cta_origen_divisa, cta_origen_pais, veh_vin
+SELECT folio, cod_cliente, tipo_persona, status, tiene_bc, total_fig_juridicas, cta_origen_banco, cta_origen_num, cta_origen_divisa, cta_origen_pais, veh_vin
   FROM av_operacion WHERE folio = '<FOLIO>';
 SELECT consecutivo, nombre, apaterno, resultado_listas FROM av_operacion_bc WHERE folio = '<FOLIO>';
 SELECT status, tipo_remesa, tipo_servicio, data_1, nombre_remitente, cod_remitenteAsociado, calificacion, total_campos_calificados, campos_no_validos
@@ -218,13 +247,14 @@ SELECT status, tipo_remesa, tipo_servicio, data_1, nombre_remitente, cod_remiten
 
 | # | Esperado | ✓ |
 |---|---|---|
-| 8.1 | `av_operacion`: `tipo_persona` **PM**, `cod_cliente` = cod_pm de la PM, `status` **A**, `tiene_bc` 1, cuenta `20` / `072180009876543210` / `USD` / `MEX` | [ ] |
+| 8.1 | `av_operacion`: `tipo_persona` **PM**, `cod_cliente` = cod_pm de la PM, `status` **A**, `tiene_bc` 1, `total_fig_juridicas` **2** (NULL en la operación sin BC), cuenta `20` / `072180009876543210` / `USD` / `MEX` | [ ] |
 | 8.2 | `av_operacion_bc`: consecutivos **1 y 2**, ambos `SIN COINCIDENCIA` | [ ] |
 | 8.3 | `remesas_out`: `status` **R**, `tipo_remesa` **PM**, `tipo_servicio` **AV**, `data_1` = número de cuenta, `nombre_remitente` = razón social | [ ] |
 | 8.4 | Riesgo: `calificacion` **2**, `total_campos_calificados` 4, `campos_no_validos` vacío (seed 17: (1 + 1 + 3 + 1) / 4 = 1.50) | [ ] |
 
 Observaciones:
 
+- 2026-12-15 · fase 2 (bloques A–D): pasaron con `901261215W9UG8G` (1 BC, figuras jurídicas 2): `av_operacion` PM · A · tiene_bc 1 · total_fig_juridicas 2; BC 1 SIN COINCIDENCIA; `remesas_out` R · PM · AV · calificación 2 con 4 campos. Antes de confirmar estaba en F (preoperación), como se espera.
 - 2026-12-09 · 8.1 a 8.4: pasaron con los dos folios. `901261209KYQJ3Q`: PM00326341001, A, BC 1 (ANTONIO FERNANDEZ LUNA, SIN COINCIDENCIA), BANORTE 20 / USD / MEX; `901261209SQ89T9`: sin BC, BBVA 26 / MXN / MEX. En `remesas_out` ambos R · PM · AV, data_1 = cuenta, razón social, calificación 2 con 4 campos y sin campos no válidos. La prueba se hizo con datos propios (1 BC y sin BC), no con los 2 BC del guion; los 2 BC quedaron cubiertos en la sección 4 y en la prueba automática del 2026-12-08 (`901261208FBWCJB`).
 
 ---
@@ -286,8 +316,10 @@ Observaciones 9.2:
 |---|---|---|---|
 | 10.1 | **Operaciones → Actividades Vulnerables** (PF) | Título sin "Persona moral", 4 pasos (Actividad, Cliente, Cliente y transacción, Confirmación) | [ ] |
 | 10.2 | Registra una operación PF completa con BC (como antes) | Pantallas del BC con "Regresar a la operación sin cambios"; vehículo igual que antes; comprobante con "Cliente" y "Firma del cliente" | [ ] |
+| 10.2b | En el paso 3 de PF, con el BC capturado (fase 2) | Debajo del detalle del BC aparece "¿Cuántas figuras jurídicas…?"; vacío no avanza; con `0` avanza; la confirmación y el comprobante muestran el valor y `av_operacion.total_fig_juridicas` = 0 | [ ] |
 | 10.3 | En la consulta | La operación PF aparece con **Persona = PF** | [ ] |
 
+- 2026-12-15 · 10.2b y paso 3 PF (aviso único, `*`, bordes rojos): pasaron con `9012612155BVRRE`: `av_operacion` PF · A · tiene_bc 1 · total_fig_juridicas 0; BC LAURA SIN COINCIDENCIA; `remesas_out` R · AV · calificación 2 con 4 campos (`tipo_remesa` NULL, igual que las PF anteriores). Con 850,000 MXN la PF quedó retenida por la regla 43 (límite 500,000 MXN, folio `901261215ZPNP5X` en F): esperado. **Hallazgo:** al cliente se le capturaron la identificación, RFC, CURP y correo del BC y el sistema lo aceptó: no se valida que el BC sea una persona distinta del cliente. Decidir con Cumplimiento.
 - 2026-12-10 · 10.1 a 10.3: pasaron. 10.2: `9012612109RGJFU` (PF con BC, después de los cambios de cancelar y guardar detalle): `av_operacion` A con vehículo y BC; `av_operacion_bc` 1 (SIN COINCIDENCIA); `remesas_out` R con domicilio, teléfono, nacionalidad, actividad y origen de recursos; calificación 2 con 4 campos.
 
 ---
