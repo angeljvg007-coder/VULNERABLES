@@ -69,6 +69,7 @@ Los scripts se prueban solo en la BD local (Docker `compliancedb`, puerto 3307).
 | 0011 | `0011_pm_datos_generales_datos_sat.sql` | Persona moral (Anexo 9): columnas `naturaleza_juridica_item_id`, `tipo_pm_item_id`, `otro_tipo_pm`, `telefono_clave_pais`, `origen_alta` en `pm_datos_generales` (con llave foránea a 0010); `razon_social` de 100 a 150 (no 254: los campos que la copian son de 150). Requiere 0010 | Osiris Quiroz | 2026-12-14 |
 | 0012 | `0012_usp_gestiona_pm_datos_generales_sat.sql` | `usp_gestiona_pm_datos_generales`: 5 parámetros nuevos al final (39 → 44), RFC de 12 en PM mexicana, valida catálogos y "otro tipo", RFC duplicado también al actualizar, ya no sobrescribe `fec_insert`. Va junto con el cambio de `addgeneralesProcess`. Requiere 0011 | Osiris Quiroz | 2026-12-14 |
 | 0013 | `0013_av_operacion_representante_figuras.sql` | `av_operacion`: `total_fig_juridicas` (figuras jurídicas antes del BC, una vez por aviso) y la copia del representante de la PM (`rep_*`, las llena la fase 3) | Osiris Quiroz | 2026-12-15 |
+| 0014 | `0014_av_permiso_alta_pm.sql` | Actividades Vulnerables PM: permiso 77 "Alta de PM desde AV" en `seg_modulos` (sin página, hija de la 76, no sale en el menú) y al perfil 0. Si la empresa tiene acceso a la 77 en `empresa_modulos_servicios`, solo los perfiles con la 77 capturan una PM nueva en la operación; si no, basta la 76 (D2). No da acceso a ninguna empresa. Requiere 0007 | Osiris Quiroz | 2026-12-16 |
 
 ## Aplicar con el cliente `mysql`
 
@@ -79,3 +80,48 @@ mysql --comments -h <host> -P <puerto> -u <usuario> -p <base> < DB/NNNN_descripc
 ```
 
 MySQL Workbench y DBeaver conservan los comentarios sin opciones adicionales.
+
+## Configuración por cliente (sin pantalla)
+
+Algunos permisos se activan por empresa o por perfil y la App no tiene pantalla para hacerlo: se aplican con un script
+en la BD del cliente, después de que el script `DB/` que crea la opción ya esté aplicado. Ver la deuda técnica
+DT-001 en [`docs/deuda-tecnica.md`](../docs/deuda-tecnica.md).
+
+### Actividades Vulnerables (74) para una empresa
+
+```sql
+INSERT INTO empresa_modulos_servicios (cod_empresa, id_opcion, acceso) VALUES ('<EMPRESA>', '74', 1)
+    ON DUPLICATE KEY UPDATE acceso = 1;
+```
+
+### Actividades Vulnerables PM (76) para un perfil
+
+```sql
+INSERT INTO seg_perfil_modulos (id_perfil, id_modulo, status) VALUES (<PERFIL>, 76, 1);
+```
+
+### Permiso 77 "Alta de PM desde AV" (DB-0014)
+
+Si la empresa **no** tiene acceso a la 77, cualquier perfil con la 76 puede dar de alta una persona moral nueva desde
+la operación AV. Para que solo algunos perfiles puedan hacerlo:
+
+```sql
+-- 1. La empresa exige el permiso.
+INSERT INTO empresa_modulos_servicios (cod_empresa, id_opcion, acceso) VALUES ('<EMPRESA>', '77', 1)
+    ON DUPLICATE KEY UPDATE acceso = 1;
+-- 2. Un INSERT por cada perfil autorizado (que ya tenga la 76).
+INSERT INTO seg_perfil_modulos (id_perfil, id_modulo, status) VALUES (<PERFIL>, 77, 1);
+
+-- Ver cómo quedó.
+SELECT acceso FROM empresa_modulos_servicios WHERE cod_empresa = '<EMPRESA>' AND id_opcion = '77';
+SELECT id_perfil FROM seg_perfil_modulos WHERE id_modulo = 77 AND status = 1;
+```
+
+Para que la empresa deje de exigirlo:
+
+```sql
+DELETE FROM empresa_modulos_servicios WHERE cod_empresa = '<EMPRESA>' AND id_opcion = '77';
+```
+
+`seg_perfil_modulos` no lleva la empresa: un perfil con la 77 la tiene en todas las empresas que lo usen. Los
+usuarios ven el cambio al volver a entrar a la App.

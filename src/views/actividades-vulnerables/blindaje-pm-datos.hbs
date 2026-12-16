@@ -1,7 +1,8 @@
 {{!-- Actividades Vulnerables PM, paso 2: persona moral, cuenta origen, datos de seguridad, beneficiarios controladores
      (varios, en lista) y vehículo. Documento oficial págs. 85 a 92. 2026-12-08 Osiris Quiroz: DB-0008
      2026-12-15 Osiris Quiroz: fase 3a, representante (DB-0013), cuenta solo si se paga con cuenta (D3), BC según naturaleza
-     2026-12-15 Osiris Quiroz: fase 3b, PM "Registrada" (combo) o "Nueva" (pantallas PM-1 a PM-4, tarjeta como el BC) --}}
+     2026-12-15 Osiris Quiroz: fase 3b, PM "Registrada" (combo) o "Nueva" (pantallas PM-1 a PM-4, tarjeta como el BC)
+     2026-12-16 Osiris Quiroz: DB-0014, la opción "Nueva" solo con permiso de alta de PM (D2) --}}
 {{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}
 {{> av-pasos paso=2 pm=true}}
 <script src="/js/FormsValidations/AVFormulario.js?v=1.4"></script>
@@ -26,10 +27,15 @@
           <input type="hidden" name="hfBCIdx" id="hfBCIdx" value="-1">
 
           <h5>Persona moral</h5>
+          {{#if puedeAltaPM}}
           <div class="form-group" style="margin-bottom:8px">
             <label class="radio-inline"><input type="radio" name="optPMTipo" value="R" {{#compare data.optPMTipo "==" "R"}}checked{{/compare}}> Registrada</label>
             <label class="radio-inline"><input type="radio" name="optPMTipo" value="N" {{#compare data.optPMTipo "==" "N"}}checked{{/compare}}> Nueva (darla de alta aquí)</label>
           </div>
+          {{else}}
+          {{!-- Sin permiso de alta de PM (DB-0014): solo PM registradas. --}}
+          <input type="hidden" name="optPMTipo" value="R">
+          {{/if}}
 
           <div id="dvPMNueva" data-capturada="{{#if pmNueva}}1{{else}}0{{/if}}" data-exige="{{#compare pmNueva.naturaleza_clave "==" "9"}}1{{else}}0{{/compare}}" style="display:none">
             {{#if pmNueva}}

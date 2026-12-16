@@ -399,6 +399,21 @@ Si dejas vacío el lugar de constitución, la PM califica 0 y no Bajo. Es el com
 
 En la BD local quedó la PM de la prueba por script **TRANSPORTES PRUEBA AV** (`PM00326348001`, RFC `TPA150610AB1`). Aparece como registrada en el combo.
 
+## 14. Fase 3b-2: permiso para dar de alta una PM nueva (DB-0014, 2026-12-16)
+
+Regla (D2, opción A): si la empresa tiene acceso a la opción **77** en `empresa_modulos_servicios`, solo los perfiles con la 77 pueden capturar una PM nueva. Si no la tiene, basta con la 76. La 77 es un permiso y no aparece en el menú.
+
+Antes de cada caso corre el seed indicado, sal de la App y vuelve a entrar. En cada caso, inicia una operación PM con transferencia y llega al paso 2.
+
+| # | Seed | Esperado en el paso 2 | ✔ |
+|---|---|---|---|
+| 14.1 | `./docker/seed/19_seed_permiso_alta_pm_av.sh` (EM003 exige la 77 y el perfil 27 la tiene) | Se ven **Registrada** y **Nueva**; Nueva abre la captura. El menú lateral no muestra "Alta de PM desde AV" | [ ] |
+| 14.2 | `./docker/seed/19_seed_permiso_alta_pm_av.sh --sin-permiso` (EM003 exige la 77 y el perfil 27 no la tiene) | No aparecen las opciones: solo el combo de PM registradas | [ ] |
+| 14.3 | Mismo seed que 14.2; abre a mano `http://localhost:4002/actividades-vulnerables-pm/pm/identificacion` | Regresa al paso 2 con "Tu perfil no tiene permiso para dar de alta una persona moral nueva…" | [ ] |
+| 14.4 | `./docker/seed/19_seed_permiso_alta_pm_av.sh --rollback` (EM003 no exige la 77) | Se ven **Registrada** y **Nueva**, como antes de DB-0014 | [ ] |
+
+Al terminar, deja el seed sin opciones (14.1).
+
 ---
 
 ## Lo que esta prueba no cubre en local
@@ -424,5 +439,6 @@ En la BD local quedó la PM de la prueba por script **TRANSPORTES PRUEBA AV** (`
 | 11 Riesgo PM | | | |
 | 12 Fase 3a | | | |
 | 13 Fase 3b | | | |
+| 14 Permiso alta PM | | | |
 
 Probó: ____________________ · Fecha: ____________

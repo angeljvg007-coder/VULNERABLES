@@ -7,6 +7,9 @@ const ID_MODULO_ACTIVIDADES_VULNERABLES = 74;
 const ID_MODULO_CONSULTA_AV = 75;
 // 2026-12-08 Osiris Quiroz: DB-0007 76 = Actividades Vulnerables PM (hija de Operaciones PM); depende del acceso de empresa a la 74.
 const ID_MODULO_AV_PM = 76;
+// 2026-12-16 Osiris Quiroz: DB-0014 77 = permiso "Alta de PM desde AV" (sin página, no sale en el menú). Si la empresa
+// tiene acceso a la 77, solo los perfiles con la 77 capturan una PM nueva en la operación AV; si no, basta la 76 (D2).
+const ID_MODULO_AV_PM_ALTA = 77;
 const MODULOS_POR_EMPRESA = [ID_MODULO_ACTIVIDADES_VULNERABLES];
 // Opciones que se ocultan junto con la de MODULOS_POR_EMPRESA cuando la empresa no tiene acceso a esta.
 const MODULOS_DEPENDIENTES = { [ID_MODULO_ACTIVIDADES_VULNERABLES]: [ID_MODULO_CONSULTA_AV, ID_MODULO_AV_PM] };
@@ -15,6 +18,16 @@ module.exports = {
     ID_MODULO_ACTIVIDADES_VULNERABLES,
     ID_MODULO_CONSULTA_AV,
     ID_MODULO_AV_PM,
+    ID_MODULO_AV_PM_ALTA,
+    // ¿El usuario puede dar de alta una persona moral nueva desde la operación AV? (DB-0014, D2)
+    Puede_alta_pm_av: async function(req){
+        const rs = await pool.query("call usp_consulta_acceso_servicios (?)", [[req.user.IdEmpresaCliente, ID_MODULO_AV_PM_ALTA]]);
+        if (rs[0][0].acceso != 1) return true; // la empresa no exige el permiso: basta con la 76
+        const p = await pool.query(
+            "select 1 from seg_perfil_modulos a inner join seg_modulos b on (b.id_menu = 1 and b.id_opcion = a.id_modulo)"
+            + " where a.id_perfil = ? and a.id_modulo = ? and a.status = 1 and b.status = 1", [req.user.IdPerfil, ID_MODULO_AV_PM_ALTA]);
+        return p.length > 0;
+    },
     // Middleware: deja pasar solo si la empresa del usuario tiene acceso al modulo en empresa_modulos_servicios.
     Valida_acceso_modulo: function(id_modulo){
         return async (req, res, next) => {

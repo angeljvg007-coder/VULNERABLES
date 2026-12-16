@@ -13,6 +13,7 @@
 // Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-12-08
 // 2026-12-15 Osiris Quiroz: fase 3b, la PM puede ser "Registrada" (combo) o "Nueva": se captura por secciones
 //   (PM-1 a PM-4, como el BC), se valida en listas negras y se da de alta al continuar (operacionAVPM.js).
+// 2026-12-16 Osiris Quiroz: DB-0014, la PM "Nueva" solo si la empresa no exige el permiso 77 o el perfil lo tiene (D2).
 const express = require("express");
 const router = express.Router();
 const pool = require("../database");
@@ -185,8 +186,9 @@ async function renderDatos(req, res, extra = {}) {
     const val = (campo, def) => (b[campo] !== undefined ? b[campo] : (def === undefined || def === null ? "" : def));
     const pideCuenta = await operacionAV.pideCuenta(req.session.avOp);
     // Persona moral "Registrada" (combo) o "Nueva" (capturada en las pantallas PM-1 a PM-4).
-    const optPMTipo = val("optPMTipo", req.session.avPMNueva ? "N" : "R") === "N" ? "N" : "R";
-    const pmNueva = req.session.avPMNueva ? (await operacionAVPM.armar(req, req.session.avPMNueva, pideCuenta)).pm : null;
+    const puedeAltaPM = await configAcceso.Puede_alta_pm_av(req);
+    const optPMTipo = puedeAltaPM && val("optPMTipo", req.session.avPMNueva ? "N" : "R") === "N" ? "N" : "R";
+    const pmNueva = puedeAltaPM && req.session.avPMNueva ? (await operacionAVPM.armar(req, req.session.avPMNueva, pideCuenta)).pm : null;
     const cod_pm = optPMTipo === "R" ? val("cboPM") : "";
     const [result_pm, cuentas, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje] = await Promise.all([
         catalogosBD.Cat_clientes_pm(req),
@@ -224,7 +226,7 @@ async function renderDatos(req, res, extra = {}) {
     };
     res.render("actividades-vulnerables/blindaje-pm-datos", Object.assign({
         folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, data, bcs,
-        result_pm, cuentas, pideCuenta, pmInfo, pmNueva, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje, urlcancelar: URL_CANCELAR,
+        result_pm, cuentas, pideCuenta, pmInfo, pmNueva, puedeAltaPM, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje, urlcancelar: URL_CANCELAR,
     }, extra));
 }
 
@@ -257,6 +259,7 @@ router.post(BASE + '/new-datos', isLoggedIn, async (req, res) => {
     const esNueva = req.body.optPMTipo === "N";
     let pmNueva = null;
     if (esNueva) {
+        if (!(await configAcceso.Puede_alta_pm_av(req))) return renderDatos(req, res, { alert_message: "Tu perfil no tiene permiso para dar de alta una persona moral nueva; elige una persona moral registrada.", body: Object.assign({}, req.body, { optPMTipo: "R" }) });
         if (!req.session.avPMNueva) return renderDatos(req, res, { alert_message: "Captura la persona moral nueva (botón \"Capturar persona moral\").", body: req.body });
         const ra = await operacionAVPM.armar(req, req.session.avPMNueva, await operacionAV.pideCuenta(req.session.avOp));
         if (ra.errores.length) return renderDatos(req, res, { alert_message: ra.errores.join(" ") + " Corrígelo con \"Editar\" en la persona moral.", body: req.body });
@@ -339,6 +342,13 @@ router.post(BASE + '/new-datos', isLoggedIn, async (req, res) => {
 // req.session.avPMCaptura; al terminar la última sección (con listas negras) pasa a req.session.avPMNueva.
 
 const PM_SECCIONES = ["identificacion", "constitucion", "domicilio", "cuenta"];
+
+// Sin el permiso de alta (DB-0014) no se entra a la captura; "regresar" y "quitar" siempre se permiten.
+router.use(BASE + '/pm', async (req, res, next) => {
+    if (["/regresar", "/quitar"].includes(req.path) || await configAcceso.Puede_alta_pm_av(req)) return next();
+    req.flash("alert_message", "Tu perfil no tiene permiso para dar de alta una persona moral nueva; elige una persona moral registrada.");
+    res.redirect(BASE + '/datos');
+});
 
 function capturaPM(req, res) {
     if (!sesionPaso2(req)) { expiro(req, res); return null; }
