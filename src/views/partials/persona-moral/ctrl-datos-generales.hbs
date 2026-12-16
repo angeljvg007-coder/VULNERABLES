@@ -10,16 +10,29 @@
             </div>
         </div>
             <div class="row">
-                    <div class="col-sm-6">
+                    <div class="col-sm-4">
                     <label>Nombre Comercial</label>    
                     <div class="form-group">
                         <input type="text"  name="txtNombreComercial" id="txtNombreComercial"  class="form-control" placeholder="Nombre Comercial" maxlength="100" value="{{data.nombreComercial}}"></input>      
                     </div>
                 </div>
                 <div class="col-sm-3">
+                    <label>Clave de país del teléfono</label>
+                    <div class="form-group">
+                        <select id="cboTelClavePais" name="cboTelClavePais" class="form-control select2" style="width: 100%;">
+                            {{#select data.telefono_clave_pais}}
+                                <option value="">Selecciona...</option>
+                                {{#each catalogos.result_clave_pais_tel}}
+                                    <option value="{{id}}">{{descripcion}}</option>
+                                {{/each}}
+                            {{/select}}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-sm-2">
                     <label>Teléfono</label>
                     <div class="form-group">
-                        <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" maxlength="13" value="{{data.telefono}}"></input>      
+                        <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="10 a 12 dígitos" maxlength="12" value="{{data.telefono}}"></input>      
                     </div>     
                 </div> 
                     <div class="col-sm-3">
@@ -80,7 +93,7 @@
                 <div class="col-sm-6">
                     <label>Razón Social</label>
                     <div class="form-group">
-                        <input type="text"  name="txtRazonSocial" id="txtRazonSocial"  class="form-control" placeholder="Razón Social" maxlength="100" value="{{data.razonSocial}}"></input>      
+                        <input type="text"  name="txtRazonSocial" id="txtRazonSocial"  class="form-control" placeholder="Razón Social" maxlength="150" value="{{data.razonSocial}}"></input>      
                     </div>
                 </div>  
                     <div class="col-sm-3">
@@ -105,6 +118,40 @@
                         </div>     
                     </div>
                 </div>  
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <label>Naturaleza jurídica</label>
+                    <div class="form-group">
+                        <select id="cboNaturalezaJuridica" name="cboNaturalezaJuridica" class="form-control select2" style="width: 100%;">
+                            {{#select data.naturaleza_juridica}}
+                                <option value="">Selecciona...</option>
+                                {{#each catalogos.result_naturaleza}}
+                                    <option value="{{id}}">{{clave}} - {{descripcion}}</option>
+                                {{/each}}
+                            {{/select}}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <label>Tipo de persona moral</label>
+                    <div class="form-group">
+                        <select id="cboTipoPM" name="cboTipoPM" class="form-control select2" style="width: 100%;">
+                            {{#select data.tipo_pm}}
+                                <option value="">Selecciona...</option>
+                                {{#each catalogos.result_tipo_pm}}
+                                    <option value="{{id}}" data-clave="{{clave}}">{{descripcion}}</option>
+                                {{/each}}
+                            {{/select}}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-sm-4" id="divOtroTipoPM" style="display:none">
+                    <label>Otro tipo de persona moral</label>
+                    <div class="form-group">
+                        <input type="text" name="txtOtroTipoPM" id="txtOtroTipoPM" class="form-control" placeholder="Especifica (5 a 100 caracteres)" maxlength="100" value="{{data.otro_tipo_pm}}"></input>
+                    </div>
+                </div>
             </div>
             <div class="row">
                 <div class="col-sm-2">

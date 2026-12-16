@@ -24,6 +24,9 @@ const CATALOGOS = Object.freeze({
     NIVEL_BLINDAJE: "NIVEL_BLINDAJE",
     TIPO_INMUEBLE: "TIPO_INMUEBLE",
     PARTE_INMUEBLE: "PARTE_INMUEBLE",
+    // DB-0010: datos de la persona moral (Anexo 9)
+    NATURALEZA_JURIDICA: "NATURALEZA_JURIDICA",
+    TIPO_PERSONA_MORAL: "TIPO_PERSONA_MORAL",
 });
 
 const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;

@@ -8,6 +8,7 @@ const { userInfo } = require("os");
 const { isLoggedIn } = require("../lib/auth");
 const fn = require("../lib/catalogosFunctions");
 const CatalogosBD = require("../lib/catalogosBD");
+const catalogosAV = require("../lib/catalogosAV");
 const CatalogosBD_PLD = require("../lib/catalogosBD_pld");
 const configuracion = require("../lib/config_gral");
 const url = require('url');
@@ -82,7 +83,19 @@ async function  GetCatalogosGenerales(req, seccion)
                 result_divisas = await CatalogosBD.Cat_divisas();
                 break;    
     }
+    // DB-0011: datos del Anexo 9 en los datos generales de la PM
+    let result_naturaleza = {};
+    let result_tipo_pm = {};
+    let result_clave_pais_tel = {};
+    if (seccion == 1) {
+        result_naturaleza = await catalogosAV.vigentes(catalogosAV.CATALOGOS.NATURALEZA_JURIDICA, catalogosAV.hoy());
+        result_tipo_pm = await catalogosAV.vigentes(catalogosAV.CATALOGOS.TIPO_PERSONA_MORAL, catalogosAV.hoy());
+        result_clave_pais_tel = await CatalogosBD.Cat_paises_iso2();
+    }
     catalogos = {
+        result_naturaleza,
+        result_tipo_pm,
+        result_clave_pais_tel,
         result_actividad,
         result_nacionalidad,
         result_empleados,
@@ -808,6 +821,7 @@ router.all('/mantenimiento/persona-moral/edit', isLoggedIn, async (req, res)=>{
         nivel : r[0].nivel,
         color : r[0].color,
         telefono : r[0].telefono,
+        telefono_clave_pais : r[0].telefono_clave_pais,
         status : r[0].status,
         web : r[0].pagina_web,
         email : r[0].email,
@@ -830,6 +844,9 @@ router.all('/mantenimiento/persona-moral/edit', isLoggedIn, async (req, res)=>{
         },
         rfc : r[0].rfc,
         razonSocial : r[0].razon_social,
+        naturaleza_juridica : r[0].naturaleza_juridica_item_id,
+        tipo_pm : r[0].tipo_pm_item_id,
+        otro_tipo_pm : r[0].otro_tipo_pm,
         fecha_constitucion : r[0].fecha_constitucion_formato,
         fecha_constitucion_base:"",
         fecha_inscripcion : r[0].fecha_inscripcion_formato,
@@ -881,6 +898,7 @@ router.post('/mantenimiento/persona-moral/addgeneralesProcess', isLoggedIn, asyn
         cod_cliente_pm : req.body.hdActivaPanel=="I"? "" : fn.CleanValue(req.body.hfidsecc1,"GENERAL", true, "- Código PM inválido, debes dar de alta al cliente Persona Moral") ,
         nombreComercial : fn.CleanValue(req.body.txtNombreComercial,"GENERAL", true, "- Nombre comercial"),
         telefono : fn.CleanValue(req.body.txtTelefono,"GENERAL", true, "- Teléfono"),
+        telefono_clave_pais : fn.CleanValue(req.body.cboTelClavePais,"GENERAL", true, "- Clave de país del teléfono"),
         status : fn.CleanValue(req.body.cboStatus,"GENERAL", true, "- Status"),
         web : fn.CleanValue(req.body.txtWeb,"GENERAL", true, "- Página Web"),
         email : fn.CleanValue(req.body.txtEmail,"GENERAL", true, "- Correo electrónico"),
@@ -903,11 +921,14 @@ router.post('/mantenimiento/persona-moral/addgeneralesProcess', isLoggedIn, asyn
         },
         rfc : fn.CleanValue(req.body.txtRFC,"GENERAL", true, "- RFC"),
         razonSocial : fn.CleanValue(req.body.txtRazonSocial,"GENERAL", true, "- Razón Social"),
+        naturaleza_juridica : fn.CleanValue(req.body.cboNaturalezaJuridica,"GENERAL", true, "- Naturaleza jurídica"),
+        tipo_pm : fn.CleanValue(req.body.cboTipoPM,"GENERAL", true, "- Tipo de persona moral"),
+        otro_tipo_pm : fn.CleanValue(req.body.txtOtroTipoPM,"GENERAL", false, ""),
         fecha_constitucion : fn.CleanValue(req.body.txtFechaConstitucion,"GENERAL", true, "- Fecha de Constitución"),
         fecha_constitucion_base : fn.CleanValue(req.body.txtFechaConstitucion,"FECHA_BASE", false, ""),
         fecha_inscripcion : fn.CleanValue(req.body.txtFechaInscripcion,"GENERAL", false, ""),
         fecha_inscripcion_base : fn.CleanValue(req.body.txtFechaInscripcion,"FECHA_BASE", false, ""),
-        nacionalidad : fn.CleanValue(req.body.cboNacionalidad,"GENERAL", false, "- Nacionalidad"),
+        nacionalidad : fn.CleanValue(req.body.cboNacionalidad,"GENERAL", true, "- Nacionalidad"),
         datos_constitucion :{
             tipoConstitucion : fn.CleanValue(req.body.cboTipoCtrl1,"GENERAL", false, ""),
             pais : fn.CleanValue(req.body.cboPaisCtrl1,"GENERAL", true, "País de Constitución"),
@@ -927,6 +948,25 @@ router.post('/mantenimiento/persona-moral/addgeneralesProcess', isLoggedIn, asyn
     }
     catalogos = await GetCatalogosGenerales(req, 1);
     main :{
+        // DB-0011 / DB-0012: datos del Anexo 9. Naturaleza y tipo deben ser valores vigentes de su catálogo;
+        // "otro tipo" solo con el tipo 99 (Otra). El SP repite estas validaciones y la del RFC.
+        if (data.naturaleza_juridica != "" && !(await catalogosAV.valorVigente(catalogosAV.CATALOGOS.NATURALEZA_JURIDICA, data.naturaleza_juridica, catalogosAV.hoy()))) {
+            fn.errores.push("- Naturaleza jurídica no válida");
+        }
+        let tipoPM = data.tipo_pm == "" ? null : await catalogosAV.valorVigente(catalogosAV.CATALOGOS.TIPO_PERSONA_MORAL, data.tipo_pm, catalogosAV.hoy());
+        if (data.tipo_pm != "" && !tipoPM) {
+            fn.errores.push("- Tipo de persona moral no válido");
+        }
+        if (tipoPM && tipoPM.clave == "99") {
+            if (data.otro_tipo_pm.length < 5 || data.otro_tipo_pm.length > 100) {
+                fn.errores.push("- Otro tipo de persona moral (de 5 a 100 caracteres)");
+            }
+        } else {
+            data.otro_tipo_pm = "";
+        }
+        if ((data.nacionalidad == "" || data.nacionalidad == "MEX") && data.rfc.length != 12) {
+            fn.errores.push("- El RFC de una persona moral mexicana debe tener 12 caracteres");
+        }
         error_msg = fn.GetErrores();
         if(error_msg!=""){
             break main;
@@ -970,7 +1010,13 @@ router.post('/mantenimiento/persona-moral/addgeneralesProcess', isLoggedIn, asyn
             data.domicilio.noext,
             data.domicilio.noint,
             req.user.IdUser,
-            req.user.IdEmpresa
+            req.user.IdEmpresa,
+            // DB-0012
+            data.naturaleza_juridica,
+            data.tipo_pm,
+            data.otro_tipo_pm,
+            data.telefono_clave_pais,
+            "MANT"
         ];
 
         try {

@@ -69,6 +69,29 @@ function ValidaOperacionDiaria(){
      } 
  }
 
+// DB-0011 (Anexo 9): datos SAT de la persona moral en datos generales.
+// El tipo de PM con clave 99 (Otra) pide "otro tipo"; el RFC de una PM mexicana tiene 12 caracteres.
+function esTipoPMOtro() {
+     return $("#cboTipoPM option:selected").data("clave") == "99";
+}
+function muestraOtroTipoPM() {
+     if (esTipoPMOtro()) { $("#divOtroTipoPM").show(); } else { $("#divOtroTipoPM").hide(); $("#txtOtroTipoPM").val(""); }
+}
+jQuery.validator.addMethod("rfcPM", function(value, element) {
+     var nac = $("#cboNacionalidad").val();
+     if (nac == "" || nac == "MEX") { return this.optional(element) || $.trim(value).length == 12; }
+     return this.optional(element) || $.trim(value).length >= 1;
+}, "El RFC de una persona moral mexicana debe tener 12 caracteres");
+jQuery(function() {
+     if ($("#cboTipoPM").length) {
+          muestraOtroTipoPM();
+          $("#cboTipoPM").on("change", muestraOtroTipoPM);
+     }
+     if ($("#cboTelClavePais").length && !$("#cboTelClavePais").val()) {
+          $("#cboTelClavePais").val("MX").trigger("change");
+     }
+});
+
 jQuery(function() {
    jQuery( "#frm_addEmpresa" ).validate({
            rules: {
@@ -85,14 +108,17 @@ jQuery(function() {
                    },
                    txtRFC: {
                         required: true,
-                        minlength: 12,
+                        rfcPM: true,
                         maxlength: 20
                   },
                   txtTelefono: {
                         required: true,
                         digits: true,
                         minlength:10,
-                        maxlength:13
+                        maxlength:12
+                  },
+                  cboTelClavePais: {
+                        required: true
                   },
                   txtWeb:{
                         required:false,
@@ -181,6 +207,17 @@ jQuery(function() {
                    },                   
                    cboNacionalidad: {
                     required: true
+                   },
+                   cboNaturalezaJuridica: {
+                    required: true
+                   },
+                   cboTipoPM: {
+                    required: true
+                   },
+                   txtOtroTipoPM: {
+                    required: { depends: function(element) { return esTipoPMOtro(); } },
+                    minlength: 5,
+                    maxlength: 100
                    },
                    txtEstadoCtrl1:{
                     required:{
@@ -312,6 +349,20 @@ jQuery(function() {
                    },                   
                    cboNacionalidad: {
                     required: "Nacionalidad obligatoria"
+                   },
+                   cboNaturalezaJuridica: {
+                    required: "Naturaleza jurídica obligatoria"
+                   },
+                   cboTipoPM: {
+                    required: "Tipo de persona moral obligatorio"
+                   },
+                   txtOtroTipoPM: {
+                    required: "Indica el otro tipo de persona moral",
+                    minlength: "Mínimo 5 caracteres",
+                    maxlength: "Máximo 100 caracteres"
+                   },
+                   cboTelClavePais: {
+                    required: "Clave de país obligatoria"
                    },
                    txtEstadoCtrl1:{
                     required: "Estado obligatorio"

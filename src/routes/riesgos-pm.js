@@ -16,6 +16,7 @@ const router = express.Router();
 const url = require('url');
 const { generateKeyPair } = require("crypto");
 const CatalogosBD = require("../lib/catalogosBD");
+const catalogosAV = require("../lib/catalogosAV");
 
 let tipoPersonaMostrar = "PM";
 
@@ -1272,6 +1273,7 @@ router.post('/riesgos/catalogos/ajx/updPagos-pm',isLoggedIn,  async (req, res)=>
               nivel : r[0].nivel,
               color : r[0].color,
               telefono : r[0].telefono,
+              telefono_clave_pais : r[0].telefono_clave_pais,
               status : r[0].status,
               web : r[0].pagina_web,
               email : r[0].email,
@@ -1294,6 +1296,9 @@ router.post('/riesgos/catalogos/ajx/updPagos-pm',isLoggedIn,  async (req, res)=>
               },
               rfc : r[0].rfc,
               razonSocial : r[0].razon_social,
+              naturaleza_juridica : r[0].naturaleza_juridica_item_id,
+              tipo_pm : r[0].tipo_pm_item_id,
+              otro_tipo_pm : r[0].otro_tipo_pm,
               fecha_constitucion : r[0].fecha_constitucion_formato,
               fecha_constitucion_base:"",
               fecha_inscripcion : r[0].fecha_inscripcion_formato,
@@ -1387,7 +1392,19 @@ router.post('/riesgos/catalogos/ajx/updPagos-pm',isLoggedIn,  async (req, res)=>
                       result_divisas = await CatalogosBD.Cat_divisas();
                       break;    
           }
+          // DB-0011: datos del Anexo 9 en los datos generales de la PM
+          let result_naturaleza = {};
+          let result_tipo_pm = {};
+          let result_clave_pais_tel = {};
+          if (seccion == 1) {
+              result_naturaleza = await catalogosAV.vigentes(catalogosAV.CATALOGOS.NATURALEZA_JURIDICA, catalogosAV.hoy());
+              result_tipo_pm = await catalogosAV.vigentes(catalogosAV.CATALOGOS.TIPO_PERSONA_MORAL, catalogosAV.hoy());
+              result_clave_pais_tel = await CatalogosBD.Cat_paises_iso2();
+          }
           catalogos = {
+              result_naturaleza,
+              result_tipo_pm,
+              result_clave_pais_tel,
               result_actividad,
               result_nacionalidad,
               result_empleados,
