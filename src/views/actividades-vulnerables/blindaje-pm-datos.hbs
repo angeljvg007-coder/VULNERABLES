@@ -2,8 +2,9 @@
      (varios, en lista) y vehículo. Documento oficial págs. 85 a 92. 2026-12-08 Osiris Quiroz: DB-0008 --}}
 {{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}
 {{> av-pasos paso=2 pm=true}}
-<script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.0"></script>
-<script src="/js/FormsValidations/BlindajePMValidation.js?v=1.0"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=1.4"></script>
+<script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.1"></script>
+<script src="/js/FormsValidations/BlindajePMValidation.js?v=1.2"></script>
 <style>
   .av-cuentas th{background:#2c5f4a;color:#fff;font-weight:600;text-align:center}
   .av-cuentas td{text-align:center;vertical-align:middle !important}
@@ -19,7 +20,7 @@
   <div class="col-sm-8">
     <div class="box box-info color_forma box-padding">
       <div class="box-body" style="background-color:white;">
-        <form action="{{avBase}}/new-datos" method="POST" id="frmAVPM" autocomplete="off" data-base="{{avBase}}">
+        <form action="{{avBase}}/new-datos" method="POST" id="frmAVPM" class="av-form" autocomplete="off" data-base="{{avBase}}">
           <input type="hidden" name="hfBCIdx" id="hfBCIdx" value="-1">
 
           <h5>Persona moral</h5>
@@ -31,7 +32,7 @@
             <small class="text-muted" id="lblPM">Solo aparecen las personas morales registradas que ya tienen nivel de riesgo.</small>
           </div>
 
-          <label>Cuenta origen</label>
+          <label>Cuenta origen<span class="av-req" title="Obligatorio">*</span></label>
           <table class="table table-bordered table-condensed av-cuentas" style="font-size:12px;margin-bottom:6px">
             <thead><tr><th style="width:90px">Seleccionar</th><th>País de la cuenta</th><th>Número de cuenta</th><th>Banco</th><th>Divisa</th></tr></thead>
             <tbody id="tbCuentas">
@@ -105,11 +106,16 @@
               </tbody>
             </table>
             <button type="button" id="btnAgregarBC" class="btn btn-default btn-sm"><i class="fa fa-plus"></i> Agregar beneficiario controlador</button>
+            {{!-- 2026-12-15 Osiris Quiroz: DB-0013 figuras jurídicas, una vez por operación (no por BC) --}}
+            <div class="form-group" style="max-width:420px;margin-top:10px">
+              <label for="txtFigJuridicas">¿Cuántas figuras jurídicas hay antes del beneficiario controlador?</label>
+              <input type="text" id="txtFigJuridicas" name="txtFigJuridicas" class="form-control" maxlength="4" inputmode="numeric" value="{{data.figJuridicas}}" style="max-width:120px" required>
+              <small class="text-muted">Personas morales o fideicomisos entre la persona moral y el beneficiario controlador. 0 si no hay ninguna.</small>
+            </div>
           </div>
 
           {{> av-vehiculo}}
 
-          <div id="dvErroresAV" class="alert alert-danger" style="display:none;margin-top:12px"></div>
           <div class="row" style="margin-top:12px">
             <div class="col-md-12">
               <input type="submit" class="btn btn-custom pull-right" value="Continuar">

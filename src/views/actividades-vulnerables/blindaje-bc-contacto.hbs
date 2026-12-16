@@ -2,7 +2,8 @@
      2026-12-04 Osiris Quiroz: DB-0005 --}}
 {{#if avPM}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}{{else}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}{{/if}}
 {{> av-pasos paso=avPasoDatos pm=avPM}}
-<script src="/js/FormsValidations/BlindajeBCValidation.js?v=1.0"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=1.4"></script>
+<script src="/js/FormsValidations/BlindajeBCValidation.js?v=1.1"></script>
 <div class="row">
   <div class="col-sm-4">
     {{> av-cotizacion op=op}}
@@ -11,7 +12,7 @@
     <div class="box box-info color_forma box-padding">
       <div class="box-body" style="background-color:white;">
         {{> av-bc-pasos sub=3}}
-        <form action="{{avBase}}/bc/new-contacto" method="POST" id="frmAVBCContacto" autocomplete="off">
+        <form action="{{avBase}}/bc/new-contacto" method="POST" id="frmAVBCContacto" class="av-form" autocomplete="off">
           <h5>Datos de contacto</h5>
           <small class="text-muted">Para CDMX, Guadalajara y Monterrey la lada es de 2 dígitos. Lada + teléfono = 10 dígitos.</small>
           <div class="row">
@@ -30,7 +31,6 @@
           </div>
           <small class="text-muted">Al continuar, el beneficiario controlador se valida en listas negras.</small>
 
-          <div id="dvErroresAV" class="alert alert-danger" style="display:none;margin-top:12px"></div>
           <div class="row" style="margin-top:12px">
             <div class="col-md-12">
               <input type="submit" class="btn btn-custom pull-right" value="Continuar">

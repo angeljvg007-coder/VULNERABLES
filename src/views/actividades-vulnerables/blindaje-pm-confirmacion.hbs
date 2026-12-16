@@ -58,6 +58,7 @@
       <dl>
         <dt>Persona moral</dt><dd>Validada según las reglas de la empresa</dd>
         <dt>Beneficiarios controladores</dt><dd>{{#if datos.tiene_bc}}{{datos.bcs.length}} · todos SIN COINCIDENCIA en listas negras{{else}}No aplica (no hay otro beneficiario controlador){{/if}}</dd>
+        {{#if datos.tiene_bc}}<dt>Figuras jurídicas antes del BC</dt><dd>{{datos.total_fig_juridicas}}</dd>{{/if}}
         <dt>Reglas PLD</dt><dd>Se vuelven a aplicar al confirmar</dd>
       </dl>
     </div>

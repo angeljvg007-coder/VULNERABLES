@@ -1,0 +1,143 @@
+/*
+ * Actividades Vulnerables: comportamiento común de los formularios de captura (form.av-form).
+ * - Marca con * rojo la etiqueta de cada campo obligatorio (atributo required) y agrega la leyenda
+ *   "* Campo obligatorio". Los obligatorios condicionales (REPUVE/placas, figuras jurídicas) se vuelven a marcar
+ *   con AVForm.marca() cuando cambian.
+ * - El formulario lleva novalidate: el navegador ya no detiene el envío con su burbuja en el primer campo vacío;
+ *   AVForm.revisa junta los obligatorios vacíos y las validaciones de cada pantalla en un solo aviso
+ *   "Revisa la información", con el borde rojo en cada campo que falta.
+ * - El borde rojo de un campo se quita en cuanto se captura.
+ * El servidor repite todas las validaciones (src/lib/operacionAV.js); esto solo avisa antes de enviar.
+ * Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-12-15
+ */
+(function ($) {
+    var CSS = ".av-req{color:#dd4b39;font-weight:bold;margin-left:3px}" +
+        ".av-leyenda{display:block;text-align:right;color:#777;font-size:11px;margin-bottom:4px}" +
+        ".has-error .select2-container .select2-selection{border-color:#dd4b39}";
+
+    // Etiqueta del campo: label[for], o la que va justo antes de su form-group (partial domicilio.hbs).
+    function etiqueta(el) {
+        var $l = el.id ? $("label[for='" + el.id + "']") : $();
+        if (!$l.length && el.type !== "radio") $l = $(el).closest(".form-group").prevAll("label");
+        return $l.first();
+    }
+
+    // Visible para el usuario: un select2 oculta el <select>, así que se revisa su contenedor.
+    function visible(el) {
+        if ($(el).hasClass("select2-hidden-accessible")) return $(el).next(".select2-container").is(":visible");
+        return $(el).is(":visible");
+    }
+
+    // Domicilio (partial domicilio.hbs, compartido con otras pantallas): solo en los formularios AV se marcan
+    // obligatorios sus campos según el tipo, con las mismas reglas que validaAdicionalesDomicilio (operacionAV.js).
+    var DOM_N = ["txtCP", "cboEstado", "cboMunicipio", "cboColonia", "txtCalle", "txtNumExt"];
+    var DOM_I = ["cboPais", "txtEstado", "txtCiudad", "txtCalle", "txtNumExt"];
+    var DOM_TODOS = ["txtCP", "cboPais", "cboEstado", "txtEstado", "cboMunicipio", "cboColonia", "txtCiudad", "txtCalle", "txtNumExt"];
+    function domicilio($form) {
+        var $tipo = $form.find("input[name=optTipoDom]");
+        if (!$tipo.length) return;
+        var lista = $tipo.filter(":checked").val() === "I" ? DOM_I : DOM_N;
+        DOM_TODOS.forEach(function (id) { $form.find("#" + id).prop("required", lista.indexOf(id) >= 0); });
+    }
+
+    function vacio(el) {
+        if (el.type === "radio" || el.type === "checkbox") {
+            return !$(el.form).find("input[name='" + el.name + "']:checked").length;
+        }
+        return !$.trim($(el).val() || "");
+    }
+
+    var AVForm = {
+        // Pone o quita el * según el atributo required actual de cada campo. Una etiqueta compartida (Estado:
+        // combo nacional o texto extranjero) lleva * si alguno de sus campos es obligatorio. Los * escritos en la
+        // vista (sin clase av-auto) no se tocan.
+        marca: function () {
+            var conAsterisco = [], todas = [];
+            $("form.av-form").each(function () { domicilio($(this)); })
+                .find("input, select, textarea").each(function () {
+                    var l = etiqueta(this)[0];
+                    if (!l) return;
+                    if (todas.indexOf(l) < 0) todas.push(l);
+                    if (this.required && conAsterisco.indexOf(l) < 0) conAsterisco.push(l);
+                });
+            todas.forEach(function (l) {
+                var $s = $(l).children(".av-auto");
+                if (conAsterisco.indexOf(l) >= 0 && !$s.length) $(l).append("<span class='av-req av-auto' title='Obligatorio'>*</span>");
+                if (conAsterisco.indexOf(l) < 0) $s.remove();
+            });
+        },
+
+        // Obligatorios visibles y vacíos, en el orden de la pantalla.
+        faltantes: function ($form) {
+            var lista = [], vistos = {};
+            $form.find("input, select, textarea").each(function () {
+                if (!this.required || this.disabled || !visible(this) || !vacio(this)) return;
+                if (this.type === "radio") {
+                    if (vistos[this.name]) return;
+                    vistos[this.name] = true;
+                }
+                var texto = $.trim(etiqueta(this).clone().children().remove().end().text()) || this.name;
+                var campo = this.id ? "#" + this.id : "[name='" + this.name + "']";
+                lista.push({ campo: campo, msg: (this.tagName === "SELECT" ? "Selecciona: " : "Captura: ") + texto + "." });
+            });
+            return lista;
+        },
+
+        /*
+         * Validación al enviar: primero los obligatorios vacíos, luego lo que revise la pantalla con err(campo, msg).
+         * Un campo que ya está como faltante no repite mensaje. Si hay errores, detiene el envío y los muestra.
+         */
+        revisa: function (e, $form, revisaPantalla) {
+            var errores = AVForm.faltantes($form);
+            function grupo(campo) { return $(campo).first().closest(".form-group")[0] || $(campo)[0]; }
+            function err(campo, msg) {
+                var g = grupo(campo);
+                if (g && errores.some(function (x) { return grupo(x.campo) === g; })) return;
+                errores.push({ campo: campo, msg: msg });
+            }
+            $form.find(".has-error").removeClass("has-error");
+            if (revisaPantalla) revisaPantalla(err);
+            if (!errores.length) return true;
+
+            // stopPropagation: el <body> del layout abre el modal de espera (wait) en cada submit;
+            // si el evento sube, el modal se queda abierto aunque el envío se haya detenido.
+            e.preventDefault();
+            e.stopPropagation();
+
+            var $lista = $("<ul style='margin:0;padding-left:18px'>");
+            errores.forEach(function (x) {
+                $(x.campo).closest(".form-group").addClass("has-error");
+                $lista.append($("<li>").text(x.msg));
+            });
+            var primero = errores[0].campo;
+            fn_AlertModal("Revisa la información", $lista.clone(), function () { $(primero).first().focus(); });
+            return false;
+        },
+    };
+    window.AVForm = AVForm;
+
+    $(function () {
+        $("<style>").text(CSS).appendTo("head");
+        $("form.av-form").each(function () {
+            this.noValidate = true;
+            // La leyenda va dentro del primer recuadro del formulario (en el paso 1 el form también abarca la cotización).
+            var $caja = $(this).find(".box-body").first();
+            ($caja.length ? $caja : $(this)).prepend("<small class='av-leyenda'><span class='av-req'>*</span> Campo obligatorio</small>");
+        });
+        AVForm.marca();
+        // Al cambiar el tipo de domicilio cambian los obligatorios; se quita el rojo de los que ya no lo son.
+        $(document).on("change click", "form.av-form input[name=optTipoDom]", function () {
+            var $form = $(this.form);
+            setTimeout(function () {
+                AVForm.marca();
+                $form.find(".has-error").each(function () {
+                    if (!$(this).find("input, select, textarea").filter(function () { return this.required; }).length) $(this).removeClass("has-error");
+                });
+            }, 0);
+        });
+        // Al capturar un campo marcado en rojo, se le quita la marca.
+        $(document).on("input change", "form.av-form .has-error input, form.av-form .has-error select, form.av-form .has-error textarea", function () {
+            if (!vacio(this)) $(this).closest(".form-group").removeClass("has-error");
+        });
+    });
+})(jQuery);

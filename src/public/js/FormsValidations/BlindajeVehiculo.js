@@ -40,6 +40,7 @@ $(document).ready(function () {
     function estadoVehiculo() {
         var usado = $("#cboEstadoVehiculo option:selected").data("clave") == "2";
         $(".av-usado").prop("required", usado);
+        if (window.AVForm) AVForm.marca(); // 2026-12-15: el * de REPUVE y placas sigue al estado del vehículo
     }
     $("#cboEstadoVehiculo").on("change", estadoVehiculo);
     estadoVehiculo();

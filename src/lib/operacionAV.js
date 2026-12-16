@@ -124,6 +124,20 @@ function textoDomicilio(d) {
  * del cliente. Se usa al continuar la captura y al confirmar, para que una operación cancelada conserve lo
  * capturado (decisión de Negocio: no se borra la información de la transacción). 2026-12-10 Osiris Quiroz
  */
+/*
+ * DB-0013: "¿Cuántas figuras jurídicas hay antes del beneficiario controlador?" (<total_fig_juridicas>, 1 a 4
+ * dígitos). Un dato por aviso, obligatorio solo si hay BC; sin BC se guarda NULL. 2026-12-15 Osiris Quiroz
+ */
+function validaFigurasJuridicas(body, tieneBC, errores) {
+    if (!tieneBC) return null;
+    const v = String(body.txtFigJuridicas === undefined ? "" : body.txtFigJuridicas).trim();
+    if (!/^\d{1,4}$/.test(v)) {
+        errores.push("Indica cuántas figuras jurídicas hay antes del beneficiario controlador (número de 0 a 9999).");
+        return null;
+    }
+    return Number(v);
+}
+
 async function escribeDetallePreoperacion(conn, k, folio, esPM, datos) {
     const c = datos.cliente || {}, v = datos.vehiculo;
     // DB-0005 / 2026-12-08: PF lleva un BC (datos.bc); PM, una lista (datos.bcs)
@@ -149,9 +163,10 @@ async function escribeDetallePreoperacion(conn, k, folio, esPM, datos) {
     }
     await conn.query(
         "update av_operacion set veh_marca = ?, veh_modelo = ?, veh_anio = ?, veh_vin = ?, veh_repuve = ?, veh_placas = ?, " +
-        " veh_estado_item_id = ?, nivel_blindaje_item_id = ?, tiene_bc = ? " +
+        " veh_estado_item_id = ?, nivel_blindaje_item_id = ?, tiene_bc = ?, total_fig_juridicas = ? " +
         "where cod_empresa = ? and folio = ? and status = 'F'",
-        [v.marca, v.modelo, v.anio, v.vin, v.repuve || null, v.placas || null, v.estado.id, v.nivel.id, bcs.length ? 1 : 0, k.cod_empresa, folio]);
+        [v.marca, v.modelo, v.anio, v.vin, v.repuve || null, v.placas || null, v.estado.id, v.nivel.id, bcs.length ? 1 : 0,
+         bcs.length && datos.total_fig_juridicas !== undefined ? datos.total_fig_juridicas : null, k.cod_empresa, folio]);
     // DB-0005: los BC van en av_operacion_bc (PF: uno; PM: varios, con consecutivo 1..n)
     await conn.query("delete from av_operacion_bc where cod_empresa = ? and folio = ?", [k.cod_empresa, folio]);
     for (let i = 0; i < bcs.length; i++) {
@@ -293,8 +308,10 @@ module.exports = {
             }
         }
 
+        const total_fig_juridicas = validaFigurasJuridicas(body, tieneBC, errores);
+
         const vehiculo = await module.exports.validarVehiculo(req, body, errores);
-        return { errores, datos: { cliente, tiene_bc: tieneBC ? 1 : 0, bc, vehiculo } };
+        return { errores, datos: { cliente, tiene_bc: tieneBC ? 1 : 0, bc, total_fig_juridicas, vehiculo } };
     },
 
     // Vehículo (tipo de operación 901), PF y PM. D4: REPUVE y placas opcionales si el vehículo es nuevo.
@@ -405,8 +422,10 @@ module.exports = {
             }
         }
 
+        const total_fig_juridicas = validaFigurasJuridicas(body, tieneBC, errores);
+
         const vehiculo = await module.exports.validarVehiculo(req, body, errores);
-        return { errores, datos: { pm: rp.pm || null, cuenta, seguridad, tiene_bc: tieneBC ? 1 : 0, bcs: tieneBC ? lista : [], vehiculo } };
+        return { errores, datos: { pm: rp.pm || null, cuenta, seguridad, tiene_bc: tieneBC ? 1 : 0, bcs: tieneBC ? lista : [], total_fig_juridicas, vehiculo } };
     },
 
     // Llave para comparar personas (BC entre sí): nombre completo + fecha de nacimiento.
@@ -448,6 +467,37 @@ module.exports = {
             " and fecha_nacimiento = ? order by (status = 2), fec_insert desc limit 1",
             [req.user.IdEmpresaCliente, ident.NombreCte, ident.ApaternoCte, ident.AmaternoCte || "", ident.FechaNacimientoC]);
         return r.length ? r[0] : null;
+    },
+
+    // Si no es cliente, el BC puede venir de una operación registrada anterior (av_operacion_bc, status A):
+    // se toma la captura más reciente de la misma persona. Solo lectura. 2026-12-15 Osiris Quiroz
+    buscarBCAnterior: async function (req, ident) {
+        const r = await pool.query(
+            "select b.*, b.pais as cod_pais from av_operacion_bc b inner join av_operacion a on (a.cod_empresa = b.cod_empresa and a.folio = b.folio) " +
+            " where b.cod_empresa = ? and a.status = 'A' and b.nombre = ? and b.apaterno = ? and ifnull(b.amaterno, '') = ? and b.fec_nacimiento = ? " +
+            " order by b.fec_insert desc, b.id desc limit 1",
+            [req.user.IdEmpresaCliente, ident.NombreCte, ident.ApaternoCte, ident.AmaternoCte || "", ident.FechaNacimientoC]);
+        return r.length ? r[0] : null;
+    },
+
+    // Arma lo que se precarga en las pantallas 9.2 y 9.3 a partir de un cliente o de un BC anterior (mismos nombres de columna).
+    precargaBC: function (e) {
+        return {
+            datosBody: {
+                cboPaisNacimiento: e.pais_nacimiento, cboNacionalidad: e.nacionalidad, cboGenero: e.genero, txtRFC: e.rfc, txtCURP: e.curp,
+                optTipoDom: e.tipo_domicilio === "I" ? "I" : "N", cboPais: e.cod_pais, txtCP: e.cp, cboEstado: e.cod_estado, cboMunicipio: e.cod_municipio,
+                cboColonia: e.cod_asentamiento ? e.cod_asentamiento + "|" + e.cp : "", txtEstado: e.estado, txtMunicipio: e.municipio, txtColonia: e.asentamiento,
+                txtCiudad: e.ciudad, txtCalle: e.calle, txtNumExt: e.no_ext, txtNumInt: e.no_int,
+            },
+            contactoBody: { txtLada: e.lada, txtTelefono: e.telefono, txtEmail: e.email },
+        };
+    },
+
+    // Texto del aviso de precarga en el encabezado de las pantallas del BC.
+    textoPrecargaBC: function (cap) {
+        if (cap.cod_cliente_origen) return "Datos precargados de un cliente existente; revísalos";
+        if (cap.precarga_folio) return "Datos precargados de la operación " + cap.precarga_folio + "; revísalos";
+        return "";
     },
 
     // 9.2 Datos adicionales y domicilio. Valida la colonia contra SEPOMEX y toma de ahí los nombres.
@@ -695,7 +745,7 @@ module.exports = {
         const r = await pool.query(
             "select a.folio, date_format(a.fecha_registro, '%d/%m/%Y') as fecha_registro, date_format(a.fec_status, '%d/%m/%Y %H:%i') as fecha_confirmacion, a.status, " +
             " a.divisa, a.monto, a.iva, a.importe_total, a.tc, a.pago_tercero, a.veh_marca, a.veh_modelo, a.veh_anio, a.veh_vin, a.veh_repuve, a.veh_placas, " +
-            " a.tiene_bc, " +
+            " a.tiene_bc, a.total_fig_juridicas, " +
             " act.descripcion as actividad, tipo.clave as tipo_operacion_clave, tipo.descripcion as tipo_operacion, ins.descripcion as instrumento, " +
             " fp.descripcion as forma_pago, edo.descripcion as estado_vehiculo, niv.descripcion as nivel_blindaje, " +
             // DB-0008: el cliente es PF (clientes) o PM (pm_datos_generales) según tipo_persona

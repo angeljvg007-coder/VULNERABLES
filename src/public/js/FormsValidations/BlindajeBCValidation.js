@@ -10,28 +10,9 @@ $(document).ready(function () {
 
     $(".av-mayus").on("input", function () { this.value = this.value.toUpperCase(); });
 
-    // Mismo manejo de errores que el paso 3: caja #dvErroresAV, has-error y fn_AlertModal.
+    // 2026-12-15 Osiris Quiroz: obligatorios vacíos + validaciones de la pantalla en un solo aviso (AVFormulario.js)
     function valida(e, $form, revisa) {
-        var errores = [];
-        function err(campo, msg) { errores.push({ campo: campo, msg: msg }); }
-        $form.find(".has-error").removeClass("has-error");
-        $("#dvErroresAV").hide().empty();
-        revisa(err);
-        if (!errores.length) return;
-
-        // stopPropagation: el <body> del layout abre el modal de espera (wait) en cada submit;
-        // si el evento sube, el modal se queda abierto aunque el envío se haya detenido.
-        e.preventDefault();
-        e.stopPropagation();
-
-        var $lista = $("<ul style='margin:0;padding-left:18px'>");
-        errores.forEach(function (x) {
-            $(x.campo).closest(".form-group").addClass("has-error");
-            $lista.append($("<li>").text(x.msg));
-        });
-        $("#dvErroresAV").append("<b>Revisa la información:</b>").append($lista).show();
-        var primero = errores[0].campo;
-        fn_AlertModal("Revisa la información", $lista.clone(), function () { $(primero).focus(); });
+        AVForm.revisa(e, $form, revisa);
     }
 
     $("#frmAVBCDatos").on("submit", function (e) {

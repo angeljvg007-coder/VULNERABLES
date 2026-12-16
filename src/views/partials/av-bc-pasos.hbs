@@ -15,5 +15,5 @@
     <li class="{{#compare sub "==" 2}}activo{{/compare}}{{#compare sub ">" 2}}hecho{{/compare}}">2 Datos adicionales y domicilio</li>
     <li class="{{#compare sub "==" 3}}activo{{/compare}}">3 Contacto</li>
   </ul>
-  {{#if nombreBC}}{{#compare sub ">" 1}}<div style="margin-top:8px;font-size:13px">Beneficiario controlador: <b>{{nombreBC}}</b> · Fecha de nacimiento: <b>{{fechaNacBC}}</b>{{#if precargado}} · <span class="label label-info">Datos precargados de un cliente existente; revísalos</span>{{/if}}</div>{{/compare}}{{/if}}
+  {{#if nombreBC}}{{#compare sub ">" 1}}<div style="margin-top:8px;font-size:13px">Beneficiario controlador: <b>{{nombreBC}}</b> · Fecha de nacimiento: <b>{{fechaNacBC}}</b>{{#if precargado}} · <span class="label label-info">{{precargado}}</span>{{/if}}</div>{{/compare}}{{/if}}
 </div>

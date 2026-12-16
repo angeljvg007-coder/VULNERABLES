@@ -283,7 +283,7 @@ async function renderPaso3(req, res, extra = {}) {
         actividad: val("cboActividad", dataCliente.actividadeconomica), origen: val("cboOrigen"),
         // Sin BC capturado la respuesta solo puede ser "No": el "Sí" abre su captura.
         optBC: bc ? val("optBC", "1") : "0",
-        bc,
+        bc, figJuridicas: val("txtFigJuridicas"),
         veh: { marca: val("txtMarca"), modelo: val("txtModelo"), anio: val("txtAnio"), vin: val("txtVIN"), repuve: val("txtRepuve"), placas: val("txtPlacas"),
                estado: val("cboEstadoVehiculo"), nivel: val("cboNivelBlindaje") },
     };
@@ -333,7 +333,7 @@ function renderBC(req, res, vista, extra) {
     res.render("actividades-vulnerables/" + vista, Object.assign({
         folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, urlcancelar: URL_CANCELAR,
         nombreBC: [ident.NombreCte, ident.ApaternoCte, ident.AmaternoCte].join(" ").trim(),
-        fechaNacBC: ident.FechaNacimiento, precargado: !!cap.cod_cliente_origen,
+        fechaNacBC: ident.FechaNacimiento, precargado: operacionAV.textoPrecargaBC(cap),
     }, extra));
 }
 
@@ -383,24 +383,19 @@ router.post('/actividades-vulnerables/bc/new-busqueda', isLoggedIn, async (req, 
         return renderBCIdent(req, res, { alert_message: "El beneficiario controlador está bloqueado; no es posible continuar. Comunícate con el área de cumplimiento.", data: ident });
     }
     const codOrigen = existente ? existente.cod_cliente : null;
+    // Si no es cliente, se busca su captura más reciente como BC en una operación registrada. 2026-12-15 Osiris Quiroz
+    const anterior = existente ? null : await operacionAV.buscarBCAnterior(req, ident);
     const mismaPersona = cap.ident && cap.ident.NombreCte === ident.NombreCte && cap.ident.ApaternoCte === ident.ApaternoCte &&
         cap.ident.AmaternoCte === ident.AmaternoCte && cap.ident.FechaNacimientoC === ident.FechaNacimientoC;
     if (!mismaPersona) {
-        // Otra persona: se descarta lo capturado antes y, si existe como cliente, se precargan sus datos.
+        // Otra persona: se descarta lo capturado antes y, si existe como cliente o como BC anterior, se precargan sus datos.
         delete cap.datosBody; delete cap.contactoBody; delete cap.resultado_listas;
-        if (existente) {
-            const e = existente;
-            cap.datosBody = {
-                cboPaisNacimiento: e.pais_nacimiento, cboNacionalidad: e.nacionalidad, cboGenero: e.genero, txtRFC: e.rfc, txtCURP: e.curp,
-                optTipoDom: e.tipo_domicilio === "I" ? "I" : "N", cboPais: e.cod_pais, txtCP: e.cp, cboEstado: e.cod_estado, cboMunicipio: e.cod_municipio,
-                cboColonia: e.cod_asentamiento ? e.cod_asentamiento + "|" + e.cp : "", txtEstado: e.estado, txtMunicipio: e.municipio, txtColonia: e.asentamiento,
-                txtCiudad: e.ciudad, txtCalle: e.calle, txtNumExt: e.no_ext, txtNumInt: e.no_int,
-            };
-            cap.contactoBody = { txtLada: e.lada, txtTelefono: e.telefono, txtEmail: e.email };
-        }
+        const fuente = existente || anterior;
+        if (fuente) Object.assign(cap, operacionAV.precargaBC(fuente));
     }
     cap.ident = ident;
     cap.cod_cliente_origen = codOrigen;
+    cap.precarga_folio = anterior ? anterior.folio : null;
     delete cap.resultado_listas; // cambió la identificación: se vuelve a validar en listas al terminar
     res.redirect('/actividades-vulnerables/bc/datos');
 });

@@ -1,7 +1,8 @@
 {{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}
 {{> av-pasos paso=3}}
-<script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.0"></script>
-<script src="/js/FormsValidations/BlindajeValidation.js?v=1.5"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=1.4"></script>
+<script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.1"></script>
+<script src="/js/FormsValidations/BlindajeValidation.js?v=1.7"></script>
 <div class="row">
   <div class="col-sm-4">
     {{> av-cotizacion op=op}}
@@ -17,7 +18,7 @@
           <div class="col-sm-3 text-right">Fecha de nacimiento:</div>
           <div class="col-sm-9"><label>{{data.fechaNacimiento}}</label></div>
         </div>
-        <form action="/actividades-vulnerables/new-datos" method="POST" id="frmAVPaso3" autocomplete="off">
+        <form action="/actividades-vulnerables/new-datos" method="POST" id="frmAVPaso3" class="av-form" autocomplete="off">
           <hr>
           <h5>Datos adicionales</h5>
           <div class="row">
@@ -115,12 +116,17 @@
               </dl>
               <button type="button" id="btnEditarBC" class="btn btn-default btn-sm"><i class="fa fa-pencil"></i> Editar beneficiario controlador</button>
             </div>
+            {{!-- 2026-12-15 Osiris Quiroz: DB-0013 figuras jurídicas, una vez por operación --}}
+            <div class="form-group" style="max-width:420px;margin-top:10px">
+              <label for="txtFigJuridicas">¿Cuántas figuras jurídicas hay antes del beneficiario controlador?</label>
+              <input type="text" id="txtFigJuridicas" name="txtFigJuridicas" class="form-control" maxlength="4" inputmode="numeric" value="{{data.figJuridicas}}" style="max-width:120px" required>
+              <small class="text-muted">Personas morales o fideicomisos entre el cliente y el beneficiario controlador. 0 si no hay ninguna.</small>
+            </div>
             {{/if}}
           </div>
 
           {{> av-vehiculo}}
 
-          <div id="dvErroresAV" class="alert alert-danger" style="display:none;margin-top:12px"></div>
           <div class="row" style="margin-top:12px">
             <div class="col-md-12">
               <input type="submit" class="btn btn-custom pull-right" value="Continuar">

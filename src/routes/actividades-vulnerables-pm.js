@@ -197,7 +197,7 @@ async function renderDatos(req, res, extra = {}) {
     bcs.forEach((x, i) => { x.idx = i; x.numero = i + 1; });
     const data = {
         cboPM: cod_pm, actividad: val("cboActividad"), origen: val("cboOrigen"),
-        optBC: bcs.length ? val("optBC", "1") : "0",
+        optBC: bcs.length ? val("optBC", "1") : "0", figJuridicas: val("txtFigJuridicas"),
         veh: { marca: val("txtMarca"), modelo: val("txtModelo"), anio: val("txtAnio"), vin: val("txtVIN"), repuve: val("txtRepuve"), placas: val("txtPlacas"),
                estado: val("cboEstadoVehiculo"), nivel: val("cboNivelBlindaje") },
     };
@@ -276,7 +276,7 @@ function renderBC(req, res, vista, extra) {
     res.render("actividades-vulnerables/" + vista, Object.assign({
         folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, urlcancelar: URL_CANCELAR,
         nombreBC: [ident.NombreCte, ident.ApaternoCte, ident.AmaternoCte].join(" ").trim(),
-        fechaNacBC: ident.FechaNacimiento, precargado: !!cap.cod_cliente_origen,
+        fechaNacBC: ident.FechaNacimiento, precargado: operacionAV.textoPrecargaBC(cap),
         numeroBC: (idx >= 0 ? idx : (req.session.avBCs || []).length) + 1,
     }, extra));
 }
@@ -339,22 +339,17 @@ router.post(BASE + '/bc/new-busqueda', isLoggedIn, async (req, res) => {
     if (existente && existente.bloqueado == "1") {
         return renderBCIdent(req, res, { alert_message: "El beneficiario controlador está bloqueado; no es posible continuar. Comunícate con el área de cumplimiento.", data: ident });
     }
+    // Si no es cliente, se busca su captura más reciente como BC en una operación registrada.
+    const anterior = existente ? null : await operacionAV.buscarBCAnterior(req, ident);
     const mismaPersona = cap.ident && operacionAV.llavePersona(cap.ident) === llave;
     if (!mismaPersona) {
         delete cap.datosBody; delete cap.contactoBody;
-        if (existente) {
-            const e = existente;
-            cap.datosBody = {
-                cboPaisNacimiento: e.pais_nacimiento, cboNacionalidad: e.nacionalidad, cboGenero: e.genero, txtRFC: e.rfc, txtCURP: e.curp,
-                optTipoDom: e.tipo_domicilio === "I" ? "I" : "N", cboPais: e.cod_pais, txtCP: e.cp, cboEstado: e.cod_estado, cboMunicipio: e.cod_municipio,
-                cboColonia: e.cod_asentamiento ? e.cod_asentamiento + "|" + e.cp : "", txtEstado: e.estado, txtMunicipio: e.municipio, txtColonia: e.asentamiento,
-                txtCiudad: e.ciudad, txtCalle: e.calle, txtNumExt: e.no_ext, txtNumInt: e.no_int,
-            };
-            cap.contactoBody = { txtLada: e.lada, txtTelefono: e.telefono, txtEmail: e.email };
-        }
+        const fuente = existente || anterior;
+        if (fuente) Object.assign(cap, operacionAV.precargaBC(fuente));
     }
     cap.ident = ident;
     cap.cod_cliente_origen = existente ? existente.cod_cliente : null;
+    cap.precarga_folio = anterior ? anterior.folio : null;
     delete cap.resultado_listas;
     res.redirect(BASE + '/bc/datos');
 });

@@ -78,31 +78,19 @@ $(document).ready(function () {
     muestraBCs();
 
     $form.on("submit", function (e) {
-        var errores = [];
-        function err(campo, msg) { errores.push({ campo: campo, msg: msg }); }
-        $form.find(".has-error").removeClass("has-error");
-        $("#dvErroresAV").hide().empty();
-
-        if (!$("#cboPM").val()) err("#cboPM", "Selecciona la persona moral.");
-        else if (!$("input[name=optCuenta]:checked").length) err("#cboPM", "Selecciona la cuenta origen.");
-        if ($("input[name=optBC]:checked").val() === "1" && totalBC === 0) err("input[name=optBC]", "Captura al menos un beneficiario controlador.");
-        if (!RE_VIN.test($("#txtVIN").val())) err("#txtVIN", "El VIN debe tener 17 caracteres, sin I, O ni Q.");
-        var anio = Number($("#txtAnio").val()), max = new Date().getFullYear() + 1;
-        if (!(anio >= 1950 && anio <= max)) err("#txtAnio", "Captura un año del vehículo válido (1950 a " + max + ").");
-        if (!errores.length) return;
-
-        // stopPropagation: el <body> del layout abre el modal de espera (wait) en cada submit;
-        // si el evento sube, el modal se queda abierto aunque el envío se haya detenido.
-        e.preventDefault();
-        e.stopPropagation();
-
-        var $lista = $("<ul style='margin:0;padding-left:18px'>");
-        errores.forEach(function (x) {
-            $(x.campo).closest(".form-group").addClass("has-error");
-            $lista.append($("<li>").text(x.msg));
+        // 2026-12-15 Osiris Quiroz: obligatorios vacíos + validaciones de la pantalla en un solo aviso (AVFormulario.js)
+        AVForm.revisa(e, $form, function (err) {
+            if (!$("#cboPM").val()) err("#cboPM", "Selecciona la persona moral.");
+            else if (!$("input[name=optCuenta]:checked").length) err("#cboPM", "Selecciona la cuenta origen.");
+            if ($("input[name=optBC]:checked").val() === "1" && totalBC === 0) err("input[name=optBC]", "Captura al menos un beneficiario controlador.");
+            else if (totalBC > 0) {
+                if ($("input[name=optBC]:checked").val() === "1" && !/^\d{1,4}$/.test($.trim($("#txtFigJuridicas").val() || ""))) {
+                    err("#txtFigJuridicas", "Indica cuántas figuras jurídicas hay antes del beneficiario controlador (número de 0 a 9999).");
+                }
+            }
+            if (!RE_VIN.test($("#txtVIN").val())) err("#txtVIN", "El VIN debe tener 17 caracteres, sin I, O ni Q.");
+            var anio = Number($("#txtAnio").val()), max = new Date().getFullYear() + 1;
+            if (!(anio >= 1950 && anio <= max)) err("#txtAnio", "Captura un año del vehículo válido (1950 a " + max + ").");
         });
-        $("#dvErroresAV").append("<b>Revisa la información:</b>").append($lista).show();
-        var primero = errores[0].campo;
-        fn_AlertModal("Revisa la información", $lista.clone(), function () { $(primero).focus(); });
     });
 });

@@ -1,6 +1,7 @@
 {{#if avPM}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}{{else}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}{{/if}}
 {{> av-pasos paso=1 pm=avPM}}
-<form action="{{avBase}}/new-operacion" method="POST" id="frmAVPaso1" autocomplete="off">
+<script src="/js/FormsValidations/AVFormulario.js?v=1.4"></script>
+<form action="{{avBase}}/new-operacion" method="POST" id="frmAVPaso1" class="av-form" autocomplete="off">
 <div class="row">
   <div class="col-sm-8">
     <div class="box box-info color_forma box-padding">
@@ -124,13 +125,11 @@
     }
     $("#txtMonto").on("input", function () { this.value = this.value.replace(/[^0-9.]/g, ""); cotiza(); });
     $("#cboDivisa").on("change", cotiza);
+    // 2026-12-15 Osiris Quiroz: obligatorios vacíos + monto en un solo aviso (AVFormulario.js)
     $("#frmAVPaso1").on("submit", function (e) {
-      if (!(monto() > 0)) {
-        // stopPropagation: el <body> del layout abre el modal de espera (wait) en cada submit.
-        e.preventDefault(); e.stopPropagation();
-        $("#txtMonto").closest(".form-group").addClass("has-error");
-        fn_AlertModal("Revisa la información", "Captura un monto de la operación mayor a cero.", function () { $("#txtMonto").focus(); });
-      }
+      AVForm.revisa(e, $(this), function (err) {
+        if (!(monto() > 0)) err("#txtMonto", "Captura un monto de la operación mayor a cero.");
+      });
     });
     cotiza();
   })();

@@ -56,6 +56,7 @@
       <dl>
         <dt>Cliente en listas negras</dt><dd>Validado según las reglas de la empresa</dd>
         <dt>Beneficiario controlador</dt><dd>{{#if datos.tiene_bc}}{{datos.bc.resultado_listas}}{{else}}No aplica (no hay otro beneficiario controlador){{/if}}</dd>
+        {{#if datos.tiene_bc}}<dt>Figuras jurídicas antes del BC</dt><dd>{{datos.total_fig_juridicas}}</dd>{{/if}}
         <dt>Reglas PLD</dt><dd>Se vuelven a aplicar al confirmar</dd>
       </dl>
     </div>

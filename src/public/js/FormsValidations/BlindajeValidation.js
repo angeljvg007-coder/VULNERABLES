@@ -39,34 +39,21 @@ $(document).ready(function () {
     }
 
     $("#frmAVPaso3").on("submit", function (e) {
-        var errores = [];
-        function err(campo, msg) { errores.push({ campo: campo, msg: msg }); }
-        $("#frmAVPaso3 .has-error").removeClass("has-error");
-        $("#dvErroresAV").hide().empty();
-
-        if (!RE_RFC.test($("#txtRFC").val())) err("#txtRFC", "El RFC del cliente debe tener 13 posiciones con formato válido.");
-        if (!RE_CURP.test($("#txtCURP").val())) err("#txtCURP", "La CURP del cliente debe tener 18 posiciones con formato válido.");
-        if (!diezDigitos("#txtLada", "#txtTelefono")) err("#txtTelefono", "La lada y el teléfono del cliente deben sumar 10 dígitos.");
-        if (!RE_VIN.test($("#txtVIN").val())) err("#txtVIN", "El VIN debe tener 17 caracteres, sin I, O ni Q.");
-        var anio = Number($("#txtAnio").val()), max = new Date().getFullYear() + 1;
-        if (!(anio >= 1950 && anio <= max)) err("#txtAnio", "Captura un año del vehículo válido (1950 a " + max + ").");
-        if ($("input[name=optBC]:checked").val() === "1" && !bcCompleto) {
-            err("input[name=optBC]", "Captura los datos del beneficiario controlador.");
-        }
-        if (!errores.length) return;
-
-        // stopPropagation: el <body> del layout abre el modal de espera (wait) en cada submit;
-        // si el evento sube, el modal se queda abierto aunque el envío se haya detenido.
-        e.preventDefault();
-        e.stopPropagation();
-
-        var $lista = $("<ul style='margin:0;padding-left:18px'>");
-        errores.forEach(function (x) {
-            $(x.campo).closest(".form-group").addClass("has-error");
-            $lista.append($("<li>").text(x.msg));
+        // 2026-12-15 Osiris Quiroz: obligatorios vacíos + validaciones de la pantalla en un solo aviso (AVFormulario.js)
+        AVForm.revisa(e, $(this), function (err) {
+            if (!RE_RFC.test($("#txtRFC").val())) err("#txtRFC", "El RFC del cliente debe tener 13 posiciones con formato válido.");
+            if (!RE_CURP.test($("#txtCURP").val())) err("#txtCURP", "La CURP del cliente debe tener 18 posiciones con formato válido.");
+            if (!diezDigitos("#txtLada", "#txtTelefono")) err("#txtTelefono", "La lada y el teléfono del cliente deben sumar 10 dígitos.");
+            if (!RE_VIN.test($("#txtVIN").val())) err("#txtVIN", "El VIN debe tener 17 caracteres, sin I, O ni Q.");
+            var anio = Number($("#txtAnio").val()), max = new Date().getFullYear() + 1;
+            if (!(anio >= 1950 && anio <= max)) err("#txtAnio", "Captura un año del vehículo válido (1950 a " + max + ").");
+            if ($("input[name=optBC]:checked").val() === "1" && !bcCompleto) {
+                err("input[name=optBC]", "Captura los datos del beneficiario controlador.");
+            } else if (bcCompleto) {
+                if ($("input[name=optBC]:checked").val() === "1" && !/^\d{1,4}$/.test($.trim($("#txtFigJuridicas").val() || ""))) {
+                    err("#txtFigJuridicas", "Indica cuántas figuras jurídicas hay antes del beneficiario controlador (número de 0 a 9999).");
+                }
+            }
         });
-        $("#dvErroresAV").append("<b>Revisa la información:</b>").append($lista).show();
-        var primero = errores[0].campo;
-        fn_AlertModal("Revisa la información", $lista.clone(), function () { $(primero).focus(); });
     });
 });

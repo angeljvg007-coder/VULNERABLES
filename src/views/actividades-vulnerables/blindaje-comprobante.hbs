@@ -50,6 +50,13 @@
   {{/compare}}
 
   {{!-- 2026-12-04 Osiris Quiroz: DB-0005 el BC sale de av_operacion_bc --}}
+  {{!-- 2026-12-15 Osiris Quiroz: DB-0013 figuras jurídicas, una vez por operación --}}
+  {{#if operacion.bcs.length}}
+  <h5>Beneficiario controlador: estructura</h5>
+  <dl>
+    <dt>Figuras jurídicas antes del BC</dt><dd>{{operacion.total_fig_juridicas}}</dd>
+  </dl>
+  {{/if}}
   {{#each operacion.bcs}}
   <h5>Beneficiario controlador{{#compare @root.operacion.tipo_persona "==" "PM"}} {{consecutivo}}{{/compare}}</h5>
   <dl>
