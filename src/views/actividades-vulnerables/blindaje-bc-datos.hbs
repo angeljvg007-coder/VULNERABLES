@@ -1,7 +1,10 @@
 {{!-- Beneficiario controlador 9.2: datos adicionales (con RFC y CURP) y domicilio. 2026-12-04 Osiris Quiroz: DB-0005 --}}
 {{#if avPM}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}{{else}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}{{/if}}
 {{> av-pasos paso=avPasoDatos pm=avPM}}
-<script src="/js/FormsValidations/AVFormulario.js?v=1.4"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<script src="/js/plugins/select2/select2.min.js"></script>
+<script src="/js/plugins/select2/i18n/es.js"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=1.8"></script>
 <script src="/js/FormsValidations/BlindajeBCValidation.js?v=1.1"></script>
 <div class="row">
   <div class="col-sm-4">

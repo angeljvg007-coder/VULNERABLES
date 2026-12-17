@@ -293,7 +293,7 @@ router.post('/remesas/new-confirmacion', isLoggedIn, async (req, res)=>{
             result_parentesco = await catalogosBD.Cat_parentesco(req);
             result_intencion = await catalogosBD.Cat_intencion_fondos(req);
             result_proposito = await pool.query("select a.id as id, a.descripcion from vw_origen_recursos_empresa a where a.id_empresa = ? and a.status = 1 and tipo_producto = ?", [req.user.IdEmpresaCliente, "PE"]);
-            result_actividad  =await  pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and b.status = 1 ", [req.user.IdEmpresaCliente]);
+            result_actividad  =await  pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and b.status = 1 and b.ambito = 'GEN' ", [req.user.IdEmpresaCliente]);
             res.render("remesas/new-remesa-paso2", {data, CtrlConfirmaion, result_proposito,result_actividad,result_intencion, result_parentesco, result_paisesNac, result_genero, aplicaCaja, datosCaja, campos_adicionales, folio_operacion});
 
         }
@@ -413,7 +413,7 @@ router.post('/remesas/new-recibo', isLoggedIn, async (req, res)=>{
         let CtrlConfirmaion = true;
         result_parentesco = await catalogosBD.Cat_parentesco(req);
         result_proposito = await pool.query("select a.id as id, a.descripcion from vw_origen_recursos_empresa a where a.id_empresa = ? and a.status = 1 and tipo_producto = ?", [req.user.IdEmpresaCliente, "PE"]);
-        result_actividad  =await  pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and b.status = 1 ", [req.user.IdEmpresaCliente]);
+        result_actividad  =await  pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and b.status = 1 and b.ambito = 'GEN' ", [req.user.IdEmpresaCliente]);
         result_genero = await catalogosBD.Cat_genero();
         result_intencion = await catalogosBD.Cat_intencion_fondos(req);
         let alert_message = fn_pld.msg;
@@ -434,7 +434,7 @@ router.post('/remesas/new-recibo', isLoggedIn, async (req, res)=>{
                     let CtrlConfirmaion = true;
                     result_parentesco = await catalogosBD.Cat_parentesco(req);
                     result_proposito = await pool.query("select a.id as id, a.descripcion from vw_origen_recursos_empresa a where a.id_empresa = ? and a.status = 1 and tipo_producto = ?", [req.user.IdEmpresaCliente, "PE"]);
-                    result_actividad  =await  pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and b.status = 1 ", [req.user.IdEmpresaCliente]);
+                    result_actividad  =await  pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and b.status = 1 and b.ambito = 'GEN' ", [req.user.IdEmpresaCliente]);
                     result_genero = await catalogosBD.Cat_genero();
                     result_intencion = await catalogosBD.Cat_intencion_fondos(req);
                     res.render("remesas/new-remesa-paso2", {error_msg, data, CtrlConfirmaion,result_intencion, result_proposito,result_actividad, result_parentesco, result_paisesNac, result_genero, aplicaCaja, datosCaja, campos_adicionales});    
@@ -444,7 +444,7 @@ router.post('/remesas/new-recibo', isLoggedIn, async (req, res)=>{
             let CtrlConfirmaion = true;
             result_parentesco = await catalogosBD.Cat_parentesco(req);
             result_proposito = await pool.query("select a.id as id, a.descripcion from vw_origen_recursos_empresa a where a.id_empresa = ? and a.status = 1 and tipo_producto = ?", [req.user.IdEmpresaCliente, "PE"]);
-            result_actividad  =await  pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and b.status = 1 ", [req.user.IdEmpresaCliente]);
+            result_actividad  =await  pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and b.status = 1 and b.ambito = 'GEN' ", [req.user.IdEmpresaCliente]);
             result_genero = await catalogosBD.Cat_genero();
             result_intencion = await catalogosBD.Cat_intencion_fondos(req);
             res.render("remesas/new-remesa-paso2", {error_msg, data,result_intencion, CtrlConfirmaion, result_proposito,result_actividad, result_parentesco, result_paisesNac, result_genero, aplicaCaja, datosCaja, campos_adicionales});

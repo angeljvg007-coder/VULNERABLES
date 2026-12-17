@@ -27,6 +27,9 @@ const CATALOGOS = Object.freeze({
     // DB-0010: datos de la persona moral (Anexo 9)
     NATURALEZA_JURIDICA: "NATURALEZA_JURIDICA",
     TIPO_PERSONA_MORAL: "TIPO_PERSONA_MORAL",
+    // DB-0016: actividad del cliente según su tipo de persona (catálogos UIF del instructivo). 2026-12-16 Osiris Quiroz
+    ACTIVIDAD_ECONOMICA_PF: "ACTIVIDAD_ECONOMICA_PF",
+    GIRO_MERCANTIL_PM: "GIRO_MERCANTIL_PM",
 });
 
 const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
@@ -45,6 +48,13 @@ function validaFecha(fecha) {
     if (!RE_FECHA.test(fecha || "")) {
         throw new Error("catalogosAV: fecha inválida, se espera AAAA-MM-DD: " + fecha);
     }
+}
+
+// DB-0016: PF actividad económica u ocupación; PM actividad económica o giro mercantil u objeto social.
+function catalogoActividad(tipoPersona) {
+    if (tipoPersona === "PF") return CATALOGOS.ACTIVIDAD_ECONOMICA_PF;
+    if (tipoPersona === "PM") return CATALOGOS.GIRO_MERCANTIL_PM;
+    throw new Error("catalogosAV: tipo de persona inválido: " + tipoPersona);
 }
 
 async function enCache(llave, consulta) {
@@ -104,6 +114,25 @@ module.exports = {
     valorVigente: async function (catalogo, id, fecha, fraccion = "") {
         const lista = await module.exports.vigentes(catalogo, fecha, fraccion);
         return lista.find(v => String(v.id) === String(id)) || null;
+    },
+
+    /*
+     * DB-0016. Actividad económica (PF) o giro mercantil (PM) vigentes en la fecha, para los combos:
+     * [{ id: clave, descripcion }] ordenados por descripción. A diferencia de los demás catálogos AV, el valor que se
+     * guarda es la CLAVE de 7 dígitos (remesas_out.actividadEconomica, clientes.actividadEconomica,
+     * pm_datos_generales.cod_actividad), porque esas columnas son de remesas y la calificación de riesgo la busca ahí.
+     */
+    actividadesPorPersona: async function (tipoPersona, fecha) {
+        const lista = await module.exports.vigentes(catalogoActividad(tipoPersona), fecha);
+        return lista.map(v => ({ id: v.clave, descripcion: v.descripcion }))
+            .sort((x, y) => x.descripcion.localeCompare(y.descripcion, "es"));
+    },
+
+    // DB-0016. Valor del catálogo de actividad del tipo de persona con esa clave, vigente en la fecha; si no, null.
+    actividadPorClave: async function (tipoPersona, clave, fecha) {
+        if (!clave) return null;
+        const lista = await module.exports.vigentes(catalogoActividad(tipoPersona), fecha);
+        return lista.find(v => v.clave === String(clave).trim()) || null;
     },
 
     actividadVigente: async function (id, fecha) {

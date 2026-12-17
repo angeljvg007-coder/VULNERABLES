@@ -1,6 +1,9 @@
 {{#if avPM}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}{{else}}{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje" ShowButton = false}}{{/if}}
 {{> av-pasos paso=1 pm=avPM}}
-<script src="/js/FormsValidations/AVFormulario.js?v=1.4"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<script src="/js/plugins/select2/select2.min.js"></script>
+<script src="/js/plugins/select2/i18n/es.js"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=1.8"></script>
 <form action="{{avBase}}/new-operacion" method="POST" id="frmAVPaso1" class="av-form" autocomplete="off">
 <div class="row">
   <div class="col-sm-8">

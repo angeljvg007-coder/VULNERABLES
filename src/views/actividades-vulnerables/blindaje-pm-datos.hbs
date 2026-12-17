@@ -5,7 +5,10 @@
      2026-12-16 Osiris Quiroz: DB-0014, la opción "Nueva" solo con permiso de alta de PM (D2) --}}
 {{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}
 {{> av-pasos paso=2 pm=true}}
-<script src="/js/FormsValidations/AVFormulario.js?v=1.4"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<script src="/js/plugins/select2/select2.min.js"></script>
+<script src="/js/plugins/select2/i18n/es.js"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=1.8"></script>
 <script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.1"></script>
 <script src="/js/FormsValidations/BlindajePMValidation.js?v=1.5"></script>
 <style>
@@ -147,7 +150,7 @@
           <h5>Datos de seguridad</h5>
           <div class="row">
             <div class="col-sm-6"><div class="form-group">
-              <label for="cboActividad">Actividad económica</label>
+              <label for="cboActividad">Giro mercantil</label>
               <select id="cboActividad" name="cboActividad" class="form-control select2" required>
                 {{#select data.actividad}}<option value="">Selecciona...</option>{{#each result_actividad}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
               </select>

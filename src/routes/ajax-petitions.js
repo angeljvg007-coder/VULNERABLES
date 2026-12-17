@@ -301,7 +301,7 @@ router.post('/ajx/estados-envios', async (req, res)=>{
 
   router.post('/ajx/actividad', async (req, res)=>{ 
     let search = req.body.search;
-    result_actividad  = await pool.query("select a.cod_actividad as value, b.descripcion as label from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and b.status = 1 and b.descripcion like '% " + search + "%'", [req.user.IdEmpresaCliente]);
+    result_actividad  = await pool.query("select a.cod_actividad as value, b.descripcion as label from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and b.status = 1 and b.ambito = 'GEN' and b.descripcion like '% " + search + "%'", [req.user.IdEmpresaCliente]);
     res.send(result_actividad);
   });
 

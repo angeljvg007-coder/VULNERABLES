@@ -467,7 +467,15 @@ router.get('/riesgos/catalogos/actividad-pm', isLoggedIn, async (req, res)=>{
 
 
 router.post('/riesgos/catalogos/CargaActividad-pm', isLoggedIn,  async (req, res)=>{ 
-    pool.query("insert into riesgos_cat_actividad_empresa (select ?, cod_actividad, ?, 0  from cat_actividad_economica union select ?, '0', ?, 0)", [req.user.IdEmpresaCliente, tipoPersonaMostrar, req.user.IdEmpresaCliente, tipoPersonaMostrar]).then(function(result){
+    // 2026-12-16 Osiris Quiroz: DB-0016 catálogo de remesas (GEN) y, si la empresa tiene Actividades Vulnerables (74),
+    //   también el catálogo UIF de giro mercantil de PM. Antes copiaba todo cat_actividad_economica.
+    const e = req.user.IdEmpresaCliente;
+    pool.query("insert into riesgos_cat_actividad_empresa (" +
+        "select ?, cod_actividad, ?, 0 from cat_actividad_economica where ambito = 'GEN' " +
+        "union select ?, clave, ?, 0 from cat_av_catalogo_item where catalogo = 'GIRO_MERCANTIL_PM' and status = 1 " +
+        "  and exists (select 1 from empresa_modulos_servicios where cod_empresa = ? and id_opcion = '74' and acceso = 1) " +
+        "union select ?, '0', ?, 0)",
+        [e, tipoPersonaMostrar, e, tipoPersonaMostrar, e, e, tipoPersonaMostrar]).then(function(result){
         let success_msg = "Catálogo base  cargado correctamente";
         req.flash("success_msg",success_msg);    
         res.redirect("/riesgos/catalogos/actividad-pm");

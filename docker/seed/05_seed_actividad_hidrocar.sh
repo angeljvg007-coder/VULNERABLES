@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Carga en la BD LOCAL el catalogo de actividades economicas de EM003 PRUEBAS HIDROCAR (05_actividad_hidrocar.sql).
+# Liga en la BD LOCAL las actividades economicas de PF (catalogo UIF, DB-0016) a EM003 PRUEBAS HIDROCAR (05_actividad_hidrocar.sql).
 # Nunca se conecta a produccion: siempre usa docker exec sobre el contenedor local compliance-mysql.
 #
 # Uso:  ./docker/seed/05_seed_actividad_hidrocar.sh            # cargar
@@ -15,9 +15,11 @@ if [[ "${1:-}" == "--rollback" ]]; then
   exit 0
 fi
 
-# Prerrequisitos: EM003 existe (04_) y no se ha cargado ya.
+# Prerrequisitos: EM003 existe (04_), DB-0016 aplicado y no se ha cargado ya.
 existe=$("${MYSQL[@]}" -N -e "SELECT COUNT(*) FROM empresas WHERE idEmpresa = 'EM003'")
 [[ "$existe" == "1" ]] || { echo "No existe EM003. Ejecuta 04_seed_empresa_hidrocar.sh primero."; exit 1; }
+db16=$("${MYSQL[@]}" -N -e "SELECT COUNT(*) FROM cat_av_catalogo_item WHERE catalogo = 'ACTIVIDAD_ECONOMICA_PF'")
+[[ "$db16" != "0" ]] || { echo "Falta DB/0016_av_catalogos_actividad_pf_pm.sql (catalogo ACTIVIDAD_ECONOMICA_PF)."; exit 1; }
 cargado=$("${MYSQL[@]}" -N -e "SELECT COUNT(*) FROM actividad_empresa WHERE cod_empresa = 'EM003'")
 [[ "$cargado" == "0" ]] || { echo "EM003 ya tiene actividades en actividad_empresa. Usa --rollback primero si quieres recargar."; exit 1; }
 

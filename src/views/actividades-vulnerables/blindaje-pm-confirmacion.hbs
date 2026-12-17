@@ -73,7 +73,7 @@
             <dt>RFC</dt><dd>{{cte.rfc}}</dd>
             {{#if datos.cuenta}}<dt>Cuenta origen</dt><dd>{{datos.cuenta.banco}} · <span style="font-family:monospace">{{datos.cuenta.num_cuenta}}</span> · {{datos.cuenta.divisa_cuenta}} · {{datos.cuenta.pais_origen_cuenta}}</dd>
             {{else}}<dt>Cuenta origen</dt><dd>No aplica (pago con {{op.instrumento.descripcion}})</dd>{{/if}}
-            <dt>Actividad económica</dt><dd>{{datos.seguridad.actividad_economica_desc}}</dd>
+            <dt>Giro mercantil</dt><dd>{{datos.seguridad.actividad_economica_desc}}</dd>
             <dt>Origen de los recursos</dt><dd>{{datos.seguridad.origen_recursos_desc}}</dd>
           </dl>
         </div>

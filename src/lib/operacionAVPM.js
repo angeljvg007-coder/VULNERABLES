@@ -73,13 +73,14 @@ module.exports = {
             d.rfc.substring(3, 9) !== d.fecha_constitucion.substring(2).replace(/-/g, "")) {
             e("#txtFechaConstitucion", P + "la fecha de constitución no coincide con la del RFC (posiciones 4 a 9, aammdd).");
         }
+        const hoy = catalogosAV.hoy();
+        // 2026-12-16 Osiris Quiroz: DB-0016 contra el catálogo UIF de giro mercantil de PM (antes, todo cat_actividad_economica).
         if (!d.cod_actividad) e("#cboActividad", P + "selecciona la actividad mercantil (giro).");
         else {
-            const r = await pool.query("select descripcion from cat_actividad_economica where cod_actividad = ? and status = 1", [d.cod_actividad]);
-            if (!r.length) e("#cboActividad", P + "la actividad mercantil no es válida.");
-            else d.actividad_desc = r[0].descripcion;
+            const giro = await catalogosAV.actividadPorClave("PM", d.cod_actividad, hoy);
+            if (!giro) e("#cboActividad", P + "la actividad mercantil (giro) no está en el catálogo de giro mercantil vigente.");
+            else d.actividad_desc = giro.descripcion;
         }
-        const hoy = catalogosAV.hoy();
         const nat = d.naturaleza_id ? await catalogosAV.valorVigente(catalogosAV.CATALOGOS.NATURALEZA_JURIDICA, d.naturaleza_id, hoy) : null;
         if (!nat) e("#cboNaturalezaJuridica", P + "selecciona la naturaleza jurídica.");
         else { d.naturaleza_clave = nat.clave; d.naturaleza_desc = nat.descripcion; }

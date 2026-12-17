@@ -257,7 +257,8 @@ async function renderPaso3(req, res, extra = {}) {
     const dataCliente = (await pool.query("Select * from clientes where cod_empresa = ? and cod_cliente = ?", [req.user.IdEmpresaCliente, cte.cod_cliente]))[0] || {};
     const [persona, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje] = await Promise.all([
         catalogosPersona(req),
-        pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? order by b.descripcion", [req.user.IdEmpresaCliente]),
+        // 2026-12-16 Osiris Quiroz: DB-0016 catálogo UIF de actividad económica de PF (antes, la matriz de riesgo de la empresa).
+        catalogosAV.actividadesPorPersona("PF", fecha),
         pool.query("select a.id as id, a.descripcion from vw_origen_recursos_empresa a where a.id_empresa = ? and a.id <> 0 and a.status = 1 and tipo_producto = 'PE'", [req.user.IdEmpresaCliente]),
         catalogosAV.vigentes(C.ESTADO_VEHICULO, fecha),
         catalogosAV.vigentes(C.NIVEL_BLINDAJE, fecha, operacionAV.FRACCION_BLINDAJE),
@@ -266,6 +267,9 @@ async function renderPaso3(req, res, extra = {}) {
     const b = extra.body || req.session.avPaso3 || {};
     const val = (campo, def) => (b[campo] !== undefined ? b[campo] : (def === undefined || def === null ? "" : def));
     const tipoDom = val("optTipoDom", dataCliente.tipo_domicilio || "N");
+    // DB-0016: la actividad del expediente se precarga solo si está en el catálogo de PF (un cliente de remesas trae claves
+    //   del catálogo viejo). Antes se leía dataCliente.actividadeconomica, que no existe (la columna es actividadEconomica).
+    const actCliente = await catalogosAV.actividadPorClave("PF", dataCliente.actividadEconomica, fecha);
     // Beneficiario controlador ya capturado: resumen para el "+" (punto 10 del documento).
     let bc = null;
     if (req.session.avBC) bc = (await operacionAV.armarBC(req, req.session.avBC)).bc;
@@ -280,7 +284,7 @@ async function renderPaso3(req, res, extra = {}) {
         txtEstado: val("txtEstado", dataCliente.estado), txtMunicipio: val("txtMunicipio", dataCliente.municipio), txtColonia: val("txtColonia", dataCliente.asentamiento),
         ciudad: val("txtCiudad", dataCliente.ciudad), calle: val("txtCalle", dataCliente.calle), noext: val("txtNumExt", dataCliente.no_ext), noint: val("txtNumInt", dataCliente.no_int),
         lada: val("txtLada", dataCliente.lada), telefono: val("txtTelefono", dataCliente.telefono), email: val("txtEmail", dataCliente.email),
-        actividad: val("cboActividad", dataCliente.actividadeconomica), origen: val("cboOrigen"),
+        actividad: val("cboActividad", actCliente ? actCliente.clave : ""), origen: val("cboOrigen"),
         // Sin BC capturado la respuesta solo puede ser "No": el "Sí" abre su captura.
         optBC: bc ? val("optBC", "1") : "0",
         bc, figJuridicas: val("txtFigJuridicas"),

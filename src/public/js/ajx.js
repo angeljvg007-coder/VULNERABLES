@@ -211,6 +211,16 @@ function getCP() {
                                         + item.asentamiento
                                         + '</option>' ); 
                 });
+                // 2026-12-17 Osiris Quiroz: ciudad del catalogo SEPOMEX (solo la traen las zonas urbanas; nunca hay dos
+                //   distintas en un CP). Si el CP no la trae, se respeta lo capturado, salvo que viniera de otro CP.
+                var ciudad = "";
+                $.each(respuesta, function(i, item) { if (!ciudad && item.ciudad) ciudad = item.ciudad; });
+                var $ciudad = $("#txtCiudad");
+                if (ciudad) {
+                    $ciudad.val(ciudad).data("deCP", ciudad);
+                } else if ($ciudad.data("deCP") && $ciudad.val() === $ciudad.data("deCP")) {
+                    $ciudad.val("").removeData("deCP");
+                }
             },
             error: function() {
             console.log("No se ha podido obtener la información");

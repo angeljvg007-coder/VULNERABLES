@@ -325,10 +325,11 @@ module.exports = {
         if (!cliente.actividad_economica) errores.push("Selecciona la actividad económica.");
         if (!cliente.origen_recursos) errores.push("Selecciona el origen de los recursos.");
 
+        // 2026-12-16 Osiris Quiroz: DB-0016 contra el catálogo UIF de actividad económica de PF (antes, la matriz de la empresa).
         if (cliente.actividad_economica) {
-            const r = await pool.query("select b.descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and a.cod_actividad = ?", [req.user.IdEmpresaCliente, cliente.actividad_economica]);
-            if (!r.length) errores.push("La actividad económica no es válida.");
-            else cliente.actividad_economica_desc = r[0].descripcion;
+            const act = await catalogosAV.actividadPorClave("PF", cliente.actividad_economica, fecha);
+            if (!act) errores.push("La actividad económica no está en el catálogo de actividad económica vigente.");
+            else cliente.actividad_economica_desc = act.descripcion;
         }
         if (cliente.origen_recursos) {
             const r = await pool.query("select descripcion from vw_origen_recursos_empresa where id_empresa = ? and id = ? and id <> 0 and status = 1 and tipo_producto = 'PE'", [req.user.IdEmpresaCliente, cliente.origen_recursos]);
@@ -399,7 +400,7 @@ module.exports = {
     // los mismos que usp_reglaPLD_5_OUT_PM toma como retenido).
     personaMoral: async function (req, cod_pm) {
         const r = await pool.query(
-            "select p.cod_pm, p.razon_social, p.nombre_comercial, p.rfc, p.status, p.nivel_riesgo, date_format(p.fecha_constitucion, '%d/%m/%Y') as fecha_constitucion, " +
+            "select p.cod_pm, p.razon_social, p.nombre_comercial, p.rfc, p.status, p.nivel_riesgo, p.cod_actividad, date_format(p.fecha_constitucion, '%d/%m/%Y') as fecha_constitucion, " +
             " nat.clave as naturaleza_clave, nat.descripcion as naturaleza, tpm.descripcion as tipo_pm " +
             "from pm_datos_generales p " +
             "left join cat_av_catalogo_item nat on (nat.id = p.naturaleza_juridica_item_id) " +
@@ -479,12 +480,14 @@ module.exports = {
             else if (!cuenta) errores.push("Selecciona la cuenta origen.");
         }
 
+        // 2026-12-16 Osiris Quiroz: DB-0016 para la PM es el giro mercantil, del catálogo UIF de PM (antes, la matriz PF de la
+        //   empresa, que dejaba ocupaciones de persona física). Se guarda en remesas_out.actividadEconomica de la operación.
         const seguridad = { actividad_economica: txt(body.cboActividad, 7), origen_recursos: txt(body.cboOrigen, 10) };
-        if (!seguridad.actividad_economica) errores.push("Selecciona la actividad económica.");
+        if (!seguridad.actividad_economica) errores.push("Selecciona el giro mercantil de la persona moral.");
         else {
-            const r = await pool.query("select b.descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? and a.cod_actividad = ?", [req.user.IdEmpresaCliente, seguridad.actividad_economica]);
-            if (!r.length) errores.push("La actividad económica no es válida.");
-            else seguridad.actividad_economica_desc = r[0].descripcion;
+            const giro = await catalogosAV.actividadPorClave("PM", seguridad.actividad_economica, catalogosAV.fechaRegistro(req));
+            if (!giro) errores.push("El giro mercantil no está en el catálogo de giro mercantil vigente.");
+            else seguridad.actividad_economica_desc = giro.descripcion;
         }
         if (!seguridad.origen_recursos) errores.push("Selecciona el origen de los recursos.");
         else {

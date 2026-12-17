@@ -8,13 +8,20 @@
  *   "Revisa la información", con el borde rojo en cada campo que falta.
  * - El borde rojo de un campo se quita en cuanto se captura.
  * - Los campos que rechazó el servidor (selectores en #avCamposError) se marcan en rojo al cargar la pantalla.
+ * - Combos con búsqueda (select2): los de clase select2 y los que tienen más de 20 opciones muestran una lista corta
+ *   con un campo para buscar que filtra conforme se escribe (sin importar acentos ni mayúsculas). La vista carga
+ *   select2 antes de este archivo, con los mismos archivos y estilos que el resto de la App (select2.min.js,
+ *   select2.css y las reglas de AdminLTE.css); sin él, los combos se quedan como estaban.
  * El servidor repite todas las validaciones (src/lib/operacionAV.js); esto solo avisa antes de enviar.
  * Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-12-15
+ * 2026-12-17 Osiris Quiroz: combos con búsqueda (select2) en AV PF y PM.
  */
 (function ($) {
     var CSS = ".av-req{color:#dd4b39;font-weight:bold;margin-left:3px}" +
         ".av-leyenda{display:block;text-align:right;color:#777;font-size:11px;margin-bottom:4px}" +
         ".has-error .select2-container .select2-selection{border-color:#dd4b39}";
+
+    var MIN_OPCIONES = 20; // un combo sin clase select2 lleva búsqueda si tiene más opciones que esto
 
     // Etiqueta del campo: label[for], o la que va justo antes de su form-group (partial domicilio.hbs).
     function etiqueta(el) {
@@ -39,6 +46,54 @@
         if (!$tipo.length) return;
         var lista = $tipo.filter(":checked").val() === "I" ? DOM_I : DOM_N;
         DOM_TODOS.forEach(function (id) { $form.find("#" + id).prop("required", lista.indexOf(id) >= 0); });
+    }
+
+    function conBusqueda(el) { return $(el).hasClass("select2-hidden-accessible"); }
+
+    // Lleva el foco al campo; en un combo con búsqueda, a su caja visible.
+    function enfoca(campo) {
+        var $el = $(campo).first();
+        if (conBusqueda($el[0])) $el.next(".select2-container").find(".select2-selection").focus();
+        else $el.focus();
+    }
+
+    // Convierte en combo con búsqueda los combos grandes de los formularios AV.
+    function combosConBusqueda() {
+        if (!$.fn.select2) return;
+        $("form.av-form select").each(function () {
+            var el = this;
+            if (el.multiple || conBusqueda(el) || !($(el).hasClass("select2") || el.options.length > MIN_OPCIONES)) return;
+            $(el).select2({ width: "100%", language: "es" }); // estilos: los de la App (select2.css + AdminLTE.css)
+            // Los scripts de domicilio (ajx.js) cambian las opciones sin avisar: se vuelve a pintar el texto mostrado.
+            if (window.MutationObserver) {
+                var pendiente = false;
+                new MutationObserver(function () {
+                    if (pendiente) return;
+                    pendiente = true;
+                    setTimeout(function () { pendiente = false; repinta(el); }, 0);
+                }).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["selected"] });
+            }
+        });
+    }
+
+    // Repinta el texto que muestra select2 sin disparar el onchange="..." del combo: jQuery lo ejecuta aunque
+    // el evento lleve namespace, y en domicilio el onchange de Estado recarga los municipios y borra el que
+    // venía del CP (2026-12-17 Osiris Quiroz).
+    function repinta(el) {
+        var inline = el.onchange;
+        el.onchange = null;
+        try { $(el).trigger("change.select2"); } finally { el.onchange = inline; }
+    }
+
+    // .val(x) por código (precargas, CP, cuentas) no avisa a select2: se repinta el combo con búsqueda.
+    if ($.fn.select2 && !$.fn.val.avSelect2) {
+        var valOriginal = $.fn.val;
+        $.fn.val = function () {
+            var r = valOriginal.apply(this, arguments);
+            if (arguments.length) this.each(function () { if (this.tagName === "SELECT" && conBusqueda(this)) repinta(this); });
+            return r;
+        };
+        $.fn.val.avSelect2 = true;
     }
 
     function vacio(el) {
@@ -111,7 +166,7 @@
                 $lista.append($("<li>").text(x.msg));
             });
             var primero = errores[0].campo;
-            fn_AlertModal("Revisa la información", $lista.clone(), function () { $(primero).first().focus(); });
+            fn_AlertModal("Revisa la información", $lista.clone(), function () { enfoca(primero); });
             return false;
         },
     };
@@ -119,6 +174,13 @@
 
     $(function () {
         $("<style>").text(CSS).appendTo("head");
+        combosConBusqueda();
+        // El campo de búsqueda recibe el cursor al abrir el combo.
+        $(document).on("select2:open", function () {
+            var $f = $(".select2-container--open .select2-search__field");
+            $f.attr("placeholder", "Escribe para buscar...");
+            setTimeout(function () { $f.focus(); }, 0);
+        });
         $("form.av-form").each(function () {
             this.noValidate = true;
             // La leyenda va dentro del primer recuadro del formulario (en el paso 1 el form también abarca la cotización).
@@ -129,7 +191,7 @@
         var rechazados = $.trim($("#avCamposError").val() || "");
         if (rechazados) {
             $(rechazados).closest(".form-group").addClass("has-error");
-            $(rechazados).first().focus();
+            enfoca(rechazados);
         }
         // Al cambiar el tipo de domicilio cambian los obligatorios; se quita el rojo de los que ya no lo son.
         $(document).on("change click", "form.av-form input[name=optTipoDom]", function () {

@@ -27,8 +27,9 @@ module.exports = {
     Cat_parentesco : async function(req){
         return await pool.query("select  a.id, a.descripcion from  vw_parentesco_empresa a where a.id_empresa = ? and a.status =  1 ", req.user.IdEmpresaCliente);
     },
+    // 2026-12-16 Osiris Quiroz: DB-0016 solo el catálogo de remesas (ambito GEN); los catálogos UIF de AV se leen con catalogosAV.
     Cat_actividad_economica: async function(){
-        return await pool.query("select cod_actividad as id, descripcion as descripcion from cat_actividad_economica where status = 1");
+        return await pool.query("select cod_actividad as id, descripcion as descripcion from cat_actividad_economica where status = 1 and ambito = 'GEN'");
     }
     ,
     Cat_relacion_empresas : async function(req){

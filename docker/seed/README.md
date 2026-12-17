@@ -35,6 +35,7 @@ instalados: los scripts usan los del contenedor.
 | 18 | `17_seed_matriz_riesgo_av_pm.sh` | Requiere `DB/0009_av_tipo_servicio_pm.sql`. Matriz de riesgo de prueba para las operaciones AV PM de EM003: matriz de envíos PM (`cat_empresa_campos_riesgo`, `ENV`: agente, divisa destino, tipo de servicio, empresa cliente, 25 % c/u) y catálogos de riesgo PM de divisas (MXN 1, USD 2) y tipos de servicio (AV 3). Una operación AV PM en MXN califica 1.50 → 2. `--rollback` los quita | No |
 | 19 | `18_seed_catalogos_riesgo_cliente_pm.sh` | Catálogos de riesgo del **cliente** PM de EM003 (`riesgos_cat_paises_/estados_/municipios_/actividad_empresa`, `tipo_servicio` 'PM'), los mismos INSERT que "Cargar catálogo base" de Riesgos PM, todo en nivel 1. Sin ellos `usp_getRiesgo_clientePM` falla con "Division by 0" al calificar la PM que se da de alta desde AV (fase 3b). No se aplica si EM003 ya tiene alguno. `--rollback` los quita | No |
 | 20 | `19_seed_permiso_alta_pm_av.sh` | Requiere `DB/0014_av_permiso_alta_pm.sql`. Permiso 77 "Alta de PM desde AV" en EM003: sin opciones, EM003 lo exige y el perfil 27 (`hidrocar.aga.envio`) lo tiene; `--sin-permiso`, EM003 lo exige y el perfil 27 no lo tiene; `--rollback`, EM003 no lo exige (basta la 76) | No |
+| 21 | `20_seed_catalogos_actividad_av_em003.sh` | Requiere `DB/0016_av_catalogos_actividad_pf_pm.sql` y el seed 18. Limpia la mezcla de catálogos de actividad en EM003: en la matriz de riesgo del cliente PM quita las ocupaciones de PF y agrega los 136 giros UIF (nivel 1), y cambia el giro de las 3 PM de prueba a uno del catálogo UIF de PM. `--rollback` lo regresa como estaba (correrlo antes del rollback de DB-0016) | No |
 
 Los pasos 1 y 2 se alternan grupo por grupo. El paso 3 es independiente (puede ir antes o después).
 
@@ -143,11 +144,11 @@ Passwords en la sección `-- Usuarios` de `04_empresa_hidrocar.sql`. Verificado 
 ./docker/seed/05_seed_actividad_hidrocar.sh              # cargar
 ./docker/seed/05_seed_actividad_hidrocar.sh --rollback   # quitar
 ```
-- Origen: `../Templates-Helpers/CATALOGO ACTIVIDAD ECONOMICA.xlsx` (167 claves de 7 dígitos, esquema distinto al
-  catálogo de Prod; ninguna existía). Textos normalizados (MAYÚSCULAS, sin acentos, con Ñ).
-- Se dan de alta en `cat_actividad_economica` (**global**, sin `cod_empresa`, `cod_cnbv` NULL) y se relacionan con
-  EM003 en `actividad_empresa` con `id_nivel = 0`. Envío/pago y el autocomplete filtran por `actividad_empresa`,
-  así que ahí EM003 solo ve sus 167.
+- Requiere `DB/0016_av_catalogos_actividad_pf_pm.sql`: las 167 claves son el catálogo UIF de actividad económica de PF
+  (`ACTIVIDAD_ECONOMICA_PF`, embebido en el instructivo de Blindaje) y DB-0016 las da de alta con `ambito = 'AV'`.
+- Este seed solo las liga a EM003 en `actividad_empresa` (su matriz de riesgo PF) con `id_nivel = 0`.
+- Hasta el 2026-12-16 las daba de alta él mismo en `cat_actividad_economica` (global) y se mezclaban con el catálogo de
+  remesas en todas las pantallas sin filtro. Ver `docs/actividades-vulnerables/catalogo-actividad-pf-pm.md`.
 - **Visibles para todas las empresas** donde se lee el catálogo global sin filtro: `Cat_actividad_economica()`
   (`catalogosBD.js`), `vw_cat_actividad_economica` (reportes regulatorios), "Cargar catálogo base" de riesgos y SPs
   (reglas PLD 29, reporte regulatorio, alta por API).

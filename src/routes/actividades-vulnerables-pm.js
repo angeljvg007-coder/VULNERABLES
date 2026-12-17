@@ -193,7 +193,8 @@ async function renderDatos(req, res, extra = {}) {
     const [result_pm, cuentas, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje] = await Promise.all([
         catalogosBD.Cat_clientes_pm(req),
         cod_pm && pideCuenta ? operacionAV.cuentasPM(req, cod_pm) : [],
-        pool.query("select a.cod_actividad as id, b.descripcion as descripcion from actividad_empresa a inner join cat_actividad_economica b on (b.cod_actividad = a.cod_actividad) where a.cod_empresa = ? order by b.descripcion", [req.user.IdEmpresaCliente]),
+        // 2026-12-16 Osiris Quiroz: DB-0016 catálogo UIF de giro mercantil de PM (antes, la matriz de riesgo PF de la empresa).
+        catalogosAV.actividadesPorPersona("PM", fecha),
         pool.query("select a.id as id, a.descripcion from vw_origen_recursos_empresa a where a.id_empresa = ? and a.id <> 0 and a.status = 1 and tipo_producto = 'PE'", [req.user.IdEmpresaCliente]),
         catalogosAV.vigentes(C.ESTADO_VEHICULO, fecha),
         catalogosAV.vigentes(C.NIVEL_BLINDAJE, fecha, operacionAV.FRACCION_BLINDAJE),
@@ -218,8 +219,11 @@ async function renderDatos(req, res, extra = {}) {
     }
     rep = rep || { nombre: val("txtRepNombre"), apaterno: val("txtRepApaterno"), amaterno: val("txtRepAmaterno"), fecNac: val("txtRepFecNac"),
                    rfc: val("txtRepRFC"), curp: val("txtRepCURP") };
+    // DB-0016: el giro se precarga del expediente de la PM solo si está en el catálogo de giro mercantil (una PM de remesas
+    //   trae claves del catálogo viejo y el cajero lo elige). Se guarda en la operación, no en el expediente.
+    const giroPM = await catalogosAV.actividadPorClave("PM", optPMTipo === "N" ? (pmNueva || {}).cod_actividad : (pmInfo || {}).cod_actividad, fecha);
     const data = {
-        cboPM: cod_pm, optPMTipo, actividad: val("cboActividad"), origen: val("cboOrigen"), rep,
+        cboPM: cod_pm, optPMTipo, actividad: val("cboActividad", giroPM ? giroPM.clave : ""), origen: val("cboOrigen"), rep,
         optBC: bcs.length ? val("optBC", "1") : "0", figJuridicas: val("txtFigJuridicas"),
         veh: { marca: val("txtMarca"), modelo: val("txtModelo"), anio: val("txtAnio"), vin: val("txtVIN"), repuve: val("txtRepuve"), placas: val("txtPlacas"),
                estado: val("cboEstadoVehiculo"), nivel: val("cboNivelBlindaje") },
@@ -363,7 +367,8 @@ async function renderPM(req, res, seccion, extra = {}) {
     const b = extra.body || cap[{ identificacion: "identBody", constitucion: "constBody", domicilio: "domBody", cuenta: "cuentaBody" }[seccion]] || {};
     const ctx = { data: Object.assign({}, b) };
     if (seccion === "identificacion") {
-        Object.assign(ctx, await Promise.all([catalogosBD.Cat_nacionalidad(), catalogosBD.Cat_actividad_economica(),
+        // 2026-12-16 Osiris Quiroz: DB-0016 giro mercantil del catálogo UIF de PM (antes, todo cat_actividad_economica).
+        Object.assign(ctx, await Promise.all([catalogosBD.Cat_nacionalidad(), catalogosAV.actividadesPorPersona("PM", hoy),
             catalogosAV.vigentes(C.NATURALEZA_JURIDICA, hoy), catalogosAV.vigentes(C.TIPO_PERSONA_MORAL, hoy)])
             .then(([n, a, nat, t]) => ({ result_nacionalidad: n, result_actividad: a, result_naturaleza: nat, result_tipo_pm: t })));
         ctx.data.cboNacionalidad = b.cboNacionalidad || "MEX";
