@@ -234,6 +234,12 @@ opción 74: sigue con GEN. No se mezclan los dos catálogos en el combo.
 | `catalogosAV.validaActividadPM(empresa, clave)` | En empresa con AV, la clave debe ser un giro vigente; si no, error al guardar |
 | `catalogos-persona-moral.js` y `riesgos-pm.js` | `GetCatalogosGenerales(req, 1, cod_actividad)` usa la lista nueva; el guardado de datos generales valida el giro |
 
+Cómo se llega a cada pantalla (no hay opción "Mantenimiento" en el menú):
+- `catalogos-persona-moral.js` (título "Mantenimiento Catálogo Cliente Persona Moral", con guardado): menú
+  **Riesgos → Calif. de Riesgos X Cliente PM** (opción 30, página `/mantenimiento/persona-moral`).
+- `riesgos-pm.js` (`/pld/detalleClientePM`, solo consulta): botón **"Ver Detalle del cliente"** del detalle de una
+  remesa PM en PLD (`pld/remesa-detalle-pm.hbs`).
+
 Sin BD nueva: no hay script en `DB/`.
 
 Sin cambio, por ahora: la "Actividad Mercantil" de accionistas PM, propietarios y beneficiarios PM (secciones 3 y 7 de
@@ -251,3 +257,13 @@ Prueba manual (la App la corre el usuario): pasó el 2026-12-17.
 |---|---|---|
 | 1. Riesgos → editar "BLINDAJES DE PRUEBA AV" | Combo con "INDUSTRIA - VEHICULOS BLINDADOS Y EQUIPO PARA EL BLINDAJE DE VEHICULOS" seleccionado | Pasó |
 | 2. Mantenimiento PM → cambiar teléfono y guardar | PM00326341001: teléfono 57420145366 guardado, `cod_actividad` sigue en 3380005 | Pasó |
+
+Prueba en el Droplet (release 20261217-211732, 25267f0), 2026-12-17: pasó. En Riesgos → Calif. de Riesgos X Cliente PM,
+"BLINDAJES PRUEBA AV" muestra su giro seleccionado y el combo trae los giros UIF (empieza en "ASOCIACIONES -
+ORGANIZACIONES CIVILES"); se guardó con el giro intacto. Para guardar pidió "No. de Empleados", que en el Droplet estaba
+vacío.
+
+Pendiente de decisión (usuario y Cumplimiento): esta pantalla viene de remesas y exige página web, escritura, folio
+mercantil, objeto social y número de empleados, que el alta de PM desde AV no captura (las PM creadas desde AV los
+tienen en NULL). Así, una PM de AV no se puede guardar aquí sin llenar datos que el aviso no pide. Propuesta: hacerlos
+opcionales en empresas con la opción 74.
