@@ -10,6 +10,8 @@
 //   la operación en sesión (antes se borraba y, con el mismo folio, el reintento pasaba la regla).
 // 2026-12-08 Osiris Quiroz: DB-0008 la versión de persona moral vive en actividades-vulnerables-pm.js y reusa las
 //   vistas del paso 1 y del BC (URL base en res.locals.avBase).
+// 2026-12-17 Osiris Quiroz: fr. VIII Vehículos (DB-0017..0019): el paso 1 muestra solo las actividades de la empresa,
+//   sus tipos de operación y, en la VIII, el tipo de vehículo; el vehículo se captura y valida según la fracción.
 const express = require("express");
 const router = express.Router();
 const pool = require("../database");
@@ -119,19 +121,20 @@ function expiro(req, res) {
 
 async function renderPaso1(req, res, extra = {}) {
     const fecha = catalogosAV.fechaRegistro(req);
-    const [actividades, tiposOperacion, instrumentos, formasPago, divisas] = await Promise.all([
-        catalogosAV.actividadesVigentes(fecha),
-        catalogosAV.vigentes(C.TIPO_OPERACION, fecha, operacionAV.FRACCION_BLINDAJE),
+    // 2026-12-17 Osiris Quiroz: DB-0019 solo las actividades de la empresa, con sus tipos de operación y (VIII) de vehículo.
+    const [{ actividades, tiposOperacion, tiposVehiculo }, instrumentos, formasPago, divisas] = await Promise.all([
+        operacionAV.catalogosPaso1(req, fecha),
         catalogosAV.vigentes(C.INSTRUMENTO, fecha),
         catalogosAV.vigentes(C.FORMA_PAGO, fecha),
         pool.query("select cod_divisa as id, divisa as descripcion from cat_divisas order by cod_divisa <> 'MXN', divisa"),
     ]);
     const iva = await pool.query("select valor from parametros_sistema where parametro = 'IVA'");
     const tc = await pool.query("select tc from tc_empresa where cod_empresa = ?", [req.user.IdEmpresaCliente]);
-    const data = extra.data || { cboActividad: (actividades.find(a => a.fraccion === operacionAV.FRACCION_BLINDAJE) || {}).id, cboDivisa: "MXN", optTercero: "0" };
+    const data = extra.data || { cboActividad: actividades.length === 1 ? actividades[0].id : "", cboDivisa: "MXN", optTercero: "0" };
     res.render("actividades-vulnerables/blindaje-paso1", Object.assign({
         folio_operacion: req.session.folio_operacion_av,
-        actividades, tiposOperacion, instrumentos, formasPago, divisas, data,
+        actividades, tiposOperacion, tiposVehiculo, instrumentos, formasPago, divisas, data,
+        actividadUnica: actividades.length === 1,
         pct_iva: iva.length ? iva[0].valor : 0,
         tc_usd: tc.length ? tc[0].tc : 0,
     }, extra));
@@ -141,6 +144,11 @@ router.get('/actividades-vulnerables/new', isLoggedIn, async (req, res) => {
     limpiaSesionAV(req);
     if (!req.user.cod_sucursal) {
         req.flash("alert_message", "Tu usuario no tiene una sucursal asignada; no es posible registrar operaciones");
+        return res.redirect('/menu');
+    }
+    // DB-0019: sin actividades asignadas no hay qué registrar. 2026-12-17 Osiris Quiroz
+    if (!(await catalogosAV.actividadesEmpresa(req.user.IdEmpresaCliente, catalogosAV.hoy())).length) {
+        req.flash("alert_message", "Tu empresa no tiene actividades vulnerables asignadas; comunícate con el administrador del sistema");
         return res.redirect('/menu');
     }
     // Folio de operación (901 + AAMMDD + aleatorio seguro) en sesión: los pasos siguientes lo toman de la sesión,
@@ -255,13 +263,12 @@ async function renderPaso3(req, res, extra = {}) {
     const cte = req.session.cte;
     const fecha = catalogosAV.fechaRegistro(req);
     const dataCliente = (await pool.query("Select * from clientes where cod_empresa = ? and cod_cliente = ?", [req.user.IdEmpresaCliente, cte.cod_cliente]))[0] || {};
-    const [persona, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje] = await Promise.all([
+    const [persona, result_actividad, result_origen, catVehiculo] = await Promise.all([
         catalogosPersona(req),
         // 2026-12-16 Osiris Quiroz: DB-0016 catálogo UIF de actividad económica de PF (antes, la matriz de riesgo de la empresa).
         catalogosAV.actividadesPorPersona("PF", fecha),
         pool.query("select a.id as id, a.descripcion from vw_origen_recursos_empresa a where a.id_empresa = ? and a.id <> 0 and a.status = 1 and tipo_producto = 'PE'", [req.user.IdEmpresaCliente]),
-        catalogosAV.vigentes(C.ESTADO_VEHICULO, fecha),
-        catalogosAV.vigentes(C.NIVEL_BLINDAJE, fecha, operacionAV.FRACCION_BLINDAJE),
+        operacionAV.catalogosVehiculo(req.session.avOp, fecha),
     ]);
     // Valores: lo capturado (con error, o guardado al ir a las pantallas del BC) o lo que ya tiene el cliente.
     const b = extra.body || req.session.avPaso3 || {};
@@ -288,13 +295,12 @@ async function renderPaso3(req, res, extra = {}) {
         // Sin BC capturado la respuesta solo puede ser "No": el "Sí" abre su captura.
         optBC: bc ? val("optBC", "1") : "0",
         bc, figJuridicas: val("txtFigJuridicas"),
-        veh: { marca: val("txtMarca"), modelo: val("txtModelo"), anio: val("txtAnio"), vin: val("txtVIN"), repuve: val("txtRepuve"), placas: val("txtPlacas"),
-               estado: val("cboEstadoVehiculo"), nivel: val("cboNivelBlindaje") },
+        veh: operacionAV.dataVehiculo(val),
     };
     res.render("actividades-vulnerables/blindaje-paso3", Object.assign({
         folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, data,
-        result_paisesNac: persona.result_paisesNac, result_genero: persona.result_genero, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje,
-    }, extra));
+        result_paisesNac: persona.result_paisesNac, result_genero: persona.result_genero, result_actividad, result_origen,
+    }, catVehiculo, extra));
 }
 
 router.get('/actividades-vulnerables/datos', isLoggedIn, async (req, res) => {
@@ -500,17 +506,9 @@ router.post('/actividades-vulnerables/new-confirmar', isLoggedIn, async (req, re
     const op = req.session.avOp;
     const datos = req.session.avDatos;
 
-    // Revalida contra los catálogos vigentes en la fecha de registro (por si un valor se cerró entre pasos).
-    const fecha = req.session.fecha_registro_av;
-    const vigentes = await Promise.all([
-        catalogosAV.actividadVigente(op.actividad.id, fecha),
-        catalogosAV.valorVigente(C.TIPO_OPERACION, op.tipo_operacion.id, fecha, operacionAV.FRACCION_BLINDAJE),
-        catalogosAV.valorVigente(C.INSTRUMENTO, op.instrumento.id, fecha),
-        catalogosAV.valorVigente(C.FORMA_PAGO, op.forma_pago.id, fecha),
-        catalogosAV.valorVigente(C.ESTADO_VEHICULO, datos.vehiculo.estado.id, fecha),
-        catalogosAV.valorVigente(C.NIVEL_BLINDAJE, datos.vehiculo.nivel.id, fecha, operacionAV.FRACCION_BLINDAJE),
-    ]);
-    if (vigentes.some(v => !v)) {
+    // Revalida contra los catálogos vigentes en la fecha de registro (por si un valor se cerró entre pasos) y que la
+    // actividad siga asignada a la empresa (DB-0019).
+    if (!(await operacionAV.catalogosSiguenVigentes(req, op, datos))) {
         req.flash("alert_message", "Un valor de catálogo de la operación ya no está vigente; inicia una nueva operación");
         return res.redirect('/actividades-vulnerables/new');
     }

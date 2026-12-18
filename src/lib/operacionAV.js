@@ -21,12 +21,27 @@
  *   varios BC, calificación con usp_califica_remesa_out_pm); comprobante y consulta para PF y PM.
  * 2026-12-15 Osiris Quiroz: fase 3a, representante de la PM (rep_* de DB-0013), cuenta origen solo si se paga con cuenta (D3)
  *   y BC obligatorio si la naturaleza jurídica de la PM es 9 "Ninguna de las anteriores".
+ * 2026-12-17 Osiris Quiroz: fr. VIII Vehículos (DB-0017..0019): actividades asignadas a la empresa, tipos de operación
+ *   por fracción, tipo de vehículo (terrestre, marítimo, aéreo) y sus datos; formatos del SAT en el vehículo.
+ *   Decisiones en docs/actividades-vulnerables/vehiculos-viii-vs-sistema.md.
  */
 const pool = require("../database");
 const catalogosAV = require("./catalogosAV");
 
 const TIPO_SERVICIO_AV = "AV";
 const FRACCION_BLINDAJE = "IX";
+const FRACCION_VEHICULOS = "VIII";
+// Tipos de operación que ya se registran, por fracción. Los demás del catálogo salen deshabilitados ("próximamente").
+// 2026-12-17 Osiris Quiroz: fr. VIII (decisiones Q1-Q7 en docs/actividades-vulnerables/vehiculos-viii-vs-sistema.md).
+const TIPOS_HABILITADOS = Object.freeze({ IX: ["901"], VIII: ["801", "802", "803"] });
+// Claves de TIPO_VEHICULO (DB-0017): 1 terrestre (VIN, REPUVE, placas); 2 marítimo y 3 aéreo (serie, bandera, matrícula).
+const VEHICULO_TERRESTRE = "1";
+// Instructivo SAT (MATRIZ_VEHICULOS_OCT26.xlsx / Anexo 9): marca y modelo 1-40 con A-Z, Ñ, 0-9, espacio , . : /;
+// REPUVE 8; placas, matrícula 1-12 y número de serie 1-20 con A-Z, 0-9, _ y -.
+const RE_TEXTO_SAT = /^[A-ZÑ0-9 ,.:/]{1,40}$/;
+const RE_REPUVE = /^[A-Z0-9]{8}$/;
+const RE_PLACAS = /^[A-Z0-9_-]{1,12}$/;
+const RE_SERIE = /^[A-Z0-9_-]{1,20}$/;
 const DIVISAS_PERMITIDAS = ["MXN", "USD"]; // N3: solo hay tipo de cambio dólar → peso (tc_empresa)
 // D3: la PM captura cuenta origen solo si paga desde una cuenta: cheque nominativo (5), cheque de caja (6) y
 // transferencias (8 interbancaria, 9 misma institución, 10 internacional). Claves del catálogo INSTRUMENTO.
@@ -45,6 +60,10 @@ function txt(v, max) {
     return max ? s.substring(0, max) : s;
 }
 function may(v, max) { return txt(v, max).toUpperCase(); }
+// Mayúsculas sin acentos ni diéresis, conservando la Ñ (como pide el aviso del SAT).
+function sinAcentos(v, max) {
+    return may(v, max).replace(/Ñ/g, "\u0001").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\u0001/g, "Ñ");
+}
 function redondea(n) { return Math.round(Number(n) * 100) / 100; }
 
 // dd/mm/aaaa → aaaa-mm-dd (o "" si no es válida)
@@ -205,10 +224,14 @@ async function escribeDetallePreoperacion(conn, k, folio, esPM, datos) {
              k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
     }
     await conn.query(
+        // DB-0018 (2026-12-17): datos de la fr. VIII (tipo, número de serie, bandera, matrícula, sin placas/REPUVE).
         "update av_operacion set veh_marca = ?, veh_modelo = ?, veh_anio = ?, veh_vin = ?, veh_repuve = ?, veh_placas = ?, " +
+        " veh_tipo_item_id = ?, veh_num_serie = ?, veh_bandera = ?, veh_matricula = ?, veh_sin_placas_repuve = ?, " +
         " veh_estado_item_id = ?, nivel_blindaje_item_id = ?, tiene_bc = ?, total_fig_juridicas = ? " +
         "where cod_empresa = ? and folio = ? and status = 'F'",
-        [v.marca, v.modelo, v.anio, v.vin, v.repuve || null, v.placas || null, v.estado.id, v.nivel.id, bcs.length ? 1 : 0,
+        [v.marca, v.modelo, v.anio, v.vin || null, v.repuve || null, v.placas || null,
+         v.tipo ? v.tipo.id : null, v.num_serie || null, v.bandera ? v.bandera.clave : null, v.matricula || null, v.sin_placas ? 1 : 0,
+         v.estado ? v.estado.id : null, v.nivel.id, bcs.length ? 1 : 0,
          bcs.length && datos.total_fig_juridicas !== undefined ? datos.total_fig_juridicas : null, k.cod_empresa, folio]);
     // DB-0005: los BC van en av_operacion_bc (PF: uno; PM: varios, con consecutivo 1..n)
     await conn.query("delete from av_operacion_bc where cod_empresa = ? and folio = ?", [k.cod_empresa, folio]);
@@ -242,7 +265,74 @@ const PREFIJO_BC = "Beneficiario controlador: ";
 module.exports = {
     TIPO_SERVICIO_AV,
     FRACCION_BLINDAJE,
+    FRACCION_VEHICULOS,
+    TIPOS_HABILITADOS,
+    VEHICULO_TERRESTRE,
     DIVISAS_PERMITIDAS,
+
+    /*
+     * Catálogos del paso 1 (PF y PM): actividades asignadas a la empresa (DB-0019), tipos de operación de esas
+     * fracciones (cada uno con su fracción y si ya se registra) y tipos de vehículo de la VIII. 2026-12-17 Osiris Quiroz
+     */
+    catalogosPaso1: async function (req, fecha) {
+        const C = catalogosAV.CATALOGOS;
+        const actividades = await catalogosAV.actividadesEmpresa(req.user.IdEmpresaCliente, fecha);
+        const fracciones = actividades.map(a => a.fraccion).filter(f => TIPOS_HABILITADOS[f]);
+        const tiposOperacion = [];
+        for (const f of fracciones) {
+            const tipos = await catalogosAV.vigentes(C.TIPO_OPERACION, fecha, f);
+            tipos.forEach(t =>tiposOperacion.push(Object.assign({}, t, { fraccion: f, habilitado: TIPOS_HABILITADOS[f].includes(t.clave) })));
+        }
+        const tiposVehiculo = fracciones.includes(FRACCION_VEHICULOS)
+            ? await catalogosAV.vigentes(C.TIPO_VEHICULO, fecha, FRACCION_VEHICULOS) : [];
+        return { actividades, tiposOperacion, tiposVehiculo };
+    },
+
+    /*
+     * Al confirmar: vuelve a revisar que los valores de catálogo de la operación sigan vigentes y la actividad siga
+     * asignada a la empresa (por si algo cambió entre pasos). Regresa true si todo sigue válido. 2026-12-17 Osiris Quiroz
+     */
+    catalogosSiguenVigentes: async function (req, op, datos) {
+        const C = catalogosAV.CATALOGOS;
+        const fecha = op.fecha_registro, fr = op.fraccion || FRACCION_BLINDAJE, v = datos.vehiculo;
+        const valores = await Promise.all([
+            catalogosAV.actividadEmpresa(req.user.IdEmpresaCliente, op.actividad.id, fecha),
+            catalogosAV.valorVigente(C.TIPO_OPERACION, op.tipo_operacion.id, fecha, fr),
+            catalogosAV.valorVigente(C.INSTRUMENTO, op.instrumento.id, fecha),
+            catalogosAV.valorVigente(C.FORMA_PAGO, op.forma_pago.id, fecha),
+            v.estado ? catalogosAV.valorVigente(C.ESTADO_VEHICULO, v.estado.id, fecha) : true,
+            v.tipo ? catalogosAV.valorVigente(C.TIPO_VEHICULO, v.tipo.id, fecha, fr) : true,
+            catalogosAV.valorVigente(C.NIVEL_BLINDAJE, v.nivel.id, fecha, fr),
+        ]);
+        return valores.every(x => x);
+    },
+
+    /*
+     * Catálogos y banderas del partial av-vehiculo según la operación en curso (PF paso 3, PM paso 2):
+     * IX pide estado y nivel A-E; VIII, nivel con "9 No aplica" y, si es marítimo o aéreo, bandera. 2026-12-17 Osiris Quiroz
+     */
+    catalogosVehiculo: async function (op, fecha) {
+        const C = catalogosAV.CATALOGOS;
+        const fr = (op && op.fraccion) || FRACCION_BLINDAJE;
+        const esVIII = fr === FRACCION_VEHICULOS;
+        const tipo = esVIII ? op.tipo_vehiculo : null;
+        const terrestre = !tipo || tipo.clave === VEHICULO_TERRESTRE;
+        const [estadosVehiculo, nivelesBlindaje, banderas] = await Promise.all([
+            esVIII ? [] : catalogosAV.vigentes(C.ESTADO_VEHICULO, fecha),
+            catalogosAV.vigentes(C.NIVEL_BLINDAJE, fecha, fr),
+            terrestre ? [] : pool.query("select cod_iso2 as id, min(pais) as descripcion from cat_paises where cod_iso2 <> '' group by cod_iso2 order by 2"),
+        ]);
+        return { estadosVehiculo, nivelesBlindaje, banderas, vehVIII: esVIII, vehTerrestre: terrestre, vehTipo: tipo };
+    },
+
+    // Valores del partial av-vehiculo a partir de lo capturado (val = lector de campos de la ruta).
+    dataVehiculo: function (val) {
+        return {
+            marca: val("txtMarca"), modelo: val("txtModelo"), anio: val("txtAnio"), vin: val("txtVIN"), repuve: val("txtRepuve"),
+            placas: val("txtPlacas"), sinPlacas: val("chkSinPlacas") === "1", numSerie: val("txtNumSerie"), bandera: val("cboBandera"),
+            matricula: val("txtMatricula"), estado: val("cboEstadoVehiculo"), nivel: val("cboNivelBlindaje"),
+        };
+    },
     fechaBase,
     // Para el alta de PM desde AV (operacionAVPM.js): mismos campos del partial domicilio.hbs. 2026-12-15 Osiris Quiroz
     leeAdicionalesDomicilio,
@@ -257,13 +347,22 @@ module.exports = {
         const fecha = catalogosAV.fechaRegistro(req);
         const C = catalogosAV.CATALOGOS;
 
-        const actividad = await catalogosAV.actividadVigente(body.cboActividad, fecha);
-        if (!actividad) errores.push("Selecciona una actividad vulnerable vigente.");
-        else if (actividad.fraccion !== FRACCION_BLINDAJE) errores.push("Por ahora solo se registra la actividad de blindaje (fracción IX).");
+        // 2026-12-17 Osiris Quiroz: DB-0019 la actividad debe estar asignada a la empresa; la fracción decide los tipos de
+        //   operación (IX: 901; VIII: 801-803) y, en la VIII, se elige el tipo de vehículo.
+        const actividad = await catalogosAV.actividadEmpresa(req.user.IdEmpresaCliente, body.cboActividad, fecha);
+        const fraccion = actividad ? actividad.fraccion : "";
+        if (!actividad) errores.push("Selecciona una actividad vulnerable vigente asignada a tu empresa.");
+        else if (!TIPOS_HABILITADOS[fraccion]) errores.push("Esa actividad vulnerable todavía no se puede registrar en el sistema.");
 
-        const tipoOp = await catalogosAV.valorVigente(C.TIPO_OPERACION, body.cboTipoOperacion, fecha, FRACCION_BLINDAJE);
-        if (!tipoOp) errores.push("Selecciona el tipo de operación.");
-        else if (tipoOp.clave !== "901") errores.push("Por ahora solo se registra el blindaje de vehículos terrestres (901).");
+        const tipoOp = actividad ? await catalogosAV.valorVigente(C.TIPO_OPERACION, body.cboTipoOperacion, fecha, fraccion) : null;
+        if (!tipoOp) errores.push("Selecciona el tipo de operación de la actividad.");
+        else if (!(TIPOS_HABILITADOS[fraccion] || []).includes(tipoOp.clave)) errores.push("Ese tipo de operación todavía no se puede registrar (" + tipoOp.clave + ").");
+
+        let tipoVeh = null;
+        if (fraccion === FRACCION_VEHICULOS) {
+            tipoVeh = await catalogosAV.valorVigente(C.TIPO_VEHICULO, body.cboTipoVehiculo, fecha, FRACCION_VEHICULOS);
+            if (!tipoVeh) errores.push("Selecciona el tipo de vehículo (terrestre, marítimo o aéreo).");
+        }
 
         const instrumento = await catalogosAV.valorVigente(C.INSTRUMENTO, body.cboInstrumento, fecha);
         if (!instrumento) errores.push("Selecciona el instrumento monetario.");
@@ -296,7 +395,9 @@ module.exports = {
                 fecha_registro: fecha,
                 fecha_registro_dmy: fecha.split("-").reverse().join("/"),
                 actividad: { id: actividad.id, descripcion: actividad.descripcion },
+                fraccion,
                 tipo_operacion: { id: tipoOp.id, clave: tipoOp.clave, descripcion: tipoOp.descripcion },
+                tipo_vehiculo: tipoVeh ? { id: tipoVeh.id, clave: tipoVeh.clave, descripcion: tipoVeh.descripcion } : null,
                 instrumento: { id: instrumento.id, clave: instrumento.clave, descripcion: instrumento.descripcion },
                 forma_pago: { id: formaPago.id, descripcion: formaPago.descripcion },
                 divisa, monto, tc, monto_mxn: montoMXN, pct_iva: pctIva, iva,
@@ -361,32 +462,75 @@ module.exports = {
         return { errores, datos: { cliente, tiene_bc: tieneBC ? 1 : 0, bc, total_fig_juridicas, vehiculo } };
     },
 
-    // Vehículo (tipo de operación 901), PF y PM. D4: REPUVE y placas opcionales si el vehículo es nuevo.
+    /*
+     * Datos del vehículo, PF y PM. La operación en curso (req.session.avOp) dice la fracción y, en la VIII, el tipo.
+     *  - IX (901, blindaje): marca, modelo, año, VIN, estado, nivel A-E; REPUVE y placas si el vehículo es usado (D4).
+     *  - VIII terrestre: marca, modelo, año, VIN y nivel (con "9 No aplica"); REPUVE y placas salvo que se marque
+     *    "aún no tiene placas ni REPUVE" (Q4). Sin estado: lo da el tipo de operación (801 nuevo, 802 usado).
+     *  - VIII marítimo o aéreo: marca, modelo, año, número de serie y nivel; bandera y matrícula si se conocen.
+     * Formatos del SAT en las dos fracciones (Q3, Q4): marca y modelo hasta 40 sin acentos, REPUVE de 8, placas hasta 12.
+     * 2026-12-17 Osiris Quiroz: fr. VIII (DB-0018).
+     */
     validarVehiculo: async function (req, body, errores) {
         const fecha = catalogosAV.fechaRegistro(req);
         const C = catalogosAV.CATALOGOS;
-        const estado = await catalogosAV.valorVigente(C.ESTADO_VEHICULO, body.cboEstadoVehiculo, fecha);
-        const nivel = await catalogosAV.valorVigente(C.NIVEL_BLINDAJE, body.cboNivelBlindaje, fecha, FRACCION_BLINDAJE);
+        const op = req.session.avOp || {};
+        const fr = op.fraccion || FRACCION_BLINDAJE;
+        const esVIII = fr === FRACCION_VEHICULOS;
+        const tipo = esVIII ? op.tipo_vehiculo : null;
+        const terrestre = !tipo || tipo.clave === VEHICULO_TERRESTRE;
+        const nivel = await catalogosAV.valorVigente(C.NIVEL_BLINDAJE, body.cboNivelBlindaje, fecha, fr);
+        const estado = esVIII ? null : await catalogosAV.valorVigente(C.ESTADO_VEHICULO, body.cboEstadoVehiculo, fecha);
+        const sinPlacas = esVIII && terrestre && body.chkSinPlacas === "1";
         const anioMax = new Date().getFullYear() + 1;
         const vehiculo = {
-            marca: may(body.txtMarca, 60),
-            modelo: may(body.txtModelo, 60),
+            tipo: tipo ? { id: tipo.id, clave: tipo.clave, descripcion: tipo.descripcion } : null,
+            terrestre,
+            marca: sinAcentos(body.txtMarca, 60),
+            modelo: sinAcentos(body.txtModelo, 60),
             anio: txt(body.txtAnio, 4),
-            vin: may(body.txtVIN, 17),
-            repuve: may(body.txtRepuve, 20),
-            placas: may(body.txtPlacas, 15),
+            vin: terrestre ? may(body.txtVIN, 17) : "",
+            repuve: terrestre && !sinPlacas ? may(body.txtRepuve, 20) : "",
+            placas: terrestre && !sinPlacas ? may(body.txtPlacas, 15) : "",
+            sin_placas: sinPlacas ? 1 : 0,
+            num_serie: terrestre ? "" : may(body.txtNumSerie, 25),
+            bandera: null,
+            matricula: terrestre ? "" : may(body.txtMatricula, 15),
             estado: estado ? { id: estado.id, descripcion: estado.descripcion, clave: estado.clave } : null,
             nivel: nivel ? { id: nivel.id, descripcion: nivel.descripcion } : null,
         };
-        if (!vehiculo.marca || !vehiculo.modelo) errores.push("Vehículo: captura la marca y el modelo.");
-        if (!/^\d{4}$/.test(vehiculo.anio) || Number(vehiculo.anio) < 1950 || Number(vehiculo.anio) > anioMax) {
-            errores.push("Vehículo: captura un año válido (1950 a " + anioMax + ").");
+        const P = "Vehículo: ";
+        if (!vehiculo.marca || !vehiculo.modelo) errores.push(P + "captura la marca y el modelo.");
+        if ((vehiculo.marca && !RE_TEXTO_SAT.test(vehiculo.marca)) || (vehiculo.modelo && !RE_TEXTO_SAT.test(vehiculo.modelo))) {
+            errores.push(P + "la marca y el modelo admiten hasta 40 caracteres: letras, números, espacio y , . : /");
         }
-        if (!RE_VIN.test(vehiculo.vin)) errores.push("Vehículo: el VIN debe tener 17 caracteres, sin las letras I, O ni Q.");
-        if (!estado) errores.push("Vehículo: selecciona el estado del vehículo.");
-        if (!nivel) errores.push("Vehículo: selecciona el nivel de blindaje.");
-        const esNuevo = estado && estado.clave === "1";
-        if (!esNuevo && (!vehiculo.repuve || !vehiculo.placas)) errores.push("Vehículo usado: captura el número de REPUVE y las placas.");
+        if (!/^\d{4}$/.test(vehiculo.anio) || Number(vehiculo.anio) < 1900 || Number(vehiculo.anio) > anioMax) {
+            errores.push(P + "captura un año válido (1900 a " + anioMax + ").");
+        }
+        if (!nivel) errores.push(P + "selecciona el nivel de blindaje.");
+        if (terrestre) {
+            if (!RE_VIN.test(vehiculo.vin)) errores.push(P + "el VIN debe tener 17 caracteres, sin las letras I, O ni Q.");
+            if (vehiculo.repuve && !RE_REPUVE.test(vehiculo.repuve)) errores.push(P + "el número de REPUVE debe tener 8 letras o números.");
+            if (vehiculo.placas && !RE_PLACAS.test(vehiculo.placas)) errores.push(P + "las placas admiten hasta 12 letras, números, guion o guion bajo.");
+        }
+        if (!esVIII) {
+            if (!estado) errores.push(P + "selecciona el estado del vehículo.");
+            const esNuevo = estado && estado.clave === "1";
+            if (!esNuevo && (!vehiculo.repuve || !vehiculo.placas)) errores.push("Vehículo usado: captura el número de REPUVE y las placas.");
+        } else if (terrestre) {
+            if (!sinPlacas && (!vehiculo.repuve || !vehiculo.placas)) {
+                errores.push(P + "captura el REPUVE y las placas, o marca que el vehículo aún no los tiene.");
+            }
+        } else {
+            if (!RE_SERIE.test(vehiculo.num_serie)) errores.push(P + "captura el número de serie (hasta 20 letras, números, guion o guion bajo).");
+            if (vehiculo.matricula && !RE_PLACAS.test(vehiculo.matricula)) errores.push(P + "la matrícula admite hasta 12 letras, números, guion o guion bajo.");
+            const bandera = may(body.cboBandera, 2);
+            if (bandera) {
+                const r = await pool.query("select cod_iso2, pais from cat_paises where cod_iso2 = ? limit 1", [bandera]);
+                if (!r.length) errores.push(P + "la bandera no está en el catálogo de países.");
+                else vehiculo.bandera = { clave: r[0].cod_iso2, descripcion: r[0].pais };
+            }
+        }
         return vehiculo;
     },
 
@@ -426,6 +570,24 @@ module.exports = {
             "select nombre, apaterno, amaterno, rfc, curp, date_format(fecha_nacimiento, '%d/%m/%Y') as fec_nacimiento " +
             "from pm_datos_apoderado_legal where cod_empresa = ? and cod_pm = ?", [req.user.IdEmpresaCliente, txt(cod_pm, 13)]);
         return r.length ? r[0] : null;
+    },
+
+    /*
+     * Representante a precargar en la operación de PM: el apoderado del expediente y, si la PM no tiene, quien realizó su
+     * última operación AV registrada (status 'A'). No escribe en el expediente (D4: quien opera no siempre es el apoderado).
+     * Regresa los campos de apoderadoPM más fuente ('apoderado' | 'ultima_operacion' + folio), o null.
+     * 2026-12-18 Osiris Quiroz
+     */
+    representantePM: async function (req, cod_pm) {
+        const apo = await module.exports.apoderadoPM(req, cod_pm);
+        if (apo) return Object.assign(apo, { fuente: "apoderado" });
+        const r = await pool.query(
+            "select rep_nombre as nombre, rep_apaterno as apaterno, rep_amaterno as amaterno, rep_rfc as rfc, rep_curp as curp, " +
+            " date_format(rep_fec_nacimiento, '%d/%m/%Y') as fec_nacimiento, folio " +
+            "from av_operacion where cod_empresa = ? and tipo_persona = 'PM' and cod_cliente = ? and status = 'A' " +
+            " and ifnull(rep_nombre, '') <> '' order by fecha_registro desc, id desc limit 1",
+            [req.user.IdEmpresaCliente, txt(cod_pm, 13)]);
+        return r.length ? Object.assign(r[0], { fuente: "ultima_operacion" }) : null;
     },
 
     // D3: ¿la operación se paga desde una cuenta? (op.instrumento.clave; las sesiones anteriores no la traen).
@@ -803,7 +965,7 @@ module.exports = {
             await conn.query("update av_operacion set status = 'A', fec_status = fn_getdate() where cod_empresa = ? and folio = ? and status = 'F'",
                 [k.cod_empresa, folio]);
             await conn.query("call usp_guarda_movimiento_remesa_out(?,?,?,?,?,?,?)",
-                [k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio, "Registro de operación AV (blindaje)", req.user.IdUser, req.user.IdEmpresa]);
+                [k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio, "Registro de operación AV", req.user.IdUser, req.user.IdEmpresa]);
             await conn.commit();
         } catch (err) {
             await conn.rollback().catch(() => {});
@@ -843,6 +1005,9 @@ module.exports = {
         const r = await pool.query(
             "select a.folio, date_format(a.fecha_registro, '%d/%m/%Y') as fecha_registro, date_format(a.fec_status, '%d/%m/%Y %H:%i') as fecha_confirmacion, a.status, " +
             " a.divisa, a.monto, a.iva, a.importe_total, a.tc, a.pago_tercero, a.veh_marca, a.veh_modelo, a.veh_anio, a.veh_vin, a.veh_repuve, a.veh_placas, " +
+            // DB-0018: fr. VIII
+            " act.fraccion, tveh.clave as tipo_vehiculo_clave, tveh.descripcion as tipo_vehiculo, a.veh_num_serie, a.veh_bandera, pban.pais as bandera, " +
+            " a.veh_matricula, a.veh_sin_placas_repuve, " +
             " a.tiene_bc, a.total_fig_juridicas, " +
             " trim(concat(ifnull(a.rep_nombre, ''), ' ', ifnull(a.rep_apaterno, ''), ' ', ifnull(a.rep_amaterno, ''))) as rep_nombre, " +
             " date_format(a.rep_fec_nacimiento, '%d/%m/%Y') as rep_fec_nacimiento, a.rep_rfc, a.rep_curp, a.rep_resultado_listas, " +
@@ -862,6 +1027,8 @@ module.exports = {
             "inner join cat_av_catalogo_item fp on (fp.id = a.forma_pago_item_id) " +
             "left join cat_av_catalogo_item edo on (edo.id = a.veh_estado_item_id) " +
             "left join cat_av_catalogo_item niv on (niv.id = a.nivel_blindaje_item_id) " +
+            "left join cat_av_catalogo_item tveh on (tveh.id = a.veh_tipo_item_id) " +
+            "left join (select cod_iso2, min(pais) as pais from cat_paises group by cod_iso2) pban on (pban.cod_iso2 = a.veh_bandera) " +
             "left join clientes c on (a.tipo_persona = 'PF' and c.cod_empresa = a.cod_empresa and c.cod_cliente = a.cod_cliente) " +
             "left join pm_datos_generales p on (a.tipo_persona = 'PM' and p.cod_empresa = a.cod_empresa and p.cod_pm = a.cod_cliente) " +
             "left join catalogo_bancos bco on (bco.cod_banco = a.cta_origen_banco) " +
@@ -874,6 +1041,17 @@ module.exports = {
             [TIPO_SERVICIO_AV, cod_empresa, folio]);
         if (!r.length) return null;
         const operacion = r[0];
+        // Mismo formato que datos.vehiculo de la captura, para el partial av-vehiculo-detalle. 2026-12-17 Osiris Quiroz
+        operacion.vehiculo = {
+            tipo: operacion.tipo_vehiculo ? { clave: operacion.tipo_vehiculo_clave, descripcion: operacion.tipo_vehiculo } : null,
+            terrestre: !operacion.tipo_vehiculo_clave || operacion.tipo_vehiculo_clave === VEHICULO_TERRESTRE,
+            marca: operacion.veh_marca, modelo: operacion.veh_modelo, anio: operacion.veh_anio, vin: operacion.veh_vin,
+            repuve: operacion.veh_repuve, placas: operacion.veh_placas, sin_placas: operacion.veh_sin_placas_repuve == 1,
+            num_serie: operacion.veh_num_serie, matricula: operacion.veh_matricula,
+            bandera: operacion.veh_bandera ? { clave: operacion.veh_bandera, descripcion: operacion.bandera || operacion.veh_bandera } : null,
+            estado: operacion.estado_vehiculo ? { descripcion: operacion.estado_vehiculo } : null,
+            nivel: { descripcion: operacion.nivel_blindaje },
+        };
         // DB-0005: beneficiarios controladores de la operación
         operacion.bcs = operacion.tiene_bc == 1 ? await pool.query(
             "select b.consecutivo, trim(concat(b.nombre, ' ', b.apaterno, ' ', ifnull(b.amaterno, ''))) as nombre, " +
@@ -896,11 +1074,12 @@ module.exports = {
         if (folio) { filtroFolio = " and a.folio = ?"; params.push(folio); }
         return pool.query(
             "select a.folio, date_format(a.fecha_registro, '%d/%m/%Y') as fecha_registro, a.status, a.divisa, a.importe_total, " +
-            " tipo.clave as tipo_operacion_clave, a.veh_vin, a.tipo_persona, " +
+            " tipo.clave as tipo_operacion_clave, ifnull(a.veh_vin, a.veh_num_serie) as veh_vin, a.tipo_persona, act.fraccion, " +
             " case when a.tipo_persona = 'PM' then ifnull(nullif(p.razon_social, ''), p.nombre_comercial) " +
             "      else trim(concat(c.nombre_cliente, ' ', c.apaterno_cliente, ' ', ifnull(c.amaterno_cliente, ''))) end as cliente " +
             "from av_operacion a " +
             "inner join cat_av_catalogo_item tipo on (tipo.id = a.tipo_operacion_item_id) " +
+            "inner join cat_actividades_vulnerables act on (act.id_actividades_vulnerable = a.actividad_id) " +
             "left join clientes c on (a.tipo_persona = 'PF' and c.cod_empresa = a.cod_empresa and c.cod_cliente = a.cod_cliente) " +
             "left join pm_datos_generales p on (a.tipo_persona = 'PM' and p.cod_empresa = a.cod_empresa and p.cod_pm = a.cod_cliente) " +
             "where a.cod_empresa = ? and a.fecha_registro between ? and ? and a.status in ('A','C')" + filtroFolio +

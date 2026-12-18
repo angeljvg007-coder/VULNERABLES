@@ -1,0 +1,22 @@
+{{!-- Detalle del vehículo en la confirmación (PF y PM) y en el comprobante. Recibe v (datos.vehiculo de la captura u
+     operacion.vehiculo de operacionAV.obtener) y, opcional, urlEditar.
+     2026-12-17 Osiris Quiroz: fr. VIII (terrestre, marítimo, aéreo); sale de las vistas de confirmación y comprobante. --}}
+          <h5>Vehículo{{#if v.tipo}} {{v.tipo.descripcion}}{{/if}}{{#if urlEditar}} <a href="{{urlEditar}}">Editar</a>{{/if}}</h5>
+          <dl>
+            <dt>Marca / modelo / año</dt><dd>{{v.marca}} {{v.modelo}} {{v.anio}}</dd>
+            {{#if v.terrestre}}
+            <dt>VIN</dt><dd style="font-family:monospace">{{v.vin}}</dd>
+            {{#if v.sin_placas}}
+            <dt>REPUVE / placas</dt><dd>Aún no tiene</dd>
+            {{else}}
+            <dt>REPUVE</dt><dd>{{#if v.repuve}}{{v.repuve}}{{else}}No aplica{{/if}}</dd>
+            <dt>Placas</dt><dd>{{#if v.placas}}{{v.placas}}{{else}}No aplica{{/if}}</dd>
+            {{/if}}
+            {{else}}
+            <dt>Número de serie</dt><dd style="font-family:monospace">{{v.num_serie}}</dd>
+            <dt>Bandera</dt><dd>{{#if v.bandera}}{{v.bandera.descripcion}}{{else}}No se conoce{{/if}}</dd>
+            <dt>Matrícula</dt><dd>{{#if v.matricula}}{{v.matricula}}{{else}}No se conoce{{/if}}</dd>
+            {{/if}}
+            {{#if v.estado}}<dt>Estado</dt><dd>{{v.estado.descripcion}}</dd>{{/if}}
+            <dt>Nivel de blindaje</dt><dd>{{v.nivel.descripcion}}</dd>
+          </dl>

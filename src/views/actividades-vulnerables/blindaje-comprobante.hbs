@@ -1,4 +1,4 @@
-{{> button-buzon ModuleTitle="Comprobante de operación · Blindaje" ShowButton = false}}
+{{> button-buzon ModuleTitle="Comprobante de operación de actividad vulnerable" ShowButton = false}}
 <style>
   .av-comp{max-width:780px;margin:0 auto;background:#fff;border:1px solid #dfe3e7;border-radius:6px;padding:22px 26px;font-size:13px}
   .av-comp h3{margin:0 0 2px}
@@ -91,14 +91,7 @@
     <dt>¿Pagó un tercero?</dt><dd>{{#compare operacion.pago_tercero "==" 1}}Sí{{else}}No{{/compare}}</dd>
   </dl>
 
-  <h5>Vehículo blindado</h5>
-  <dl>
-    <dt>Marca / modelo / año</dt><dd>{{operacion.veh_marca}} {{operacion.veh_modelo}} {{operacion.veh_anio}}</dd>
-    <dt>VIN</dt><dd style="font-family:monospace">{{operacion.veh_vin}}</dd>
-    <dt>REPUVE / placas</dt><dd>{{#if operacion.veh_repuve}}{{operacion.veh_repuve}} / {{operacion.veh_placas}}{{else}}No aplica{{/if}}</dd>
-    <dt>Estado</dt><dd>{{operacion.estado_vehiculo}}</dd>
-    <dt>Nivel de blindaje</dt><dd>{{operacion.nivel_blindaje}}</dd>
-  </dl>
+  {{> av-vehiculo-detalle v=operacion.vehiculo}}
 
   <div class="av-firmas">
     <div>Firma del {{#compare operacion.tipo_persona "==" "PM"}}representante de la persona moral{{#if operacion.rep_nombre}}<br>{{operacion.rep_nombre}}{{/if}}{{else}}cliente{{/compare}}</div>

@@ -82,13 +82,26 @@ La propuesta es pasar de "flujo de Blindaje" a "flujo AV con configuración por 
 - Q6. Monto: en Blindaje el total es monto + IVA (servicio). En la venta de un vehículo, ¿el precio capturado ya incluye IVA? **Decidido 2026-12-17 (B): igual que Blindaje, se captura el precio sin IVA y el sistema suma el 16% (parámetro IVA); umbrales contra el total con IVA. Riesgo anotado: en usados el IVA real puede no ser el 16% del precio completo.**
 - Q7. Prefijo del folio para la VIII: ¿801, o 901 para todas las actividades? **Decidido 2026-12-17 (A): 901 para todas las actividades, como muestran las maquetas de IX y VIII; la actividad se distingue por av_operacion.actividad_id. (El 801 que se propuso era solo una analogía sin fuente.)**
 
-**Fase 1. BD (scripts en `DB/` con rollback)**. **Hecha 2026-12-17, aplicada solo en la BD local** (aplicar → rollback → reaplicar probado; sin commit).
+**Fase 1. BD (scripts en `DB/` con rollback)**. **Hecha 2026-12-17, aplicada solo en la BD local** (aplicar → rollback → reaplicar probado; commit 72c14f8).
 - DB-0017: TIPO_OPERACION 801-803 (`clave_padre 'VIII'`, sin la 804, Q1), "9 No aplica" en NIVEL_BLINDAJE (`clave_padre 'VIII'`, Q2), catálogo TIPO_VEHICULO (1 terrestre, 2 marítimo, 3 aéreo), UMA $117.31 desde el 01/02/2026 y umbrales de 801-803 (3,210 / 6,420 UMA). Comprobado: IX sigue viendo 7 niveles y 901-902; VIII ve 8 niveles y 801-803.
 - DB-0018: `av_operacion` + `veh_tipo_item_id`, `veh_num_serie` (20), `veh_bandera` (2), `veh_matricula` (12), `veh_sin_placas_repuve` (0/1, Q4). Las longitudes del SAT (marca y modelo 40, REPUVE 8, placas 12) se validan en la App: no se acortan las columnas porque hay datos de prueba más largos (12 de 33 operaciones locales tienen REPUVE distinto de 8).
 - DB-0019: tabla `av_empresa_actividad` (N8); las empresas con la opción 74 quedan con la IX (en local, EM003). Script de configuración por cliente en `DB/README.md`.
 - Pendiente fuera de estos scripts: el límite de efectivo (art. 32) no tiene columna en `cat_av_umbral`; queda en la App (simulado, como Blindaje).
 
-**Fase 2. Aplicación (PF y PM a la vez, la lógica es compartida)**
+**Fase 2. Aplicación (PF y PM a la vez, la lógica es compartida)**. **Hecha 2026-12-17; prueba manual del usuario en la App pasó el 2026-12-18 (PF terrestre, PM marítimo, PF aéreo, Blindaje IX sin regresiones).**
+Cómo quedó:
+- `catalogosAV.actividadesEmpresa` / `actividadEmpresa` leen `av_empresa_actividad` (sin caché). Sin actividades asignadas, `/new` avisa y regresa al menú; con una sola, el combo la trae elegida y sin otra opción.
+- `operacionAV.catalogosPaso1`: tipos de operación de las fracciones de la empresa, con `fraccion` y `habilitado` (`TIPOS_HABILITADOS`: IX 901; VIII 801-803). El paso 1 filtra los tipos por la actividad (JS) y muestra "Tipo de vehículo" solo en la VIII.
+- `validarOperacion`: la actividad debe estar asignada; tipo por fracción; en la VIII, tipo de vehículo obligatorio. La operación en sesión guarda `fraccion` y `tipo_vehiculo`.
+- `validarVehiculo` por fracción y tipo. Formatos del SAT en IX y VIII: marca y modelo hasta 40 sin acentos (A-Z, Ñ, 0-9, espacio `, . : /`), REPUVE de 8, placas y matrícula hasta 12, número de serie hasta 20 (`A-Z 0-9 _ -`). VIII terrestre: VIN obligatorio, REPUVE y placas salvo la casilla "aún no tiene placas ni REPUVE" (quedan NULL). Marítimo o aéreo: número de serie obligatorio; bandera (`cat_paises.cod_iso2`) y matrícula si se conocen. Año de 1900 al siguiente.
+- Guardado en las columnas de DB-0018; estado NULL en la VIII. `obtener` arma `operacion.vehiculo`; `listar` da la fracción y el VIN o número de serie.
+- Al confirmar (PF y PM), `catalogosSiguenVigentes` revisa catálogos por fracción y la asignación de la actividad.
+- Vistas: partial `av-vehiculo.hbs` con las variantes (IX, VIII terrestre, VIII marítimo/aéreo), partial nuevo `av-vehiculo-detalle.hbs` en las dos confirmaciones y el comprobante, consulta con fracción y "VIN / serie", títulos sin "· Blindaje". `BlindajeVehiculo.js` 1.2.
+- Probado con un script contra la BD local (EM003 con IX y VIII): combos, casos válidos e inválidos de los tres tipos, IX usado sin cambios, `obtener` / `listar` y las columnas del UPDATE.
+- 2026-12-18: en la PM, si no tiene apoderado en el expediente, el representante se precarga de su última operación registrada (`operacionAV.representantePM`), con aviso resaltado "la PM no tiene apoderado registrado". No escribe en el expediente (D4).
+- Observación sin cambiar: en la IX, el código pide REPUVE y placas solo si el vehículo es usado (decisión D4), mientras que N5 del análisis de Blindaje los da como obligatorios también en nuevos. Queda como está hasta que se decida.
+
+Plan original:
 - `operacionAV`: tomar la fracción de la actividad elegida; aceptar IX/901 y VIII/801-803; tipo de vehículo obligatorio en la VIII.
 - `validarVehiculo` por tipo: terrestre (VIN, REPUVE, placas), marítimo o aéreo (número de serie, bandera del catálogo de países, matrícula). Estado solo en IX.
 - Paso 1: el combo de tipo de operación y el de tipo de vehículo dependen de la actividad. El combo de actividad, filtrado por empresa (N8).

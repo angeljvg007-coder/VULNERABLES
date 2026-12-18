@@ -1,6 +1,6 @@
 {{!-- Actividades Vulnerables PM, paso 3: confirmación (misma presentación que PF, con PM, cuenta origen y varios BC).
      2026-12-08 Osiris Quiroz: DB-0008 --}}
-{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}
+{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Persona moral" ShowButton = false}}
 {{> av-pasos paso=3 pm=true}}
 <style>
   .av-franja{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
@@ -50,7 +50,7 @@
       <div class="av-grande"><small>Importe total con IVA</small><strong>{{formatNumber op.importe_total}} MXN</strong></div>
       <div><small>Instrumento</small><strong>{{op.instrumento.descripcion}}</strong></div>
       <div><small>Forma de pago</small><strong>{{op.forma_pago.descripcion}}</strong></div>
-      <div><small>Bien</small><strong>Vehículo · {{datos.vehiculo.nivel.descripcion}}</strong></div>
+      <div><small>Bien</small><strong>Vehículo{{#if datos.vehiculo.tipo}} {{datos.vehiculo.tipo.descripcion}}{{/if}} · {{datos.vehiculo.nivel.descripcion}}</strong></div>
     </div>
 
     <div class="av-tarjeta" style="background:#f6fbf7">
@@ -104,15 +104,7 @@
       </div>
       <div class="col-sm-6">
         <div class="av-tarjeta">
-          <h5>Bien blindado: vehículo <a href="{{avBase}}/datos">Editar</a></h5>
-          <dl>
-            <dt>Marca / modelo / año</dt><dd>{{datos.vehiculo.marca}} {{datos.vehiculo.modelo}} {{datos.vehiculo.anio}}</dd>
-            <dt>VIN</dt><dd style="font-family:monospace">{{datos.vehiculo.vin}}</dd>
-            <dt>REPUVE</dt><dd>{{#if datos.vehiculo.repuve}}{{datos.vehiculo.repuve}}{{else}}No aplica{{/if}}</dd>
-            <dt>Placas</dt><dd>{{#if datos.vehiculo.placas}}{{datos.vehiculo.placas}}{{else}}No aplica{{/if}}</dd>
-            <dt>Estado</dt><dd>{{datos.vehiculo.estado.descripcion}}</dd>
-            <dt>Nivel de blindaje</dt><dd>{{datos.vehiculo.nivel.descripcion}}</dd>
-          </dl>
+          {{> av-vehiculo-detalle v=datos.vehiculo urlEditar=(concat avBase "/datos")}}
         </div>
         <div class="av-tarjeta">
           <h5>Datos de la operación <a href="{{avBase}}/new">Volver a empezar</a></h5>

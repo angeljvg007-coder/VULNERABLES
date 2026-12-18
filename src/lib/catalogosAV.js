@@ -30,6 +30,8 @@ const CATALOGOS = Object.freeze({
     // DB-0016: actividad del cliente según su tipo de persona (catálogos UIF del instructivo). 2026-12-16 Osiris Quiroz
     ACTIVIDAD_ECONOMICA_PF: "ACTIVIDAD_ECONOMICA_PF",
     GIRO_MERCANTIL_PM: "GIRO_MERCANTIL_PM",
+    // DB-0017: fr. VIII, terrestre / marítimo / aéreo. 2026-12-17 Osiris Quiroz
+    TIPO_VEHICULO: "TIPO_VEHICULO",
 });
 
 const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
@@ -177,6 +179,25 @@ module.exports = {
 
     actividadVigente: async function (id, fecha) {
         const lista = await module.exports.actividadesVigentes(fecha);
+        return lista.find(a => String(a.id) === String(id)) || null;
+    },
+
+    /*
+     * DB-0019 (decisión N8): actividades vigentes en la fecha que la empresa tiene asignadas en av_empresa_actividad.
+     * Sin caché: la asignación se cambia por script y debe verse en la siguiente operación. 2026-12-17 Osiris Quiroz
+     * Regresa [{ id, fraccion, descripcion }].
+     */
+    actividadesEmpresa: async function (codEmpresa, fecha) {
+        const vigentes = await module.exports.actividadesVigentes(fecha);
+        const asignadas = await pool.query(
+            "select actividad_id from av_empresa_actividad where cod_empresa = ? and status = 1", [codEmpresa]);
+        const ids = new Set(asignadas.map(a => String(a.actividad_id)));
+        return vigentes.filter(a => ids.has(String(a.id)));
+    },
+
+    // DB-0019: la actividad si está vigente en la fecha y asignada a la empresa; si no, null.
+    actividadEmpresa: async function (codEmpresa, id, fecha) {
+        const lista = await module.exports.actividadesEmpresa(codEmpresa, fecha);
         return lista.find(a => String(a.id) === String(id)) || null;
     },
 

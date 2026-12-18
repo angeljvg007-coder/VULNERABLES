@@ -14,6 +14,8 @@
 // 2026-12-15 Osiris Quiroz: fase 3b, la PM puede ser "Registrada" (combo) o "Nueva": se captura por secciones
 //   (PM-1 a PM-4, como el BC), se valida en listas negras y se da de alta al continuar (operacionAVPM.js).
 // 2026-12-16 Osiris Quiroz: DB-0014, la PM "Nueva" solo si la empresa no exige el permiso 77 o el perfil lo tiene (D2).
+// 2026-12-17 Osiris Quiroz: fr. VIII Vehículos (DB-0017..0019): el paso 1 muestra solo las actividades de la empresa,
+//   sus tipos de operación y, en la VIII, el tipo de vehículo; el vehículo se captura y valida según la fracción.
 const express = require("express");
 const router = express.Router();
 const pool = require("../database");
@@ -118,19 +120,20 @@ function dataDomicilio(b) {
 
 async function renderPaso1(req, res, extra = {}) {
     const fecha = catalogosAV.fechaRegistro(req);
-    const [actividades, tiposOperacion, instrumentos, formasPago, divisas, iva, tc] = await Promise.all([
-        catalogosAV.actividadesVigentes(fecha),
-        catalogosAV.vigentes(C.TIPO_OPERACION, fecha, operacionAV.FRACCION_BLINDAJE),
+    // 2026-12-17 Osiris Quiroz: DB-0019 solo las actividades de la empresa, con sus tipos de operación y (VIII) de vehículo.
+    const [{ actividades, tiposOperacion, tiposVehiculo }, instrumentos, formasPago, divisas, iva, tc] = await Promise.all([
+        operacionAV.catalogosPaso1(req, fecha),
         catalogosAV.vigentes(C.INSTRUMENTO, fecha),
         catalogosAV.vigentes(C.FORMA_PAGO, fecha),
         pool.query("select cod_divisa as id, divisa as descripcion from cat_divisas order by cod_divisa <> 'MXN', divisa"),
         pool.query("select valor from parametros_sistema where parametro = 'IVA'"),
         pool.query("select tc from tc_empresa where cod_empresa = ?", [req.user.IdEmpresaCliente]),
     ]);
-    const data = extra.data || { cboActividad: (actividades.find(a => a.fraccion === operacionAV.FRACCION_BLINDAJE) || {}).id, cboDivisa: "MXN", optTercero: "0" };
+    const data = extra.data || { cboActividad: actividades.length === 1 ? actividades[0].id : "", cboDivisa: "MXN", optTercero: "0" };
     res.render("actividades-vulnerables/blindaje-paso1", Object.assign({
         folio_operacion: req.session.folio_operacion_av,
-        actividades, tiposOperacion, instrumentos, formasPago, divisas, data,
+        actividades, tiposOperacion, tiposVehiculo, instrumentos, formasPago, divisas, data,
+        actividadUnica: actividades.length === 1,
         pct_iva: iva.length ? iva[0].valor : 0,
         tc_usd: tc.length ? tc[0].tc : 0,
     }, extra));
@@ -140,6 +143,11 @@ router.get(BASE + '/new', isLoggedIn, async (req, res) => {
     limpiaSesionAV(req);
     if (!req.user.cod_sucursal) {
         req.flash("alert_message", "Tu usuario no tiene una sucursal asignada; no es posible registrar operaciones");
+        return res.redirect('/menu');
+    }
+    // DB-0019: sin actividades asignadas no hay qué registrar. 2026-12-17 Osiris Quiroz
+    if (!(await catalogosAV.actividadesEmpresa(req.user.IdEmpresaCliente, catalogosAV.hoy())).length) {
+        req.flash("alert_message", "Tu empresa no tiene actividades vulnerables asignadas; comunícate con el administrador del sistema");
         return res.redirect('/menu');
     }
     // Folio de operación en sesión, igual que PF (901 + AAMMDD + aleatorio seguro, sin reutilizar folios).
@@ -190,14 +198,13 @@ async function renderDatos(req, res, extra = {}) {
     const optPMTipo = puedeAltaPM && val("optPMTipo", req.session.avPMNueva ? "N" : "R") === "N" ? "N" : "R";
     const pmNueva = puedeAltaPM && req.session.avPMNueva ? (await operacionAVPM.armar(req, req.session.avPMNueva, pideCuenta)).pm : null;
     const cod_pm = optPMTipo === "R" ? val("cboPM") : "";
-    const [result_pm, cuentas, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje] = await Promise.all([
+    const [result_pm, cuentas, result_actividad, result_origen, catVehiculo] = await Promise.all([
         catalogosBD.Cat_clientes_pm(req),
         cod_pm && pideCuenta ? operacionAV.cuentasPM(req, cod_pm) : [],
         // 2026-12-16 Osiris Quiroz: DB-0016 catálogo UIF de giro mercantil de PM (antes, la matriz de riesgo PF de la empresa).
         catalogosAV.actividadesPorPersona("PM", fecha),
         pool.query("select a.id as id, a.descripcion from vw_origen_recursos_empresa a where a.id_empresa = ? and a.id <> 0 and a.status = 1 and tipo_producto = 'PE'", [req.user.IdEmpresaCliente]),
-        catalogosAV.vigentes(C.ESTADO_VEHICULO, fecha),
-        catalogosAV.vigentes(C.NIVEL_BLINDAJE, fecha, operacionAV.FRACCION_BLINDAJE),
+        operacionAV.catalogosVehiculo(req.session.avOp, fecha),
     ]);
     const optCuenta = val("optCuenta");
     cuentas.forEach(c => { c.seleccionada = c.id === optCuenta || cuentas.length === 1; });
@@ -206,6 +213,7 @@ async function renderDatos(req, res, extra = {}) {
     for (const cap of req.session.avBCs || []) bcs.push((await operacionAV.armarBC(req, cap)).bc);
     bcs.forEach((x, i) => { x.idx = i; x.numero = i + 1; });
     // Representante (D4): lo capturado o, la primera vez, el apoderado del expediente de la PM.
+    // 2026-12-18 Osiris Quiroz: si la PM no tiene apoderado, el representante de su última operación registrada.
     let pmInfo = null, rep = null;
     if (optPMTipo === "N" && pmNueva) {
         pmInfo = { exige_bc: pmNueva.naturaleza_clave === "9", faltan_datos_sat: false };
@@ -213,8 +221,9 @@ async function renderDatos(req, res, extra = {}) {
         const rp = await operacionAV.personaMoral(req, cod_pm);
         pmInfo = rp.pm || null;
         if (b.txtRepNombre === undefined) {
-            const apo = await operacionAV.apoderadoPM(req, cod_pm);
-            if (apo) rep = { nombre: apo.nombre, apaterno: apo.apaterno, amaterno: apo.amaterno, fecNac: apo.fec_nacimiento, rfc: apo.rfc, curp: apo.curp };
+            const apo = await operacionAV.representantePM(req, cod_pm);
+            if (apo) rep = { nombre: apo.nombre, apaterno: apo.apaterno, amaterno: apo.amaterno, fecNac: apo.fec_nacimiento, rfc: apo.rfc, curp: apo.curp,
+                             fuente: apo.fuente, folio: apo.folio };
         }
     }
     rep = rep || { nombre: val("txtRepNombre"), apaterno: val("txtRepApaterno"), amaterno: val("txtRepAmaterno"), fecNac: val("txtRepFecNac"),
@@ -225,13 +234,12 @@ async function renderDatos(req, res, extra = {}) {
     const data = {
         cboPM: cod_pm, optPMTipo, actividad: val("cboActividad", giroPM ? giroPM.clave : ""), origen: val("cboOrigen"), rep,
         optBC: bcs.length ? val("optBC", "1") : "0", figJuridicas: val("txtFigJuridicas"),
-        veh: { marca: val("txtMarca"), modelo: val("txtModelo"), anio: val("txtAnio"), vin: val("txtVIN"), repuve: val("txtRepuve"), placas: val("txtPlacas"),
-               estado: val("cboEstadoVehiculo"), nivel: val("cboNivelBlindaje") },
+        veh: operacionAV.dataVehiculo(val),
     };
     res.render("actividades-vulnerables/blindaje-pm-datos", Object.assign({
         folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, data, bcs,
-        result_pm, cuentas, pideCuenta, pmInfo, pmNueva, puedeAltaPM, result_actividad, result_origen, estadosVehiculo, nivelesBlindaje, urlcancelar: URL_CANCELAR,
-    }, extra));
+        result_pm, cuentas, pideCuenta, pmInfo, pmNueva, puedeAltaPM, result_actividad, result_origen, urlcancelar: URL_CANCELAR,
+    }, catVehiculo, extra));
 }
 
 router.get(BASE + '/datos', isLoggedIn, async (req, res) => {
@@ -250,7 +258,7 @@ router.get(BASE + '/cuentas/:cod_pm', isLoggedIn, async (req, res) => {
               exige_bc: rp.pm.exige_bc, faltan_datos_sat: rp.pm.faltan_datos_sat },
         pideCuenta,
         cuentas: pideCuenta ? await operacionAV.cuentasPM(req, rp.pm.cod_pm) : [],
-        apoderado: await operacionAV.apoderadoPM(req, rp.pm.cod_pm),
+        apoderado: await operacionAV.representantePM(req, rp.pm.cod_pm),
     });
 });
 
@@ -693,17 +701,8 @@ router.post(BASE + '/new-confirmar', isLoggedIn, async (req, res) => {
     const op = req.session.avOp;
     const datos = req.session.avDatos;
 
-    // Revalida catálogos vigentes y que la PM siga pudiendo operar (por si cambió entre pasos).
-    const fecha = req.session.fecha_registro_av;
-    const vigentes = await Promise.all([
-        catalogosAV.actividadVigente(op.actividad.id, fecha),
-        catalogosAV.valorVigente(C.TIPO_OPERACION, op.tipo_operacion.id, fecha, operacionAV.FRACCION_BLINDAJE),
-        catalogosAV.valorVigente(C.INSTRUMENTO, op.instrumento.id, fecha),
-        catalogosAV.valorVigente(C.FORMA_PAGO, op.forma_pago.id, fecha),
-        catalogosAV.valorVigente(C.ESTADO_VEHICULO, datos.vehiculo.estado.id, fecha),
-        catalogosAV.valorVigente(C.NIVEL_BLINDAJE, datos.vehiculo.nivel.id, fecha, operacionAV.FRACCION_BLINDAJE),
-    ]);
-    if (vigentes.some(v => !v)) {
+    // Revalida catálogos vigentes, la actividad asignada a la empresa (DB-0019) y que la PM siga pudiendo operar.
+    if (!(await operacionAV.catalogosSiguenVigentes(req, op, datos))) {
         req.flash("alert_message", "Un valor de catálogo de la operación ya no está vigente; inicia una nueva operación");
         return res.redirect(BASE + '/new');
     }

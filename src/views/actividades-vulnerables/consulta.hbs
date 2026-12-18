@@ -21,7 +21,7 @@
       </div>
     </form>
     <table class="table table-bordered table-condensed table-striped table-hover" style="font-size:12px">
-      <thead><tr><th>Folio</th><th>Fecha de registro</th><th>Cliente</th><th>Persona</th><th>Tipo</th><th>VIN</th><th class="text-right">Importe total</th><th>Estado</th><th></th></tr></thead>
+      <thead><tr><th>Folio</th><th>Fecha de registro</th><th>Cliente</th><th>Persona</th><th>Tipo</th><th>VIN / serie</th><th class="text-right">Importe total</th><th>Estado</th><th></th></tr></thead>
       <tbody>
         {{#each operaciones}}
         <tr>
@@ -29,7 +29,7 @@
           <td>{{fecha_registro}}</td>
           <td>{{cliente}}</td>
           <td>{{tipo_persona}}</td>
-          <td>{{tipo_operacion_clave}}</td>
+          <td>{{fraccion}} · {{tipo_operacion_clave}}</td>
           <td style="font-family:monospace">{{veh_vin}}</td>
           <td class="text-right">{{formatNumber importe_total}} MXN</td>
           <td>{{#compare status "==" "A"}}<span class="label label-success">Registrada</span>{{else}}<span class="label label-danger">Cancelada</span>{{/compare}}</td>

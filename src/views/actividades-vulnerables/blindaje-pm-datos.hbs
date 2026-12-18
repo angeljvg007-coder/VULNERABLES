@@ -3,14 +3,14 @@
      2026-12-15 Osiris Quiroz: fase 3a, representante (DB-0013), cuenta solo si se paga con cuenta (D3), BC según naturaleza
      2026-12-15 Osiris Quiroz: fase 3b, PM "Registrada" (combo) o "Nueva" (pantallas PM-1 a PM-4, tarjeta como el BC)
      2026-12-16 Osiris Quiroz: DB-0014, la opción "Nueva" solo con permiso de alta de PM (D2) --}}
-{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Blindaje · Persona moral" ShowButton = false}}
+{{> button-buzon ModuleTitle="Registrar actividad vulnerable · Persona moral" ShowButton = false}}
 {{> av-pasos paso=2 pm=true}}
 <link rel="stylesheet" href="/js/plugins/select2/select2.css">
 <script src="/js/plugins/select2/select2.min.js"></script>
 <script src="/js/plugins/select2/i18n/es.js"></script>
 <script src="/js/FormsValidations/AVFormulario.js?v=1.8"></script>
-<script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.1"></script>
-<script src="/js/FormsValidations/BlindajePMValidation.js?v=1.5"></script>
+<script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.2"></script>
+<script src="/js/FormsValidations/BlindajePMValidation.js?v=1.8"></script>
 <style>
   .av-cuentas th{background:#2c5f4a;color:#fff;font-weight:600;text-align:center}
   .av-cuentas td{text-align:center;vertical-align:middle !important}
@@ -115,7 +115,9 @@
 
           <hr>
           <h5>Representante o persona que realiza la operación</h5>
-          <p class="text-muted" style="font-size:12px;margin-top:-4px">Se precarga el apoderado registrado de la persona moral; si quien opera es otra persona, cambia los datos. Se valida en listas negras al continuar.</p>
+          <p class="text-muted" style="font-size:12px;margin-top:-4px">Se precarga el apoderado registrado de la persona moral o, si no tiene, quien realizó su última operación; si quien opera es otra persona, cambia los datos. Se valida en listas negras al continuar.</p>
+          {{!-- 2026-12-18 Osiris Quiroz: de dónde salió la precarga (BlindajePMValidation.js la actualiza al cambiar la PM) --}}
+          <p class="text-info" id="lblRepFuente" style="font-size:12px;margin-top:-6px">{{#compare data.rep.fuente "==" "apoderado"}}Precargado del apoderado legal del expediente.{{/compare}}{{#compare data.rep.fuente "==" "ultima_operacion"}}Precargado de la última operación de la persona moral (folio {{data.rep.folio}}); <b class="text-warning"><i class="fa fa-exclamation-triangle"></i> la PM no tiene apoderado registrado.</b>{{/compare}}</p>
           <div class="row">
             <div class="col-sm-4"><div class="form-group">
               <label for="txtRepNombre">Nombre(s)</label>

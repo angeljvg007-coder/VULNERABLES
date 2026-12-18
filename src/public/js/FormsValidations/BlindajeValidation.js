@@ -44,7 +44,8 @@ $(document).ready(function () {
             if (!RE_RFC.test($("#txtRFC").val())) err("#txtRFC", "El RFC del cliente debe tener 13 posiciones con formato válido.");
             if (!RE_CURP.test($("#txtCURP").val())) err("#txtCURP", "La CURP del cliente debe tener 18 posiciones con formato válido.");
             if (!diezDigitos("#txtLada", "#txtTelefono")) err("#txtTelefono", "La lada y el teléfono del cliente deben sumar 10 dígitos.");
-            if (!RE_VIN.test($("#txtVIN").val())) err("#txtVIN", "El VIN debe tener 17 caracteres, sin I, O ni Q.");
+            // 2026-12-17 Osiris Quiroz: el VIN solo existe en el vehículo terrestre (fr. VIII marítimo o aéreo usa número de serie)
+            if ($("#txtVIN").length && !RE_VIN.test($("#txtVIN").val())) err("#txtVIN", "El VIN debe tener 17 caracteres, sin I, O ni Q.");
             var anio = Number($("#txtAnio").val()), max = new Date().getFullYear() + 1;
             if (!(anio >= 1950 && anio <= max)) err("#txtAnio", "Captura un año del vehículo válido (1950 a " + max + ").");
             if ($("input[name=optBC]:checked").val() === "1" && !bcCompleto) {

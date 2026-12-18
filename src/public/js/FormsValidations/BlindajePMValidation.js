@@ -4,6 +4,7 @@
  * validarDatosPM). El vehículo está en BlindajeVehiculo.js.
  * Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-12-08
  * 2026-12-15 Osiris Quiroz: fase 3a, representante (precarga del apoderado), cuenta solo si se paga con cuenta (D3)
+ * 2026-12-18 Osiris Quiroz: sin apoderado, se precarga el representante de la última operación de la PM
  *   y BC obligatorio según la naturaleza jurídica de la PM.
  * 2026-12-16 Osiris Quiroz: máscara dd/mm/aaaa en la fecha de nacimiento del representante.
  * 2026-12-15 Osiris Quiroz: fase 3b, PM "Registrada" (combo) o "Nueva" (captura por secciones, tarjeta como el BC).
@@ -25,6 +26,13 @@ $(document).ready(function () {
         $("#txtRepNombre").val(a.nombre || ""); $("#txtRepApaterno").val(a.apaterno || ""); $("#txtRepAmaterno").val(a.amaterno || "");
         $("#txtRepFecNac").val(a.fec_nacimiento || ""); $("#txtRepRFC").val(a.rfc || ""); $("#txtRepCURP").val(a.curp || "");
         $("#txtRepNombre, #txtRepApaterno").trigger("input");
+        // 2026-12-18 Osiris Quiroz: de dónde salió la precarga (apoderado o última operación de la PM).
+        //   2026-12-18: resalta que la PM no tiene apoderado registrado.
+        var $f = $("#lblRepFuente").empty();
+        if (a.fuente === "apoderado") $f.text("Precargado del apoderado legal del expediente.");
+        else if (a.fuente === "ultima_operacion") $f.append(
+            document.createTextNode("Precargado de la última operación de la persona moral (folio " + a.folio + "); "),
+            $("<b class='text-warning'>").append("<i class='fa fa-exclamation-triangle'></i> ", document.createTextNode("la PM no tiene apoderado registrado.")));
     }
     function avisosPM(pm) {
         exigeBC = !!(pm && pm.exige_bc);
@@ -156,7 +164,8 @@ $(document).ready(function () {
                     err("#txtFigJuridicas", "Indica cuántas figuras jurídicas hay antes del beneficiario controlador (número de 0 a 9999).");
                 }
             }
-            if (!RE_VIN.test($("#txtVIN").val())) err("#txtVIN", "El VIN debe tener 17 caracteres, sin I, O ni Q.");
+            // 2026-12-17 Osiris Quiroz: el VIN solo existe en el vehículo terrestre (fr. VIII marítimo o aéreo usa número de serie)
+            if ($("#txtVIN").length && !RE_VIN.test($("#txtVIN").val())) err("#txtVIN", "El VIN debe tener 17 caracteres, sin I, O ni Q.");
             var anio = Number($("#txtAnio").val()), max = new Date().getFullYear() + 1;
             if (!(anio >= 1950 && anio <= max)) err("#txtAnio", "Captura un año del vehículo válido (1950 a " + max + ").");
         });
