@@ -242,7 +242,12 @@ Sin cambio, por ahora: la "Actividad Mercantil" de accionistas PM, propietarios 
 Prueba con la BD local (script de Node contra `catalogosAV`): EM003 (con AV) da 136 giros y 3380005 queda en la lista;
 una clave vieja (0111013) sale marcada y `validaActividadPM` la rechaza; una empresa sin AV da las 1,247 de GEN.
 
-Prueba manual pendiente (la App la corre el usuario):
+Prueba manual (la App la corre el usuario): pasó el 2026-12-17.
 1. Riesgos → Calif. de riesgos x cliente PM → Consulta → editar "BLINDAJES DE PRUEBA AV": el combo muestra
    "INDUSTRIA - VEHICULOS BLINDADOS Y EQUIPO PARA EL BLINDAJE DE VEHICULOS" seleccionado y 136 opciones.
 2. Mantenimiento → Persona Moral → la misma PM: igual; cambiar el teléfono y guardar: se guarda y el giro no cambia.
+
+| Prueba | Evidencia | Resultado |
+|---|---|---|
+| 1. Riesgos → editar "BLINDAJES DE PRUEBA AV" | Combo con "INDUSTRIA - VEHICULOS BLINDADOS Y EQUIPO PARA EL BLINDAJE DE VEHICULOS" seleccionado | Pasó |
+| 2. Mantenimiento PM → cambiar teléfono y guardar | PM00326341001: teléfono 57420145366 guardado, `cod_actividad` sigue en 3380005 | Pasó |
