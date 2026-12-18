@@ -214,3 +214,35 @@ se llenan y se ven seleccionados; dejar uno vacío y enviar: sale en el aviso y 
 
 En la prueba 4, una primera búsqueda de "automo" y "blindaje" mostró "No results found"; al repetirla salieron los
 resultados correctos. No se pudo reproducir (las 1,247 opciones vienen completas en el HTML) y esa pantalla no cambió.
+
+## 10. Giro de la PM en Mantenimiento PM y en Riesgos (2026-12-17)
+
+**Hallazgo.** En Mantenimiento → Persona Moral y en Riesgos → Calif. de riesgos x cliente PM → Consulta, el combo
+"Actividad Mercantil" mostraba el catálogo de remesas (GEN, 1,247 claves: "AGRICULTURA", "CULTIVO DE ALPISTE"…). Las PM
+dadas de alta desde AV tienen un giro de `GIRO_MERCANTIL_PM` (p. ej. 3380005), que no estaba en el combo: no salía
+seleccionado y, al guardar en Mantenimiento, obligaba a cambiarlo por una clave de remesas y se perdía el giro del aviso.
+La sección 5 había dejado esas pantallas en GEN a propósito, sin considerar que también editan las PM de AV.
+
+**Decisión del usuario (opción A).** El sistema parte de la base de remesas, pero será solo para AV. Empresa con la
+opción 74 (Actividades Vulnerables): el combo muestra solo los giros UIF vigentes (`GIRO_MERCANTIL_PM`). Empresa sin la
+opción 74: sigue con GEN. No se mezclan los dos catálogos en el combo.
+
+| Pieza | Qué quedó |
+|---|---|
+| `catalogosAV.empresaTieneAV(empresa)` | Opción 74 con acceso en `empresa_modulos_servicios` |
+| `catalogosAV.actividadesPMEmpresa(empresa, claveActual)` | Lista del combo según la empresa. Si la PM tiene una clave que no está en la lista, se agrega al inicio con la leyenda "(no es del catálogo vigente: elige otra)", para que se vea qué tiene |
+| `catalogosAV.validaActividadPM(empresa, clave)` | En empresa con AV, la clave debe ser un giro vigente; si no, error al guardar |
+| `catalogos-persona-moral.js` y `riesgos-pm.js` | `GetCatalogosGenerales(req, 1, cod_actividad)` usa la lista nueva; el guardado de datos generales valida el giro |
+
+Sin BD nueva: no hay script en `DB/`.
+
+Sin cambio, por ahora: la "Actividad Mercantil" de accionistas PM, propietarios y beneficiarios PM (secciones 3 y 7 de
+`GetCatalogosGenerales`) sigue con GEN; el aviso no la pide.
+
+Prueba con la BD local (script de Node contra `catalogosAV`): EM003 (con AV) da 136 giros y 3380005 queda en la lista;
+una clave vieja (0111013) sale marcada y `validaActividadPM` la rechaza; una empresa sin AV da las 1,247 de GEN.
+
+Prueba manual pendiente (la App la corre el usuario):
+1. Riesgos → Calif. de riesgos x cliente PM → Consulta → editar "BLINDAJES DE PRUEBA AV": el combo muestra
+   "INDUSTRIA - VEHICULOS BLINDADOS Y EQUIPO PARA EL BLINDAJE DE VEHICULOS" seleccionado y 136 opciones.
+2. Mantenimiento → Persona Moral → la misma PM: igual; cambiar el teléfono y guardar: se guarda y el giro no cambia.

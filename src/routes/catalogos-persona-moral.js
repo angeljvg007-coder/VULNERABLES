@@ -21,7 +21,7 @@ const fn_pld = require("../lib/reglas_pld_in");
 const correoPlantilla = require("../lib/plantillas-correo");
 const { randomUUID: uuidv4 } = require('crypto');
 
-async function  GetCatalogosGenerales(req, seccion)
+async function  GetCatalogosGenerales(req, seccion, claveActividadPM)
 {
     let result_actividad = {};
     let result_nacionalidad = {};
@@ -40,7 +40,8 @@ async function  GetCatalogosGenerales(req, seccion)
     let result_divisas = {};
     switch (seccion) {
         case 1:
-            result_actividad = await CatalogosBD.Cat_actividad_economica();
+            // 2026-12-17 Osiris Quiroz: giro de la PM según la empresa (con AV: GIRO_MERCANTIL_PM; sin AV: GEN)
+            result_actividad = await catalogosAV.actividadesPMEmpresa(req.user.IdEmpresaCliente, claveActividadPM);
             result_nacionalidad  = await CatalogosBD.Cat_nacionalidad();        
             result_pais_nacimiento = await CatalogosBD.Cat_paises();
             result_identificaciones = await CatalogosBD.Cat_identificaciones(req);
@@ -870,7 +871,7 @@ router.all('/mantenimiento/persona-moral/edit', isLoggedIn, async (req, res)=>{
 
     req.session.nivel_riesgo = {color: data.color,nivel: data.nivel};
 
-    let catalogos = await GetCatalogosGenerales(req, 1);
+    let catalogos = await GetCatalogosGenerales(req, 1, data.cod_actividad);
     let dt = {  action : "U"}
     let catf = {catalogos, dt, data };
     res.render("persona-moral/add-persona-moral", catf);
@@ -946,7 +947,7 @@ router.post('/mantenimiento/persona-moral/addgeneralesProcess', isLoggedIn, asyn
     if(TipoDomicilio=="N"){
         Cod_colonia = data.domicilio.cboColonia.split("|")[0];
     }
-    catalogos = await GetCatalogosGenerales(req, 1);
+    catalogos = await GetCatalogosGenerales(req, 1, data.cod_actividad);
     main :{
         // DB-0011 / DB-0012: datos del Anexo 9. Naturaleza y tipo deben ser valores vigentes de su catálogo;
         // "otro tipo" solo con el tipo 99 (Otra). El SP repite estas validaciones y la del RFC.
@@ -963,6 +964,11 @@ router.post('/mantenimiento/persona-moral/addgeneralesProcess', isLoggedIn, asyn
             }
         } else {
             data.otro_tipo_pm = "";
+        }
+        // 2026-12-17 Osiris Quiroz: en empresa con AV la actividad debe ser un giro UIF vigente
+        let errorGiro = await catalogosAV.validaActividadPM(req.user.IdEmpresaCliente, data.cod_actividad);
+        if (errorGiro != "") {
+            fn.errores.push(errorGiro);
         }
         if ((data.nacionalidad == "" || data.nacionalidad == "MEX") && data.rfc.length != 12) {
             fn.errores.push("- El RFC de una persona moral mexicana debe tener 12 caracteres");

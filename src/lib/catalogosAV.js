@@ -135,6 +135,46 @@ module.exports = {
         return lista.find(v => v.clave === String(clave).trim()) || null;
     },
 
+    // 2026-12-17 Osiris Quiroz: true si la empresa tiene acceso a Actividades Vulnerables (opción 74 del menú).
+    empresaTieneAV: async function (codEmpresa) {
+        const r = await pool.query(
+            "select 1 from empresa_modulos_servicios where cod_empresa = ? and id_opcion = '74' and acceso = 1 limit 1",
+            [codEmpresa]);
+        return r.length > 0;
+    },
+
+    /*
+     * 2026-12-17 Osiris Quiroz: combo "Actividad Mercantil" de los datos generales de la PM (Mantenimiento PM y
+     * Riesgos > Calif. de riesgos x cliente PM). Empresa con AV: giros UIF vigentes (GIRO_MERCANTIL_PM); sin AV:
+     * catálogo de remesas (ambito GEN). Si la PM tiene guardada una clave que no está en la lista, se agrega al
+     * inicio marcada, para que se vea qué tiene; al guardar, validaActividadPM pide elegir un giro válido.
+     * Regresa [{ id: clave, descripcion }].
+     */
+    actividadesPMEmpresa: async function (codEmpresa, claveActual) {
+        let lista;
+        if (await module.exports.empresaTieneAV(codEmpresa)) {
+            lista = await module.exports.actividadesPorPersona("PM", hoy());
+        } else {
+            lista = await pool.query(
+                "select cod_actividad as id, descripcion from cat_actividad_economica where status = 1 and ambito = 'GEN'");
+        }
+        const clave = String(claveActual || "").trim();
+        if (clave && !lista.some(v => String(v.id) === clave)) {
+            const r = await pool.query("select descripcion from cat_actividad_economica where cod_actividad = ?", [clave]);
+            const desc = r.length ? r[0].descripcion : "CLAVE " + clave;
+            lista = [{ id: clave, descripcion: desc + " (no es del catálogo vigente: elige otra)" }, ...lista];
+        }
+        return lista;
+    },
+
+    // 2026-12-17 Osiris Quiroz: en empresa con AV, la actividad de la PM debe ser un giro UIF vigente. "" si es válida.
+    validaActividadPM: async function (codEmpresa, clave) {
+        if (!clave) return "";
+        if (!(await module.exports.empresaTieneAV(codEmpresa))) return "";
+        return (await module.exports.actividadPorClave("PM", clave, hoy()))
+            ? "" : "- La actividad mercantil (giro) no está en el catálogo de giro mercantil vigente";
+    },
+
     actividadVigente: async function (id, fecha) {
         const lista = await module.exports.actividadesVigentes(fecha);
         return lista.find(a => String(a.id) === String(id)) || null;

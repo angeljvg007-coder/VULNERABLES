@@ -1330,7 +1330,7 @@ router.post('/riesgos/catalogos/ajx/updPagos-pm',isLoggedIn,  async (req, res)=>
       
           req.session.nivel_riesgo = {color: data.color,nivel: data.nivel};
       
-          let catalogos = await GetCatalogosGenerales(req, 1);
+          let catalogos = await GetCatalogosGenerales(req, 1, data.cod_actividad);
           let dt = {  action : "U"}
           let catf = {catalogos, dt, data, mov };
           res.render("riesgos-pm/add-persona-moral", catf);
@@ -1338,7 +1338,7 @@ router.post('/riesgos/catalogos/ajx/updPagos-pm',isLoggedIn,  async (req, res)=>
       
       })
 
-      async function  GetCatalogosGenerales(req, seccion)
+      async function  GetCatalogosGenerales(req, seccion, claveActividadPM)
       {
           let result_actividad = {};
           let result_nacionalidad = {};
@@ -1357,7 +1357,8 @@ router.post('/riesgos/catalogos/ajx/updPagos-pm',isLoggedIn,  async (req, res)=>
           let result_divisas = {};
           switch (seccion) {
               case 1:
-                  result_actividad = await CatalogosBD.Cat_actividad_economica();
+                  // 2026-12-17 Osiris Quiroz: giro de la PM según la empresa (con AV: GIRO_MERCANTIL_PM; sin AV: GEN)
+                  result_actividad = await catalogosAV.actividadesPMEmpresa(req.user.IdEmpresaCliente, claveActividadPM);
                   result_nacionalidad  = await CatalogosBD.Cat_nacionalidad();        
                   result_pais_nacimiento = await CatalogosBD.Cat_paises();
                   result_identificaciones = await CatalogosBD.Cat_identificaciones(req);
