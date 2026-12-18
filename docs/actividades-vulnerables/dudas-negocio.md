@@ -31,7 +31,7 @@ _Ninguna por ahora (V1–V4 confirmadas el 2026-12-11)._
 | # | Duda | Respuesta | Fecha |
 |---|------|-----------|-------|
 | P2 | Tipo de operación fr. VIII: pág. 31 o pág. 51 | Pág. 51 (801–803 sin cambio; entra 804 el 01/06/2027) | 2026-11-27 |
-| P3 | "9 No aplica" en nivel de blindaje | Solo en Vehículos marítimos y aéreos; en Blindaje no sale | 2026-11-27 |
+| P3 | "9 No aplica" en nivel de blindaje | Solo en Vehículos marítimos y aéreos; en Blindaje no sale | 2026-11-27. **Ajustada 2026-12-17:** en la VIII sale en los tres tipos (terrestre, marítimo, aéreo); ver vehiculos-viii-vs-sistema.md Q2 |
 | P4 | Riesgos al entrar una versión nueva de catálogo | Se copia el nivel cuando la clave es la misma; lo nuevo queda "Por configurar" (ver C6) | 2026-11-27 |
 | C2 | ¿AV usa los momentos de validación del envío de remesas o momentos propios? | Momentos propios para AV, con su catálogo de reglas aparte (ver C8 para cuáles) | 2026-12-10 |
 | C8 | ¿Qué reglas PLD aplican a AV? | Se quedan: listas negras, listas internas, cliente de alto riesgo y país de nacimiento de alto riesgo (PF y PM), y nacionalidad de alto riesgo (PF). Fuera: límites por contrato, acumulados mensuales, número de operaciones, dispersión (municipios, estados, beneficiarios, países) y país origen/destino. Nuevas: umbral de identificación, umbral de aviso, límite de efectivo (art. 32, 3,210 UMA, simulado) y pago por un tercero como alerta (simulado, depende de N4). | 2026-12-10 |

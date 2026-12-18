@@ -72,6 +72,9 @@ Los scripts se prueban solo en la BD local (Docker `compliancedb`, puerto 3307).
 | 0014 | `0014_av_permiso_alta_pm.sql` | Actividades Vulnerables PM: permiso 77 "Alta de PM desde AV" en `seg_modulos` (sin página, hija de la 76, no sale en el menú) y al perfil 0. Si la empresa tiene acceso a la 77 en `empresa_modulos_servicios`, solo los perfiles con la 77 capturan una PM nueva en la operación; si no, basta la 76 (D2). No da acceso a ninguna empresa. Requiere 0007 | Osiris Quiroz | 2026-12-16 |
 | 0015 | `0015_passwords_bcrypt.sql` | Passwords con hash bcrypt: `usuarios.password_usuario` y `pm_usuarios_prospecto.pwd` a 100; SPs nuevos `usp_login_usuario` / `usp_login_usuario_prospecto` (regresan el hash; la App compara con bcrypt); `usp_gestiona_usuario` (vacío conserva el password, nuevo lo exige, rechaza texto en claro con '04') y `usp_gestiona_pm_prospecto` (9.º parámetro `ppwd_hash`). Después hay que correr `node scripts/migrar-passwords-bcrypt.js --aplicar`. El rollback solo corre si los passwords vuelven a estar en claro | Osiris Quiroz | 2026-12-16 |
 | 0016 | `0016_av_catalogos_actividad_pf_pm.sql` | Actividades Vulnerables: catálogos UIF del instructivo de Blindaje por tipo de persona, con vigencia: `ACTIVIDAD_ECONOMICA_PF` (167) y `GIRO_MERCANTIL_PM` (136) en `cat_av_catalogo_item`. Columna `cat_actividad_economica.ambito` (`GEN` remesas, `AV` las 302 claves UIF, que se dan de alta ahí para la calificación de riesgo). Las pantallas de remesas filtran `GEN`; AV lee el catálogo de su tipo de persona. El rollback borra las claves AV que ningún dato use. Requiere 0002. Ver `docs/actividades-vulnerables/catalogo-actividad-pf-pm.md` | Osiris Quiroz | 2026-12-16 |
+| 0017 | `0017_av_catalogos_vehiculos_viii.sql` | Actividades Vulnerables fr. VIII (Vehículos): tipos de operación 801-803 (sin la 804, decisión Q1), "9 No aplica" en el nivel de blindaje solo para la VIII (Q2), catálogo nuevo `TIPO_VEHICULO` (terrestre, marítimo, aéreo), UMA de $117.31 vigente desde el 01/02/2026 y umbrales de la VIII (identificación 3,210 UMA, aviso 6,420 UMA) en `cat_av_umbral`. Requiere 0002 y 0003; su rollback va después del de 0018. Ver `docs/actividades-vulnerables/vehiculos-viii-vs-sistema.md` | Osiris Quiroz | 2026-12-17 |
+| 0018 | `0018_av_operacion_vehiculo_viii.sql` | `av_operacion`: datos del vehículo de la VIII: `veh_tipo_item_id` (TIPO_VEHICULO), `veh_num_serie`, `veh_bandera` (`cat_paises.cod_iso2`), `veh_matricula` y `veh_sin_placas_repuve` (Q4). Las longitudes del SAT (marca y modelo 40, REPUVE 8, placas 12) las valida la App; las columnas no se acortan porque hay datos más largos. Requiere 0004 y 0017 | Osiris Quiroz | 2026-12-17 |
+| 0019 | `0019_av_empresa_actividad.sql` | Actividades Vulnerables: tabla `av_empresa_actividad` con las actividades que opera cada empresa (N8); las empresas que ya tienen la opción 74 quedan con Blindaje (fr. IX). Se configura por script (ver "Configuración por cliente"). Requiere 0002, 0003 y 0006 | Osiris Quiroz | 2026-12-17 |
 
 ## Aplicar con el cliente `mysql`
 
@@ -95,6 +98,24 @@ DT-001 en [`docs/deuda-tecnica.md`](../docs/deuda-tecnica.md).
 INSERT INTO empresa_modulos_servicios (cod_empresa, id_opcion, acceso) VALUES ('<EMPRESA>', '74', 1)
     ON DUPLICATE KEY UPDATE acceso = 1;
 ```
+
+### Actividades que opera una empresa (DB-0019)
+
+La opción 74 da acceso al menú; `av_empresa_actividad` dice qué actividades ve la empresa en el combo del paso 1. Con
+una sola actividad, el combo sale preseleccionado y bloqueado. Ejemplo: agregar Vehículos (fr. VIII) a una empresa:
+
+```sql
+INSERT INTO av_empresa_actividad (cod_empresa, actividad_id)
+SELECT '<EMPRESA>', id_actividades_vulnerable FROM cat_actividades_vulnerables WHERE fraccion = 'VIII'
+    ON DUPLICATE KEY UPDATE status = 1;
+
+-- Ver cómo quedó.
+SELECT e.cod_empresa, a.fraccion, a.descripcion, e.status
+  FROM av_empresa_actividad e JOIN cat_actividades_vulnerables a ON a.id_actividades_vulnerable = e.actividad_id
+ WHERE e.cod_empresa = '<EMPRESA>';
+```
+
+Para quitarle una actividad sin perder el historial: `UPDATE av_empresa_actividad SET status = 0 WHERE cod_empresa = '<EMPRESA>' AND actividad_id = <ID>;`
 
 ### Actividades Vulnerables PM (76) para un perfil
 
