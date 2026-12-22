@@ -15,6 +15,8 @@
  * El servidor repite todas las validaciones (src/lib/operacionAV.js); esto solo avisa antes de enviar.
  * Autor: Osiris Quiroz <osiris.quirozgo@gmail.com> - 2026-12-15
  * 2026-12-17 Osiris Quiroz: combos con búsqueda (select2) en AV PF y PM.
+ * 2026-12-21 Osiris Quiroz: domicilio opcional (form con data-dom-opcional="1", BC): sus campos son obligatorios solo si se
+ *   captura alguno. AVForm.diferenciaFechas: fecha de nacimiento, RFC y CURP coherentes entre sí.
  */
 (function ($) {
     var CSS = ".av-req{color:#dd4b39;font-weight:bold;margin-left:3px}" +
@@ -41,10 +43,21 @@
     var DOM_N = ["txtCP", "cboEstado", "cboMunicipio", "cboColonia", "txtCalle", "txtNumExt"];
     var DOM_I = ["cboPais", "txtEstado", "txtCiudad", "txtCalle", "txtNumExt"];
     var DOM_TODOS = ["txtCP", "cboPais", "cboEstado", "txtEstado", "cboMunicipio", "cboColonia", "txtCiudad", "txtCalle", "txtNumExt"];
+    // ¿Se capturó algo del domicilio? Mismos campos que hayDomicilio (operacionAV.js).
+    function hayDomicilio($form, extranjero) {
+        var ids = ["txtCP", "txtCiudad", "txtCalle", "txtNumExt", "txtNumInt"]
+            .concat(extranjero ? ["cboPais", "txtEstado", "txtMunicipio", "txtColonia"] : ["cboEstado", "cboMunicipio", "cboColonia"]);
+        return ids.some(function (id) {
+            var v = $.trim($form.find("#" + id).val() || "");
+            return v && !(id === "cboPais" && v === "MEX");
+        });
+    }
     function domicilio($form) {
         var $tipo = $form.find("input[name=optTipoDom]");
         if (!$tipo.length) return;
-        var lista = $tipo.filter(":checked").val() === "I" ? DOM_I : DOM_N;
+        var extranjero = $tipo.filter(":checked").val() === "I";
+        var lista = extranjero ? DOM_I : DOM_N;
+        if ($form.data("dom-opcional") && !hayDomicilio($form, extranjero)) lista = [];
         DOM_TODOS.forEach(function (id) { $form.find("#" + id).prop("required", lista.indexOf(id) >= 0); });
     }
 
@@ -104,6 +117,30 @@
     }
 
     var AVForm = {
+        // Formato correcto que muestran los avisos de RFC y CURP (mismo texto que operacionAV.js). 2026-12-21 Osiris Quiroz
+        FORMATO_RFC: "13 caracteres: 4 letras, fecha de nacimiento (AAMMDD) y 3 de homoclave.",
+        FORMATO_CURP: "18 caracteres: 4 letras, fecha de nacimiento (AAMMDD), sexo (H, M o X), 2 letras del estado, 3 consonantes y 2 caracteres finales.",
+
+        hayDomicilio: function ($form) {
+            return hayDomicilio($form, $form.find("input[name=optTipoDom]:checked").val() === "I");
+        },
+
+        // Compara la fecha de nacimiento (dd/mm/aaaa) con las posiciones 5-10 del RFC y de la CURP; ignora lo vacío o
+        // incompleto. Si difieren, avisa con err() qué fecha trae cada dato y marca los campos distintos a la fecha.
+        // Sale aunque el campo ya tenga otro aviso (p. ej. el de formato).
+        diferenciaFechas: function (dmy, campoRFC, campoCURP, err, prefijo) {
+            var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec($.trim(dmy || "")), datos = [];
+            if (m) datos.push({ aammdd: m[3].substring(2) + m[2] + m[1], texto: "fecha de nacimiento " + m[0] });
+            [["RFC", campoRFC], ["CURP", campoCURP]].forEach(function (x) {
+                var y = /^.{4}(\d{2})(\d{2})(\d{2})/.exec($.trim($(x[1]).val() || ""));
+                if (y) datos.push({ aammdd: y[1] + y[2] + y[3], texto: x[0] + " " + y[3] + "/" + y[2] + "/" + y[1], campo: x[1] });
+            });
+            var distintos = datos.filter(function (x) { return x.aammdd !== datos[0].aammdd; });
+            if (!distintos.length) return;
+            err(distintos.map(function (x) { return x.campo; }).join(", "),
+                (prefijo || "") + "Las fechas no coinciden: " + datos.map(function (x) { return x.texto; }).join(", ") + ".", true);
+        },
+
         // Pone o quita el * según el atributo required actual de cada campo. Una etiqueta compartida (Estado:
         // combo nacional o texto extranjero) lleva * si alguno de sus campos es obligatorio. Los * escritos en la
         // vista (sin clase av-auto) no se tocan.
@@ -141,14 +178,15 @@
 
         /*
          * Validación al enviar: primero los obligatorios vacíos, luego lo que revise la pantalla con err(campo, msg).
-         * Un campo que ya está como faltante no repite mensaje. Si hay errores, detiene el envío y los muestra.
+         * Un campo que ya está como faltante no repite mensaje, salvo con siempre = true. Si hay errores, detiene el envío y los muestra.
          */
         revisa: function (e, $form, revisaPantalla) {
+            AVForm.marca(); // el domicilio opcional pudo cambiar por código (Limpiar domicilio, CP)
             var errores = AVForm.faltantes($form);
             function grupo(campo) { return $(campo).first().closest(".form-group")[0] || $(campo)[0]; }
-            function err(campo, msg) {
+            function err(campo, msg, siempre) {
                 var g = grupo(campo);
-                if (g && errores.some(function (x) { return grupo(x.campo) === g; })) return;
+                if (!siempre && g && errores.some(function (x) { return grupo(x.campo) === g; })) return;
                 errores.push({ campo: campo, msg: msg });
             }
             $form.find(".has-error").removeClass("has-error");
@@ -202,6 +240,10 @@
                     if (!$(this).find("input, select, textarea").filter(function () { return this.required; }).length) $(this).removeClass("has-error");
                 });
             }, 0);
+        });
+        // Domicilio opcional: los * aparecen al capturar algo y se quitan al vaciarlo (el tiempo da lugar a la consulta del CP).
+        $(document).on("change click", "form.av-form[data-dom-opcional] input, form.av-form[data-dom-opcional] select", function () {
+            setTimeout(AVForm.marca, 0);
         });
         // Al capturar un campo marcado en rojo, se le quita la marca.
         $(document).on("input change", "form.av-form .has-error input, form.av-form .has-error select, form.av-form .has-error textarea", function () {

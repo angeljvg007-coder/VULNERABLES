@@ -96,8 +96,8 @@
             <dt>País de nacimiento / nacionalidad</dt><dd>{{pais_nacimiento_desc}} / {{nacionalidad_desc}}</dd>
             <dt>Género</dt><dd>{{genero_desc}}</dd>
             <dt>RFC / CURP</dt><dd>{{rfc}} / {{curp}}</dd>
-            <dt>Domicilio</dt><dd>{{domicilio}}</dd>
-            <dt>Contacto</dt><dd>({{lada}}) {{telefono}} · {{email}}</dd>
+            <dt>Domicilio</dt><dd>{{#if domicilio}}{{domicilio}}{{else}}No capturado{{/if}}</dd>
+            <dt>Contacto</dt><dd>{{> av-contacto}}</dd>
           </dl>
         </div>
         {{/each}}

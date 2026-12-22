@@ -24,6 +24,8 @@
  * 2026-12-17 Osiris Quiroz: fr. VIII Vehículos (DB-0017..0019): actividades asignadas a la empresa, tipos de operación
  *   por fracción, tipo de vehículo (terrestre, marítimo, aéreo) y sus datos; formatos del SAT en el vehículo.
  *   Decisiones en docs/actividades-vulnerables/vehiculos-viii-vs-sistema.md.
+ * 2026-12-21 Osiris Quiroz: observaciones del 18-dic (observaciones-18dic26-vs-instructivo.md): email opcional en PF y BC;
+ *   domicilio y teléfono del BC opcionales; fecha de nacimiento, RFC y CURP deben coincidir también en PF y BC.
  */
 const pool = require("../database");
 const catalogosAV = require("./catalogosAV");
@@ -109,12 +111,44 @@ function leeAdicionalesDomicilio(body) {
     };
 }
 
-function validaAdicionalesDomicilio(d, prefijo, errores) {
+// Formato correcto que muestran los avisos de RFC y CURP (mismo texto que AVFormulario.js).
+const FORMATO_RFC = "13 caracteres: 4 letras, fecha de nacimiento (AAMMDD) y 3 de homoclave.";
+const FORMATO_CURP = "18 caracteres: 4 letras, fecha de nacimiento (AAMMDD), sexo (H, M o X), 2 letras del estado, 3 consonantes y 2 caracteres finales.";
+
+// La fecha de nacimiento (aaaa-mm-dd) y las posiciones 5-10 (aammdd) del RFC y de la CURP deben ser la misma. Solo se
+// comparan los datos que traen fecha, aunque el resto del formato esté mal (instructivo SAT VC35114R4, VC35115R2, VC35116R2).
+// Regresa "" si coinciden o el mensaje con la fecha que trae cada dato (mismo texto que AVForm.diferenciaFechas).
+function diferenciaFechas(fecNac, rfc, curp) {
+    const datos = [];
+    if (fecNac) {
+        const [a, m, d] = String(fecNac).substring(0, 10).split("-");
+        datos.push({ aammdd: a.substring(2) + m + d, texto: "fecha de nacimiento " + d + "/" + m + "/" + a });
+    }
+    const agrega = (nombre, x) => datos.push({ aammdd: x, texto: nombre + " " + x.substring(4) + "/" + x.substring(2, 4) + "/" + x.substring(0, 2) });
+    if (/^.{4}\d{6}/.test(rfc)) agrega("RFC", rfc.substring(4, 10));
+    if (/^.{4}\d{6}/.test(curp)) agrega("CURP", curp.substring(4, 10));
+    if (datos.every(x => x.aammdd === datos[0].aammdd)) return "";
+    return "Las fechas no coinciden: " + datos.map(x => x.texto).join(", ") + ".";
+}
+
+// ¿Se capturó algo del domicilio? El país no cuenta en el nacional (siempre es México).
+function hayDomicilio(d) {
+    const campos = d.tipo_domicilio === "I"
+        ? [d.pais === "MEX" ? "" : d.pais, d.cp, d.estado, d.municipio, d.asentamiento, d.ciudad, d.calle, d.no_ext, d.no_int]
+        : [d.cp, d.cod_estado, d.cod_municipio, d.cod_asentamiento, d.ciudad, d.calle, d.no_ext, d.no_int];
+    return campos.some(x => x);
+}
+
+// fecNac: fecha de nacimiento de la persona (aaaa-mm-dd). domicilioOpcional (BC): vacío se acepta; si se captura algo, completo.
+function validaAdicionalesDomicilio(d, prefijo, errores, fecNac, domicilioOpcional) {
     if (!d.pais_nacimiento) errores.push(prefijo + "Selecciona el país de nacimiento.");
     if (!d.nacionalidad) errores.push(prefijo + "Selecciona la nacionalidad.");
     if (!d.genero) errores.push(prefijo + "Selecciona el género.");
-    if (!RE_RFC_PF.test(d.rfc)) errores.push(prefijo + "El RFC debe tener 13 posiciones con formato válido.");
-    if (!RE_CURP.test(d.curp)) errores.push(prefijo + "La CURP debe tener 18 posiciones con formato válido.");
+    if (!RE_RFC_PF.test(d.rfc)) errores.push(prefijo + "El RFC debe tener " + FORMATO_RFC);
+    if (!RE_CURP.test(d.curp)) errores.push(prefijo + "La CURP debe tener " + FORMATO_CURP);
+    const difFechas = diferenciaFechas(fecNac, d.rfc, d.curp);
+    if (difFechas) errores.push(prefijo + difFechas);
+    if (domicilioOpcional && !hayDomicilio(d)) return;
     if (!d.calle || !d.no_ext) errores.push(prefijo + "Captura la calle y el número exterior del domicilio.");
     if (d.tipo_domicilio === "N" && (!d.cp || !d.cod_estado || !d.cod_municipio || !d.cod_asentamiento)) {
         errores.push(prefijo + "Captura el código postal y selecciona la colonia del domicilio.");
@@ -128,11 +162,13 @@ function leeContacto(body) {
     return { lada: txt(body.txtLada, 3), telefono: txt(body.txtTelefono, 8), email: txt(body.txtEmail, 100) };
 }
 
-function validaContacto(c, prefijo, errores) {
-    if (!/^\d{2,3}$/.test(c.lada) || !/^\d+$/.test(c.telefono) || (c.lada + c.telefono).length !== 10) {
+// telefonoOpcional (BC): se acepta sin lada ni teléfono. El email es opcional para todos; si se captura, debe ser válido.
+function validaContacto(c, prefijo, errores, telefonoOpcional) {
+    if (telefonoOpcional && !c.lada && !c.telefono) { /* sin teléfono */ }
+    else if (!/^\d{2,3}$/.test(c.lada) || !/^\d+$/.test(c.telefono) || (c.lada + c.telefono).length !== 10) {
         errores.push(prefijo + "La lada (2 o 3 dígitos) y el teléfono deben sumar 10 dígitos.");
     }
-    if (!RE_EMAIL.test(c.email)) errores.push(prefijo + "Captura un email válido.");
+    if (c.email && !RE_EMAIL.test(c.email)) errores.push(prefijo + "Captura un email válido.");
 }
 
 function textoDomicilio(d) {
@@ -178,15 +214,11 @@ function validaRepresentante(r, errores) {
     const P = "Representante: ";
     if (!r.nombre || !r.apaterno) errores.push(P + "captura el nombre y el apellido paterno.");
     if (r.fec_nacimiento_dmy && !r.fec_nacimiento) errores.push(P + "la fecha de nacimiento debe ser dd/mm/aaaa.");
-    if (r.rfc && !RE_RFC_PF.test(r.rfc)) errores.push(P + "el RFC debe tener 13 posiciones con formato válido.");
-    if (r.curp && !RE_CURP.test(r.curp)) errores.push(P + "la CURP debe tener 18 posiciones con formato válido.");
+    if (r.rfc && !RE_RFC_PF.test(r.rfc)) errores.push(P + "el RFC debe tener " + FORMATO_RFC);
+    if (r.curp && !RE_CURP.test(r.curp)) errores.push(P + "la CURP debe tener " + FORMATO_CURP);
     if (!r.fec_nacimiento_dmy && !r.rfc && !r.curp) errores.push(P + "captura al menos la fecha de nacimiento, el RFC o la CURP.");
-    // Coherencia: aammdd del RFC (posiciones 5-10) y de la CURP con la fecha de nacimiento y entre sí.
-    const aammdd = r.fec_nacimiento ? r.fec_nacimiento.substring(2).replace(/-/g, "") : "";
-    const deRFC = RE_RFC_PF.test(r.rfc) ? r.rfc.substring(4, 10) : "";
-    const deCURP = RE_CURP.test(r.curp) ? r.curp.substring(4, 10) : "";
-    const fechas = [aammdd, deRFC, deCURP].filter(x => x);
-    if (fechas.some(x => x !== fechas[0])) errores.push(P + "la fecha de nacimiento, el RFC y la CURP no coinciden entre sí.");
+    const difFechas = diferenciaFechas(r.fec_nacimiento, r.rfc, r.curp);
+    if (difFechas) errores.push(P + difFechas);
 }
 
 function llaveRepresentante(r) {
@@ -245,9 +277,9 @@ async function escribeDetallePreoperacion(conn, k, folio, esPM, datos) {
             "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [k.cod_empresa, folio, i + 1, bc.cod_cliente_origen, bc.tipo_identificacion, bc.num_identificacion, bc.fec_expedicion, bc.anio_expedicion,
              bc.fec_vencimiento, bc.anio_vencimiento, bc.pais_emision, bc.nombre, bc.apaterno, bc.amaterno || null, bc.fec_nacimiento,
-             bc.pais_nacimiento, bc.nacionalidad, bc.genero, bc.rfc, bc.curp, bc.tipo_domicilio, bc.pais, bc.cp || null, bc.cod_estado || null,
+             bc.pais_nacimiento, bc.nacionalidad, bc.genero, bc.rfc, bc.curp, bc.tipo_domicilio || null, bc.pais || null, bc.cp || null, bc.cod_estado || null,
              bc.cod_municipio || null, bc.cod_asentamiento || null, bc.estado || null, bc.municipio || null, bc.asentamiento || null, bc.ciudad || null,
-             bc.calle, bc.no_ext, bc.no_int || null, bc.domicilio, bc.lada, bc.telefono, bc.email, bc.resultado_listas]);
+             bc.calle || null, bc.no_ext || null, bc.no_int || null, bc.domicilio || null, bc.lada || null, bc.telefono || null, bc.email || null, bc.resultado_listas]);
     }
 }
 
@@ -421,7 +453,7 @@ module.exports = {
             actividad_economica: txt(body.cboActividad, 7),
             origen_recursos: txt(body.cboOrigen, 10),
         });
-        validaAdicionalesDomicilio(cliente, "", errores);
+        validaAdicionalesDomicilio(cliente, "", errores, (req.session.Identificacion || {}).FechaNacimientoC);
         validaContacto(cliente, "", errores);
         if (!cliente.actividad_economica) errores.push("Selecciona la actividad económica.");
         if (!cliente.origen_recursos) errores.push("Selecciona el origen de los recursos.");
@@ -761,11 +793,14 @@ module.exports = {
     },
 
     // 9.2 Datos adicionales y domicilio. Valida la colonia contra SEPOMEX y toma de ahí los nombres.
-    validarBCDatos: async function (req, body) {
+    // fecNac: fecha de nacimiento del BC (aaaa-mm-dd), de la pantalla 9.1. El domicilio es opcional (el aviso no lo pide).
+    validarBCDatos: async function (req, body, fecNac) {
         const errores = [];
         const d = leeAdicionalesDomicilio(body || {});
-        validaAdicionalesDomicilio(d, PREFIJO_BC, errores);
-        if (d.tipo_domicilio === "N") {
+        validaAdicionalesDomicilio(d, PREFIJO_BC, errores, fecNac, true);
+        if (!hayDomicilio(d)) {
+            ["tipo_domicilio", "pais", "cp", "cod_estado", "cod_municipio", "cod_asentamiento", "estado", "municipio", "asentamiento"].forEach(x => { d[x] = ""; });
+        } else if (d.tipo_domicilio === "N") {
             d.pais = "MEX";
             if (d.cp && d.cod_asentamiento) {
                 const r = await pool.query("select estado, municipio, asentamiento, ciudad from vw_asentamientos_spmx where cp = ? and cod_estado = ? and cod_municipio = ? and cod_asentamiento = ? limit 1",
@@ -798,7 +833,7 @@ module.exports = {
     validarBCContacto: function (body) {
         const errores = [];
         const c = leeContacto(body || {});
-        validaContacto(c, PREFIJO_BC, errores);
+        validaContacto(c, PREFIJO_BC, errores, true);
         return { errores, contacto: c };
     },
 
@@ -807,7 +842,7 @@ module.exports = {
         const errores = [];
         const ident = Object.assign({}, captura.ident || {});
         (await module.exports.validarBCIdentificacion(req, ident)).forEach(e => errores.push(e));
-        const rd = await module.exports.validarBCDatos(req, captura.datosBody);
+        const rd = await module.exports.validarBCDatos(req, captura.datosBody, ident.FechaNacimientoC);
         rd.errores.forEach(e => errores.push(e));
         const rc = module.exports.validarBCContacto(captura.contactoBody);
         rc.errores.forEach(e => errores.push(e));
@@ -953,7 +988,8 @@ module.exports = {
                     [k.cod_empresa, cte.cod_cliente, c.lada, c.telefono, c.tipo_domicilio, c.pais, c.cod_estado, c.cod_municipio, c.cod_asentamiento,
                      c.ciudad, c.cp, c.estado, c.municipio, c.asentamiento, c.calle, c.no_ext, c.no_int, c.nacionalidad, c.pais_nacimiento, 0,
                      c.actividad_economica, c.genero]);
-                await conn.query("update clientes set email = ?, rfc = ?, curp = ? where cod_empresa = ? and cod_cliente = ?",
+                // Email vacío (opcional): se conserva el que ya tenga el expediente.
+                await conn.query("update clientes set email = ifnull(nullif(?, ''), email), rfc = ?, curp = ? where cod_empresa = ? and cod_cliente = ?",
                     [c.email, c.rfc, c.curp, k.cod_empresa, cte.cod_cliente]);
             }
             // Se vuelve a escribir el detalle (por si cambió desde que se guardó en la preoperación) y se confirma.

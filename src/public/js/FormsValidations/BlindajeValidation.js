@@ -41,8 +41,10 @@ $(document).ready(function () {
     $("#frmAVPaso3").on("submit", function (e) {
         // 2026-12-15 Osiris Quiroz: obligatorios vacíos + validaciones de la pantalla en un solo aviso (AVFormulario.js)
         AVForm.revisa(e, $(this), function (err) {
-            if (!RE_RFC.test($("#txtRFC").val())) err("#txtRFC", "El RFC del cliente debe tener 13 posiciones con formato válido.");
-            if (!RE_CURP.test($("#txtCURP").val())) err("#txtCURP", "La CURP del cliente debe tener 18 posiciones con formato válido.");
+            if (!RE_RFC.test($("#txtRFC").val())) err("#txtRFC", "El RFC del cliente debe tener " + AVForm.FORMATO_RFC);
+            if (!RE_CURP.test($("#txtCURP").val())) err("#txtCURP", "La CURP del cliente debe tener " + AVForm.FORMATO_CURP);
+            // 2026-12-21 Osiris Quiroz: coherencia entre fecha de nacimiento, RFC y CURP; el email es opcional
+            AVForm.diferenciaFechas($("#frmAVPaso3").data("fecnac"), "#txtRFC", "#txtCURP", err);
             if (!diezDigitos("#txtLada", "#txtTelefono")) err("#txtTelefono", "La lada y el teléfono del cliente deben sumar 10 dígitos.");
             // 2026-12-17 Osiris Quiroz: el VIN solo existe en el vehículo terrestre (fr. VIII marítimo o aéreo usa número de serie)
             if ($("#txtVIN").length && !RE_VIN.test($("#txtVIN").val())) err("#txtVIN", "El VIN debe tener 17 caracteres, sin I, O ni Q.");

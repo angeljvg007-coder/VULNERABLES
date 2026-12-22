@@ -10,6 +10,19 @@
   .av-folio{text-align:right;font-size:13px;color:#555}
   .av-folio b{font-family:monospace;font-size:14px;color:#222}
   .av-panel th{text-align:right;width:50%;font-weight:600}
+  /* 2026-12-21 Osiris Quiroz: títulos de sección más grandes y con color (observaciones del 18-dic, lám. 13, 16, 17 y 19).
+     Aplica a los formularios AV y a la identificación compartida (frmBusquedaCliente), solo en las pantallas de AV. */
+  form.av-form h5,#frmBusquedaCliente h5,.box-body > h5,.av-seccion{font-size:17px;font-weight:700;color:#1f5136;background:#e3f0e8;border-left:5px solid #2c6e49;border-radius:3px;padding:8px 12px;margin:18px 0 12px}
+  form.av-form .pull-left:has(> h5){float:none !important}
+  .av-seccion small{font-weight:400;color:#7a8590}
+  .av-persona{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;border:1px solid #cfe3d6;border-radius:6px;background:#f4f7f5;padding:12px 16px;margin-bottom:12px}
+  .av-persona-icono{flex:none;width:42px;height:42px;line-height:42px;text-align:center;border-radius:50%;background:#2c6e49;color:#fff;font-size:20px}
+  .av-persona-nombre{flex:1 1 220px;min-width:0}
+  .av-persona-dato{flex:0 1 auto;border-left:1px solid #cfe3d6;padding-left:16px}
+  .av-persona small{display:block;color:#5f6b76;font-size:12px}
+  .av-persona strong{display:block;font-size:16px;color:#222;overflow-wrap:anywhere}
+  .av-persona-nombre strong{font-size:19px;color:#1f5136}
+  .av-regresar{margin-top:12px;padding-top:12px;border-top:1px solid #e6ece8}
   .av-total{font-size:16px;font-weight:700;color:#2c6e49}
 </style>
 <ul class="av-pasos">

@@ -3,9 +3,9 @@
 <link rel="stylesheet" href="/js/plugins/select2/select2.css">
 <script src="/js/plugins/select2/select2.min.js"></script>
 <script src="/js/plugins/select2/i18n/es.js"></script>
-<script src="/js/FormsValidations/AVFormulario.js?v=1.8"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=2.1"></script>
 <script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.2"></script>
-<script src="/js/FormsValidations/BlindajeValidation.js?v=1.8"></script>
+<script src="/js/FormsValidations/BlindajeValidation.js?v=2.1"></script>
 <div class="row">
   <div class="col-sm-4">
     {{> av-cotizacion op=op}}
@@ -13,16 +13,13 @@
   <div class="col-sm-8">
     <div class="box box-info color_forma box-padding">
       <div class="box-body" style="background-color:white;">
-        <div class="row">
-          <div class="col-sm-3 text-right">Cliente:</div>
-          <div class="col-sm-9"><label>{{data.nombrecompleto}}</label></div>
+        {{!-- 2026-12-21 Osiris Quiroz: datos del cliente ya capturados en el paso 2, en una tarjeta (estilos en av-pasos.hbs) --}}
+        <div class="av-persona">
+          <span class="av-persona-icono"><i class="fa fa-user"></i></span>
+          <div class="av-persona-nombre"><small>Cliente</small><strong>{{data.nombrecompleto}}</strong></div>
+          <div class="av-persona-dato"><small>Fecha de nacimiento</small><strong>{{data.fechaNacimiento}}</strong></div>
         </div>
-        <div class="row">
-          <div class="col-sm-3 text-right">Fecha de nacimiento:</div>
-          <div class="col-sm-9"><label>{{data.fechaNacimiento}}</label></div>
-        </div>
-        <form action="/actividades-vulnerables/new-datos" method="POST" id="frmAVPaso3" class="av-form" autocomplete="off">
-          <hr>
+        <form action="/actividades-vulnerables/new-datos" method="POST" id="frmAVPaso3" class="av-form" data-fecnac="{{data.fechaNacimiento}}" autocomplete="off">
           <h5>Datos adicionales</h5>
           <div class="row">
             <div class="col-sm-4"><div class="form-group">
@@ -71,7 +68,7 @@
             </div></div>
             <div class="col-sm-6"><div class="form-group">
               <label for="txtEmail">Email</label>
-              <input type="email" id="txtEmail" name="txtEmail" class="form-control" maxlength="100" style="text-transform:none" value="{{data.email}}" required>
+              <input type="email" id="txtEmail" name="txtEmail" class="form-control" maxlength="100" style="text-transform:none" value="{{data.email}}">
             </div></div>
           </div>
 
@@ -113,8 +110,8 @@
                 <dt>Nacionalidad</dt><dd>{{data.bc.nacionalidad_desc}}</dd>
                 <dt>Género</dt><dd>{{data.bc.genero_desc}}</dd>
                 <dt>RFC / CURP</dt><dd>{{data.bc.rfc}} / {{data.bc.curp}}</dd>
-                <dt>Domicilio</dt><dd>{{data.bc.domicilio}}</dd>
-                <dt>Contacto</dt><dd>({{data.bc.lada}}) {{data.bc.telefono}} · {{data.bc.email}}</dd>
+                <dt>Domicilio</dt><dd>{{#if data.bc.domicilio}}{{data.bc.domicilio}}{{else}}No capturado{{/if}}</dd>
+                <dt>Contacto</dt><dd>{{> av-contacto lada=data.bc.lada telefono=data.bc.telefono email=data.bc.email}}</dd>
                 {{#if data.bc.cod_cliente_origen}}<dt>Origen</dt><dd>Datos precargados de un cliente existente</dd>{{/if}}
               </dl>
               <button type="button" id="btnEditarBC" class="btn btn-default btn-sm"><i class="fa fa-pencil"></i> Editar beneficiario controlador</button>

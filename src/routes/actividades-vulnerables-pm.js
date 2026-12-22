@@ -621,7 +621,7 @@ router.post(BASE + '/bc/new-datos', isLoggedIn, async (req, res) => {
     const cap = capturaBC(req, res);
     if (!cap) return;
     if (!cap.ident) return res.redirect(BASE + '/bc/identificacion');
-    const { errores } = await operacionAV.validarBCDatos(req, req.body);
+    const { errores } = await operacionAV.validarBCDatos(req, req.body, cap.ident.FechaNacimientoC);
     if (errores.length) return renderBCDatos(req, res, { alert_message: errores.join(" "), body: req.body });
     cap.datosBody = Object.assign({}, req.body);
     delete cap.resultado_listas;

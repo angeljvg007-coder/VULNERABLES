@@ -1,0 +1,3 @@
+{{!-- Teléfono y email en una línea; los dos pueden faltar. Usa lada, telefono y email del contexto o como parámetros.
+     2026-12-21 Osiris Quiroz: contacto del BC y email del cliente opcionales --}}
+{{#if telefono}}({{lada}}) {{telefono}}{{#if email}} · {{/if}}{{/if}}{{#if email}}{{email}}{{/if}}{{#unless telefono}}{{#unless email}}No capturado{{/unless}}{{/unless}}

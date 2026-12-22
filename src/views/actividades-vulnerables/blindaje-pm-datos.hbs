@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="/js/plugins/select2/select2.css">
 <script src="/js/plugins/select2/select2.min.js"></script>
 <script src="/js/plugins/select2/i18n/es.js"></script>
-<script src="/js/FormsValidations/AVFormulario.js?v=1.8"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=2.1"></script>
 <script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.2"></script>
-<script src="/js/FormsValidations/BlindajePMValidation.js?v=1.8"></script>
+<script src="/js/FormsValidations/BlindajePMValidation.js?v=1.9"></script>
 <style>
   .av-cuentas th{background:#2c5f4a;color:#fff;font-weight:600;text-align:center}
   .av-cuentas td{text-align:center;vertical-align:middle !important}
@@ -197,8 +197,8 @@
                     <dt>Nacionalidad</dt><dd>{{nacionalidad_desc}}</dd>
                     <dt>Género</dt><dd>{{genero_desc}}</dd>
                     <dt>RFC / CURP</dt><dd>{{rfc}} / {{curp}}</dd>
-                    <dt>Domicilio</dt><dd>{{domicilio}}</dd>
-                    <dt>Contacto</dt><dd>({{lada}}) {{telefono}} · {{email}}</dd>
+                    <dt>Domicilio</dt><dd>{{#if domicilio}}{{domicilio}}{{else}}No capturado{{/if}}</dd>
+                    <dt>Contacto</dt><dd>{{> av-contacto}}</dd>
                     {{#if cod_cliente_origen}}<dt>Origen</dt><dd>Datos precargados de un cliente existente</dd>{{/if}}
                   </dl></div>
                 </td></tr>

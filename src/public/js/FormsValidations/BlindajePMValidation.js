@@ -155,8 +155,10 @@ $(document).ready(function () {
             var fec = $.trim($("#txtRepFecNac").val()), rfc = $.trim($("#txtRepRFC").val()).toUpperCase(), curp = $.trim($("#txtRepCURP").val()).toUpperCase();
             if (!fec && !rfc && !curp) err("#txtRepFecNac", "Representante: captura al menos la fecha de nacimiento, el RFC o la CURP.");
             if (fec && !/^\d{2}\/\d{2}\/\d{4}$/.test(fec)) err("#txtRepFecNac", "Representante: la fecha de nacimiento debe ser dd/mm/aaaa.");
-            if (rfc && !RE_RFC.test(rfc)) err("#txtRepRFC", "Representante: el RFC debe tener 13 posiciones con formato válido.");
-            if (curp && !RE_CURP.test(curp)) err("#txtRepCURP", "Representante: la CURP debe tener 18 posiciones con formato válido.");
+            if (rfc && !RE_RFC.test(rfc)) err("#txtRepRFC", "Representante: el RFC debe tener " + AVForm.FORMATO_RFC);
+            if (curp && !RE_CURP.test(curp)) err("#txtRepCURP", "Representante: la CURP debe tener " + AVForm.FORMATO_CURP);
+            // 2026-12-21 Osiris Quiroz: la coherencia de fechas también se avisa en el navegador
+            AVForm.diferenciaFechas($("#txtRepFecNac").val(), "#txtRepRFC", "#txtRepCURP", err, "Representante: ");
             if (exigeBC && $("input[name=optBC]:checked").val() !== "1") err("input[name=optBC]", "Por la naturaleza jurídica de la persona moral el aviso debe llevar al menos un beneficiario controlador.");
             if ($("input[name=optBC]:checked").val() === "1" && totalBC === 0) err("input[name=optBC]", "Captura al menos un beneficiario controlador.");
             else if (totalBC > 0) {

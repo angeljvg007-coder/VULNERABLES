@@ -11,7 +11,7 @@
         {{> av-bc-pasos sub=1}}
         <p class="text-muted" style="font-size:12px">Si la persona ya es cliente de la empresa, se precargan sus datos en las siguientes pantallas. No se da de alta como cliente.</p>
         {{> identificacionCte-ctr tipoPersona="Beneficiario controlador" urlforma=(concat avBase "/bc/new-busqueda")}}
-        <div style="margin-top:8px"><a href="{{avBase}}/bc/regresar"><i class="fa fa-arrow-left"></i> Regresar a la operación sin cambios</a></div>
+        {{> av-regresar url=(concat avBase "/bc/regresar")}}
       </div>
     </div>
   </div>

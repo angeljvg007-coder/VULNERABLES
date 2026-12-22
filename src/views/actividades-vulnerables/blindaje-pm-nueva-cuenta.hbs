@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="/js/plugins/select2/select2.css">
 <script src="/js/plugins/select2/select2.min.js"></script>
 <script src="/js/plugins/select2/i18n/es.js"></script>
-<script src="/js/FormsValidations/AVFormulario.js?v=1.8"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=2.1"></script>
 <script src="/js/FormsValidations/BlindajePMNueva.js?v=1.1"></script>
 <div class="row">
   <div class="col-sm-4">
@@ -52,7 +52,7 @@
             </div>
           </div>
         </form>
-        <div style="margin-top:8px"><a href="{{avBase}}/pm/regresar"><i class="fa fa-arrow-left"></i> Regresar a la operación sin cambios</a></div>
+        {{> av-regresar url=(concat avBase "/pm/regresar")}}
       </div>
     </div>
   </div>

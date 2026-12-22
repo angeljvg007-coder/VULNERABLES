@@ -416,6 +416,26 @@ Al terminar, deja el seed sin opciones (14.1).
 
 ---
 
+## 15. Observaciones del 18-dic: BC sin domicilio ni contacto (2026-12-21)
+
+Sin cambios de BD. PM: **TRANSPORTES NORTE AV** (`TNA180320XY2`). BC ficticio: **LAURA PRUEBA SOTO**, 20/05/1992, RFC `PUSL920520AB1`, CURP `PUSL920520MDFRTR01`, femenino, México, Cartilla del servicio militar nacional `A1234567`.
+
+| # | Pasos | Esperado | ✔ |
+|---|---|---|---|
+| 15.1 | Paso 2: BC "Sí" → **Agregar**. En Identificación, pulsa **Regresar a la operación sin cambios** | Botón visible. Vuelve al paso 2 sin BC y con lo ya capturado | [ ] |
+| 15.2 | Agregar BC, identificación de Laura → Buscar cliente. En Datos adicionales, pulsa Regresar | Vuelve al paso 2 sin BC | [ ] |
+| 15.3 | Agregar BC otra vez, llega a Datos adicionales. RFC `PUSL920521AB1`, domicilio vacío → Continuar | "Las fechas no coinciden: fecha de nacimiento 20/05/1992, RFC 21/05/92, CURP 20/05/92." RFC en rojo | [ ] |
+| 15.4 | Corrige el RFC y captura solo la calle → Continuar | Pide CP, estado, municipio, colonia y número exterior | [ ] |
+| 15.5 | **Limpiar domicilio** → Continuar | Pasa a Contacto sin pedir domicilio | [ ] |
+| 15.6 | Contacto: solo lada `55` → Continuar | "La lada y el teléfono deben sumar 10 dígitos." | [ ] |
+| 15.7 | Borra la lada, todo vacío → Continuar | Vuelve al paso 2 con el BC en la lista, SIN COINCIDENCIA. Ver detalle: Domicilio y Contacto "No capturado" | [ ] |
+| 15.8 | **Editar** el BC, llega a Contacto, captura un teléfono y pulsa Regresar | El BC sigue en la lista con Contacto "No capturado" | [ ] |
+| 15.9 | Figuras jurídicas `0`, resto de datos → Continuar | Confirmación: Domicilio y Contacto del BC "No capturado" | [ ] |
+| 15.10 | Declaración y confirmar | Comprobante: Domicilio y Contacto del BC "No capturado" | [ ] |
+| 15.11 | BD: `av_operacion_bc` del folio | Un renglón; domicilio, lada, teléfono y email en NULL | [ ] |
+
+---
+
 ## Lo que esta prueba no cubre en local
 
 - **Listas negras de la PM:** EM003 no tiene activa la regla 5 de listas, así que la razón social no se valida en listas en local (los BC sí, con `LISTAS_SIMULADAS`).
@@ -440,5 +460,6 @@ Al terminar, deja el seed sin opciones (14.1).
 | 12 Fase 3a | | | |
 | 13 Fase 3b | | | |
 | 14 Permiso alta PM | | | |
+| 15 BC sin domicilio ni contacto | | | |
 
 Probó: ____________________ · Fecha: ____________
