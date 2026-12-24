@@ -17,6 +17,7 @@
  * 2026-12-17 Osiris Quiroz: combos con búsqueda (select2) en AV PF y PM.
  * 2026-12-21 Osiris Quiroz: domicilio opcional (form con data-dom-opcional="1", BC): sus campos son obligatorios solo si se
  *   captura alguno. AVForm.diferenciaFechas: fecha de nacimiento, RFC y CURP coherentes entre sí.
+ * 2026-12-24 Osiris Quiroz: combo con búsqueda también en País de Emisión de la identificación (frmBusquedaCliente).
  */
 (function ($) {
     var CSS = ".av-req{color:#dd4b39;font-weight:bold;margin-left:3px}" +
@@ -73,10 +74,12 @@
     // Convierte en combo con búsqueda los combos grandes de los formularios AV.
     function combosConBusqueda() {
         if (!$.fn.select2) return;
-        $("form.av-form select").each(function () {
+        $("form.av-form select, #frmBusquedaCliente #cboEmision").each(function () {
             var el = this;
-            if (el.multiple || conBusqueda(el) || !($(el).hasClass("select2") || el.options.length > MIN_OPCIONES)) return;
+            if (el.multiple || conBusqueda(el) || $(el).hasClass("tel-pais-cbo") || !($(el).hasClass("select2") || el.options.length > MIN_OPCIONES)) return;
             $(el).select2({ width: "100%", language: "es" }); // estilos: los de la App (select2.css + AdminLTE.css)
+            // Identificación (jquery.validate): al elegir se quita el aviso de obligatorio.
+            if (el.id === "cboEmision") $(el).on("change", function () { if (el.value && $(el.form).data("validator")) $(el).valid(); });
             // Los scripts de domicilio (ajx.js) cambian las opciones sin avisar: se vuelve a pintar el texto mostrado.
             if (window.MutationObserver) {
                 var pendiente = false;

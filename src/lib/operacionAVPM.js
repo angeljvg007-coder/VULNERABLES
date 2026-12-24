@@ -19,6 +19,7 @@
 const pool = require("../database");
 const catalogosAV = require("./catalogosAV");
 const operacionAV = require("./operacionAV");
+const telefonoPais = require("./telefonoPais");
 const listas = require("./Apis/Listas");
 
 const RE_RFC_PM = /^[A-ZÑ&]{3}\d{6}[A-Z0-9]{3}$/;     // RFC de persona moral mexicana: 12 posiciones
@@ -166,14 +167,13 @@ module.exports = {
         d.pais_desc = pais.length ? pais[0].pais : "";
         d.domicilio = operacionAV.textoDomicilio(d);
 
-        d.telefono_clave_pais = may(body.cboTelClavePais, 2);
-        d.telefono = txt(body.txtTelefono, 13).replace(/[^\d]/g, "");
+        // 2026-12-24 Osiris Quiroz: teléfono con país; los dígitos son los de su país (telefonoPais.js)
+        const tel = telefonoPais.lee(body);
+        const errorTel = await telefonoPais.valida(tel);
+        Object.assign(d, { telefono_clave_pais: tel.telefono_clave_pais, telefono: tel.telefono, telefono_texto: tel.telefono_texto });
         d.email = txt(body.txtEmail, 60);
         d.web = txt(body.txtWeb, 45);
-        if (!d.telefono_clave_pais || !(await existe("select 1 from cat_paises where cod_iso2 = ?", [d.telefono_clave_pais]))) {
-            e("#cboTelClavePais", P + "selecciona la clave de país del teléfono.");
-        }
-        if (!/^\d{10,12}$/.test(d.telefono)) e("#txtTelefono", P + "el teléfono debe tener de 10 a 12 dígitos, con lada.");
+        if (errorTel) e("#txtTelefono", P + errorTel);
         if (d.email && !RE_EMAIL.test(d.email)) e("#txtEmail", P + "el correo electrónico no es válido.");
         return { errores, campos, datos: d };
     },

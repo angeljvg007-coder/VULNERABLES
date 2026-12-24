@@ -39,8 +39,9 @@ $(document).ready(function () {
 
     $("#frmAVBCContacto").on("submit", function (e) {
         valida(e, $(this), function (err) {
-            var l = $("#txtLada").val(), t = $("#txtTelefono").val();
-            if ((l || t) && !(/^\d{2,3}$/.test(l) && /^\d+$/.test(t) && (l + t).length === 10)) err("#txtTelefono", "La lada y el teléfono deben sumar 10 dígitos.");
+            // 2026-12-24 Osiris Quiroz: teléfono con país (telefono-pais.js); opcional
+            var tel = TelPais.error(true);
+            if (tel) err("#txtTelefono", tel);
             if ($("#txtEmail").val() && !RE_EMAIL.test($("#txtEmail").val())) err("#txtEmail", "Captura un email válido.");
         });
     });

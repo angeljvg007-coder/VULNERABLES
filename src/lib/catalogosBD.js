@@ -122,9 +122,6 @@ module.exports = {
         return await pool.query("select cod_plantilla, nombre_plantilla, b.descripcion tipo_plantilla from plantilla_recibos a inner join cat_tipo_recibo b on(b.cod_recibo = a.tipo) where cod_empresa = ?", params);
     },
     // DB-0011: clave ISO de 2 letras del país del teléfono (Anexo 9)
-    Cat_paises_iso2: async function(){
-        return await pool.query("Select cod_iso2 as id, concat(pais, ' (', cod_iso2, ')') as descripcion FROM cat_paises where ifnull(cod_iso2,'') <> '' order by pais");
-    },
     Cat_paises: async function(){
         return await pool.query("Select cod_pais, pais FROM cat_paises order by pais");
     },

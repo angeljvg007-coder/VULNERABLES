@@ -45,17 +45,10 @@
              cboNacionalidad: {
                 required: true,
            },
-           txtLada: {
-                 required: true,
-                 digits: true,
-                 minlength:2,
-                 maxlength:3
-           },
+                  // 2026-12-24 Osiris Quiroz: teléfono con país (telefono-pais.js)
                   txtTelefono: {
                         required: true,
-                        digits: true,
-                        minlength:7,
-                        maxlength:8
+                        telefonoPais: true
                   },
                   
                    txtCalle:{
@@ -130,17 +123,8 @@
                      
                      }, 
                      txtTelefono:{
-                         required: "Debes de capturar la Lada",
-                         minlength: $.format("Mínimo 2 dígitos"),
-                         maxlength: $.format("Máximo 3 dígitos"),
-                         digits:"Solo se permiten números" 
-                    },
-                   txtTelefono:{
-                        required: "Debes de capturar el Teléfono",
-                        minlength: $.format("Mínimo 7 dígitos"),
-                        maxlength: $.format("Máximo 18 dígitos"),
-                        digits:"Solo se permiten números" 
-                   },
+                          required: "Debes de capturar el Teléfono"
+                     },
                    txtCP: {
                         required: "Debes capturar el CP",
                         digits: "Solo se admiten números"  ,      

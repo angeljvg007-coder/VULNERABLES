@@ -26,9 +26,11 @@
  *   Decisiones en docs/actividades-vulnerables/vehiculos-viii-vs-sistema.md.
  * 2026-12-21 Osiris Quiroz: observaciones del 18-dic (observaciones-18dic26-vs-instructivo.md): email opcional en PF y BC;
  *   domicilio y teléfono del BC opcionales; fecha de nacimiento, RFC y CURP deben coincidir también en PF y BC.
+ * 2026-12-24 Osiris Quiroz: DB-0021 teléfono con país (telefonoPais.js): número completo en telefono, lada vacía en lo nuevo.
  */
 const pool = require("../database");
 const catalogosAV = require("./catalogosAV");
+const telefonoPais = require("./telefonoPais");
 
 const TIPO_SERVICIO_AV = "AV";
 const FRACCION_BLINDAJE = "IX";
@@ -159,15 +161,13 @@ function validaAdicionalesDomicilio(d, prefijo, errores, fecNac, domicilioOpcion
 }
 
 function leeContacto(body) {
-    return { lada: txt(body.txtLada, 3), telefono: txt(body.txtTelefono, 8), email: txt(body.txtEmail, 100) };
+    return Object.assign(telefonoPais.lee(body), { email: txt(body.txtEmail, 100) });
 }
 
-// telefonoOpcional (BC): se acepta sin lada ni teléfono. El email es opcional para todos; si se captura, debe ser válido.
-function validaContacto(c, prefijo, errores, telefonoOpcional) {
-    if (telefonoOpcional && !c.lada && !c.telefono) { /* sin teléfono */ }
-    else if (!/^\d{2,3}$/.test(c.lada) || !/^\d+$/.test(c.telefono) || (c.lada + c.telefono).length !== 10) {
-        errores.push(prefijo + "La lada (2 o 3 dígitos) y el teléfono deben sumar 10 dígitos.");
-    }
+// telefonoOpcional (BC): se acepta sin teléfono. El email es opcional para todos; si se captura, debe ser válido.
+async function validaContacto(c, prefijo, errores, telefonoOpcional) {
+    const e = await telefonoPais.valida(c, telefonoOpcional);
+    if (e) errores.push(prefijo ? prefijo + e : e.charAt(0).toUpperCase() + e.substring(1));
     if (c.email && !RE_EMAIL.test(c.email)) errores.push(prefijo + "Captura un email válido.");
 }
 
@@ -255,6 +255,18 @@ async function escribeDetallePreoperacion(conn, k, folio, esPM, datos) {
              c.lada + c.telefono, c.nacionalidad, c.pais_nacimiento, c.actividad_economica, c.origen_recursos,
              k.cod_empresa, k.cod_transmisor, k.cod_corresponsal, folio]);
     }
+    // DB-0021: copia del país del teléfono del cliente, para que el aviso no cambie si después se edita el expediente.
+    if (esPM) {
+        await conn.query(
+            "update av_operacion a inner join remesas_out r on (r.cod_empresa = a.cod_empresa and r.cve_cobro = a.folio and r.cod_transmisor = ? and r.cod_corresponsal = ?) " +
+            "inner join pm_datos_generales p on (p.cod_empresa = a.cod_empresa and p.cod_pm = a.cod_cliente) " +
+            "set a.telefono_clave_pais = p.telefono_clave_pais, r.telefono_remitente = p.telefono " +
+            "where a.cod_empresa = ? and a.folio = ? and a.status = 'F' and r.status = 'F'",
+            [k.cod_transmisor, k.cod_corresponsal, k.cod_empresa, folio]);
+    } else {
+        await conn.query("update av_operacion set telefono_clave_pais = ? where cod_empresa = ? and folio = ? and status = 'F'",
+            [c.telefono_clave_pais || null, k.cod_empresa, folio]);
+    }
     await conn.query(
         // DB-0018 (2026-12-17): datos de la fr. VIII (tipo, número de serie, bandera, matrícula, sin placas/REPUVE).
         "update av_operacion set veh_marca = ?, veh_modelo = ?, veh_anio = ?, veh_vin = ?, veh_repuve = ?, veh_placas = ?, " +
@@ -273,13 +285,13 @@ async function escribeDetallePreoperacion(conn, k, folio, esPM, datos) {
             "insert into av_operacion_bc (cod_empresa, folio, consecutivo, cod_cliente_origen, tipo_identificacion, num_identificacion, fec_expedicion, " +
             " anio_expedicion, fec_vencimiento, anio_vencimiento, pais_emision, nombre, apaterno, amaterno, fec_nacimiento, pais_nacimiento, nacionalidad, " +
             " genero, rfc, curp, tipo_domicilio, pais, cp, cod_estado, cod_municipio, cod_asentamiento, estado, municipio, asentamiento, ciudad, calle, " +
-            " no_ext, no_int, domicilio, lada, telefono, email, resultado_listas) " +
-            "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " no_ext, no_int, domicilio, lada, telefono, telefono_clave_pais, email, resultado_listas) " +
+            "values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [k.cod_empresa, folio, i + 1, bc.cod_cliente_origen, bc.tipo_identificacion, bc.num_identificacion, bc.fec_expedicion, bc.anio_expedicion,
              bc.fec_vencimiento, bc.anio_vencimiento, bc.pais_emision, bc.nombre, bc.apaterno, bc.amaterno || null, bc.fec_nacimiento,
              bc.pais_nacimiento, bc.nacionalidad, bc.genero, bc.rfc, bc.curp, bc.tipo_domicilio || null, bc.pais || null, bc.cp || null, bc.cod_estado || null,
              bc.cod_municipio || null, bc.cod_asentamiento || null, bc.estado || null, bc.municipio || null, bc.asentamiento || null, bc.ciudad || null,
-             bc.calle || null, bc.no_ext || null, bc.no_int || null, bc.domicilio || null, bc.lada || null, bc.telefono || null, bc.email || null, bc.resultado_listas]);
+             bc.calle || null, bc.no_ext || null, bc.no_int || null, bc.domicilio || null, bc.lada || null, bc.telefono || null, bc.telefono_clave_pais || null, bc.email || null, bc.resultado_listas]);
     }
 }
 
@@ -454,7 +466,7 @@ module.exports = {
             origen_recursos: txt(body.cboOrigen, 10),
         });
         validaAdicionalesDomicilio(cliente, "", errores, (req.session.Identificacion || {}).FechaNacimientoC);
-        validaContacto(cliente, "", errores);
+        await validaContacto(cliente, "", errores);
         if (!cliente.actividad_economica) errores.push("Selecciona la actividad económica.");
         if (!cliente.origen_recursos) errores.push("Selecciona el origen de los recursos.");
 
@@ -781,7 +793,7 @@ module.exports = {
                 cboColonia: e.cod_asentamiento ? e.cod_asentamiento + "|" + e.cp : "", txtEstado: e.estado, txtMunicipio: e.municipio, txtColonia: e.asentamiento,
                 txtCiudad: e.ciudad, txtCalle: e.calle, txtNumExt: e.no_ext, txtNumInt: e.no_int,
             },
-            contactoBody: { txtLada: e.lada, txtTelefono: e.telefono, txtEmail: e.email },
+            contactoBody: { cboTelClavePais: e.telefono_clave_pais || telefonoPais.PAIS_DEFAULT, txtTelefono: telefonoPais.numeroCompleto(e), txtEmail: e.email },
         };
     },
 
@@ -830,10 +842,10 @@ module.exports = {
     },
 
     // 9.3 Contacto
-    validarBCContacto: function (body) {
+    validarBCContacto: async function (body) {
         const errores = [];
         const c = leeContacto(body || {});
-        validaContacto(c, PREFIJO_BC, errores, true);
+        await validaContacto(c, PREFIJO_BC, errores, true);
         return { errores, contacto: c };
     },
 
@@ -844,7 +856,7 @@ module.exports = {
         (await module.exports.validarBCIdentificacion(req, ident)).forEach(e => errores.push(e));
         const rd = await module.exports.validarBCDatos(req, captura.datosBody, ident.FechaNacimientoC);
         rd.errores.forEach(e => errores.push(e));
-        const rc = module.exports.validarBCContacto(captura.contactoBody);
+        const rc = await module.exports.validarBCContacto(captura.contactoBody);
         rc.errores.forEach(e => errores.push(e));
         const bc = Object.assign({
             cod_cliente_origen: captura.cod_cliente_origen || null,
@@ -988,9 +1000,9 @@ module.exports = {
                     [k.cod_empresa, cte.cod_cliente, c.lada, c.telefono, c.tipo_domicilio, c.pais, c.cod_estado, c.cod_municipio, c.cod_asentamiento,
                      c.ciudad, c.cp, c.estado, c.municipio, c.asentamiento, c.calle, c.no_ext, c.no_int, c.nacionalidad, c.pais_nacimiento, 0,
                      c.actividad_economica, c.genero]);
-                // Email vacío (opcional): se conserva el que ya tenga el expediente.
-                await conn.query("update clientes set email = ifnull(nullif(?, ''), email), rfc = ?, curp = ? where cod_empresa = ? and cod_cliente = ?",
-                    [c.email, c.rfc, c.curp, k.cod_empresa, cte.cod_cliente]);
+                // Email vacío (opcional): se conserva el que ya tenga el expediente. DB-0021: país del teléfono.
+                await conn.query("update clientes set email = ifnull(nullif(?, ''), email), rfc = ?, curp = ?, telefono_clave_pais = ? where cod_empresa = ? and cod_cliente = ?",
+                    [c.email, c.rfc, c.curp, c.telefono_clave_pais, k.cod_empresa, cte.cod_cliente]);
             }
             // Se vuelve a escribir el detalle (por si cambió desde que se guardó en la preoperación) y se confirma.
             await escribeDetallePreoperacion(conn, k, folio, esPM, datos);
@@ -1093,13 +1105,15 @@ module.exports = {
             "select b.consecutivo, trim(concat(b.nombre, ' ', b.apaterno, ' ', ifnull(b.amaterno, ''))) as nombre, " +
             " date_format(b.fec_nacimiento, '%d/%m/%Y') as fec_nacimiento, i.identificacion, b.num_identificacion, b.rfc, b.curp, " +
             " n.pais as pais_nacimiento, case when nac.gentilicio = '' then nac.pais else nac.gentilicio end as nacionalidad, " +
-            " b.domicilio, b.lada, b.telefono, b.email, b.resultado_listas " +
+            " b.domicilio, b.lada, b.telefono, b.telefono_clave_pais, ptel.clave_telefonica, b.email, b.resultado_listas " +
             "from av_operacion_bc b " +
             "left join cat_identificaciones i on (i.id_identificacion = b.tipo_identificacion) " +
             "left join cat_paises n on (n.cod_pais = b.pais_nacimiento) " +
             "left join cat_paises nac on (nac.cod_pais = b.nacionalidad) " +
+            "left join cat_paises ptel on (ptel.cod_iso2 = b.telefono_clave_pais) " +
             "where b.cod_empresa = ? and b.folio = ? order by b.consecutivo",
             [cod_empresa, folio]) : [];
+        operacion.bcs.forEach(b => { b.telefono_texto = telefonoPais.texto(b, b.clave_telefonica); });
         return operacion;
     },
 

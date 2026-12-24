@@ -26,6 +26,7 @@ const fn_pld = require("../lib/reglas_pld_in");
 const catalogosBD = require("../lib/catalogosBD");
 const catalogosAV = require("../lib/catalogosAV");
 const operacionAV = require("../lib/operacionAV");
+const telefonoPais = require("../lib/telefonoPais");
 const operacionAVPM = require("../lib/operacionAVPM");
 const listas = require("../lib/Apis/Listas");
 
@@ -385,8 +386,8 @@ async function renderPM(req, res, seccion, extra = {}) {
         ctx.dataCtrl = { tipoConstitucion: b.cboTipoCtrl1 || "N", pais: b.cboPaisCtrl1 || "MEX", cboEstado: b.cboEstadoCtrl1 || "",
             cboMunicipio: b.cboMunicipioCtrl1 || "", txtEstado: b.txtEstadoCtrl1 || "", txtMunicipio: b.txtMunicipioCtrl1 || "" };
     } else if (seccion === "domicilio") {
-        ctx.result_clave_pais_tel = await catalogosBD.Cat_paises_iso2();
-        ctx.data = Object.assign(dataDomicilio(b), { cboTelClavePais: b.cboTelClavePais || "MX", txtTelefono: b.txtTelefono || "",
+        ctx.result_paises_tel = await telefonoPais.paises();
+        ctx.data = Object.assign(dataDomicilio(b), { cboTelClavePais: b.cboTelClavePais || telefonoPais.PAIS_DEFAULT, txtTelefono: b.txtTelefono || "",
             txtEmail: b.txtEmail || "", txtWeb: b.txtWeb || "" });
     } else if (seccion === "cuenta") {
         const pais = b.cboPaisOrigenCuenta || "MEX";
@@ -629,24 +630,25 @@ router.post(BASE + '/bc/new-datos', isLoggedIn, async (req, res) => {
 });
 
 // 9.3 Contacto; al continuar se valida en listas negras y el BC entra a la lista
-function renderBCContacto(req, res, extra = {}) {
+async function renderBCContacto(req, res, extra = {}) {
     const cap = req.session.avBCCaptura || {};
     const b = extra.body || cap.contactoBody || {};
-    renderBC(req, res, "blindaje-bc-contacto", Object.assign({ data: { lada: b.txtLada || "", telefono: b.txtTelefono || "", email: b.txtEmail || "" } }, extra));
+    renderBC(req, res, "blindaje-bc-contacto", Object.assign({ result_paises_tel: await telefonoPais.paises(),
+        data: { telefono_clave_pais: b.cboTelClavePais || telefonoPais.PAIS_DEFAULT, telefono: b.txtTelefono || "", email: b.txtEmail || "" } }, extra));
 }
 
-router.get(BASE + '/bc/contacto', isLoggedIn, (req, res) => {
+router.get(BASE + '/bc/contacto', isLoggedIn, async (req, res) => {
     const cap = capturaBC(req, res);
     if (!cap) return;
     if (!cap.ident || !cap.datosBody) return res.redirect(BASE + '/bc/datos');
-    renderBCContacto(req, res);
+    await renderBCContacto(req, res);
 });
 
 router.post(BASE + '/bc/new-contacto', isLoggedIn, async (req, res) => {
     const cap = capturaBC(req, res);
     if (!cap) return;
     if (!cap.ident || !cap.datosBody) return res.redirect(BASE + '/bc/datos');
-    const rc = operacionAV.validarBCContacto(req.body);
+    const rc = await operacionAV.validarBCContacto(req.body);
     if (rc.errores.length) return renderBCContacto(req, res, { alert_message: rc.errores.join(" "), body: req.body });
     cap.contactoBody = Object.assign({}, req.body);
 

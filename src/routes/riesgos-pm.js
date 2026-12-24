@@ -1,5 +1,6 @@
 const express = require("express");
 const pool = require("../database");
+const telefonoPais = require('../lib/telefonoPais'); // 2026-12-24 Osiris Quiroz: DB-0021
 const multer = require("multer");
 const fs = require('fs');
 const path = require("path");
@@ -1408,7 +1409,7 @@ router.post('/riesgos/catalogos/ajx/updPagos-pm',isLoggedIn,  async (req, res)=>
           if (seccion == 1) {
               result_naturaleza = await catalogosAV.vigentes(catalogosAV.CATALOGOS.NATURALEZA_JURIDICA, catalogosAV.hoy());
               result_tipo_pm = await catalogosAV.vigentes(catalogosAV.CATALOGOS.TIPO_PERSONA_MORAL, catalogosAV.hoy());
-              result_clave_pais_tel = await CatalogosBD.Cat_paises_iso2();
+              result_clave_pais_tel = await telefonoPais.paises();
           }
           catalogos = {
               result_naturaleza,

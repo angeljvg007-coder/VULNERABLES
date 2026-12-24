@@ -4,8 +4,9 @@
 <link rel="stylesheet" href="/js/plugins/select2/select2.css">
 <script src="/js/plugins/select2/select2.min.js"></script>
 <script src="/js/plugins/select2/i18n/es.js"></script>
-<script src="/js/FormsValidations/AVFormulario.js?v=2.1"></script>
-<script src="/js/FormsValidations/BlindajePMNueva.js?v=1.1"></script>
+<script src="/js/funciones/telefono-pais.js?v=1.1"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=2.3"></script>
+<script src="/js/FormsValidations/BlindajePMNueva.js?v=1.2"></script>
 <div class="row">
   <div class="col-sm-4">
     {{> av-cotizacion op=op}}
@@ -21,16 +22,9 @@
 
           <div class="av-seccion">Contacto</div>
           <div class="row">
-            <div class="col-sm-4"><div class="form-group">
-              <label for="cboTelClavePais">Clave de país del teléfono</label>
-              <select id="cboTelClavePais" name="cboTelClavePais" class="form-control select2" required>
-                {{#select data.cboTelClavePais}}<option value="">Selecciona...</option>{{#each result_clave_pais_tel}}<option value="{{id}}">{{descripcion}}</option>{{/each}}{{/select}}
-              </select>
-            </div></div>
-            <div class="col-sm-4"><div class="form-group">
-              <label for="txtTelefono">Teléfono</label>
-              <input type="text" id="txtTelefono" name="txtTelefono" class="form-control" maxlength="12" inputmode="numeric" placeholder="10 a 12 dígitos, con lada" value="{{data.txtTelefono}}" required>
-            </div></div>
+            <div class="col-sm-6">
+              {{> telefono-pais paises=result_paises_tel pais=data.cboTelClavePais numero=data.txtTelefono requerido=true}}
+            </div>
           </div>
           <div class="row">
             <div class="col-sm-6"><div class="form-group">

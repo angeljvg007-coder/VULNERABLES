@@ -3,9 +3,10 @@
 <link rel="stylesheet" href="/js/plugins/select2/select2.css">
 <script src="/js/plugins/select2/select2.min.js"></script>
 <script src="/js/plugins/select2/i18n/es.js"></script>
-<script src="/js/FormsValidations/AVFormulario.js?v=2.1"></script>
+<script src="/js/funciones/telefono-pais.js?v=1.1"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=2.3"></script>
 <script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.2"></script>
-<script src="/js/FormsValidations/BlindajeValidation.js?v=2.1"></script>
+<script src="/js/FormsValidations/BlindajeValidation.js?v=2.2"></script>
 <div class="row">
   <div class="col-sm-4">
     {{> av-cotizacion op=op}}
@@ -56,16 +57,10 @@
 
           <hr>
           <h5>Datos de contacto</h5>
-          <small class="text-muted">Para CDMX, Guadalajara y Monterrey la lada es de 2 dígitos. Lada + teléfono = 10 dígitos.</small>
           <div class="row">
-            <div class="col-sm-2"><div class="form-group">
-              <label for="txtLada">Lada</label>
-              <input type="text" id="txtLada" name="txtLada" class="form-control OnlyNumbers" maxlength="3" value="{{data.lada}}" required>
-            </div></div>
-            <div class="col-sm-4"><div class="form-group">
-              <label for="txtTelefono">Teléfono</label>
-              <input type="text" id="txtTelefono" name="txtTelefono" class="form-control OnlyNumbers" maxlength="8" value="{{data.telefono}}" required>
-            </div></div>
+            <div class="col-sm-6">
+              {{> telefono-pais paises=result_paises_tel pais=data.telefono_clave_pais numero=data.telefono requerido=true}}
+            </div>
             <div class="col-sm-6"><div class="form-group">
               <label for="txtEmail">Email</label>
               <input type="email" id="txtEmail" name="txtEmail" class="form-control" maxlength="100" style="text-transform:none" value="{{data.email}}">
@@ -111,7 +106,7 @@
                 <dt>Género</dt><dd>{{data.bc.genero_desc}}</dd>
                 <dt>RFC / CURP</dt><dd>{{data.bc.rfc}} / {{data.bc.curp}}</dd>
                 <dt>Domicilio</dt><dd>{{#if data.bc.domicilio}}{{data.bc.domicilio}}{{else}}No capturado{{/if}}</dd>
-                <dt>Contacto</dt><dd>{{> av-contacto lada=data.bc.lada telefono=data.bc.telefono email=data.bc.email}}</dd>
+                <dt>Contacto</dt><dd>{{> av-contacto telefono_texto=data.bc.telefono_texto email=data.bc.email}}</dd>
                 {{#if data.bc.cod_cliente_origen}}<dt>Origen</dt><dd>Datos precargados de un cliente existente</dd>{{/if}}
               </dl>
               <button type="button" id="btnEditarBC" class="btn btn-default btn-sm"><i class="fa fa-pencil"></i> Editar beneficiario controlador</button>

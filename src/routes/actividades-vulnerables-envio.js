@@ -38,6 +38,7 @@ const fn_pld = require("../lib/reglas_pld_in");
 const catalogosBD = require("../lib/catalogosBD");
 const catalogosAV = require("../lib/catalogosAV");
 const operacionAV = require("../lib/operacionAV");
+const telefonoPais = require("../lib/telefonoPais");
 const listas = require("../lib/Apis/Listas");
 
 const C = catalogosAV.CATALOGOS;
@@ -290,7 +291,8 @@ async function renderPaso3(req, res, extra = {}) {
         cboMuncipio: val("cboMunicipio", dataCliente.cod_municipio), cboColonia: val("cboColonia", dataCliente.cod_asentamiento ? dataCliente.cod_asentamiento + "|" + dataCliente.cp : ""),
         txtEstado: val("txtEstado", dataCliente.estado), txtMunicipio: val("txtMunicipio", dataCliente.municipio), txtColonia: val("txtColonia", dataCliente.asentamiento),
         ciudad: val("txtCiudad", dataCliente.ciudad), calle: val("txtCalle", dataCliente.calle), noext: val("txtNumExt", dataCliente.no_ext), noint: val("txtNumInt", dataCliente.no_int),
-        lada: val("txtLada", dataCliente.lada), telefono: val("txtTelefono", dataCliente.telefono), email: val("txtEmail", dataCliente.email),
+        // DB-0021: número completo; un cliente anterior trae la lada aparte y sin país (se propone México)
+        telefono_clave_pais: val("cboTelClavePais", dataCliente.telefono_clave_pais || telefonoPais.PAIS_DEFAULT), telefono: val("txtTelefono", telefonoPais.numeroCompleto(dataCliente)), email: val("txtEmail", dataCliente.email),
         actividad: val("cboActividad", actCliente ? actCliente.clave : ""), origen: val("cboOrigen"),
         // Sin BC capturado la respuesta solo puede ser "No": el "Sí" abre su captura.
         optBC: bc ? val("optBC", "1") : "0",
@@ -298,7 +300,7 @@ async function renderPaso3(req, res, extra = {}) {
         veh: operacionAV.dataVehiculo(val),
     };
     res.render("actividades-vulnerables/blindaje-paso3", Object.assign({
-        folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, data,
+        folio_operacion: req.session.folio_operacion_av, op: req.session.avOp, data, result_paises_tel: await telefonoPais.paises(),
         result_paisesNac: persona.result_paisesNac, result_genero: persona.result_genero, result_actividad, result_origen,
     }, catVehiculo, extra));
 }
@@ -441,24 +443,25 @@ router.post('/actividades-vulnerables/bc/new-datos', isLoggedIn, async (req, res
 });
 
 // 9.3 Contacto; al continuar se valida en listas negras y se regresa al paso 3
-function renderBCContacto(req, res, extra = {}) {
+async function renderBCContacto(req, res, extra = {}) {
     const cap = req.session.avBCCaptura || {};
     const b = extra.body || cap.contactoBody || {};
-    renderBC(req, res, "blindaje-bc-contacto", Object.assign({ data: { lada: b.txtLada || "", telefono: b.txtTelefono || "", email: b.txtEmail || "" } }, extra));
+    renderBC(req, res, "blindaje-bc-contacto", Object.assign({ result_paises_tel: await telefonoPais.paises(),
+        data: { telefono_clave_pais: b.cboTelClavePais || telefonoPais.PAIS_DEFAULT, telefono: b.txtTelefono || "", email: b.txtEmail || "" } }, extra));
 }
 
-router.get('/actividades-vulnerables/bc/contacto', isLoggedIn, (req, res) => {
+router.get('/actividades-vulnerables/bc/contacto', isLoggedIn, async (req, res) => {
     const cap = capturaBC(req, res);
     if (!cap) return;
     if (!cap.ident || !cap.datosBody) return res.redirect('/actividades-vulnerables/bc/datos');
-    renderBCContacto(req, res);
+    await renderBCContacto(req, res);
 });
 
 router.post('/actividades-vulnerables/bc/new-contacto', isLoggedIn, async (req, res) => {
     const cap = capturaBC(req, res);
     if (!cap) return;
     if (!cap.ident || !cap.datosBody) return res.redirect('/actividades-vulnerables/bc/datos');
-    const rc = operacionAV.validarBCContacto(req.body);
+    const rc = await operacionAV.validarBCContacto(req.body);
     if (rc.errores.length) return renderBCContacto(req, res, { alert_message: rc.errores.join(" "), body: req.body });
     cap.contactoBody = Object.assign({}, req.body);
 

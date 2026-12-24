@@ -3,6 +3,7 @@ const { session } = require("passport");
 
 const router = express.Router();
 const pool = require("../database");
+const telefonoPais = require('../lib/telefonoPais'); // 2026-12-24 Osiris Quiroz: DB-0021
 const { isLoggedIn } = require("../lib/auth");
 const fn = require("../lib/catalogosFunctions");
 const url = require('url');
@@ -629,8 +630,9 @@ router.all('/pld/detalleRemitente', isLoggedIn, async (req, res)=>{
             nombre: resultCliente[0].nombre_cliente,
             apaterno: resultCliente[0].apaterno_cliente,
             amaterno: resultCliente[0].amaterno_cliente,
-            telefono: resultCliente[0].telefono,
-            lada: resultCliente[0].lada,
+            telefono: telefonoPais.numeroCompleto(resultCliente[0]),
+            telefono_clave_pais: resultCliente[0].telefono_clave_pais,
+            paises_tel: await telefonoPais.paises(),
             fechanacimiento : resultCliente[0].fecha_nacimiento,
             paisNacimiento : resultCliente[0].cod_pais_nacimiento,
             nacionalidad : resultCliente[0].cod_nacionalidad,
@@ -792,8 +794,9 @@ router.all('/pld/detalleRemitente', isLoggedIn, async (req, res)=>{
             nombre: resultCliente[0].nombre_cliente,
             apaterno: resultCliente[0].apaterno_cliente,
             amaterno: resultCliente[0].amaterno_cliente,
-            telefono: resultCliente[0].telefono,
-            lada: resultCliente[0].lada,
+            telefono: telefonoPais.numeroCompleto(resultCliente[0]),
+            telefono_clave_pais: resultCliente[0].telefono_clave_pais,
+            paises_tel: await telefonoPais.paises(),
             fechanacimiento : resultCliente[0].fecha_nacimiento,
             paisNacimiento : resultCliente[0].cod_pais_nacimiento,
             nacionalidad : resultCliente[0].cod_nacionalidad,
@@ -955,8 +958,9 @@ router.all('/pld/detalleRemitente', isLoggedIn, async (req, res)=>{
               nombre: resultCliente[0].nombre_cliente,
               apaterno: resultCliente[0].apaterno_cliente,
               amaterno: resultCliente[0].amaterno_cliente,
-              telefono: resultCliente[0].telefono,
-              lada: resultCliente[0].lada,
+              telefono: telefonoPais.numeroCompleto(resultCliente[0]),
+              telefono_clave_pais: resultCliente[0].telefono_clave_pais,
+              paises_tel: await telefonoPais.paises(),
               fechanacimiento : resultCliente[0].fecha_nacimiento,
               paisNacimiento : resultCliente[0].cod_pais_nacimiento,
               nacionalidad : resultCliente[0].cod_nacionalidad,

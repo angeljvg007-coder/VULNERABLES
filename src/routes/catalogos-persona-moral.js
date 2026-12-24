@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../database");
+const telefonoPais = require('../lib/telefonoPais'); // 2026-12-24 Osiris Quiroz: DB-0021
 const multer = require("multer");
 const fs = require('fs');
 const path = require("path");
@@ -91,7 +92,7 @@ async function  GetCatalogosGenerales(req, seccion, claveActividadPM)
     if (seccion == 1) {
         result_naturaleza = await catalogosAV.vigentes(catalogosAV.CATALOGOS.NATURALEZA_JURIDICA, catalogosAV.hoy());
         result_tipo_pm = await catalogosAV.vigentes(catalogosAV.CATALOGOS.TIPO_PERSONA_MORAL, catalogosAV.hoy());
-        result_clave_pais_tel = await CatalogosBD.Cat_paises_iso2();
+        result_clave_pais_tel = await telefonoPais.paises();
     }
     catalogos = {
         result_naturaleza,
@@ -969,6 +970,13 @@ router.post('/mantenimiento/persona-moral/addgeneralesProcess', isLoggedIn, asyn
         let errorGiro = await catalogosAV.validaActividadPM(req.user.IdEmpresaCliente, data.cod_actividad);
         if (errorGiro != "") {
             fn.errores.push(errorGiro);
+        }
+        // 2026-12-24 Osiris Quiroz: DB-0020 los dígitos del teléfono son los de su país
+        if (data.telefono != "" && data.telefono_clave_pais != "") {
+            const tel = telefonoPais.lee(req.body);
+            const errorTel = await telefonoPais.valida(tel);
+            if (errorTel) fn.errores.push("- " + errorTel);
+            data.telefono = tel.telefono;
         }
         if ((data.nacionalidad == "" || data.nacionalidad == "MEX") && data.rfc.length != 12) {
             fn.errores.push("- El RFC de una persona moral mexicana debe tener 12 caracteres");
@@ -2221,8 +2229,8 @@ router.all('/mantenimiento/persona-moral/edit-beneficiario', isLoggedIn, async (
             nombre: resultCliente[0].nombre_cliente,
             apaterno: resultCliente[0].apaterno_cliente,
             amaterno: resultCliente[0].amaterno_cliente,
-            telefono: resultCliente[0].telefono,
-            lada: resultCliente[0].lada,
+            telefono: telefonoPais.separaLada(resultCliente[0]).telefono,
+            lada: telefonoPais.separaLada(resultCliente[0]).lada,
             fechanacimiento : resultCliente[0].fecha_nacimiento,
             pais_nacimiento : resultCliente[0].cod_pais_nacimiento,
             nacionalidad : resultCliente[0].cod_nacionalidad,

@@ -1,0 +1,3 @@
+Banderas de los países de cat_paises, una por cod_iso2 en minúsculas.
+Origen: flag-icons 7.9.0 (https://github.com/lipis/flag-icons), carpeta flags/4x3. Licencia MIT (ver LICENSE).
+Sin bandera: AN (Antillas Neerlandesas, ya no existe como país).

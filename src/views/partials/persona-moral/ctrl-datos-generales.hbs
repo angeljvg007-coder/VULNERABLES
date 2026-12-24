@@ -16,25 +16,10 @@
                         <input type="text"  name="txtNombreComercial" id="txtNombreComercial"  class="form-control" placeholder="Nombre Comercial" maxlength="100" value="{{data.nombreComercial}}"></input>      
                     </div>
                 </div>
-                <div class="col-sm-3">
-                    <label>Clave de país del teléfono</label>
-                    <div class="form-group">
-                        <select id="cboTelClavePais" name="cboTelClavePais" class="form-control select2" style="width: 100%;">
-                            {{#select data.telefono_clave_pais}}
-                                <option value="">Selecciona...</option>
-                                {{#each catalogos.result_clave_pais_tel}}
-                                    <option value="{{id}}">{{descripcion}}</option>
-                                {{/each}}
-                            {{/select}}
-                        </select>
-                    </div>
+                <div class="col-sm-5">
+                    {{!-- 2026-12-24 Osiris Quiroz: DB-0020 teléfono con país --}}
+                    {{> telefono-pais paises=catalogos.result_clave_pais_tel pais=data.telefono_clave_pais numero=data.telefono}}
                 </div>
-                <div class="col-sm-2">
-                    <label>Teléfono</label>
-                    <div class="form-group">
-                        <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="10 a 12 dígitos" maxlength="12" value="{{data.telefono}}"></input>      
-                    </div>     
-                </div> 
                     <div class="col-sm-3">
                         <label>Estatus</label>
                         <div class="form-group">

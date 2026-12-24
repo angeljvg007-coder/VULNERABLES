@@ -111,11 +111,10 @@ jQuery(function() {
                         rfcPM: true,
                         maxlength: 20
                   },
+                  // 2026-12-24 Osiris Quiroz: dígitos según el país (telefono-pais.js)
                   txtTelefono: {
                         required: true,
-                        digits: true,
-                        minlength:10,
-                        maxlength:12
+                        telefonoPais: true
                   },
                   cboTelClavePais: {
                         required: true
@@ -292,10 +291,7 @@ jQuery(function() {
                         maxlength: $.format("Se requiere 12 o 13 caracteres")      
                    },
                    txtTelefono:{
-                        required: "Debes de capturar el Teléfono",
-                        minlength: $.format("Mínimo 10 dígitos"),
-                        maxlength: $.format("Máximo 12 dígitos"),
-                        digits:"Solo se permiten números" 
+                        required: "Debes de capturar el Teléfono"
                    },
                    txtWeb:{
                         required: "Página web obligatoria",

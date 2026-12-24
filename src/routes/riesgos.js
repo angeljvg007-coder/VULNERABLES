@@ -1,5 +1,6 @@
 const express = require("express");
 const pool = require("../database");
+const telefonoPais = require('../lib/telefonoPais'); // 2026-12-24 Osiris Quiroz: DB-0021
 const multer = require("multer");
 const fs = require('fs');
 const path = require("path");
@@ -1508,8 +1509,9 @@ router.all('/riesgos/cliente/detalle', isLoggedIn, async (req, res)=>{
           nombre: resultCliente[0].nombre_cliente,
           apaterno: resultCliente[0].apaterno_cliente,
           amaterno: resultCliente[0].amaterno_cliente,
-          telefono: resultCliente[0].telefono,
-          lada: resultCliente[0].lada,
+          telefono: telefonoPais.numeroCompleto(resultCliente[0]),
+          telefono_clave_pais: resultCliente[0].telefono_clave_pais,
+          paises_tel: await telefonoPais.paises(),
           fechanacimiento : resultCliente[0].fecha_nacimiento,
           paisNacimiento : resultCliente[0].cod_pais_nacimiento,
           nacionalidad : resultCliente[0].cod_nacionalidad,
@@ -1741,8 +1743,9 @@ router.all('/riesgos/cliente/detalle', isLoggedIn, async (req, res)=>{
           nombre: resultCliente[0].nombre_cliente,
           apaterno: resultCliente[0].apaterno_cliente,
           amaterno: resultCliente[0].amaterno_cliente,
-          telefono: resultCliente[0].telefono,
-          lada: resultCliente[0].lada,
+          telefono: telefonoPais.numeroCompleto(resultCliente[0]),
+          telefono_clave_pais: resultCliente[0].telefono_clave_pais,
+          paises_tel: await telefonoPais.paises(),
           fechanacimiento : resultCliente[0].fecha_nacimiento,
           paisNacimiento : resultCliente[0].cod_pais_nacimiento,
           nacionalidad : resultCliente[0].cod_nacionalidad,
@@ -1887,8 +1890,6 @@ main:{
       nombre: req.body.txtNombreCte.toUpperCase(),
       apaterno: req.body.txtApaterno.toUpperCase(),
       amaterno: req.body.txtAmaterno.toUpperCase(),
-      telefono: req.body.txtTelefono,
-      lada: req.body.txtLada,
       fechanacimiento : req.body.txtFechaNacimiento,
       calle: req.body.txtCalle.toUpperCase(),
       noint: req.body.txtNumInt.toUpperCase(),
@@ -1917,6 +1918,13 @@ main:{
     }catch(e){
         req.flash("error_message", "Error al obtener los datos para modificar el registro del cliente"); 
     }
+    // DB-0022: teléfono con país; número completo en telefono y lada vacía. 2026-12-24 Osiris Quiroz
+    const tel = telefonoPais.lee(req.body);
+    const errorTel = await telefonoPais.valida(tel);
+    if(errorTel){
+        req.flash("error_msg", "No se guardaron los cambios: " + errorTel);
+        return res.redirect(url.format({pathname: "/riesgos/cliente/detalle",  query:{"cod": data.cod_cliente }}));
+    }
     sql = "call usp_actualiza_perfil_cliente(?)";
     let Params = [
         req.user.IdEmpresaCliente,
@@ -1924,8 +1932,8 @@ main:{
         data.nombre,
         data.apaterno,
         data.amaterno,
-        data.lada,
-        data.telefono,
+        tel.lada,
+        tel.telefono,
         TipoDomicilio,
         data.pais,
         data.cboEstado,
@@ -1947,7 +1955,8 @@ main:{
         data.genero,
         data.rfc,
         data.curp,
-        data.email
+        data.email,
+        tel.telefono_clave_pais
     ];
 
 

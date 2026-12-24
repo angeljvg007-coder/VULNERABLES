@@ -1,0 +1,14 @@
+{{!-- Teléfono con país: bandera y clave a la izquierda, número con lada a la derecha (cboTelClavePais y txtTelefono).
+     Parámetros: paises (telefonoPais.paises()), pais (2 letras; sin él queda el primero, México), numero (con lada) y
+     requerido. La pantalla carga antes select2 y /js/funciones/telefono-pais.js.
+     2026-12-24 Osiris Quiroz: DB-0020 / DB-0021 --}}
+<div class="form-group tel-pais-grupo">
+  <label for="txtTelefono">Teléfono</label>
+  <div class="tel-pais">
+    <select id="cboTelClavePais" name="cboTelClavePais" class="tel-pais-cbo" aria-label="País del teléfono">
+      {{#select pais}}{{#each paises}}<option value="{{id}}" data-clave="{{clave}}" data-min="{{min}}" data-max="{{max}}">{{pais}}</option>{{/each}}{{/select}}
+    </select>
+    <input type="text" id="txtTelefono" name="txtTelefono" class="form-control tel-pais-num" inputmode="tel" maxlength="22" autocomplete="off" value="{{numero}}"{{#if requerido}} required{{/if}}>
+  </div>
+  <small class="text-muted tel-pais-ayuda"></small>
+</div>

@@ -22,6 +22,9 @@
   .av-persona small{display:block;color:#5f6b76;font-size:12px}
   .av-persona strong{display:block;font-size:16px;color:#222;overflow-wrap:anywhere}
   .av-persona-nombre strong{font-size:19px;color:#1f5136}
+  /* 2026-12-24 Osiris Quiroz: icono de ayuda; su texto sale al pasar el puntero o con el teclado. */
+  .av-ayuda{position:relative;color:#2c6e49;cursor:help}
+  .av-ayuda:hover::after,.av-ayuda:focus::after{content:attr(data-ayuda);position:absolute;left:0;bottom:calc(100% + 5px);z-index:20;white-space:nowrap;background:#222;color:#fff;font-size:12px;line-height:1.4;padding:5px 9px;border-radius:4px}
   .av-regresar{margin-top:12px;padding-top:12px;border-top:1px solid #e6ece8}
   .av-total{font-size:16px;font-weight:700;color:#2c6e49}
 </style>

@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../database");
+const telefonoPais = require('../lib/telefonoPais'); // 2026-12-24 Osiris Quiroz: DB-0021
 const Handlebars = require("handlebars");
 const { isLoggedIn } = require("../lib/auth");
 const configAcceso = require("../lib/config_gral");
@@ -206,8 +207,8 @@ router.post('/remesas/pago-confirmacion', isLoggedIn, async (req, res)=>{
                           txtEstado : dataCliente[0].estado,
                           txtMunicipio :dataCliente[0].municipio,
                           pais : dataCliente[0].cod_pais,
-                          lada : dataCliente[0].lada,
-                          telefono : dataCliente[0].telefono,
+                          lada : telefonoPais.separaLada(dataCliente[0]).lada,
+                          telefono : telefonoPais.separaLada(dataCliente[0]).telefono,
                           paisNacimiento: dataCliente[0].pais_nacimiento,
                           nacionalidad: dataCliente[0].nacionalidad,
                           fechaExpedicion: req.body.txtFechaExpedicion,

@@ -12,7 +12,7 @@ $(document).ready(function () {
 
     $("[data-inputmask-alias]").inputmask();
     $(".av-mayus").on("input", function () { this.value = this.value.toUpperCase(); });
-    $("#txtTelefono, #txtClabeBanco, #txtEscritura, #txtFolioMercantil").on("input", function () { this.value = this.value.replace(/\D/g, ""); });
+    $("#txtClabeBanco, #txtEscritura, #txtFolioMercantil").on("input", function () { this.value = this.value.replace(/\D/g, ""); });
 
     // PM-1: RFC de 12 para la PM mexicana; identificación fiscal para la extranjera. "Otro tipo" solo con el tipo 99.
     function mexicana() { var n = $("#cboNacionalidad").val(); return !n || n === "MEX"; }
@@ -54,8 +54,9 @@ $(document).ready(function () {
             });
             var otro = $.trim($("#txtOtroTipoPM").val() || "");
             if ($("#dvOtroTipoPM").is(":visible") && otro.length < 5) err("#txtOtroTipoPM", "Indica el otro tipo de persona moral (de 5 a 100 caracteres).");
-            var tel = $("#txtTelefono").val();
-            if ($("#txtTelefono").length && tel && !/^\d{10,12}$/.test(tel)) err("#txtTelefono", "El teléfono debe tener de 10 a 12 dígitos, con lada.");
+            // 2026-12-24 Osiris Quiroz: teléfono con país (telefono-pais.js)
+            var tel = window.TelPais ? TelPais.error() : "";
+            if (tel) err("#txtTelefono", tel);
             var cta = $("#txtClabeBanco").val();
             if ($("#txtClabeBanco").length && cta && !/^\d{10,18}$/.test(cta)) err("#txtClabeBanco", "El número de cuenta o CLABE debe tener de 10 a 18 dígitos.");
         });

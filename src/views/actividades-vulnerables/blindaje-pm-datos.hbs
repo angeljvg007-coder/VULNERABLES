@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/js/plugins/select2/select2.css">
 <script src="/js/plugins/select2/select2.min.js"></script>
 <script src="/js/plugins/select2/i18n/es.js"></script>
-<script src="/js/FormsValidations/AVFormulario.js?v=2.1"></script>
+<script src="/js/FormsValidations/AVFormulario.js?v=2.3"></script>
 <script src="/js/FormsValidations/BlindajeVehiculo.js?v=1.2"></script>
 <script src="/js/FormsValidations/BlindajePMValidation.js?v=1.9"></script>
 <style>
@@ -64,7 +64,7 @@
                     <dt>Actividad mercantil</dt><dd>{{pmNueva.actividad_desc}}</dd>
                     <dt>Tipo de persona moral</dt><dd>{{pmNueva.tipo_pm_desc}}{{#if pmNueva.otro_tipo_pm}} · {{pmNueva.otro_tipo_pm}}{{/if}}</dd>
                     <dt>Domicilio</dt><dd>{{pmNueva.domicilio}}</dd>
-                    <dt>Teléfono</dt><dd>({{pmNueva.telefono_clave_pais}}) {{pmNueva.telefono}}{{#if pmNueva.email}} · {{pmNueva.email}}{{/if}}</dd>
+                    <dt>Teléfono</dt><dd>{{pmNueva.telefono_texto}}{{#if pmNueva.email}} · {{pmNueva.email}}{{/if}}</dd>
                     {{#if pmNueva.cuenta}}<dt>Cuenta origen</dt><dd>{{pmNueva.cuenta.banco}} · <span style="font-family:monospace">{{pmNueva.cuenta.num_cuenta}}</span> · {{pmNueva.cuenta.divisa_cuenta}} · {{pmNueva.cuenta.pais_origen_cuenta}}</dd>{{/if}}
                     {{#if pmNueva.no_escritura}}<dt>Escritura / folio</dt><dd>{{pmNueva.no_escritura}} / {{pmNueva.folio_mercantil}}</dd>{{/if}}
                   </dl></div>

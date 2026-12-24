@@ -1,5 +1,9 @@
 {{> button-buzon ModuleTitle="Detalle del Cliente"  ShowButton = "true"  ShowBotonBack="true" pagina_back="/riesgos/calificacion"}}
-<script src="/js/FormsValidations/ClientesValidation.js?v=2.0.4" lang="text/javascript"></script>
+<link rel="stylesheet" href="/js/plugins/select2/select2.css">
+<script src="/js/plugins/select2/select2.min.js"></script>
+<script src="/js/plugins/select2/i18n/es.js"></script>
+<script src="/js/funciones/telefono-pais.js?v=1.1"></script>
+<script src="/js/FormsValidations/ClientesValidation.js?v=2.0.5" lang="text/javascript"></script>
 <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap.min.css">
 <script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js"></script>
 <script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.22/js/dataTables.bootstrap.min.js"></script>
@@ -377,17 +381,9 @@ function CambiaGrafica(tipo, render, id, rango){
                                 </div>     
                             </div>
                         </div>
-                        <div class="col-sm-2">
-                            <label>Lada</label>
-                            <div class="form-group">
-                                <input type="text"   name="txtLada" id="txtLada"  class="form-control OnlyNumbers" placeholder="Lada" minlength="2" maxlength="3" value="{{data.lada}}"></input>      
-                            </div>     
-                        </div>
-                        <div class="col-sm-2">
-                            <label>Teléfono</label>
-                            <div class="form-group">
-                                <input type="text"   name="txtTelefono" id="txtTelefono"  class="form-control OnlyNumbers" placeholder="Teléfono" minlength="7" maxlength="8" value="{{data.telefono}}"></input>      
-                            </div>     
+                        <div class="col-sm-4">
+                            {{!-- 2026-12-24 Osiris Quiroz: DB-0021 teléfono con país --}}
+                            {{> telefono-pais paises=data.paises_tel pais=data.telefono_clave_pais numero=data.telefono}}
                         </div>
                          <div class="col-sm-3">
                                 <div class="form-group">

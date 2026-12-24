@@ -71,7 +71,7 @@
             <dt>Identificación</dt><dd>{{ident.NumeroIdentificacion}}</dd>
             <dt>RFC / CURP</dt><dd>{{datos.cliente.rfc}} / {{datos.cliente.curp}}</dd>
             <dt>Domicilio</dt><dd>{{datos.cliente.calle}} {{datos.cliente.no_ext}} {{datos.cliente.no_int}}, {{datos.cliente.asentamiento}} {{datos.cliente.ciudad}}, CP {{datos.cliente.cp}}</dd>
-            <dt>Contacto</dt><dd>{{> av-contacto lada=datos.cliente.lada telefono=datos.cliente.telefono email=datos.cliente.email}}</dd>
+            <dt>Contacto</dt><dd>{{> av-contacto telefono_texto=datos.cliente.telefono_texto email=datos.cliente.email}}</dd>
             <dt>Actividad económica</dt><dd>{{datos.cliente.actividad_economica_desc}}</dd>
             <dt>Origen de los recursos</dt><dd>{{datos.cliente.origen_recursos_desc}}</dd>
           </dl>
@@ -87,7 +87,7 @@
             <dt>Género</dt><dd>{{datos.bc.genero_desc}}</dd>
             <dt>RFC / CURP</dt><dd>{{datos.bc.rfc}} / {{datos.bc.curp}}</dd>
             <dt>Domicilio</dt><dd>{{#if datos.bc.domicilio}}{{datos.bc.domicilio}}{{else}}No capturado{{/if}}</dd>
-            <dt>Contacto</dt><dd>{{> av-contacto lada=datos.bc.lada telefono=datos.bc.telefono email=datos.bc.email}}</dd>
+            <dt>Contacto</dt><dd>{{> av-contacto telefono_texto=datos.bc.telefono_texto email=datos.bc.email}}</dd>
           </dl>
         </div>
         {{/if}}

@@ -33,11 +33,6 @@ $(document).ready(function () {
     });
     muestraBC();
 
-    function diezDigitos(lada, tel) {
-        var l = $(lada).val(), t = $(tel).val();
-        return /^\d{2,3}$/.test(l) && /^\d+$/.test(t) && (l + t).length === 10;
-    }
-
     $("#frmAVPaso3").on("submit", function (e) {
         // 2026-12-15 Osiris Quiroz: obligatorios vacíos + validaciones de la pantalla en un solo aviso (AVFormulario.js)
         AVForm.revisa(e, $(this), function (err) {
@@ -45,7 +40,9 @@ $(document).ready(function () {
             if (!RE_CURP.test($("#txtCURP").val())) err("#txtCURP", "La CURP del cliente debe tener " + AVForm.FORMATO_CURP);
             // 2026-12-21 Osiris Quiroz: coherencia entre fecha de nacimiento, RFC y CURP; el email es opcional
             AVForm.diferenciaFechas($("#frmAVPaso3").data("fecnac"), "#txtRFC", "#txtCURP", err);
-            if (!diezDigitos("#txtLada", "#txtTelefono")) err("#txtTelefono", "La lada y el teléfono del cliente deben sumar 10 dígitos.");
+            // 2026-12-24 Osiris Quiroz: teléfono con país (telefono-pais.js)
+            var tel = TelPais.error();
+            if (tel) err("#txtTelefono", tel);
             // 2026-12-17 Osiris Quiroz: el VIN solo existe en el vehículo terrestre (fr. VIII marítimo o aéreo usa número de serie)
             if ($("#txtVIN").length && !RE_VIN.test($("#txtVIN").val())) err("#txtVIN", "El VIN debe tener 17 caracteres, sin I, O ni Q.");
             var anio = Number($("#txtAnio").val()), max = new Date().getFullYear() + 1;
